@@ -1,0 +1,14 @@
+node_modules
+dist
+.local
+.env
+.env.*
+!.env.example
+coverage
+playwright-report
+test-results
+*.log
+data/raw/*.geojson
+data/raw/*.csv
+data/raw/*.json
+.DS_Store

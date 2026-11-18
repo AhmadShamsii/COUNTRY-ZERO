@@ -1,0 +1,74 @@
+export type CountryId = string;
+export type ContinentGroup = 'asia_oceania' | 'europe' | 'africa' | 'americas';
+export const CONTINENT_GROUPS: ContinentGroup[] = ['asia_oceania', 'europe', 'africa', 'americas'];
+export type GameMode = 'world' | 'continent';
+export type LeakageRisk = 'low' | 'medium' | 'high';
+
+export interface RegistryCountry {
+  id: CountryId;
+  name: string;
+  continent: ContinentGroup | null;
+  playable: boolean;
+}
+
+export type FactValue = number | boolean | string[];
+export interface FactRecord {
+  v: FactValue;
+  src: string;
+  year: number | null;
+}
+export type FactTable = Record<CountryId, Record<string, FactRecord>>;
+
+export type RuleOperator =
+  | 'gt'
+  | 'gte'
+  | 'lt'
+  | 'lte'
+  | 'between'
+  | 'eq'
+  | 'neq'
+  | 'is_true'
+  | 'is_false'
+  | 'contains'
+  | 'not_contains';
+
+export interface AttributeRule {
+  attribute: string;
+  operator: RuleOperator;
+  value?: number | string | null;
+  value2?: number | null;
+}
+
+/** A published, immutable question version as the generator sees it. */
+export interface EngineQuestion {
+  versionId: string;
+  questionId: string;
+  statement: string;
+  category: string;
+  difficulty: number;
+  family: string;
+  leakageRisk: LeakageRisk;
+  sourceQuality: number; // 1 (weak) .. 3 (official statistics)
+  matching: CountryId[];
+  unknown: CountryId[];
+}
+
+export interface ChallengeRound {
+  roundNo: number;
+  versionId: string;
+  activeBefore: CountryId[];
+  eliminated: CountryId[];
+  difficulty: number;
+  category: string;
+}
+
+export interface ChallengeSnapshot {
+  mode: GameMode;
+  continent: ContinentGroup | null;
+  hiddenCountryId: CountryId;
+  initialCountryIds: CountryId[];
+  rounds: ChallengeRound[];
+  seed: string;
+  generatorVersion: string;
+  score: number;
+}
