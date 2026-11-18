@@ -1,0 +1,8 @@
+select 'countries', md5(string_agg(id||coalesce(iso2,'')||coalesce(iso_numeric,'')||name||coalesce(continent::text,'')||playable||coalesce(exclusion_code,'')||coalesce(exclusion_note,'')||feature_id||geometry_id||names::text, '|' order by id)) from countries
+union all select 'facts', md5(string_agg(country_id||attribute_id||coalesce(value_num::text,'')||coalesce(value_bool::text,'')||coalesce(value_list::text,'')||source_id||coalesce(reference_year::text,''), '|' order by country_id, attribute_id)) from country_facts
+union all select 'attrs', md5(string_agg(id||label||value_type||coalesce(unit,'')||coalesce(description,''), '|' order by id)) from fact_attributes
+union all select 'sources', md5(string_agg(id||name||coalesce(url,''), '|' order by id)) from data_sources
+union all select 'cats', md5(string_agg(id||name||names::text, '|' order by id)) from question_categories
+union all select 'questions', md5(string_agg(seed_key||status||statement||statement_i18n::text||coalesce(rule::text,'')||explicit_country_ids::text||definition||explanation||source_name||source_url||reference_period||family||current_version||is_fixture||coalesce(verification_level,'')||answer_complete||is_disputed, '|' order by seed_key)) from questions
+union all select 'versions', md5(string_agg(q.seed_key||v.matching_country_ids::text||v.unknown_country_ids::text, '|' order by q.seed_key)) from question_versions v join questions q on q.id=v.question_id
+union all select 'schedule', md5(string_agg(s.schedule_date::text||s.slot||c.hidden_country_id||c.round_count||c.initial_country_ids::text||d.status, '|' order by s.schedule_date, s.slot)) from schedule_slots s join challenges c on c.id=s.challenge_id join schedule_days d using(schedule_date);

@@ -1,0 +1,25 @@
+import { test } from '@playwright/test';
+import { login, newUser, makeAdmin, startDaily, playToWin, waitForMap } from './helpers';
+const OUT = process.env.SHOTS_DIR!;
+test.skip(!OUT, 'screenshots only when SHOTS_DIR is set');
+test('screens', async ({ page }) => {
+  const u = await newUser({ name: 'Screens' });
+  await makeAdmin(u.id);
+  await login(page, u.email);
+  const id = await startDaily(page);
+  await playToWin(page, id);
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: `${OUT}/results.png`, fullPage: true });
+  await page.goto('/archive');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/archive.png` });
+  await page.goto('/admin/questions');
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: `${OUT}/admin.png` });
+  await page.addInitScript(() => localStorage.setItem('cz.lang', 'ar'));
+  await page.goto('/');
+  await page.getByTestId('play-daily').click();
+  await waitForMap(page);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: `${OUT}/play-ar.png` });
+});

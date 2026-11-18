@@ -75,7 +75,7 @@ export default function ArchivePage() {
         {calQ.error ? (
           <ErrorBox error={calQ.error} onRetry={() => calQ.refetch()} />
         ) : (
-          <div className="grid grid-cols-7 gap-1.5 sm:gap-2" role="grid" aria-busy={calQ.isLoading} data-testid="calendar">
+          <div className="mx-auto grid max-w-xl grid-cols-7 gap-1.5 sm:gap-2" role="grid" aria-busy={calQ.isLoading} data-testid="calendar">
             {weekdays.map((w) => (
               <div key={w} className="pb-1 text-center text-xs font-semibold text-[var(--muted)]" role="columnheader">
                 {w}
