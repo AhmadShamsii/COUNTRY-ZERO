@@ -1,0 +1,44 @@
+import { supabase } from './supabase';
+
+type ClientEvent = 'landing_viewed' | 'registration_completed' | 'archive_opened' | 'result_shared' | 'language_changed' | 'how_to_play_opened';
+
+function safeGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function safeSet(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* storage unavailable */
+  }
+}
+
+/** Random, non-identifying id used only to rate-limit anonymous events. */
+export function anonId(): string {
+  let id = safeGet('cz.anon');
+  if (!id) {
+    id = crypto.randomUUID();
+    safeSet('cz.anon', id);
+  }
+  return id;
+}
+
+/** Captures ?utm_source= / ?ref= once so registration can record the acquisition source. */
+export function captureAcquisitionSource(search: string) {
+  const p = new URLSearchParams(search);
+  const src = (p.get('utm_source') ?? p.get('ref') ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
+  if (src && !safeGet('cz.src')) safeSet('cz.src', src);
+}
+export const acquisitionSource = () => safeGet('cz.src');
+
+export function track(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
+  // Fire-and-forget: analytics must never break gameplay.
+  void supabase.rpc('track_event', { p_event: event, p_props: props, p_anon_id: anonId() }).then(
+    () => undefined,
+    () => undefined,
+  );
+}

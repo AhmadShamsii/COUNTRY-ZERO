@@ -1,0 +1,88 @@
+import { test, expect } from '@playwright/test';
+import { login, newUser, startDaily, truthFor, playToWin, q, selectViaHook } from './helpers';
+
+test('E2E-14 winning reveals the hidden country, unlocks the next challenge and appears on the leaderboard', async ({ page }) => {
+  const u = await newUser({ name: 'Winner E2E' });
+  await login(page, u.email);
+  const id = await startDaily(page);
+  const t = await truthFor(id);
+  await playToWin(page, id);
+  await expect(page.getByTestId('result-title')).toHaveText('You found it!');
+  await expect(page.getByTestId('final-score')).toContainText('100');
+  const [{ name }] = await q(`select name from public.countries where id = $1`, [t.hidden]);
+  await expect(page.getByTestId('hidden-country')).toContainText(name);
+  await expect(page.getByTestId('next-challenge')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByTestId('slot-1')).toContainText('Won');
+  await expect(page.getByTestId('slot-2')).toContainText('Ready');
+  await page.goto('/leaderboard');
+  await expect(page.getByTestId('leaderboard')).toContainText('Winner E2E');
+});
+
+test('E2E-15 the hidden country never reaches the browser before a win', async ({ page }) => {
+  const u = await newUser();
+  await login(page, u.email);
+  const bodies: string[] = [];
+  page.on('response', async (r) => {
+    if (r.url().includes('/rest/v1/')) bodies.push(await r.text().catch(() => ''));
+  });
+  const id = await startDaily(page);
+  const t = await truthFor(id);
+  await selectViaHook(page, t.eliminated);
+  await page.getByTestId('submit-btn').click();
+  await expect(page.getByTestId('review')).toBeVisible();
+  const joined = bodies.join('\n');
+  expect(joined).toMatch(/"hidden_country_id":\s*null/);
+  expect(joined).not.toMatch(new RegExp(`"hidden_country_id":\\s*"${t.hidden}"`));
+  // Future rounds' answers are not sent either: round 2's eliminated set must not appear as a whole.
+  const [r2] = await q(`select eliminated_ids from public.challenge_rounds where challenge_id = $1 and round_no = 2`, [t.challengeId]);
+  expect(joined).not.toContain(JSON.stringify(r2.eliminated_ids));
+});
+
+test('E2E-16 losing ends the game without revealing the country and starts a cooldown', async ({ page }) => {
+  const u = await newUser();
+  await login(page, u.email);
+  const id = await startDaily(page);
+  // Test fixture: shrink the remaining budget so one bad round ends the game.
+  await q(`update public.attempts set mistakes_remaining = 2 where id = $1`, [id]);
+  await page.reload();
+  await expect(page.getByTestId('points')).toHaveText('2');
+  await page.getByTestId('submit-btn').click();
+  await page.getByTestId('confirm-empty-yes').click();
+  await expect(page.getByTestId('review')).toBeVisible();
+  await page.getByTestId('review-continue').click();
+  await page.waitForURL(/\/results\//);
+  await expect(page.getByTestId('result-title')).toHaveText('Out of points');
+  await expect(page.getByTestId('hidden-country')).toHaveCount(0);
+  await expect(page.getByTestId('cooldown-note')).toBeVisible();
+  await page.goto('/');
+  await expect(page.getByTestId('cooldown')).toBeVisible();
+  await expect(page.getByTestId('countdown')).toHaveText(/^1[01]:|^12:00/);
+});
+
+test('E2E-17 archive: calendar shows recoverable days and a past challenge can be started as recovery', async ({ page }) => {
+  const u = await newUser();
+  await login(page, u.email);
+  await page.goto('/archive');
+  await expect(page.getByTestId('calendar')).toBeVisible();
+  const [{ d }] = await q(`select ((now() at time zone 'UTC')::date - 2)::text as d`);
+  const cell = page.getByTestId(`day-${d}`);
+  if (!(await cell.count())) {
+    // Two days ago is in the previous month: navigate back.
+    await page.getByRole('button', { name: 'Previous month' }).click();
+  }
+  await expect(page.getByTestId(`day-${d}`)).toHaveAttribute('data-status', 'available');
+  await page.getByTestId(`day-${d}`).click();
+  await page.getByTestId('start-1').click();
+  await page.waitForURL(/\/play\//);
+  await expect(page.getByTestId('hud')).toContainText('Archive recovery');
+});
+
+test('E2E-18 expired dates are view-only', async ({ page }) => {
+  const u = await newUser();
+  await login(page, u.email);
+  const [{ d }] = await q(`select ((now() at time zone 'UTC')::date - 8)::text as d`);
+  await page.goto(`/archive/${d}`);
+  await expect(page.getByTestId('day-slot-1')).toContainText('Older than seven days');
+  await expect(page.getByTestId('start-1')).toHaveCount(0);
+});

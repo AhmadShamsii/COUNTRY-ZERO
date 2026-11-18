@@ -64,7 +64,7 @@ export async function expectError(p: Promise<unknown>, match: RegExp | string) {
   } catch (e: any) {
     const msg = String(e.message ?? e);
     if (typeof match === 'string' ? msg.includes(match) : match.test(msg)) return msg;
-    throw new Error(`Expected error ${match} but got: ${msg}`);
+    throw new Error(`Expected error ${match} but got: ${msg}`, { cause: e });
   }
   throw new Error(`Expected error ${match} but call succeeded`);
 }

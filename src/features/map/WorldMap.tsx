@@ -1,0 +1,176 @@
+import { memo, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGameStore } from '@/store/gameStore';
+import { countryName, type Country } from '@/features/countries/registry';
+import { MapController, webglSupported } from './MapController';
+
+/** Module-level instance so the map survives round transitions without remounting. */
+export const mapController = new MapController();
+
+declare global {
+  interface Window {
+    __czMap?: { project: (id: string) => { x: number; y: number } | null; ready: () => Promise<void> };
+  }
+}
+
+interface Props {
+  onDisabled: (c: Country) => void;
+}
+
+function WorldMapImpl({ onDisabled }: Props) {
+  const { t, i18n } = useTranslation();
+  const ref = useRef<HTMLDivElement>(null);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unsupported'>(() => (webglSupported() ? 'loading' : 'unsupported'));
+  const langRef = useRef(i18n.language);
+  langRef.current = i18n.language;
+  const onDisabledRef = useRef(onDisabled);
+  onDisabledRef.current = onDisabled;
+
+  useEffect(() => {
+    if (status === 'unsupported' || !ref.current) return;
+    const ctl = mapController;
+    let cancelled = false;
+    const tilesUrl = `${window.location.origin}/map/world.pmtiles`;
+    ctl
+      .mount(ref.current, tilesUrl, {
+        onCountryClick: (c) => {
+          const s = useGameStore.getState();
+          if (s.active.has(c.id)) s.toggle(c.id);
+        },
+        onDisabledClick: (c) => onDisabledRef.current(c),
+        onHover: (c) => {
+          const el = tipRef.current;
+          if (!el) return;
+          if (!c) {
+            el.hidden = true;
+            return;
+          }
+          el.hidden = false;
+          el.textContent = countryName(c.id, langRef.current);
+        },
+      })
+      .then(() => {
+        if (cancelled) return;
+        const s = useGameStore.getState();
+        ctl.syncAll({ pool: s.pool, eliminated: s.eliminated, selected: s.selected, winner: s.attempt?.hidden_country_id });
+        if (s.pool) ctl.fitToIds(s.pool);
+        setStatus('ready');
+      })
+      .catch(() => !cancelled && setStatus('error'));
+
+    if (import.meta.env.VITE_E2E_HOOKS === '1') {
+      window.__czMap = { project: (id) => ctl.project(id), ready: () => ctl.whenReady() };
+    }
+
+    // Push store changes to the map as minimal feature-state diffs.
+    const unsub = useGameStore.subscribe((s, prev) => {
+      if (s.selected !== prev.selected) {
+        for (const id of s.selected) if (!prev.selected.has(id)) ctl.setById(id, { sel: true });
+        for (const id of prev.selected) if (!s.selected.has(id)) ctl.setById(id, { sel: false });
+      }
+      if (s.attempt?.id !== prev.attempt?.id || s.pool !== prev.pool) {
+        ctl.syncAll({ pool: s.pool, eliminated: s.eliminated, selected: s.selected, winner: s.attempt?.hidden_country_id });
+        if (s.pool && s.pool !== prev.pool) ctl.fitToIds(s.pool, true);
+      }
+      if (s.lastOutcome && s.lastOutcome !== prev.lastOutcome) {
+        const o = s.lastOutcome;
+        for (const id of o.correct) ctl.setById(id, { rev: 'c', sel: false });
+        for (const id of o.missed) ctl.setById(id, { rev: 'm' });
+        for (const id of o.incorrect) ctl.setById(id, { rev: 'i', sel: false });
+      }
+      if (s.phase !== prev.phase && prev.phase === 'review') {
+        // Review finished: matching countries become eliminated, marks cleared.
+        const o = prev.lastOutcome;
+        if (o) {
+          for (const id of [...o.correct, ...o.missed]) ctl.setById(id, { rev: '', elim: true, sel: false });
+          for (const id of o.incorrect) ctl.setById(id, { rev: '', sel: false });
+        }
+        if (s.phase === 'finished' && s.attempt?.hidden_country_id) ctl.setById(s.attempt.hidden_country_id, { win: true });
+      }
+      if (s.focusId && s.focusId !== prev.focusId) ctl.focusCountry(s.focusId);
+    });
+
+    const ro = new ResizeObserver(() => ctl.resize());
+    ro.observe(ref.current);
+    return () => {
+      cancelled = true;
+      unsub();
+      ro.disconnect();
+      ctl.destroy();
+      delete window.__czMap;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  return (
+    <div className="relative h-full w-full overflow-hidden bg-[var(--ocean)]" data-testid="map-shell">
+      {status !== 'unsupported' && (
+        <div
+          ref={ref}
+          className="absolute inset-0"
+          // Inline so MapLibre's unlayered `.maplibregl-map { position: relative }` cannot override it.
+          style={{ position: 'absolute', inset: 0 }}
+          role="application"
+          aria-label={t('game.listTitle')}
+          data-testid="world-map"
+          data-map-status={status}
+        />
+      )}
+      <div ref={tipRef} hidden className="pointer-events-none absolute start-3 top-3 z-10 rounded-md bg-black/70 px-2 py-1 text-xs font-semibold text-white" aria-hidden />
+      {status === 'loading' && (
+        <div className="absolute inset-0 grid place-items-center" role="status" aria-live="polite">
+          <div className="flex items-center gap-3 rounded-full bg-[var(--panel)] px-4 py-2 text-sm text-[var(--muted)]">
+            <span className="cz-spinner" aria-hidden />
+            {t('game.mapLoading')}
+          </div>
+        </div>
+      )}
+      {(status === 'error' || status === 'unsupported') && (
+        <div className="absolute inset-0 grid place-items-center p-6 text-center" role="alert">
+          <p className="max-w-sm rounded-xl bg-[var(--panel)] p-4 text-sm text-[var(--text)]">
+            {status === 'error' ? t('game.mapUnavailable') : t('game.mapUnsupported')}
+          </p>
+        </div>
+      )}
+      {status === 'ready' && (
+        <div className="absolute bottom-10 end-3 z-10 flex flex-col gap-1">
+          <MapButton label={t('map.zoomIn')} onClick={() => mapController.zoomBy(1)}>+</MapButton>
+          <MapButton label={t('map.zoomOut')} onClick={() => mapController.zoomBy(-1)}>−</MapButton>
+          <MapButton label={t('map.resetView')} onClick={() => mapController.resetView()}>⟲</MapButton>
+        </div>
+      )}
+      <Legend />
+    </div>
+  );
+}
+
+function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
+  return (
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-[var(--panel)] text-lg font-bold text-[var(--text)] shadow-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[var(--coral)]">
+      {children}
+    </button>
+  );
+}
+
+function Legend() {
+  const { t } = useTranslation();
+  const items: [string, string][] = [
+    ['var(--land)', t('map.legend.active')],
+    ['var(--coral)', t('map.legend.selected')],
+    ['#3a4659', t('map.legend.eliminated')],
+    ['repeating-linear-gradient(45deg,#8792a6 0 2px,#4a5366 2px 6px)', t('map.legend.disabled')],
+  ];
+  return (
+    <ul className="absolute bottom-3 start-3 z-10 hidden gap-3 rounded-lg bg-[var(--panel)] px-3 py-2 text-[11px] text-[var(--muted)] md:flex" aria-label="Legend">
+      {items.map(([bg, label]) => (
+        <li key={label} className="flex items-center gap-1.5">
+          <span className="inline-block h-3 w-3 rounded-sm" style={{ background: bg }} aria-hidden />
+          {label}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export const WorldMap = memo(WorldMapImpl);

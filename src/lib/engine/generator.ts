@@ -132,6 +132,9 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   const planned = Math.round((cfg.minRounds + cfg.maxRounds) / 2);
   const ideal = idealPct(size, planned);
   const usage = input.usage ?? {};
+  // Novelty is relative: a bounded penalty so heavily used (often essential) questions are deprioritised, not excluded.
+  const maxUsage = Math.max(1, ...Object.values(usage));
+  const usagePenalty = (id: string) => ((usage[id] ?? 0) / maxUsage) * 0.6;
 
   type Solution = { steps: Step[]; hidden: CountryId; score: number };
   let best: Solution | null = null;
@@ -209,7 +212,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
         if (rem > cfg.finalPoolMax && r + 2 >= cfg.maxRounds) continue;
         let hs = -Math.abs(pct - ideal) / 20;
         hs -= Math.abs(pq.q.difficulty - targetDifficulty(r, planned)) * 0.5;
-        hs -= (usage[pq.q.questionId] ?? 0) * 0.1;
+        hs -= usagePenalty(pq.q.questionId);
         hs += pq.q.sourceQuality * 0.1;
         if (r && pq.q.category === path[r - 1].pq.q.category) hs -= 0.6;
         if (pq.q.leakageRisk === 'medium') hs -= 0.3;

@@ -1,0 +1,85 @@
+{
+  "common": { "appName": "Country Zero", "tagline": "Eliminiere die Welt. Finde das letzte verbleibende Land.", "loading": "Wird geladen…", "retry": "Erneut versuchen", "close": "Schließen", "cancel": "Abbrechen", "save": "Speichern", "back": "Zurück", "continue": "Weiter", "or": "oder", "points_one": "{{count}} Punkt", "points_other": "{{count}} Punkte", "countries_one": "{{count}} Land", "countries_other": "{{count}} Länder", "rounds_one": "{{count}} Runde", "rounds_other": "{{count}} Runden", "skipToContent": "Zum Hauptinhalt springen", "somethingWrong": "Etwas ist schiefgelaufen.", "notFound": "Seite nicht gefunden.", "goHome": "Zur Startseite" },
+  "nav": { "home": "Start", "play": "Spielen", "archive": "Archiv", "leaderboard": "Bestenliste", "profile": "Profil", "admin": "Admin", "login": "Anmelden", "register": "Registrieren", "logout": "Abmelden", "language": "Sprache", "howToPlay": "Spielanleitung", "menu": "Menü" },
+  "modes": { "world": "Welt", "continent": "Kontinent", "asia_oceania": "Asien & Ozeanien", "europe": "Europa", "africa": "Afrika", "americas": "Amerika" },
+  "categories": { "geography": "Geografie", "history": "Geschichte", "politics": "Politik", "economy": "Wirtschaft", "culture": "Kultur", "science_nature": "Wissenschaft & Natur", "organizations": "Organisationen", "brands": "Marken", "transportation": "Verkehr", "climate": "Klima", "demographics": "Demografie", "other": "Sonstiges" },
+  "home": {
+    "kicker": "Tägliches Geografie-Ausscheidungsspiel", "headline": "195 Länder. Ein Überlebender.",
+    "intro": "Jede Runde liefert eine Eliminierungsaussage. Wähle alle passenden Länder aus, halte das versteckte Land am Leben und beende das Spiel mit genau einem Land.",
+    "playDaily": "Tägliche Challenge spielen", "resume": "Challenge fortsetzen", "viewArchive": "Archiv ansehen", "todaysSet": "Heutige Challenges", "challengeN": "Challenge {{n}}",
+    "noChallengesToday": "Für heute sind noch keine Challenges geplant. Schau ins Archiv.",
+    "allDoneToday": "Du hast die heutigen Challenges abgeschlossen. Hole verpasste Tage im Archiv nach.",
+    "cooldownTitle": "Pause", "cooldownBody": "Deine nächste offizielle Challenge wird freigeschaltet in",
+    "status": { "won": "Gewonnen", "lost": "Verloren", "in_progress": "Läuft", "locked": "Gesperrt", "available": "Bereit" },
+    "signInToPlay": "Melde dich an, um offizielle tägliche Challenges zu spielen und deinen Fortschritt zu speichern.",
+    "featureMap": "Interaktive Weltkarte", "featureMapBody": "Klicke Länder auf der Karte an oder wähle sie aus der durchsuchbaren Liste.",
+    "featureDaily": "Drei Challenges pro Tag", "featureDailyBody": "Gewinne, um die nächste freizuschalten. Einen Tag verpasst? Hole ihn innerhalb von sieben Tagen nach.",
+    "featureFair": "Fair und geprüft", "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft."
+  },
+  "auth": { "loginTitle": "Willkommen zurück", "registerTitle": "Konto erstellen", "email": "E-Mail", "password": "Passwort", "displayName": "Anzeigename", "submitLogin": "Anmelden", "submitRegister": "Konto erstellen", "noAccount": "Noch kein Konto?", "haveAccount": "Schon ein Konto?", "checkEmail": "Bestätige dein Konto über die E-Mail und melde dich dann an.", "passwordHint": "Mindestens 8 Zeichen.", "invalid": "E-Mail oder Passwort ist falsch.", "required": "Bitte melde dich an, um fortzufahren.", "displayNameHint": "Wird in Bestenlisten angezeigt. 2–32 Zeichen." },
+  "game": {
+    "round": "Runde {{current}} von {{total}}", "roundShort": "R{{n}}", "statementLabel": "Eliminierungsaussage", "pointsLeft": "Verbleibende Punkte", "remaining": "Verbleibende Länder",
+    "selected_one": "{{count}} ausgewählt", "selected_other": "{{count}} ausgewählt", "submit": "Eliminieren", "submitting": "Wird gesendet…", "clear": "Auswahl löschen",
+    "searchPlaceholder": "Länder suchen…", "noResults": "Kein Land passt zu „{{query}}“.", "expandAll": "Alle aufklappen", "collapseAll": "Alle zuklappen",
+    "listTitle": "Länder", "openList": "Länderliste", "closeList": "Karte anzeigen", "eliminatedTag": "Eliminiert", "selectedTag": "Ausgewählt", "difficulty": "Schwierigkeit {{n}} von 5",
+    "review": { "title": "Ergebnisse von Runde {{n}}", "correct": "Richtig", "missed": "Verpasst", "incorrect": "Falsch", "pointsLost_one": "−{{count}} Punkt", "pointsLost_other": "−{{count}} Punkte", "perfect": "Perfekte Runde!", "next": "Nächste Runde", "finish": "Ergebnisse ansehen", "source": "Quelle", "none": "Keine", "eliminatedNow_one": "{{count}} Land eliminiert", "eliminatedNow_other": "{{count}} Länder eliminiert" },
+    "confirmEmpty": "Ohne Auswahl absenden? Alle passenden Länder zählen dann als verpasst.",
+    "notActive": "Dieses Land ist nicht mehr im Spiel.", "outOfMode": "Nicht Teil dieser Challenge.",
+    "mapUnavailable": "Die Karte konnte nicht geladen werden. Du kannst trotzdem mit der Länderliste spielen.",
+    "mapUnsupported": "Dein Browser kann die interaktive Karte nicht anzeigen (WebGL nicht verfügbar). Nutze die Länderliste.",
+    "mapLoading": "Karte wird geladen…", "loadingChallenge": "Challenge wird geladen…",
+    "networkError": "Verbindungsproblem. Deine Auswahl bleibt erhalten – versuche es erneut.", "recovery": "Archiv-Nachholung"
+  },
+  "map": {
+    "disabledTitle": "Nicht spielbar",
+    "reason": {
+      "contested_state": "{{name}} ist weder UN-Mitgliedstaat noch UN-Beobachterstaat. Sein Status ist umstritten; manche Staaten erkennen es an, andere nicht. Country Zero verwendet die 193 UN-Mitgliedstaaten und die beiden UN-Beobachterstaaten.",
+      "territory": "{{name}} ist ein mit {{sovereign}} verbundenes oder von dort verwaltetes Gebiet. Es ist weder UN-Mitglied noch Beobachterstaat und daher nicht spielbar.",
+      "antarctica": "Die Antarktis wird durch das Antarktis-Vertragssystem verwaltet und ist kein Land.",
+      "special_area": "{{name}} ist ein Gebiet, das von mehreren Ländern beansprucht wird. Es wird angezeigt, ist aber nicht spielbar.",
+      "disputed_area": "{{name}} ist ein umstrittenes Gebiet. Es wird zur Orientierung angezeigt und keinem spielbaren Land zugeordnet."
+    },
+    "note": "Hinweis: {{note}}", "zoomIn": "Vergrößern", "zoomOut": "Verkleinern", "resetView": "Ansicht zurücksetzen",
+    "legend": { "active": "Im Spiel", "selected": "Ausgewählt", "eliminated": "Eliminiert", "disabled": "Nicht spielbar" }
+  },
+  "results": {
+    "won": "Gefunden!", "lost": "Keine Punkte mehr", "wonBody": "Nur das versteckte Land ist übrig.", "lostBody": "Dein Fehlerbudget ist bei null. Das versteckte Land bleibt geheim.",
+    "hiddenWas": "Das versteckte Land", "pointsLeft": "Verbleibende Punkte", "mistakes": "Fehler", "correct": "Richtige Auswahlen", "missed": "Verpasste Länder", "incorrect": "Falsche Auswahlen",
+    "rounds": "Abgeschlossene Runden", "time": "Gesamtzeit", "accuracy": "Genauigkeit", "band": "Leistung",
+    "bands": { "cartographer": "Kartograf", "navigator": "Navigator", "explorer": "Entdecker", "voyager": "Reisender", "wanderer": "Wanderer", "stranded": "Gestrandet" },
+    "scale": "Punkteskala", "share": "Ergebnis teilen", "copied": "Ergebnis in die Zwischenablage kopiert", "downloadCard": "Karte herunterladen", "nextChallenge": "Nächste Challenge",
+    "backHome": "Zur Startseite", "viewDay": "Diesen Tag ansehen", "challengeLink": "Challenge-Link", "roundBreakdown": "Runde für Runde",
+    "shareText": "Country Zero {{date}} · Challenge {{slot}} · {{result}} · {{score}}/100", "cooldownStarted": "Eine 12-stündige Pause hat begonnen. Komm am {{time}} wieder."
+  },
+  "archive": {
+    "title": "Archiv", "subtitle": "Dein täglicher Verlauf. Ein Datum verpasst? Spiele es innerhalb von sieben Tagen.", "prevMonth": "Vorheriger Monat", "nextMonth": "Nächster Monat",
+    "legend": { "today": "Heute", "completed": "Abgeschlossen", "attempted": "Begonnen, nicht beendet", "missed": "Verpasst", "available": "Nachholbar", "expired": "Abgelaufen" },
+    "dayTitle": "{{date}}", "noSchedule": "Für dieses Datum waren keine Challenges geplant.", "start": "Starten", "resume": "Fortsetzen", "viewResult": "Ergebnis ansehen",
+    "blocked": { "already_attempted": "Bereits gespielt", "not_yet_available": "Noch nicht verfügbar", "expired": "Älter als sieben Tage – nur ansehen", "locked": "Beende zuerst die vorherige Challenge", "cooldown_active": "Pause aktiv", "other_attempt_in_progress": "Beende zuerst deine laufende Challenge", "not_published": "Nicht verfügbar", "resume": "Läuft" },
+    "recoveryNote": "Nachgeholte Challenges zählen zu deinem Verlauf und deinen Statistiken."
+  },
+  "leaderboard": { "title": "Bestenliste", "daily": "Täglich", "weekly": "Wöchentlich", "rank": "Rang", "player": "Spieler", "total": "Punkte", "wins": "Siege", "played": "Gespielt", "you": "Du", "empty": "Für diesen Zeitraum gibt es noch keine beendeten Challenges.", "yourRank": "Dein Rang: {{rank}}", "note": "Nur aus vom Server geprüften Ergebnissen berechnet." },
+  "profile": { "title": "Profil", "displayName": "Anzeigename", "language": "Sprache", "timezone": "Zeitzone", "timezoneHint": "Tägliche Daten und das Sieben-Tage-Fenster verwenden diese Zeitzone. Sie kann einmal alle 24 Stunden geändert werden.", "saved": "Profil gespeichert", "stats": "Deine Statistiken", "played": "Gespielt", "won": "Gewonnen", "lost": "Verloren", "bestScore": "Bestes Ergebnis", "averageScore": "Durchschnitt", "streak": "Siegtage in Folge", "perfect": "Perfekte Spiele" },
+  "howto": {
+    "title": "Spielanleitung",
+    "s1t": "Dein Ziel", "s1": "Für jede Challenge wird ein verstecktes Land gewählt. Eliminiere alle anderen Länder, bis genau eines übrig ist – das versteckte.",
+    "s2t": "Eliminierungsaussagen", "s2": "Jede Runde zeigt eine Aussage wie „Eliminiere Länder mit mehr als 20 Millionen Einwohnern.“ Sie gilt nur für Länder, die noch im Spiel sind.",
+    "s3t": "Länder auswählen", "s3": "Klicke Länder auf der Karte an oder tippe sie in der Liste an. Suche nach Namen. Klicke erneut zum Abwählen. Graue Länder sind eliminiert; schraffierte Gebiete sind nicht spielbar.",
+    "s4t": "Verpasste Länder", "s4": "Nach dem Absenden wird jedes passende Land eliminiert – auch die, die du übersehen hast.",
+    "s5t": "Fehler kosten Punkte", "s5": "Du startest mit 100 Punkten. Jedes verpasste passende Land und jede falsche Auswahl kostet 1 Punkt. Richtige Auswahlen kosten nichts.",
+    "s6t": "Gewinnen", "s6": "Du gewinnst, wenn nur noch das versteckte Land übrig ist – dann wird es enthüllt.",
+    "s7t": "Verlieren", "s7": "Du verlierst, wenn deine Punkte auf null fallen.",
+    "s8t": "Tägliche Challenges", "s8": "Jeder Tag hat bis zu drei Challenges. Ein Sieg schaltet sofort die nächste frei. Es gibt keinen Timer.",
+    "s9t": "Das Sieben-Tage-Archiv", "s9": "Einen Tag verpasst? Du kannst seine Challenges innerhalb von sieben Kalendertagen spielen (heute und die sechs Tage davor). Jede Challenge kann einmal gespielt werden.",
+    "s10t": "Pausen", "s10": "Eine verlorene Challenge oder der Sieg in der letzten Challenge eines Tages startet eine 12-stündige Pause vor deiner nächsten offiziellen Challenge. Die Pause gilt auch für das Archiv.",
+    "gotIt": "Verstanden, los geht’s"
+  },
+  "errors": {
+    "not_authenticated": "Bitte melde dich erneut an.", "forbidden": "Dazu hast du keine Berechtigung.", "cooldown_active": "Deine Pause ist noch aktiv.", "already_attempted": "Du hast diese Challenge bereits gespielt.",
+    "expired": "Diese Challenge ist älter als sieben Tage und kann nicht mehr offiziell gespielt werden.", "not_yet_available": "Diese Challenge ist noch nicht verfügbar.", "locked": "Beende zuerst die vorherige Challenge dieses Tages.",
+    "other_attempt_in_progress": "Du hast bereits eine laufende Challenge. Beende sie zuerst.", "not_published": "Diese Challenge ist nicht verfügbar.", "round_out_of_order": "Diese Runde wurde bereits abgeschickt. Der aktuelle Stand wird geladen.",
+    "attempt_finished": "Diese Challenge ist bereits beendet.", "invalid_selection": "Deine Auswahl enthielt Länder, die nicht im Spiel sind.", "rate_limited": "Zu viele Anfragen. Bitte warte einen Moment.",
+    "not_found": "Nicht gefunden.", "timezone_change_too_soon": "Du kannst deine Zeitzone nur einmal alle 24 Stunden ändern.", "timezone_invalid": "Diese Zeitzone ist ungültig.",
+    "display_name_invalid": "Anzeigenamen müssen 2–32 Zeichen lang sein.", "network": "Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut.", "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+  }
+}

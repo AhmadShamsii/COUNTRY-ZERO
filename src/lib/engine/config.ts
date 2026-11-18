@@ -68,7 +68,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
   neverHidden: ['ISR'],
   maxNodesPerHidden: 6000,
   maxSolutionsPerHidden: 12,
-  maxHiddenCandidates: 60,
+  maxHiddenCandidates: 120,
   branchFactor: 7,
   generatorVersion: 'cz-gen-1',
 };

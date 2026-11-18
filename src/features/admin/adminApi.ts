@@ -1,0 +1,108 @@
+import { z } from 'zod';
+import { supabase } from '@/lib/supabase';
+import { rpc } from '@/services/api';
+import type { EngineQuestion } from '@/lib/engine/types';
+
+/** Admin calls. The database enforces admin rights on every function and table (RLS + require_admin()). */
+const any = z.any();
+export const adminRpc = <T = unknown>(fn: string, args: Record<string, unknown> = {}) => rpc(fn, args, any) as Promise<T>;
+
+export async function select<T>(q: PromiseLike<{ data: unknown; error: { message: string } | null }>): Promise<T> {
+  const { data, error } = await q;
+  if (error) throw new Error(error.message);
+  return data as T;
+}
+
+export const QUESTION_STATUSES = ['draft', 'pending_review', 'automatically_verified', 'manually_verified', 'published', 'rejected', 'archived'] as const;
+export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
+
+export interface QuestionRow {
+  id: string;
+  seed_key: string | null;
+  status: QuestionStatus;
+  verification_level: string | null;
+  statement: string;
+  statement_i18n: Record<string, string>;
+  category_id: string | null;
+  difficulty: number;
+  answer_type: 'explicit_country_set' | 'attribute_rule';
+  rule: { attribute: string; operator: string; value?: number | string | null; value2?: number | null } | null;
+  explicit_country_ids: string[];
+  definition: string;
+  explanation: string;
+  explanation_i18n: Record<string, string>;
+  source_name: string;
+  source_organization: string;
+  source_url: string;
+  source_dataset: string;
+  reference_period: string;
+  retrieval_date: string | null;
+  verification_notes: string;
+  family: string;
+  leakage_risk: 'low' | 'medium' | 'high';
+  source_quality: number;
+  is_historical: boolean;
+  is_disputed: boolean;
+  answer_complete: boolean;
+  is_fixture: boolean;
+  current_version: number;
+  updated_at: string;
+}
+
+export const adminApi = {
+  dashboard: () => adminRpc<Record<string, unknown>>('admin_dashboard'),
+  analytics: (days: number) => adminRpc<Record<string, unknown>>('admin_analytics', { p_days: days }),
+  players: (limit = 200) => adminRpc<Record<string, unknown>[]>('admin_player_stats', { p_limit: limit }),
+  questions: () =>
+    select<QuestionRow[]>(supabase.from('questions').select('*').order('updated_at', { ascending: false }).limit(1000)),
+  question: (id: string) => select<QuestionRow>(supabase.from('questions').select('*').eq('id', id).single()),
+  questionEvents: (id: string) =>
+    select<{ id: number; action: string; details: Record<string, unknown>; created_at: string }[]>(
+      supabase.from('question_events').select('id, action, details, created_at').eq('question_id', id).order('created_at', { ascending: false }).limit(100),
+    ),
+  questionVersions: (id: string) =>
+    select<{ id: string; version: number; statement: string; published_at: string; matching_country_ids: string[] }[]>(
+      supabase.from('question_versions').select('id, version, statement, published_at, matching_country_ids').eq('question_id', id).order('version', { ascending: false }),
+    ),
+  categories: () => select<{ id: string; name: string; names: Record<string, string> }[]>(supabase.from('question_categories').select('*').order('id')),
+  attributes: () =>
+    select<{ id: string; label: string; value_type: string; unit: string | null; reference_period: string | null; source_id: string | null }[]>(
+      supabase.from('fact_attributes').select('id, label, value_type, unit, reference_period, source_id').order('id'),
+    ),
+  countryFacts: (countryId: string) =>
+    select<{ attribute_id: string; value_num: number | null; value_bool: boolean | null; value_list: string[] | null; value_text: string | null; source_id: string; reference_year: number | null }[]>(
+      supabase.from('country_facts').select('*').eq('country_id', countryId).order('attribute_id'),
+    ),
+  saveQuestion: (id: string | null, data: Partial<QuestionRow>) => adminRpc<string>('admin_save_question', { p_id: id, p_data: data }),
+  duplicate: (id: string) => adminRpc<string>('admin_duplicate_question', { p_id: id }),
+  setStatus: (id: string, status: QuestionStatus, note?: string) => adminRpc('admin_set_question_status', { p_id: id, p_status: status, p_note: note ?? null }),
+  publish: (id: string) => adminRpc('admin_publish_question', { p_id: id }),
+  unpublish: (id: string) => adminRpc('admin_unpublish_question', { p_id: id }),
+  validate: (id: string) => adminRpc<{ errors: string[]; matching: string[]; unknown: string[] }>('admin_validate_question', { p_id: id }),
+  previewRule: (rule: unknown) => adminRpc<{ matching: string[]; unknown: string[] }>('admin_preview_rule', { p_rule: rule }),
+  generatorPool: () => adminRpc<(EngineQuestion & { usage: number })[]>('admin_generator_pool'),
+  saveChallenge: (p: Record<string, unknown>) => adminRpc<{ ok: boolean; id?: string; errors?: string[] }>('admin_save_challenge', { p }),
+  logGenerationFailure: (params: unknown, reasons: unknown, report: unknown) =>
+    adminRpc('admin_log_generation_failure', { p_params: params, p_reasons: reasons, p_report: report }),
+  challenges: () =>
+    select<{ id: string; mode: string; continent: string | null; hidden_country_id: string; round_count: number; status: string; seed: string; score: number | null; created_at: string; initial_country_ids: string[] }[]>(
+      supabase.from('challenges').select('id, mode, continent, hidden_country_id, round_count, status, seed, score, created_at, initial_country_ids').order('created_at', { ascending: false }).limit(500),
+    ),
+  challengeRounds: (id: string) =>
+    select<{ round_no: number; active_before: string[]; eliminated_ids: string[]; question_versions: { statement: string; difficulty: number; category_id: string } }[]>(
+      supabase.from('challenge_rounds').select('round_no, active_before, eliminated_ids, question_versions(statement, difficulty, category_id)').eq('challenge_id', id).order('round_no'),
+    ),
+  setChallengeStatus: (id: string, status: string) => adminRpc('admin_set_challenge_status', { p_id: id, p_status: status }),
+  generationRuns: () =>
+    select<{ id: number; ok: boolean; params: Record<string, unknown>; failure_reasons: string[]; created_at: string }[]>(
+      supabase.from('generation_runs').select('id, ok, params, failure_reasons, created_at').order('created_at', { ascending: false }).limit(50),
+    ),
+  scheduleDays: (from: string, to: string) =>
+    select<{ schedule_date: string; status: string; notes: string; schedule_slots: { slot: number; challenge_id: string }[] }[]>(
+      supabase.from('schedule_days').select('schedule_date, status, notes, schedule_slots(slot, challenge_id)').gte('schedule_date', from).lte('schedule_date', to).order('schedule_date'),
+    ),
+  setSchedule: (date: string, ids: string[], notes: string) => adminRpc('admin_set_schedule', { p_date: date, p_challenge_ids: ids, p_notes: notes }),
+  publishSchedule: (date: string) => adminRpc('admin_publish_schedule', { p_date: date }),
+  unpublishSchedule: (date: string) => adminRpc('admin_unpublish_schedule', { p_date: date }),
+};
+export const saveCategory = (id: string, name: string, names: Record<string, string>) => adminRpc('admin_save_category', { p_id: id, p_name: name, p_names: names });

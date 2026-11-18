@@ -1,0 +1,85 @@
+{
+  "common": { "appName": "Country Zero", "tagline": "Éliminez le monde. Trouvez le dernier pays debout.", "loading": "Chargement…", "retry": "Réessayer", "close": "Fermer", "cancel": "Annuler", "save": "Enregistrer", "back": "Retour", "continue": "Continuer", "or": "ou", "points_one": "{{count}} point", "points_other": "{{count}} points", "countries_one": "{{count}} pays", "countries_other": "{{count}} pays", "rounds_one": "{{count}} manche", "rounds_other": "{{count}} manches", "skipToContent": "Aller au contenu principal", "somethingWrong": "Une erreur est survenue.", "notFound": "Page introuvable.", "goHome": "Retour à l’accueil" },
+  "nav": { "home": "Accueil", "play": "Jouer", "archive": "Archives", "leaderboard": "Classement", "profile": "Profil", "admin": "Admin", "login": "Se connecter", "register": "S’inscrire", "logout": "Se déconnecter", "language": "Langue", "howToPlay": "Comment jouer", "menu": "Menu" },
+  "modes": { "world": "Monde", "continent": "Continent", "asia_oceania": "Asie et Océanie", "europe": "Europe", "africa": "Afrique", "americas": "Amériques" },
+  "categories": { "geography": "Géographie", "history": "Histoire", "politics": "Politique", "economy": "Économie", "culture": "Culture", "science_nature": "Sciences et nature", "organizations": "Organisations", "brands": "Marques", "transportation": "Transports", "climate": "Climat", "demographics": "Démographie", "other": "Autre" },
+  "home": {
+    "kicker": "Élimination géographique quotidienne", "headline": "195 pays. Un seul survivant.",
+    "intro": "Chaque manche vous donne un énoncé d’élimination. Sélectionnez tous les pays concernés, gardez le pays caché en vie et terminez avec exactement un pays.",
+    "playDaily": "Jouer le défi du jour", "resume": "Reprendre le défi", "viewArchive": "Voir les archives", "todaysSet": "Défis du jour", "challengeN": "Défi {{n}}",
+    "noChallengesToday": "Aucun défi n’est encore programmé aujourd’hui. Essayez les archives.",
+    "allDoneToday": "Vous avez terminé les défis du jour. Rattrapez les jours manqués depuis les archives.",
+    "cooldownTitle": "Pause en cours", "cooldownBody": "Votre prochain défi officiel se débloque dans",
+    "status": { "won": "Gagné", "lost": "Perdu", "in_progress": "En cours", "locked": "Verrouillé", "available": "Prêt" },
+    "signInToPlay": "Connectez-vous pour jouer aux défis quotidiens officiels et conserver votre progression.",
+    "featureMap": "Carte du monde interactive", "featureMapBody": "Cliquez sur les pays de la carte ou choisissez-les dans la liste avec recherche.",
+    "featureDaily": "Trois défis par jour", "featureDailyBody": "Gagnez pour débloquer le suivant. Un jour manqué ? Rattrapez-le sous sept jours.",
+    "featureFair": "Équitable et vérifié", "featureFairBody": "Chaque énoncé repose sur des données citées et est vérifié sur le serveur."
+  },
+  "auth": { "loginTitle": "Bon retour", "registerTitle": "Créer votre compte", "email": "E-mail", "password": "Mot de passe", "displayName": "Pseudo", "submitLogin": "Se connecter", "submitRegister": "Créer le compte", "noAccount": "Pas encore de compte ?", "haveAccount": "Déjà un compte ?", "checkEmail": "Consultez vos e-mails pour confirmer votre compte, puis connectez-vous.", "passwordHint": "Au moins 8 caractères.", "invalid": "E-mail ou mot de passe incorrect.", "required": "Veuillez vous connecter pour continuer.", "displayNameHint": "Affiché dans les classements. 2 à 32 caractères." },
+  "game": {
+    "round": "Manche {{current}} sur {{total}}", "roundShort": "M{{n}}", "statementLabel": "Énoncé d’élimination", "pointsLeft": "Points restants", "remaining": "Pays restants",
+    "selected_one": "{{count}} sélectionné", "selected_other": "{{count}} sélectionnés", "submit": "Éliminer", "submitting": "Envoi…", "clear": "Effacer la sélection",
+    "searchPlaceholder": "Rechercher un pays…", "noResults": "Aucun pays ne correspond à « {{query}} ».", "expandAll": "Tout déplier", "collapseAll": "Tout replier",
+    "listTitle": "Pays", "openList": "Liste des pays", "closeList": "Voir la carte", "eliminatedTag": "Éliminé", "selectedTag": "Sélectionné", "difficulty": "Difficulté {{n}} sur 5",
+    "review": { "title": "Résultats de la manche {{n}}", "correct": "Corrects", "missed": "Oubliés", "incorrect": "Incorrects", "pointsLost_one": "−{{count}} point", "pointsLost_other": "−{{count}} points", "perfect": "Manche parfaite !", "next": "Manche suivante", "finish": "Voir les résultats", "source": "Source", "none": "Aucun", "eliminatedNow_one": "{{count}} pays éliminé", "eliminatedNow_other": "{{count}} pays éliminés" },
+    "confirmEmpty": "Valider sans rien sélectionner ? Tous les pays concernés compteront comme oubliés.",
+    "notActive": "Ce pays n’est plus en jeu.", "outOfMode": "Ne fait pas partie de ce défi.",
+    "mapUnavailable": "La carte n’a pas pu être chargée. Vous pouvez toujours jouer avec la liste des pays.",
+    "mapUnsupported": "Votre navigateur ne peut pas afficher la carte interactive (WebGL indisponible). Utilisez la liste des pays.",
+    "mapLoading": "Chargement de la carte…", "loadingChallenge": "Chargement du défi…",
+    "networkError": "Problème de connexion. Votre sélection est conservée : réessayez de valider.", "recovery": "Rattrapage d’archive"
+  },
+  "map": {
+    "disabledTitle": "Non jouable",
+    "reason": {
+      "contested_state": "{{name}} n’est ni un État membre ni un État observateur de l’ONU. Son statut est contesté : certains pays le reconnaissent, d’autres non. Country Zero utilise les 193 États membres de l’ONU et les deux États observateurs.",
+      "territory": "{{name}} est un territoire associé à {{sovereign}} ou administré par ce pays. Ce n’est ni un État membre ni un État observateur de l’ONU, il n’est donc pas jouable.",
+      "antarctica": "L’Antarctique est régi par le Système du Traité sur l’Antarctique et n’est pas un pays.",
+      "special_area": "{{name}} est une zone revendiquée par plusieurs pays. Elle est affichée mais pas jouable.",
+      "disputed_area": "{{name}} est une zone contestée. Elle est affichée à titre indicatif et n’est attribuée à aucun pays jouable dans ce jeu."
+    },
+    "note": "Remarque : {{note}}", "zoomIn": "Zoom avant", "zoomOut": "Zoom arrière", "resetView": "Réinitialiser la vue",
+    "legend": { "active": "En jeu", "selected": "Sélectionné", "eliminated": "Éliminé", "disabled": "Non jouable" }
+  },
+  "results": {
+    "won": "Vous l’avez trouvé !", "lost": "Plus de points", "wonBody": "Seul le pays caché reste.", "lostBody": "Votre réserve d’erreurs est à zéro. Le pays caché reste secret.",
+    "hiddenWas": "Le pays caché", "pointsLeft": "Points restants", "mistakes": "Erreurs", "correct": "Sélections correctes", "missed": "Pays oubliés", "incorrect": "Sélections incorrectes",
+    "rounds": "Manches terminées", "time": "Temps total", "accuracy": "Précision", "band": "Performance",
+    "bands": { "cartographer": "Cartographe", "navigator": "Navigateur", "explorer": "Explorateur", "voyager": "Voyageur", "wanderer": "Vagabond", "stranded": "Échoué" },
+    "scale": "Barème", "share": "Partager le résultat", "copied": "Résultat copié dans le presse-papiers", "downloadCard": "Télécharger la carte", "nextChallenge": "Défi suivant",
+    "backHome": "Retour à l’accueil", "viewDay": "Voir ce jour", "challengeLink": "Lien du défi", "roundBreakdown": "Manche par manche",
+    "shareText": "Country Zero {{date}} · Défi {{slot}} · {{result}} · {{score}}/100", "cooldownStarted": "Une pause de 12 heures a commencé. Revenez le {{time}}."
+  },
+  "archive": {
+    "title": "Archives", "subtitle": "Votre historique quotidien. Une date manquée ? Jouez-la sous sept jours.", "prevMonth": "Mois précédent", "nextMonth": "Mois suivant",
+    "legend": { "today": "Aujourd’hui", "completed": "Terminé", "attempted": "Commencé, non terminé", "missed": "Manqué", "available": "Rattrapable", "expired": "Expiré" },
+    "dayTitle": "{{date}}", "noSchedule": "Aucun défi n’était programmé à cette date.", "start": "Commencer", "resume": "Reprendre", "viewResult": "Voir le résultat",
+    "blocked": { "already_attempted": "Déjà joué", "not_yet_available": "Pas encore disponible", "expired": "Plus de sept jours : consultation seule", "locked": "Terminez d’abord le défi précédent", "cooldown_active": "Pause en cours", "other_attempt_in_progress": "Terminez d’abord votre défi en cours", "not_published": "Indisponible", "resume": "En cours" },
+    "recoveryNote": "Les défis rattrapés comptent dans votre historique et vos statistiques."
+  },
+  "leaderboard": { "title": "Classement", "daily": "Quotidien", "weekly": "Hebdomadaire", "rank": "Rang", "player": "Joueur", "total": "Score", "wins": "Victoires", "played": "Joués", "you": "Vous", "empty": "Aucun défi terminé pour cette période.", "yourRank": "Votre rang : {{rank}}", "note": "Calculé uniquement à partir des résultats vérifiés par le serveur." },
+  "profile": { "title": "Profil", "displayName": "Pseudo", "language": "Langue", "timezone": "Fuseau horaire", "timezoneHint": "Les dates quotidiennes et la fenêtre de sept jours utilisent ce fuseau. Il peut être modifié une fois toutes les 24 heures.", "saved": "Profil enregistré", "stats": "Vos statistiques", "played": "Joués", "won": "Gagnés", "lost": "Perdus", "bestScore": "Meilleur score", "averageScore": "Score moyen", "streak": "Série de jours gagnés", "perfect": "Parties parfaites" },
+  "howto": {
+    "title": "Comment jouer",
+    "s1t": "Votre objectif", "s1": "Un pays caché est choisi pour chaque défi. Éliminez tous les autres jusqu’à ce qu’il n’en reste qu’un : le pays caché.",
+    "s2t": "Énoncés d’élimination", "s2": "Chaque manche affiche un énoncé comme « Éliminez les pays de plus de 20 millions d’habitants ». Il ne s’applique qu’aux pays encore en jeu.",
+    "s3t": "Sélectionner des pays", "s3": "Cliquez sur les pays de la carte ou touchez-les dans la liste. Recherchez par nom. Cliquez à nouveau pour désélectionner. Les pays gris sont éliminés ; les zones hachurées ne sont pas jouables.",
+    "s4t": "Pays oubliés", "s4": "Après validation, tous les pays concernés par l’énoncé sont éliminés, y compris ceux que vous avez oubliés.",
+    "s5t": "Les erreurs coûtent des points", "s5": "Vous commencez avec 100 points. Chaque pays oublié et chaque mauvaise sélection coûte 1 point. Les bonnes sélections ne coûtent rien.",
+    "s6t": "Gagner", "s6": "Vous gagnez quand il ne reste que le pays caché, qui est alors révélé.",
+    "s7t": "Perdre", "s7": "Vous perdez quand vos points tombent à zéro.",
+    "s8t": "Défis quotidiens", "s8": "Chaque jour compte jusqu’à trois défis. En gagner un débloque immédiatement le suivant. Il n’y a pas de chronomètre.",
+    "s9t": "Les archives sur sept jours", "s9": "Un jour manqué ? Vous pouvez jouer ses défis pendant sept jours calendaires (aujourd’hui et les six jours précédents). Chaque défi ne se joue qu’une fois.",
+    "s10t": "Pauses", "s10": "Perdre un défi, ou gagner le dernier défi d’une journée, déclenche une pause de 12 heures avant votre prochain défi officiel. La pause s’applique aussi aux archives.",
+    "gotIt": "Compris, on joue"
+  },
+  "errors": {
+    "not_authenticated": "Veuillez vous reconnecter.", "forbidden": "Vous n’avez pas l’autorisation de faire cela.", "cooldown_active": "Votre pause est toujours active.", "already_attempted": "Vous avez déjà joué ce défi.",
+    "expired": "Ce défi date de plus de sept jours et ne peut plus être joué officiellement.", "not_yet_available": "Ce défi n’est pas encore disponible.", "locked": "Terminez d’abord le défi précédent de ce jour.",
+    "other_attempt_in_progress": "Vous avez déjà un défi en cours. Terminez-le d’abord.", "not_published": "Ce défi n’est pas disponible.", "round_out_of_order": "Cette manche a déjà été validée. Chargement de l’état le plus récent.",
+    "attempt_finished": "Ce défi est déjà terminé.", "invalid_selection": "Votre sélection contenait des pays qui ne sont pas en jeu.", "rate_limited": "Trop de requêtes. Patientez un instant.",
+    "not_found": "Introuvable.", "timezone_change_too_soon": "Vous ne pouvez changer de fuseau horaire qu’une fois toutes les 24 heures.", "timezone_invalid": "Ce fuseau horaire n’est pas valide.",
+    "display_name_invalid": "Le pseudo doit contenir entre 2 et 32 caractères.", "network": "Erreur réseau. Vérifiez votre connexion et réessayez.", "unknown": "Une erreur est survenue. Veuillez réessayer."
+  }
+}

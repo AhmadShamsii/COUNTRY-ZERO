@@ -326,6 +326,19 @@ describe('DB-SEC security and RLS', () => {
     await expectError(sql(`update public.challenges set hidden_country_id = 'FRA' where id = $1`, [c.id]), 'immutable_record');
     await expectError(sql(`delete from public.challenge_rounds where challenge_id = $1`, [c.id]), 'immutable_record');
   });
+  it('DB-SEC-09 category management is admin-only and validated', async () => {
+    const player = await createUser();
+    await expectError(rpc(player, 'admin_save_category', { p_id: 'sports', p_name: 'Sports', p_names: { en: 'Sports' } }), 'forbidden');
+    await expectError(rpc(null, 'admin_save_category', { p_id: 'sports', p_name: 'Sports', p_names: {} }), /permission denied|not_authenticated|forbidden/);
+    const admin = await createUser();
+    await sql(`insert into public.user_roles (user_id, role, granted_by) values ($1, 'admin', 'test')`, [admin]);
+    await expectError(rpc(admin, 'admin_save_category', { p_id: 'Bad Id!', p_name: 'X', p_names: {} }), 'category_id_invalid');
+    await rpc(admin, 'admin_save_category', { p_id: 'test_cat_sec09', p_name: 'Test category', p_names: { en: 'Test category' } });
+    const [c] = await sql(`select name from public.question_categories where id = 'test_cat_sec09'`);
+    expect(c.name).toBe('Test category');
+    await sql(`delete from public.question_categories where id = 'test_cat_sec09'`);
+  });
+
   it('DB-SEC-08 leaderboard exposes display names and totals only', async () => {
     const u = await createUser({ name: 'Leader Test' });
     const today = await utcToday();

@@ -1,0 +1,298 @@
+/**
+ * Owns the single MapLibre instance used during gameplay. React never re-renders
+ * the map: game state changes are pushed here and applied with feature-state on
+ * individual features, so selecting one country touches exactly one feature.
+ */
+import { Map as MaplibreMap, addProtocol, setWorkerUrl, type MapGeoJSONFeature, type StyleSpecification } from 'maplibre-gl';
+type MLMap = MaplibreMap;
+import { Protocol } from 'pmtiles';
+// Bundle MapLibre's worker as a same-origin asset (keeps the CSP strict: no blob or CDN workers).
+import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { BY_FEATURE, BY_ID, type Country } from '@/features/countries/registry';
+
+export type ReviewMark = 'c' | 'm' | 'i' | '';
+export interface FeatureFlags {
+  sel?: boolean;
+  elim?: boolean;
+  out?: boolean;
+  rev?: ReviewMark;
+  win?: boolean;
+  hov?: boolean;
+}
+
+const C = {
+  ocean: '#0c1726',
+  oceanGlow: '#10223a',
+  land: '#e8d9b5',
+  landHover: '#f6e7c1',
+  border: '#0c1726',
+  selected: '#ff6a3d',
+  eliminated: '#3a4659',
+  out: '#1d2a3d',
+  disabled: '#5b6476',
+  correct: '#2ec4b6',
+  missed: '#f6c445',
+  incorrect: '#ef476f',
+  win: '#ffd166',
+};
+
+let protocolAdded = false;
+function ensureProtocol() {
+  if (protocolAdded) return;
+  setWorkerUrl(workerUrl);
+  const protocol = new Protocol();
+  addProtocol('pmtiles', protocol.tile);
+  protocolAdded = true;
+}
+
+export function webglSupported(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    return !!(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+function hatchImage(color: string, bg: string) {
+  const size = 8;
+  const data = new Uint8Array(size * size * 4);
+  const parse = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+  const [r1, g1, b1] = parse(color);
+  const [r2, g2, b2] = parse(bg);
+  for (let y = 0; y < size; y++)
+    for (let x = 0; x < size; x++) {
+      const on = (x + y) % size < 2;
+      const o = (y * size + x) * 4;
+      data[o] = on ? r1 : r2;
+      data[o + 1] = on ? g1 : g2;
+      data[o + 2] = on ? b1 : b2;
+      data[o + 3] = 255;
+    }
+  return { width: size, height: size, data };
+}
+
+const fillColor: any = [
+  'case',
+  ['boolean', ['feature-state', 'win'], false], C.win,
+  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'c'], C.correct,
+  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'm'], C.missed,
+  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'i'], C.incorrect,
+  ['boolean', ['feature-state', 'sel'], false], C.selected,
+  ['==', ['get', 'np'], 1], C.disabled,
+  ['boolean', ['feature-state', 'out'], false], C.out,
+  ['boolean', ['feature-state', 'elim'], false], C.eliminated,
+  ['boolean', ['feature-state', 'hov'], false], C.landHover,
+  C.land,
+];
+
+function buildStyle(tilesUrl: string): StyleSpecification {
+  return {
+    version: 8,
+    sources: {
+      world: { type: 'vector', url: `pmtiles://${tilesUrl}`, attribution: 'Natural Earth (public domain)' },
+    },
+    layers: [
+      { id: 'ocean', type: 'background', paint: { 'background-color': C.ocean } },
+      { id: 'countries-fill', type: 'fill', source: 'world', 'source-layer': 'countries', paint: { 'fill-color': fillColor, 'fill-antialias': true } },
+      { id: 'countries-hatch', type: 'fill', source: 'world', 'source-layer': 'countries', filter: ['==', ['get', 'np'], 1], paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.55 } },
+      { id: 'disputed-fill', type: 'fill', source: 'world', 'source-layer': 'disputed', paint: { 'fill-pattern': 'hatch-dispute', 'fill-opacity': 0.75 } },
+      { id: 'countries-line', type: 'line', source: 'world', 'source-layer': 'countries', paint: { 'line-color': C.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } },
+      { id: 'disputed-line', type: 'line', source: 'world', 'source-layer': 'disputed', paint: { 'line-color': '#c9a3ff', 'line-width': 1, 'line-dasharray': [2, 2] } },
+      {
+        id: 'countries-selected-line', type: 'line', source: 'world', 'source-layer': 'countries',
+        paint: { 'line-color': '#fff4e6', 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 2.2, ['boolean', ['feature-state', 'win'], false], 3, 0] },
+      },
+      {
+        id: 'points-circle', type: 'circle', source: 'world', 'source-layer': 'points', filter: ['==', ['get', 'small'], 1],
+        paint: {
+          'circle-color': fillColor,
+          'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.5, 4, 6, 7, 9],
+          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#fff4e6', C.border],
+          'circle-stroke-width': ['case', ['boolean', ['feature-state', 'sel'], false], 2, 1],
+        },
+      },
+    ],
+  };
+}
+
+export interface ControllerCallbacks {
+  onCountryClick: (country: Country) => void;
+  onDisabledClick: (country: Country, lngLat: [number, number]) => void;
+  onHover?: (country: Country | null) => void;
+}
+
+const LAYERS_FOR_STATE = ['countries', 'points'] as const;
+
+export class MapController {
+  map: MLMap | null = null;
+  private flags = new Map<number, FeatureFlags>();
+  private hovered: number | null = null;
+  private ready: Promise<void> | null = null;
+  private cb: ControllerCallbacks | null = null;
+
+  mount(container: HTMLElement, tilesUrl: string, cb: ControllerCallbacks): Promise<void> {
+    ensureProtocol();
+    this.cb = cb;
+    const map = new MaplibreMap({
+      container,
+      style: buildStyle(tilesUrl),
+      center: [15, 20],
+      zoom: 1.1,
+      minZoom: 0.6,
+      maxZoom: 8,
+      renderWorldCopies: false,
+      dragRotate: false,
+      pitchWithRotate: false,
+      touchPitch: false,
+      attributionControl: { compact: true },
+      cooperativeGestures: false,
+      fadeDuration: 0,
+    });
+    map.touchZoomRotate.disableRotation();
+    map.keyboard.enable();
+    this.map = map;
+    // Pattern images are generated in code and supplied on demand (no sprite request needed).
+    const patterns: Record<string, [string, string]> = { hatch: ['#8792a6', '#4a5366'], 'hatch-dispute': ['#c9a3ff', '#2a2440'] };
+    map.setMissingStyleImageResolver((id) => {
+      const p = patterns[id];
+      if (p && !map.hasImage(id)) map.addImage(id, hatchImage(p[0], p[1]));
+    });
+    this.ready = new Promise((resolve, reject) => {
+      map.on('error', (e) => {
+        if (!map.isStyleLoaded() || /pmtiles|source/i.test(String(e.error?.message ?? ''))) reject(e.error ?? new Error('map_error'));
+      });
+      map.once('load', () => {
+        // Re-apply any state set before load.
+        for (const [fid, f] of this.flags) this.write(fid, f);
+        resolve();
+      });
+    });
+
+    const clickable = ['countries-fill', 'points-circle', 'disputed-fill'];
+    map.on('click', (e) => {
+      const feats = map.queryRenderedFeatures(e.point, { layers: clickable }) as MapGeoJSONFeature[];
+      if (!feats.length) return;
+      // Disputed overlays sit on top and are never selectable.
+      const disputed = feats.find((f) => f.layer.id === 'disputed-fill');
+      const point = feats.find((f) => f.layer.id === 'points-circle');
+      const f = disputed ?? point ?? feats[0];
+      const c = BY_FEATURE.get(Number(f.id));
+      if (!c) return;
+      if (!c.playable) this.cb?.onDisabledClick(c, [e.lngLat.lng, e.lngLat.lat]);
+      else this.cb?.onCountryClick(c);
+    });
+    map.on('mousemove', (e) => {
+      const feats = map.queryRenderedFeatures(e.point, { layers: clickable });
+      const fid = feats.length ? Number((feats.find((f) => f.layer.id === 'points-circle') ?? feats[0]).id) : null;
+      map.getCanvas().style.cursor = fid ? 'pointer' : '';
+      if (fid === this.hovered) return;
+      if (this.hovered !== null) this.set(this.hovered, { hov: false });
+      this.hovered = fid;
+      if (fid !== null) this.set(fid, { hov: true });
+      this.cb?.onHover?.(fid !== null ? (BY_FEATURE.get(fid) ?? null) : null);
+    });
+    map.on('mouseout', () => {
+      if (this.hovered !== null) this.set(this.hovered, { hov: false });
+      this.hovered = null;
+      this.cb?.onHover?.(null);
+    });
+    return this.ready;
+  }
+
+  whenReady() {
+    return this.ready ?? Promise.resolve();
+  }
+
+  private write(fid: number, f: FeatureFlags) {
+    const map = this.map;
+    if (!map || !map.isStyleLoaded()) return;
+    for (const sourceLayer of LAYERS_FOR_STATE) map.setFeatureState({ source: 'world', sourceLayer, id: fid }, f);
+    if (fid >= 0) map.setFeatureState({ source: 'world', sourceLayer: 'disputed', id: fid }, f);
+  }
+
+  /** Merge flags for one feature and push them to the map. */
+  set(fid: number, patch: FeatureFlags) {
+    const next = { ...(this.flags.get(fid) ?? {}), ...patch };
+    this.flags.set(fid, next);
+    this.write(fid, patch);
+  }
+
+  setById(id: string, patch: FeatureFlags) {
+    const c = BY_ID.get(id);
+    if (c) this.set(c.featureId, patch);
+  }
+
+  /** Full sync used once when a challenge loads (or after a reconnect). */
+  syncAll(opts: { pool: ReadonlySet<string> | null; eliminated: ReadonlySet<string>; selected: ReadonlySet<string>; winner?: string | null }) {
+    for (const c of BY_ID.values()) {
+      if (!c.playable) continue;
+      this.set(c.featureId, {
+        out: !!opts.pool && !opts.pool.has(c.id),
+        elim: opts.eliminated.has(c.id),
+        sel: opts.selected.has(c.id),
+        rev: '',
+        win: opts.winner === c.id,
+      });
+    }
+  }
+
+  focusCountry(id: string) {
+    const c = BY_ID.get(id);
+    if (!c || !this.map) return;
+    const [w, s, e, n] = c.box;
+    const pad = Math.min(80, Math.round(Math.min(this.map.getContainer().clientWidth, this.map.getContainer().clientHeight) / 6));
+    this.map.fitBounds([[w, s], [e, n]], { padding: pad, maxZoom: c.small ? 6 : 5, duration: 600 });
+  }
+
+  /** Frames a set of countries (continent mode). Uses label points so antimeridian-spanning boxes don't blow up the view. */
+  fitToIds(ids: Iterable<string>, animate = false) {
+    if (!this.map) return;
+    let w = 180, s = 90, e = -180, n = -90, count = 0;
+    for (const id of ids) {
+      const c = BY_ID.get(id);
+      if (!c) continue;
+      const [x, y] = c.label;
+      w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+      count++;
+    }
+    if (!count) return;
+    this.home = { bounds: [[w - 4, s - 4], [e + 4, n + 4]] };
+    const pad = Math.round(Math.min(this.map.getContainer().clientWidth, this.map.getContainer().clientHeight) / 12);
+    this.map.fitBounds(this.home.bounds, { padding: pad, duration: animate ? 600 : 0, maxZoom: 4 });
+  }
+
+  private home: { bounds: [[number, number], [number, number]] } | null = null;
+
+  resetView() {
+    if (this.home && this.map) {
+      this.map.fitBounds(this.home.bounds, { padding: 30, duration: 500, maxZoom: 4 });
+      return;
+    }
+    this.map?.easeTo({ center: [15, 20], zoom: 1.1, duration: 500 });
+  }
+
+  zoomBy(delta: number) {
+    if (!this.map) return;
+    this.map.easeTo({ zoom: this.map.getZoom() + delta, duration: 250 });
+  }
+
+  /** Screen position of a country's label point (used by end-to-end tests). */
+  project(id: string): { x: number; y: number } | null {
+    const c = BY_ID.get(id);
+    if (!c || !this.map) return null;
+    const p = this.map.project(c.label);
+    return { x: p.x, y: p.y };
+  }
+
+  resize() {
+    this.map?.resize();
+  }
+
+  destroy() {
+    this.home = null;
+    this.map?.remove();
+    this.map = null;
+    this.flags.clear();
+  }
+}
