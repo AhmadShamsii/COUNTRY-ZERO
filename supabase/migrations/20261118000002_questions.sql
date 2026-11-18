@@ -238,7 +238,12 @@ begin
   perform public.require_admin();
   if char_length(coalesce(p_data ->> 'statement', '')) > 220 then raise exception 'statement_too_long'; end if;
   if cardinality(v_ids) > 195 then raise exception 'too_many_countries'; end if;
-  if v_type = 'attribute_rule' and jsonb_typeof(p_data -> 'rule') <> 'object' then raise exception 'rule_invalid'; end if;
+  if v_type is null then raise exception 'answer_type_invalid'; end if;
+  if v_type = 'attribute_rule' and jsonb_typeof(p_data -> 'rule') is distinct from 'object' then raise exception 'rule_invalid'; end if;
+  if nullif(p_data ->> 'category_id', '') is not null and not exists (select 1 from public.question_categories where id = p_data ->> 'category_id') then
+    raise exception 'category_invalid';
+  end if;
+  if (p_data ->> 'difficulty') is not null and (p_data ->> 'difficulty')::int not between 1 and 5 then raise exception 'difficulty_invalid'; end if;
 
   if v_id is null then
     insert into public.questions (
@@ -246,7 +251,7 @@ begin
       explanation_i18n, source_name, source_organization, source_url, source_dataset, reference_period, retrieval_date,
       verification_notes, family, leakage_risk, source_quality, is_historical, is_disputed, answer_complete, created_by, updated_by, status)
     values (
-      coalesce(p_data ->> 'statement', ''), coalesce(p_data -> 'statement_i18n', '{}'), p_data ->> 'category_id',
+      coalesce(p_data ->> 'statement', ''), coalesce(p_data -> 'statement_i18n', '{}'), nullif(p_data ->> 'category_id', ''),
       coalesce((p_data ->> 'difficulty')::int, 1), v_type, case when v_type = 'attribute_rule' then p_data -> 'rule' end,
       case when v_type = 'explicit_country_set' then v_ids else '{}' end, coalesce(p_data ->> 'definition', ''),
       coalesce(p_data ->> 'explanation', ''), coalesce(p_data -> 'explanation_i18n', '{}'), coalesce(p_data ->> 'source_name', ''),
@@ -265,7 +270,7 @@ begin
     if v_old.status = 'archived' then raise exception 'archived_read_only'; end if;
     update public.questions set
       statement = coalesce(p_data ->> 'statement', ''), statement_i18n = coalesce(p_data -> 'statement_i18n', '{}'),
-      category_id = p_data ->> 'category_id', difficulty = coalesce((p_data ->> 'difficulty')::int, 1), answer_type = v_type,
+      category_id = nullif(p_data ->> 'category_id', ''), difficulty = coalesce((p_data ->> 'difficulty')::int, 1), answer_type = v_type,
       rule = case when v_type = 'attribute_rule' then p_data -> 'rule' end,
       explicit_country_ids = case when v_type = 'explicit_country_set' then v_ids else '{}' end,
       definition = coalesce(p_data ->> 'definition', ''), explanation = coalesce(p_data ->> 'explanation', ''),

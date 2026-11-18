@@ -128,6 +128,8 @@ declare
   v_cur jsonb;
   v_hist jsonb;
   v_remaining jsonb;
+  v_last_active text[];
+  v_last_elim text[];
 begin
   select * into v_a from public.attempts where id = p_attempt_id and user_id = auth.uid();
   if v_a.id is null then raise exception 'not_found' using errcode = 'P0002'; end if;
@@ -154,11 +156,12 @@ begin
 
   -- Countries still in play after the last submitted round (already revealed by elimination).
   if v_a.status <> 'in_progress' then
+    select cr.active_before, cr.eliminated_ids into v_last_active, v_last_elim
+    from public.challenge_rounds cr
+    where cr.challenge_id = v_a.challenge_id
+      and cr.round_no = (select max(round_no) from public.attempt_rounds where attempt_id = v_a.id);
     select to_jsonb(coalesce(array_agg(x order by x), '{}')) into v_remaining
-    from unnest((select active_before from public.challenge_rounds where challenge_id = v_a.challenge_id and round_no =
-      (select max(round_no) from public.attempt_rounds where attempt_id = v_a.id))) x
-    where not (x = any ((select eliminated_ids from public.challenge_rounds where challenge_id = v_a.challenge_id and round_no =
-      (select max(round_no) from public.attempt_rounds where attempt_id = v_a.id))));
+    from unnest(v_last_active) x where not (x = any (v_last_elim));
   end if;
 
   return jsonb_build_object(

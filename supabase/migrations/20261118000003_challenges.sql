@@ -195,11 +195,26 @@ begin
   return v_id;
 end $$;
 
+-- Returns {ok: true, id} or {ok: false, errors}. Failures are logged in generation_runs.
 create or replace function public.admin_save_challenge(p jsonb)
-returns uuid language plpgsql security definer set search_path = public, pg_temp as $$
+returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+declare
+  v_res jsonb;
+  v_ids uuid[];
 begin
   perform public.require_admin();
-  return public.save_challenge_internal(p, auth.uid());
+  begin
+    v_ids := (select array_agg(x::uuid order by o) from jsonb_array_elements_text(p -> 'question_version_ids') with ordinality t(x, o));
+    v_res := public.compute_challenge((p ->> 'mode')::public.game_mode, nullif(p ->> 'continent', '')::public.continent_group, p ->> 'hidden_country_id', v_ids);
+  exception when others then
+    v_res := jsonb_build_object('ok', false, 'errors', jsonb_build_array('payload_invalid'));
+  end;
+  if not (v_res ->> 'ok')::boolean then
+    insert into public.generation_runs (params, ok, failure_reasons, report, created_by)
+    values (p - 'report', false, v_res -> 'errors', coalesce(p -> 'report', '{}'), auth.uid());
+    return jsonb_build_object('ok', false, 'errors', v_res -> 'errors');
+  end if;
+  return jsonb_build_object('ok', true, 'id', public.save_challenge_internal(p, auth.uid()));
 end $$;
 
 create or replace function public.admin_log_generation_failure(p_params jsonb, p_reasons jsonb, p_report jsonb)
