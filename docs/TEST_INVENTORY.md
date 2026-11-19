@@ -1,7 +1,7 @@
 # Test inventory
 
 Generated from the IDs at the start of each test title (`ENG-*`, `DB-*`, `E2E-*`).
-Results on 2026-11-19 (local stack): unit 37/37, database 47/47, end-to-end 23/23 (desktop + mobile projects), all passing.
+Results on 2026-11-19 (local stack): unit 37/37, database 47/47, end-to-end 24/24 (desktop + mobile projects), all passing.
 
 ## Engine unit tests (Vitest, `pnpm test`)
 
@@ -124,6 +124,7 @@ Results on 2026-11-19 (local stack): unit 37/37, database 47/47, end-to-end 23/2
 | E2E-21 | players cannot open the admin area (UI guard) and admin RPCs refuse them |
 | E2E-22 | admin: create a question, preview its answer set, and generate a challenge preview |
 | E2E-23 | mobile: list drawer opens, selection works, and the map stays usable |
+| E2E-24 | the question stays hidden until the map loads, and a failed map can be retried |
 
 ## Not covered by automated tests
 

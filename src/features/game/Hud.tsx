@@ -3,12 +3,15 @@ import { useGameStore } from '@/store/gameStore';
 import { localized } from '@/utils/format';
 import { Badge } from '@/components/ui';
 import { modeLabel } from '@/features/challenges/shared';
+import { useMapStatus } from '@/features/map/mapStatus';
 
 export function Hud() {
   const { t, i18n } = useTranslation();
   const a = useGameStore((s) => s.attempt);
   const remaining = useGameStore((s) => s.active.size);
   const phase = useGameStore((s) => s.phase);
+  // Hold the question back until the map is on screen (the list alone still works if the map fails).
+  const mapLoading = useMapStatus((s) => s.status === 'loading');
   if (!a) return null;
   const cur = a.current;
   const lastHist = a.history[a.history.length - 1];
@@ -37,8 +40,14 @@ export function Hud() {
         </div>
       </div>
       <p className="mt-1.5 font-display text-base font-bold leading-snug text-[var(--text)] sm:text-xl" aria-live="polite" data-testid="statement">
-        <span className="sr-only">{t('game.statementLabel')}: </span>
-        {statement}
+        {mapLoading ? (
+          <span className="inline-block h-[1.2em] w-2/3 max-w-xl animate-pulse rounded bg-white/10 align-middle" aria-label={t('game.mapLoading')} data-testid="statement-pending" />
+        ) : (
+          <>
+            <span className="sr-only">{t('game.statementLabel')}: </span>
+            {statement}
+          </>
+        )}
       </p>
     </div>
   );

@@ -6,6 +6,7 @@ import clsx from 'clsx';
 import { api } from '@/services/api';
 import { toAppError } from '@/lib/errors';
 import { useGameStore } from '@/store/gameStore';
+import { useMapStatus } from '@/features/map/mapStatus';
 import { WorldMap } from '@/features/map/WorldMap';
 import { CountryList } from '@/features/countries/CountryList';
 import { Button, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
@@ -22,6 +23,7 @@ export default function PlayPage() {
   const q = useQuery({ queryKey: ['attempt', attemptId], queryFn: () => api.attempt(attemptId), staleTime: Infinity });
   const loaded = useGameStore((s) => s.attempt?.id === attemptId);
   const phase = useGameStore((s) => s.phase);
+  const mapLoading = useMapStatus((s) => s.status === 'loading');
   const selectedCount = useGameStore((s) => s.selected.size);
   const [disabled, setDisabled] = useState<Country | null>(null);
   const [confirmEmpty, setConfirmEmpty] = useState(false);
@@ -149,7 +151,7 @@ export default function PlayPage() {
           <Button variant="ghost" size="sm" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || phase !== 'playing'} data-testid="clear-btn">
             {t('game.clear')}
           </Button>
-          <Button onClick={onSubmitClick} disabled={phase !== 'playing'} data-testid="submit-btn">
+          <Button onClick={onSubmitClick} disabled={phase !== 'playing' || mapLoading} data-testid="submit-btn">
             {busy ? t('game.submitting') : t('game.submit')}
           </Button>
         </div>

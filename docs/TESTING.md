@@ -4,7 +4,7 @@
 |---|---|---|---|
 | Engine unit tests | `pnpm test` | Pure TypeScript (`src/lib/engine`) | 37/37 passed |
 | Database tests | `pnpm test:db` | Local Postgres + Auth + PostgREST | 47/47 passed |
-| End-to-end | `pnpm exec playwright test` | Production build (`vite preview`) + local stack, Chromium desktop and Pixel 7 | 23/23 passed |
+| End-to-end | `pnpm exec playwright test` | Production build (`vite preview`) + local stack, Chromium desktop and Pixel 7 | 24/24 passed |
 | Lint, types, build | `pnpm lint`, `pnpm typecheck`, `pnpm build` | | clean |
 
 Every test has an ID at the start of its title. The full list is in [TEST_INVENTORY.md](TEST_INVENTORY.md).

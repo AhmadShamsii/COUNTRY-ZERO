@@ -5,7 +5,7 @@
  */
 import { Map as MaplibreMap, addProtocol, setWorkerUrl, type MapGeoJSONFeature, type StyleSpecification } from 'maplibre-gl';
 type MLMap = MaplibreMap;
-import { Protocol } from 'pmtiles';
+import { PMTiles, Protocol, type RangeResponse, type Source } from 'pmtiles';
 // Bundle MapLibre's worker as a same-origin asset (keeps the CSP strict: no blob or CDN workers).
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import { BY_FEATURE, BY_ID, type Country } from '@/features/countries/registry';
@@ -36,14 +36,48 @@ const C = {
   win: '#ffd166',
 };
 
-let protocolAdded = false;
-function ensureProtocol() {
-  if (protocolAdded) return;
-  setWorkerUrl(workerUrl);
-  const protocol = new Protocol();
-  addProtocol('pmtiles', protocol.tile);
-  protocolAdded = true;
+/**
+ * Loads the whole (≈1 MB) tileset with one plain GET and serves byte ranges from memory.
+ * This avoids depending on HTTP Range support, 206 responses and stable ETags from the
+ * host or CDN, which vary between static hosts.
+ */
+class WholeFileSource implements Source {
+  private buf: Promise<ArrayBuffer> | null = null;
+  constructor(private url: string) {}
+  getKey() {
+    return this.url;
+  }
+  private load() {
+    this.buf ??= fetch(this.url, { cache: 'force-cache' })
+      .then((r) => {
+        if (!r.ok) throw new Error(`pmtiles_http_${r.status}`);
+        return r.arrayBuffer();
+      })
+      .catch((e: unknown) => {
+        this.buf = null; // allow a retry
+        throw e;
+      });
+    return this.buf;
+  }
+  async getBytes(offset: number, length: number): Promise<RangeResponse> {
+    const b = await this.load();
+    return { data: b.slice(offset, offset + length) };
+  }
 }
+
+let protocol: Protocol | null = null;
+function ensureProtocol(tilesUrl: string, fresh: boolean) {
+  if (!protocol) {
+    setWorkerUrl(workerUrl);
+    protocol = new Protocol();
+    addProtocol('pmtiles', protocol.tile);
+  }
+  if (fresh) protocol.tiles.delete(tilesUrl);
+  if (!protocol.get(tilesUrl)) protocol.add(new PMTiles(new WholeFileSource(tilesUrl)));
+}
+
+/** How long to wait for the first render before reporting an error. */
+const LOAD_TIMEOUT_MS = 25_000;
 
 export function webglSupported(): boolean {
   try {
@@ -130,9 +164,11 @@ export class MapController {
   private hovered: number | null = null;
   private ready: Promise<void> | null = null;
   private cb: ControllerCallbacks | null = null;
+  private failed = false;
 
   mount(container: HTMLElement, tilesUrl: string, cb: ControllerCallbacks): Promise<void> {
-    ensureProtocol();
+    ensureProtocol(tilesUrl, this.failed);
+    this.failed = false;
     this.cb = cb;
     const map = new MaplibreMap({
       container,
@@ -158,11 +194,25 @@ export class MapController {
       const p = patterns[id];
       if (p && !map.hasImage(id)) map.addImage(id, hatchImage(p[0], p[1]));
     });
+    // eslint-disable-next-line @typescript-eslint/no-this-alias
+    const self = this;
     this.ready = new Promise((resolve, reject) => {
-      map.on('error', (e) => {
-        if (!map.isStyleLoaded() || /pmtiles|source/i.test(String(e.error?.message ?? ''))) reject(e.error ?? new Error('map_error'));
-      });
+      let settled = false;
+      const timer = window.setTimeout(() => fail(new Error('map_timeout')), LOAD_TIMEOUT_MS);
+      function fail(err: Error) {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
+        console.error('[CountryZero] map failed to load', err);
+        self.failed = true;
+        reject(err);
+      }
+      // Any error before the first full load means the map cannot be shown.
+      map.on('error', (e) => fail(new Error(e.error?.message ?? 'map_error')));
       map.once('load', () => {
+        if (settled) return;
+        settled = true;
+        window.clearTimeout(timer);
         // Re-apply any state set before load.
         for (const [fid, f] of this.flags) this.write(fid, f);
         resolve();

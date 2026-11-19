@@ -27,6 +27,29 @@ test.describe('gameplay', () => {
     await expect(page.getByTestId('selected-count')).toContainText('0 selected');
   });
 
+  test('E2E-24 the question stays hidden until the map loads, and a failed map can be retried', async ({ page }) => {
+    // Hold the tileset back so the loading state is observable, then fail it once.
+    let release!: () => void;
+    const held = new Promise<void>((r) => (release = r));
+    await page.route('**/map/world.pmtiles', async (route) => {
+      await held;
+      await route.fulfill({ status: 503, body: 'unavailable' });
+    });
+    await startDaily(page);
+    await expect(page.getByTestId('statement-pending')).toBeVisible();
+    await expect(page.getByTestId('statement')).not.toContainText('Eliminate');
+    await expect(page.getByTestId('submit-btn')).toBeDisabled();
+    release();
+    await expect(page.getByTestId('world-map')).toHaveAttribute('data-map-status', 'error');
+    // With the map unavailable the list still works, so the question is shown.
+    await expect(page.getByTestId('statement-pending')).toHaveCount(0);
+    await expect(page.getByTestId('submit-btn')).toBeEnabled();
+    await page.unroute('**/map/world.pmtiles');
+    await page.getByTestId('map-retry').click();
+    await waitForMap(page);
+    await expect(page.getByTestId('statement')).not.toHaveText('');
+  });
+
   test('E2E-07 search the list and select a country', async ({ page }) => {
     const id = await startDaily(page);
     const t = await truthFor(id);

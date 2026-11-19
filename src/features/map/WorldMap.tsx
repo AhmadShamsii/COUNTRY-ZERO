@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { countryName, type Country } from '@/features/countries/registry';
 import { MapController, webglSupported } from './MapController';
+import { useMapStatus, type MapStatus } from './mapStatus';
 
 /** Module-level instance so the map survives round transitions without remounting. */
 export const mapController = new MapController();
@@ -21,14 +22,24 @@ function WorldMapImpl({ onDisabled }: Props) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unsupported'>(() => (webglSupported() ? 'loading' : 'unsupported'));
+  const [status, setStatusLocal] = useState<MapStatus>(() => (webglSupported() ? 'loading' : 'unsupported'));
+  const [attemptNo, setAttemptNo] = useState(0);
+  const setStatus = (s: MapStatus) => {
+    setStatusLocal(s);
+    useMapStatus.getState().set(s);
+  };
+  useEffect(() => {
+    useMapStatus.getState().set(status);
+    return () => useMapStatus.getState().set('loading');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const langRef = useRef(i18n.language);
   langRef.current = i18n.language;
   const onDisabledRef = useRef(onDisabled);
   onDisabledRef.current = onDisabled;
 
   useEffect(() => {
-    if (status === 'unsupported' || !ref.current) return;
+    if (!webglSupported() || !ref.current) return;
     const ctl = mapController;
     let cancelled = false;
     const tilesUrl = `${window.location.origin}/map/world.pmtiles`;
@@ -100,8 +111,12 @@ function WorldMapImpl({ onDisabled }: Props) {
       ctl.destroy();
       delete window.__czMap;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [attemptNo]);
+
+  const retry = () => {
+    setStatus('loading');
+    setAttemptNo((n) => n + 1);
+  };
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[var(--ocean)]" data-testid="map-shell">
@@ -128,9 +143,14 @@ function WorldMapImpl({ onDisabled }: Props) {
       )}
       {(status === 'error' || status === 'unsupported') && (
         <div className="absolute inset-0 grid place-items-center p-6 text-center" role="alert">
-          <p className="max-w-sm rounded-xl bg-[var(--panel)] p-4 text-sm text-[var(--text)]">
-            {status === 'error' ? t('game.mapUnavailable') : t('game.mapUnsupported')}
-          </p>
+          <div className="max-w-sm rounded-xl bg-[var(--panel)] p-4 text-sm text-[var(--text)]">
+            <p>{status === 'error' ? t('game.mapUnavailable') : t('game.mapUnsupported')}</p>
+            {status === 'error' && (
+              <button type="button" onClick={retry} className="mt-3 rounded-lg bg-[var(--coral)] px-4 py-2 font-bold text-black" data-testid="map-retry">
+                {t('common.retry')}
+              </button>
+            )}
+          </div>
         </div>
       )}
       {status === 'ready' && (

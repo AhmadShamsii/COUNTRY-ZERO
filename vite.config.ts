@@ -14,6 +14,8 @@ export default defineConfig({
     chunkSizeWarningLimit: 1100,
     rollupOptions: {
       output: {
+        // Serve the MapLibre worker as .js so every static host sends a JavaScript MIME type.
+        assetFileNames: (info) => (info.names?.[0]?.endsWith('.mjs') ? 'assets/[name]-[hash].js' : 'assets/[name]-[hash][extname]'),
         manualChunks(id) {
           if (id.includes('maplibre-gl')) return 'maplibre';
           if (id.includes('@supabase')) return 'supabase';
