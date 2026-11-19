@@ -13,13 +13,31 @@ A new project needs:
 2. **Admin user.** Create the user under Authentication, then run:
    `insert into public.user_roles (user_id, role, granted_by) select id, 'admin', 'setup' from auth.users where email = '<email>';`
    Users created before the signup trigger existed also need rows in `profiles` and `player_state`; the setup script handles this for admin@test.com.
-3. **Auth settings.** Under Authentication, then URL Configuration, set the Site URL to the deployed address and add `https://<address>/**` as a redirect URL. If email confirmation is on, players must confirm their address before they can sign in.
+3. **Auth settings** (Authentication in the Supabase dashboard):
+   - **URL Configuration:** set the Site URL to the deployed address (`https://country-zero.pages.dev`) and add `https://country-zero.pages.dev/**` as a redirect URL. Add `http://localhost:5173/**` too if you sign in with Google during local development against the hosted project.
+   - **Sign In / Providers, then Anonymous sign-ins:** turn it on. Guest play depends on it. Without it, first-time visitors see a sign-in error instead of a game.
+   - **Google** (optional): create an OAuth client in Google Cloud (APIs & Services, then Credentials, then OAuth client ID, type "Web application"). Add `https://<ref>.supabase.co/auth/v1/callback` as an authorized redirect URI. Paste the client ID and secret into Supabase under Sign In / Providers, then Google, and enable it. The secret stays in Supabase; it never goes into this repository or the frontend. Until this is done, the Google button explains that Google sign-in is not available.
+   - If email confirmation is on, players must confirm their address before they can sign in.
+
+## Upgrading the hosted database to the redesign
+
+The hosted project had migrations 1 to 6 recorded (migration 7 was applied by hand but not recorded). One file brings it up to date:
+
+1. Build it: `pnpm tsx scripts/build-hosted-update.ts out.sql` (a copy built on 2026-11-19 is `redesign-update.sql` in the project files).
+2. Open it in a plain text editor, copy everything, paste it into Supabase, SQL Editor, and press Run. Choose "Run without RLS" if asked.
+3. It runs as one transaction: migration 7 (safe to repeat), migration 8, a new World schedule for every date nobody has played yet, the Continents pool, and the migration records. If any part fails, nothing changes.
+4. The query at the end should show 3 World challenges per future date, 0 continent slots, the Continents pool per continent, and `world_points` = 50.
+
+Notes:
+- Dates that already have attempts keep their old schedule and results.
+- Run it once. A second run fails on the constraints it adds, and changes nothing because of the transaction.
+- Merge the `redesign` branch to `main` only after this has run, because `main` deploys automatically and the new frontend needs the new database functions.
 
 ## Cloudflare Pages
 
 1. Workers & Pages, then Create application, then Pages, then Import an existing Git repository. Pick the repository.
 2. Production branch `main`. Framework preset None. Build command `pnpm build`. Output directory `dist`.
-3. Environment variables (build time):
+3. Environment variables (build time; no new variables were added by the redesign):
    - `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`
    - `VITE_SUPABASE_ANON_KEY` = the project's anon (publishable) key. This key is public by design. Never put the service-role key in the frontend.
 4. `.node-version` pins Node 22. `public/_redirects` sends every route to `index.html`. `public/_headers` sets the CSP, `nosniff`, `frame-ancestors 'none'` and long caching for hashed assets and tiles.

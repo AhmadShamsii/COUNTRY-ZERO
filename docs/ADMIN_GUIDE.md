@@ -1,6 +1,6 @@
 # Admin guide
 
-Sign in with an admin account and open **Admin** in the navigation, or go to `/admin`. The admin area is in English only.
+Sign in with an admin account and open **Admin** from the account menu (top right), or go to `/admin`. The admin area is in English only.
 
 To grant the admin role to another user, run `insert into public.user_roles (user_id, role, granted_by) select id, 'admin', '<your name>' from auth.users where email = '<their email>';` in the SQL Editor.
 
@@ -28,7 +28,13 @@ Rules the generator and the server enforce:
 Lists saved challenges with their status (validated, published, unpublished, archived). A challenge that belongs to a published day cannot be unpublished or archived.
 
 ## Schedule
-Each day holds up to three challenges, in slot order. Pick challenges for a date, save the draft, then publish it. A published day cannot be edited. It can be unpublished only while nobody has attempted it. The seed schedule covers 2026-11-09 to 2026-12-09. Add new days before 2026-12-09, or players will have nothing to play after that date.
+Each day holds up to three **World** challenges, in slot order (the Daily Challenge is World-only). Pick challenges for a date, save the draft, then publish it. A published day cannot be edited. It can be unpublished only while nobody has attempted it. The seed schedule covers 2026-11-09 to 2026-12-09. Add new days before 2026-12-09, or players will have nothing to play after that date.
+
+## Continents pool
+Continents mode draws from every published continent challenge that is not on a schedule. To add one, generate a continent challenge, save it, then set its status to **published** on the Challenges page. Keep a few per continent so players do not repeat games too soon. The Americas pool is the smallest.
+
+## Reports and feedback
+**Reports** lists "Should something else count?" reports: the round's statement, the countries the player suggested, their explanation and optional source. Mark each one accepted, rejected or needs investigation, with notes. Reviewing a report never changes the question or any challenge. To act on it, edit the question, which creates a new version for future challenges only. **Feedback** lists messages from the lobby's Feedback and Contact links.
 
 ## Countries
 The registry: playable status, entity type, continent and the facts available for each country. This page is read-only, because country data comes from the data pipeline (see DATA_SOURCES.md).

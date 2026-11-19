@@ -9,9 +9,10 @@ Country facts and challenge answers come only from the published datasets below 
 | mledoze/countries | Area, landlocked status, land border count, languages, currencies, calling codes | ODbL 1.0 |
 | World Bank WDI population and GDP (via datasets/population, datasets/gdp) | Population, GDP, GDP per capita | CC BY 4.0 |
 | Our World in Data energy and CO₂ datasets | Electricity mix (nuclear, renewables, coal, fossil, hydro) and CO₂ per capita | CC BY 4.0 |
+| flag-icons (lipis/flag-icons) | Flag images in `public/flags`, copied by `scripts/copy-flags.mjs` | MIT |
 | Derived in `scripts/build-data.ts` | Population density, GDP per capita, 10-year population change | n/a |
 
-Each fact row records its source, reference period and retrieval date. The `data_sources` table lists the same sources, and each question cites its source and reference period. Players see these on the review screen.
+Each fact row records its source, reference period and retrieval date. The `data_sources` table lists the same sources, and each question cites its source and reference period. Players see these on the review screen. Player-facing links point at the publisher's own pages (for example https://ourworldindata.org/energy). Sources that are only available as code repositories (such as mledoze/countries) are shown by name and period without a link; the repository address is kept as internal provenance for admins.
 
 ## Pipeline
 
