@@ -79,7 +79,7 @@ for (const q of SEED_QUESTIONS) {
       ? 'Countries that maintain a formal territorial claim in Antarctica (claims frozen under the Antarctic Treaty). Requires manual verification.'
       : `Countries listed in the ${s.name} (${q.explicitFrom!.attribute}). Explicit set copied from the dataset.`;
   const sourceName = q.explicitFrom?.attribute === '__none__' ? '' : s.name;
-  const sourceUrl = q.explicitFrom?.attribute === '__none__' ? '' : s.url;
+  const sourceUrl = q.explicitFrom?.attribute === '__none__' ? '' : (s.url ?? s.repository ?? '');
   const referencePeriod = q.referencePeriod ?? attr?.referencePeriod ?? '';
   const explanation = `Source: ${s.organization}${referencePeriod ? ` (${referencePeriod})` : ''}. ${attr ? attr.description : ''}`.trim();
   out.push(

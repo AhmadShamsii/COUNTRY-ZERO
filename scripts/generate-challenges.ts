@@ -1,10 +1,11 @@
 /**
  * Generates development challenges from the seed question pool with the same
  * deterministic engine the admin UI uses, and writes supabase/seed-challenges.sql.
- * The SQL re-validates every challenge in the database (save_challenge_internal)
- * and schedules three challenges per day around the date the seed is applied.
+ * The SQL re-validates every challenge in the database (save_challenge_internal),
+ * schedules three World challenges per day around the date the seed is applied, and
+ * publishes an unscheduled pool of Continents Mode challenges (unlimited play).
  *
- * Usage: pnpm challenges:generate [--from -10] [--to 20]
+ * Usage: pnpm challenges:generate [--from -10] [--to 20] [--pool 24]
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -19,6 +20,7 @@ const arg = (name: string, def: number) => {
 };
 const FROM = arg('--from', -10);
 const TO = arg('--to', 20);
+const POOL = arg('--pool', 24);
 
 const { questions, registry } = engineQuestionsFromSeed();
 const usage: Record<string, number> = {};
@@ -31,9 +33,10 @@ const vid = (key: string) =>
 let made = 0;
 const failures: string[] = [];
 for (let offset = FROM; offset <= TO; offset++) {
+  // World Daily: three World challenges per day.
   const plan: { mode: 'world' | 'continent'; continent: ContinentGroup | null }[] = [
-    { mode: 'continent', continent: CONTINENTS[(offset - FROM) % 4] },
-    { mode: 'continent', continent: CONTINENTS[(offset - FROM + 1) % 4] },
+    { mode: 'world', continent: null },
+    { mode: 'world', continent: null },
     { mode: 'world', continent: null },
   ];
   out.push(`  d := current_date + (${offset});`);
@@ -42,8 +45,8 @@ for (let offset = FROM; offset <= TO; offset++) {
   let slot = 0;
   for (const p of plan) {
     let result = null;
-    for (let attempt = 0; attempt < 6 && !result; attempt++) {
-      const seed = `dev-${offset}-${p.mode}-${p.continent ?? 'world'}-${attempt}`;
+    for (let attempt = 0; attempt < 8 && !result; attempt++) {
+      const seed = `dev-${offset}-${slot + 1}-${p.mode}-${p.continent ?? 'world'}-${attempt}`;
       const r = generateChallenge({ registry, questions, mode: p.mode, continent: p.continent, seed, usage });
       if (r.ok && !hiddenToday.has(r.snapshot.hiddenCountryId)) result = r;
       else if (!r.ok) failures.push(`${seed}: ${r.reasons.join(',')}`);
@@ -64,6 +67,34 @@ for (let offset = FROM; offset <= TO; offset++) {
   }
   out.push(`  perform public.publish_schedule_internal(d);`);
 }
+// Continents Mode pool: unscheduled, published, picked on demand by start_continent_attempt.
+const seen = new Set<string>();
+let poolMade = 0;
+for (const continent of CONTINENTS) {
+  let made = 0;
+  for (let i = 0; made < POOL && i < POOL * 4; i++) {
+    const seed = `pool-${continent}-${i}`;
+    const r = generateChallenge({ registry, questions, mode: 'continent', continent, seed, usage });
+    if (!r.ok) {
+      failures.push(`${seed}: ${r.reasons.join(',')}`);
+      continue;
+    }
+    const s = r.snapshot;
+    const keys = s.rounds.map((x) => x.versionId.replace(/^v-\d+-/, ''));
+    const sig = `${continent}|${s.hiddenCountryId}|${keys.join(',')}`;
+    if (seen.has(sig)) continue; // never store the same sequence twice
+    seen.add(sig);
+    for (const k of keys) usage[k] = (usage[k] ?? 0) + 1;
+    out.push(
+      `  c := public.save_challenge_internal(jsonb_build_object('mode', 'continent', 'continent', ${lit(continent)}, ` +
+        `'hidden_country_id', ${lit(s.hiddenCountryId)}, 'seed', ${lit(s.seed)}, 'generator_version', ${lit(s.generatorVersion)}, 'score', ${s.score}, ` +
+        `'question_version_ids', jsonb_build_array(${keys.map(vid).join(', ')})), null);`,
+    );
+    out.push(`  update public.challenges set status = 'published', published_at = now() where id = c;`);
+    made++;
+  }
+  poolMade += made;
+}
 out.push('end $$;');
 writeFileSync(resolve(ROOT, 'supabase/seed-challenges.sql'), out.join('\n') + '\n');
-console.log(`generated ${made} challenges for ${TO - FROM + 1} days; ${failures.length} failed candidate seeds`);
+console.log(`generated ${made} daily challenges for ${TO - FROM + 1} days and ${poolMade} continent pool challenges; ${failures.length} failed candidate seeds`);

@@ -32,7 +32,8 @@
    "id": "mledoze",
    "name": "mledoze/countries (world countries in JSON)",
    "organization": "mledoze/countries contributors",
-   "url": "https://github.com/mledoze/countries",
+   "url": null,
+      "repository": "https://github.com/mledoze/countries",
    "dataset": "countries.json",
    "license": "ODbL 1.0",
    "retrievedAt": "2026-11-18"
@@ -50,7 +51,7 @@
    "id": "owid_energy",
    "name": "Our World in Data – Energy dataset",
    "organization": "Our World in Data (based on Ember and the Energy Institute)",
-   "url": "https://github.com/owid/energy-data",
+   "url": "https://ourworldindata.org/energy",
    "dataset": "owid-energy-data.csv",
    "license": "CC BY 4.0",
    "retrievedAt": "2026-11-18"
@@ -59,7 +60,7 @@
    "id": "owid_co2",
    "name": "Our World in Data – CO₂ and greenhouse gas emissions dataset",
    "organization": "Our World in Data (based on the Global Carbon Project)",
-   "url": "https://github.com/owid/co2-data",
+   "url": "https://ourworldindata.org/co2-and-greenhouse-gas-emissions",
    "dataset": "owid-co2-data.csv",
    "license": "CC BY 4.0",
    "retrievedAt": "2026-11-18"
@@ -68,7 +69,8 @@
    "id": "derived",
    "name": "Derived in Country Zero from the cited datasets",
    "organization": "Country Zero",
-   "url": "https://github.com/AhmadShamsii/country-zero/blob/main/scripts/build-data.ts",
+   "url": null,
+      "repository": "https://github.com/AhmadShamsii/country-zero/blob/main/scripts/build-data.ts",
    "dataset": "scripts/build-data.ts",
    "license": "n/a",
    "retrievedAt": "2026-11-18"

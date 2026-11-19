@@ -25,18 +25,21 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     const [h] = await sql(`select hidden_country_id from public.challenges where id = $1`, [cid]);
     // active list contains the hidden country (it is still in play) but nothing marks it
     expect(view.current.active_ids).toContain(h.hidden_country_id);
-    expect(Object.keys(view.current).sort()).toEqual(['active_ids', 'category_id', 'difficulty', 'round_no', 'statement', 'statement_i18n']);
+    expect(Object.keys(view.current).sort()).toEqual(['active_ids', 'category_id', 'difficulty', 'is_final', 'round_no', 'statement', 'statement_i18n']);
+    expect(view.starting_points).toBe(50);
+    expect(view.mistakes_remaining).toBe(50);
+    expect(view.kind).toBe('daily');
   });
 
-  it('DB-GAME-02 perfect play wins with 100 points and reveals the hidden country; slot 2 unlocks immediately', async () => {
+  it('DB-GAME-02 perfect World play wins with all 50 points and reveals the hidden country; slot 2 unlocks immediately', async () => {
     const u = await createUser();
     const today = await utcToday();
     const cid = await slotChallenge(today, 1);
     const view = await rpc(u, 'start_attempt', { p_challenge_id: cid });
     const done = await playPerfect(u, view.id, cid);
     expect(done.status).toBe('won');
-    expect(done.score).toBe(100);
-    expect(done.mistakes_remaining).toBe(100);
+    expect(done.score).toBe(50);
+    expect(done.mistakes_remaining).toBe(50);
     const [h] = await sql(`select hidden_country_id from public.challenges where id = $1`, [cid]);
     expect(done.hidden_country_id).toBe(h.hidden_country_id);
     expect(done.remaining_ids).toEqual([h.hidden_country_id]);
@@ -58,7 +61,7 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     expect(res.outcome.missed).toEqual([t.eliminated[0]]);
     expect(res.outcome.incorrect.sort()).toEqual(wrong.sort());
     expect(res.outcome.points_lost).toBe(3);
-    expect(res.attempt.mistakes_remaining).toBe(97);
+    expect(res.attempt.mistakes_remaining).toBe(47);
     const t2 = await roundTruth(cid, 2);
     for (const e of t.eliminated) expect(t2.active).not.toContain(e);
     expect(res.attempt.current.active_ids.sort()).toEqual([...t2.active].sort());
@@ -96,11 +99,13 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() });
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'cooldown_active');
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(addDays(today, -2), 1) }), 'cooldown_active');
-    // cooldown expiry -> allowed again (lost slot 1 is not replayable, slot 2 is unlocked)
+    // cooldown expiry: the lost slot is not replayable and the day's later slots stay locked (a loss ends that cycle);
+    // a new cycle starts at Challenge 1 of another eligible date.
     await sql(`update public.player_state set cooldown_until = now() - interval '1 second' where user_id = $1`, [u]);
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: c1 }), 'already_attempted');
-    const v2 = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) });
-    expect(v2.slot).toBe(2);
+    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'locked_after_loss');
+    const v2 = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(addDays(today, -1), 1) });
+    expect(v2.slot).toBe(1);
   });
 
   it('DB-GAME-06 winning the last challenge of the date starts the cooldown', async () => {
@@ -128,11 +133,12 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     const cid = await slotChallenge(today, 1);
     const v = await rpc(u, 'start_attempt', { p_challenge_id: cid });
     const req = randomUUID();
-    const a = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: req });
-    const b = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: req });
+    const sel = (await roundTruth(cid, 1)).eliminated; // a correct round, so the 50-point budget survives it
+    const a = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: req });
+    const b = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: req });
     expect(b.replayed).toBe(true);
     expect(b.attempt.mistakes_remaining).toBe(a.attempt.mistakes_remaining);
-    await expectError(rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() }), 'round_out_of_order');
+    await expectError(rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: randomUUID() }), 'round_out_of_order');
     await expectError(rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 3, p_selected: [], p_request_id: randomUUID() }), 'round_out_of_order');
     await expectError(rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 2, p_selected: [], p_request_id: null }), 'request_id_required');
   });
@@ -217,7 +223,7 @@ describe('DB-ARCH archive and seven-day recovery', () => {
     await playPerfect(u, v.id, c);
     const cal = await rpc(u, 'get_calendar', { p_from: addDays(today, -9), p_to: today });
     const day = cal.days.find((x: any) => x.date === d);
-    expect(day.attempts).toEqual([{ slot: 1, status: 'won', score: 100 }]);
+    expect(day.attempts).toEqual([{ slot: 1, status: 'won', score: 50 }]);
     const other = cal.days.find((x: any) => x.date === addDays(today, -1));
     expect(other.attempts).toEqual([]);
     const detail = await rpc(u, 'get_day', { p_date: d });
@@ -346,10 +352,10 @@ describe('DB-SEC security and RLS', () => {
     const v = await rpc(u, 'start_attempt', { p_challenge_id: c });
     await playPerfect(u, v.id, c);
     const lb = await rpc(u, 'get_leaderboard', { p_kind: 'daily', p_date: today });
-    expect(lb.me.total).toBe(100);
+    expect(lb.me.total).toBe(50);
     for (const row of lb.rows) expect(Object.keys(row).sort()).toEqual(['display_name', 'is_me', 'played', 'rank', 'total', 'wins']);
     const wk = await rpc(u, 'get_leaderboard', { p_kind: 'weekly', p_date: today });
-    expect(wk.me.total).toBeGreaterThanOrEqual(100);
+    expect(wk.me.total).toBeGreaterThanOrEqual(50);
   });
 });
 
@@ -361,7 +367,7 @@ describe('DB-CHAL challenge validation and scheduling', () => {
     await sql(`insert into public.user_roles (user_id, role) values ($1, 'admin')`, [admin]);
     const [c] = await sql(`select id, mode::text, continent::text, hidden_country_id from public.challenges where mode = 'world' limit 1`);
     const res = await rpc(admin, 'admin_save_challenge', { p: { mode: c.mode, continent: c.continent, hidden_country_id: c.hidden_country_id, question_version_ids: await versionIds(c.id) } });
-    expect(res.ok).toBe(true);
+    expect(res, JSON.stringify(res)).toMatchObject({ ok: true });
     expect(res.id).toBeTruthy();
   });
   it('DB-CHAL-02 tampered challenges are rejected: wrong hidden, Israel hidden, missing final round, reordered difficulty', async () => {
@@ -415,11 +421,12 @@ describe('DB-CONN connection loss', () => {
     await client.query('begin');
     await client.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify({ sub: u, role: 'authenticated' })]);
     await client.query('set local role authenticated');
-    await client.query(`select public.submit_round($1, 1, '{}', $2)`, [v.id, randomUUID()]);
+    const sel = (await roundTruth(c, 1)).eliminated;
+    await client.query(`select public.submit_round($1, 1, $2, $3)`, [v.id, sel, randomUUID()]);
     await client.end(); // connection dropped before commit
     const rows = await sql(`select count(*)::int n from public.attempt_rounds where attempt_id = $1`, [v.id]);
     expect(rows[0].n).toBe(0);
-    const res = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() });
+    const res = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: randomUUID() });
     expect(res.attempt.current_round).toBe(2);
   });
 });

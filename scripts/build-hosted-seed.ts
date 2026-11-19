@@ -117,7 +117,7 @@ const qs = SEED_QUESTIONS.map((q) => {
   return {
     k: q.key, st: q.status, s: q.statement, c: q.category, d: q.difficulty, r: q.rule ?? null, e: explicit.join(' '),
     df: definition, ex: `Source: ${s.organization}${referencePeriod ? ` (${referencePeriod})` : ''}. ${attr ? attr.description : ''}`.trim(),
-    sn: none ? '' : s.name, so: s.organization, su: none ? '' : s.url, sd: s.dataset, rp: referencePeriod, vn: q.verificationNotes, f: q.family, l: q.leakage,
+    sn: none ? '' : s.name, so: s.organization, su: none ? '' : (s.url ?? s.repository ?? ''), sd: s.dataset, rp: referencePeriod, vn: q.verificationNotes, f: q.family, l: q.leakage,
     sq: SOURCE_QUALITY[q.sourceId] ?? 1, di: !!q.isDisputed, ac: !!(q.explicitFrom && !none), fx: !!q.isFixture,
   };
 });
