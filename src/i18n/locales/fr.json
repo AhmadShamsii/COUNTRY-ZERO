@@ -228,7 +228,13 @@
       "missed_other": "{{count}} oubliés",
       "wrong_one": "{{count}} erreur",
       "wrong_other": "{{count}} erreurs"
-    }
+    },
+    "finalLeft": "Pays laissé en jeu :",
+    "finalHidden": "Pays caché :",
+    "legend": "Légende",
+    "legendCorrect": "Correct : concerné et sélectionné (sans coût)",
+    "legendMissed": "Oublié : concerné mais non sélectionné (−1 chacun)",
+    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)"
   },
   "archive": {
     "title": "Archives",
@@ -319,7 +325,23 @@
     "s12t": "Invités et comptes",
     "s12": "Vous pouvez jouer tout de suite en invité. Créez un compte ou connectez-vous avec Google pour garder votre progression et votre historique sur tous vos appareils ; vos parties d’invité sont transférées sur le compte.",
     "s13t": "Signaler une question",
-    "s13": "Un pays aurait dû (ou n’aurait pas dû) compter ? Utilisez « Un autre pays devrait-il compter ? » après une manche. Un administrateur examine chaque signalement."
+    "s13": "Un pays aurait dû (ou n’aurait pas dû) compter ? Utilisez « Un autre pays devrait-il compter ? » après une manche. Un administrateur examine chaque signalement.",
+    "v2": {
+      "s1t": "Lisez l’indice",
+      "s1": "Chaque question vous dit quels pays éliminer.",
+      "s2t": "Sélectionnez des pays",
+      "s2": "Choisissez les pays concernés sur la carte ou dans la liste des pays.",
+      "s3t": "Éliminez",
+      "s3": "Validez votre sélection pour éliminer ces pays.",
+      "s4t": "Protégez vos points",
+      "s4": "Les mauvaises sélections et les pays concernés oubliés coûtent des points.",
+      "s5t": "Trouvez le dernier pays",
+      "s5": "Laissez exactement un pays en jeu pour gagner.",
+      "worldT": "Monde quotidien :",
+      "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
+      "continentsT": "Continents :",
+      "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+    }
   },
   "errors": {
     "not_authenticated": "Veuillez vous reconnecter.",
@@ -360,7 +382,7 @@
     "unmute": "Activer le son"
   },
   "lobby": {
-    "headline": "Connaissez-vous vraiment le monde ?",
+    "headline": "Trouverez-vous le dernier pays en lice ?",
     "body": "Chaque manche désigne un groupe de pays à éliminer. Retirez-les de la carte, protégez le pays caché et terminez avec un seul pays restant. Les parties Monde commencent avec {{world}} points ; chaque oubli et chaque erreur coûte un point.",
     "playDaily": "Jouer le défi du jour",
     "playContinents": "Jouer Continents",
@@ -441,5 +463,40 @@
     "note": "Un administrateur examine les signalements. Ils ne modifient pas le score de cette partie.",
     "send": "Envoyer le signalement",
     "thanks": "Merci. Votre signalement sera examiné."
+  },
+  "theme": {
+    "useLight": "Passer au thème clair",
+    "useDark": "Passer au thème sombre"
+  },
+  "audio": {
+    "mute": "Couper tout le son",
+    "unmute": "Activer le son",
+    "settings": "Réglages du son",
+    "all": "Son",
+    "music": "Musique de fond",
+    "effects": "Effets sonores",
+    "musicVolume": "Musique",
+    "effectsVolume": "Effets"
+  },
+  "outcome": {
+    "win": "Vous avez gagné !",
+    "loss": "Partie terminée",
+    "hiddenWas": "Le pays caché était",
+    "finalScore": "Score final",
+    "rounds": "Manches",
+    "mistakes": "Erreurs",
+    "accuracy": "Précision",
+    "time": "Temps",
+    "details": "Voir les résultats détaillés",
+    "home": "Retour à l’accueil",
+    "nextChallenge": "Jouer le défi suivant",
+    "playAgainContinent": "Rejouer : {{mode}}",
+    "playContinents": "Jouer aux Continents",
+    "reason": {
+      "won": "Vous avez protégé le pays caché jusqu’au bout.",
+      "outOfPoints": "Vous n’avez plus de points.",
+      "wrongFinal": "Vous avez laissé {{country}} en jeu, mais ce n’était pas le pays caché.",
+      "lost": "La partie est terminée."
+    }
   }
 }

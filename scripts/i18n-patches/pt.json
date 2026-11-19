@@ -1,1 +1,66 @@
-{}
+{
+  "theme": {
+    "useLight": "Mudar para o tema claro",
+    "useDark": "Mudar para o tema escuro"
+  },
+  "howto": {
+    "v2": {
+      "s1t": "Leia a pista",
+      "s1": "Cada pergunta diz quais países eliminar.",
+      "s2t": "Selecione países",
+      "s2": "Escolha os países correspondentes no mapa ou na lista de países.",
+      "s3t": "Elimine",
+      "s3": "Envie a sua seleção para eliminar esses países.",
+      "s4t": "Proteja seus pontos",
+      "s4": "Seleções erradas e países correspondentes esquecidos custam pontos.",
+      "s5t": "Encontre o último país",
+      "s5": "Deixe exatamente um país restante para vencer.",
+      "worldT": "Mundo diário:",
+      "world": "três desafios diários ({{world}} pontos cada), com uma pausa após uma derrota ou após a terceira vitória.",
+      "continentsT": "Continentes:",
+      "continents": "desafios continentais ilimitados ({{continent}} pontos cada), sem pausa."
+    }
+  },
+  "lobby": {
+    "headline": "Você consegue encontrar o último país de pé?"
+  },
+  "audio": {
+    "mute": "Silenciar todo o som",
+    "unmute": "Ativar o som",
+    "settings": "Configurações de som",
+    "all": "Som",
+    "music": "Música de fundo",
+    "effects": "Efeitos sonoros",
+    "musicVolume": "Música",
+    "effectsVolume": "Efeitos"
+  },
+  "outcome": {
+    "win": "Você venceu!",
+    "loss": "Fim de jogo",
+    "hiddenWas": "O país escondido era",
+    "finalScore": "Pontuação final",
+    "rounds": "Rodadas",
+    "mistakes": "Erros",
+    "accuracy": "Precisão",
+    "time": "Tempo",
+    "details": "Ver resultados detalhados",
+    "home": "Voltar ao início",
+    "nextChallenge": "Jogar o próximo desafio",
+    "playAgainContinent": "Jogar outro: {{mode}}",
+    "playContinents": "Jogar Continentes",
+    "reason": {
+      "won": "Você protegeu o país escondido até o fim.",
+      "outOfPoints": "Seus pontos acabaram.",
+      "wrongFinal": "Você deixou {{country}} de pé, mas não era o país escondido.",
+      "lost": "O jogo terminou."
+    }
+  },
+  "results": {
+    "finalLeft": "Você deixou de pé:",
+    "finalHidden": "País escondido:",
+    "legend": "Legenda",
+    "legendCorrect": "Correto: correspondia e foi selecionado (sem custo)",
+    "legendMissed": "Esquecido: correspondia mas não foi selecionado (−1 cada)",
+    "legendWrong": "Errado: selecionado mas não correspondia (−1 cada)"
+  }
+}

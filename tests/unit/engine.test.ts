@@ -28,6 +28,7 @@ import {
   statementSimilarity,
   validateQuestion,
   validateSnapshot,
+  scoreSequence,
   type EngineQuestion,
   type QuestionDraft,
   type RegistryCountry,
@@ -342,5 +343,50 @@ describe('ENG-PROG calendar, recovery and cooldown', () => {
     const a = createRng('x');
     const b = createRng('x');
     expect([a(), a(), a()]).toEqual([b(), b(), b()]);
+  });
+});
+
+describe('ENG-TRACE explainable selection (admin explorer)', () => {
+  const base = { registry: seed.registry, questions: seed.questions, mode: 'continent' as const, continent: 'europe' as const, seed: 'trace-1' };
+  it('ENG-TRACE-01 a trace replays the chosen sequence with eligible and rejected questions and reasons', () => {
+    const r = generateChallenge({ ...base, trace: true });
+    if (!r.ok || !r.trace) throw new Error('generation failed');
+    expect(r.trace.rounds.map((t) => t.chosen.versionId)).toEqual(r.snapshot.rounds.map((x) => x.versionId));
+    for (const t of r.trace.rounds) {
+      expect(t.eligible.some((e) => e.versionId === t.chosen.versionId)).toBe(true);
+      expect(t.rejected.every((x) => x.reason !== null)).toBe(true);
+      expect(t.why.length).toBeGreaterThan(0);
+      // Nothing eligible ever eliminates the hidden country.
+      expect(t.rejected.filter((x) => x.reason === 'eliminates_hidden').every((x) => !t.eligible.some((e) => e.versionId === x.versionId))).toBe(true);
+    }
+    const last = r.trace.rounds.at(-1)!;
+    expect(last.isFinal).toBe(true);
+    expect(last.remaining).toBe(1);
+  });
+  it('ENG-TRACE-02 tracing does not change the result', () => {
+    const a = generateChallenge(base);
+    const b = generateChallenge({ ...base, trace: true });
+    if (!a.ok || !b.ok) throw new Error('generation failed');
+    expect(b.snapshot).toEqual(a.snapshot);
+  });
+  it('ENG-PREF-01 difficulty range, fixed rounds and an excluded group are respected; hard rules still hold', () => {
+    const groups = Object.fromEntries(seed.questions.map((q) => [q.category, 1]));
+    const off = seed.questions[0].category;
+    const r = generateChallenge({ ...base, preferences: { rounds: 6, groupWeights: { ...groups, [off]: 0 } }, trace: true });
+    if (!r.ok) throw new Error(`generation failed: ${r.reasons}`);
+    expect(r.snapshot.rounds).toHaveLength(6);
+    expect(r.snapshot.rounds.some((x) => x.category === off)).toBe(false);
+    expect(r.trace!.excluded.filter((e) => e.category === off).every((e) => e.reason === 'group_excluded')).toBe(true);
+    expect(validateSnapshot(r.snapshot, seed.questions, seed.registry)).toEqual([]);
+    const narrow = generateChallenge({ ...base, preferences: { difficultyMin: 5, difficultyMax: 5 } });
+    expect(narrow.ok).toBe(false);
+  });
+  it('ENG-PREF-02 rounds outside the mode range are clamped, never broken', () => {
+    const r = generateChallenge({ ...base, preferences: { rounds: 30 } });
+    if (r.ok) expect(r.snapshot.rounds.length).toBeLessThanOrEqual(7);
+  });
+  it('ENG-VAR-01 with category groups, repeated groups are penalised in sequence scoring', () => {
+    const steps = (gs: string[]) => gs.map((g, i) => ({ difficulty: 2 + (i > 2 ? 2 : 0), category: `${g}_${i}`, group: g, pct: 30, usage: 0, sourceQuality: 3, leakage: 'low' }));
+    expect(scoreSequence(steps(['a', 'b', 'c', 'd', 'e']), 44, 6)).toBeGreaterThan(scoreSequence(steps(['a', 'a', 'a', 'a', 'a']), 44, 6));
   });
 });

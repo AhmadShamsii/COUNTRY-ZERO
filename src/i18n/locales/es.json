@@ -228,7 +228,13 @@
       "missed_other": "{{count}} omitidos",
       "wrong_one": "{{count}} erróneo",
       "wrong_other": "{{count}} erróneos"
-    }
+    },
+    "finalLeft": "Dejaste en pie:",
+    "finalHidden": "País oculto:",
+    "legend": "Etiquetas",
+    "legendCorrect": "Correcto: coincidía y lo seleccionaste (sin coste)",
+    "legendMissed": "Omitido: coincidía pero no lo seleccionaste (−1 cada uno)",
+    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)"
   },
   "archive": {
     "title": "Archivo",
@@ -319,7 +325,23 @@
     "s12t": "Invitados y cuentas",
     "s12": "Puedes jugar enseguida como invitado. Crea una cuenta o entra con Google para conservar tu progreso e historial en todos tus dispositivos; tus partidas como invitado pasan a la cuenta.",
     "s13t": "Informar de una pregunta",
-    "s13": "¿Crees que un país debería (o no debería) haber contado? Usa «¿Debería contar algo más?» tras una ronda. Un administrador revisa cada informe."
+    "s13": "¿Crees que un país debería (o no debería) haber contado? Usa «¿Debería contar algo más?» tras una ronda. Un administrador revisa cada informe.",
+    "v2": {
+      "s1t": "Lee la pista",
+      "s1": "Cada pregunta te dice qué países eliminar.",
+      "s2t": "Selecciona países",
+      "s2": "Elige los países que coinciden en el mapa o en la lista de países.",
+      "s3t": "Elimina",
+      "s3": "Envía tu selección para eliminar esos países.",
+      "s4t": "Protege tus puntos",
+      "s4": "Las selecciones incorrectas y los países que coinciden y no marcas cuestan puntos.",
+      "s5t": "Encuentra el último país",
+      "s5": "Deja exactamente un país en pie para ganar.",
+      "worldT": "Mundo diario:",
+      "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras una derrota o tras la tercera victoria.",
+      "continentsT": "Continentes:",
+      "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
+    }
   },
   "errors": {
     "not_authenticated": "Vuelve a iniciar sesión.",
@@ -360,7 +382,7 @@
     "unmute": "Activar sonido"
   },
   "lobby": {
-    "headline": "¿Cuánto conoces el mundo?",
+    "headline": "¿Puedes encontrar el último país en pie?",
     "body": "Cada ronda indica un grupo de países que eliminar. Quítalos del mapa, protege el país oculto y termina con un solo país en pie. Las partidas de Mundo empiezan con {{world}} puntos; cada omisión y cada error cuesta uno.",
     "playDaily": "Jugar el reto diario",
     "playContinents": "Jugar Continentes",
@@ -441,5 +463,40 @@
     "note": "Un administrador revisa los informes. No cambian la puntuación de esta partida.",
     "send": "Enviar informe",
     "thanks": "Gracias. Revisaremos tu informe."
+  },
+  "theme": {
+    "useLight": "Cambiar al tema claro",
+    "useDark": "Cambiar al tema oscuro"
+  },
+  "audio": {
+    "mute": "Silenciar todo el sonido",
+    "unmute": "Activar el sonido",
+    "settings": "Ajustes de sonido",
+    "all": "Sonido",
+    "music": "Música de fondo",
+    "effects": "Efectos de sonido",
+    "musicVolume": "Música",
+    "effectsVolume": "Efectos"
+  },
+  "outcome": {
+    "win": "¡Has ganado!",
+    "loss": "Fin de la partida",
+    "hiddenWas": "El país oculto era",
+    "finalScore": "Puntuación final",
+    "rounds": "Rondas",
+    "mistakes": "Errores",
+    "accuracy": "Precisión",
+    "time": "Tiempo",
+    "details": "Ver resultados detallados",
+    "home": "Volver al inicio",
+    "nextChallenge": "Jugar el siguiente desafío",
+    "playAgainContinent": "Jugar otra: {{mode}}",
+    "playContinents": "Jugar Continentes",
+    "reason": {
+      "won": "Protegiste el país oculto hasta el final.",
+      "outOfPoints": "Te quedaste sin puntos.",
+      "wrongFinal": "Dejaste en pie a {{country}}, pero no era el país oculto.",
+      "lost": "La partida ha terminado."
+    }
   }
 }

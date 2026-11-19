@@ -1,1 +1,66 @@
-{}
+{
+  "theme": {
+    "useLight": "Passer au thème clair",
+    "useDark": "Passer au thème sombre"
+  },
+  "howto": {
+    "v2": {
+      "s1t": "Lisez l’indice",
+      "s1": "Chaque question vous dit quels pays éliminer.",
+      "s2t": "Sélectionnez des pays",
+      "s2": "Choisissez les pays concernés sur la carte ou dans la liste des pays.",
+      "s3t": "Éliminez",
+      "s3": "Validez votre sélection pour éliminer ces pays.",
+      "s4t": "Protégez vos points",
+      "s4": "Les mauvaises sélections et les pays concernés oubliés coûtent des points.",
+      "s5t": "Trouvez le dernier pays",
+      "s5": "Laissez exactement un pays en jeu pour gagner.",
+      "worldT": "Monde quotidien :",
+      "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
+      "continentsT": "Continents :",
+      "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+    }
+  },
+  "lobby": {
+    "headline": "Trouverez-vous le dernier pays en lice ?"
+  },
+  "audio": {
+    "mute": "Couper tout le son",
+    "unmute": "Activer le son",
+    "settings": "Réglages du son",
+    "all": "Son",
+    "music": "Musique de fond",
+    "effects": "Effets sonores",
+    "musicVolume": "Musique",
+    "effectsVolume": "Effets"
+  },
+  "outcome": {
+    "win": "Vous avez gagné !",
+    "loss": "Partie terminée",
+    "hiddenWas": "Le pays caché était",
+    "finalScore": "Score final",
+    "rounds": "Manches",
+    "mistakes": "Erreurs",
+    "accuracy": "Précision",
+    "time": "Temps",
+    "details": "Voir les résultats détaillés",
+    "home": "Retour à l’accueil",
+    "nextChallenge": "Jouer le défi suivant",
+    "playAgainContinent": "Rejouer : {{mode}}",
+    "playContinents": "Jouer aux Continents",
+    "reason": {
+      "won": "Vous avez protégé le pays caché jusqu’au bout.",
+      "outOfPoints": "Vous n’avez plus de points.",
+      "wrongFinal": "Vous avez laissé {{country}} en jeu, mais ce n’était pas le pays caché.",
+      "lost": "La partie est terminée."
+    }
+  },
+  "results": {
+    "finalLeft": "Pays laissé en jeu :",
+    "finalHidden": "Pays caché :",
+    "legend": "Légende",
+    "legendCorrect": "Correct : concerné et sélectionné (sans coût)",
+    "legendMissed": "Oublié : concerné mais non sélectionné (−1 chacun)",
+    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)"
+  }
+}

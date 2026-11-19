@@ -11,7 +11,7 @@ test('E2E-14 winning reveals the hidden country, unlocks the next challenge and 
   await expect(page.getByTestId('final-score')).toHaveText('50/50');
   const [{ name }] = await q(`select name from public.countries where id = $1`, [t.hidden]);
   await expect(page.getByTestId('hidden-country')).toContainText(name);
-  await expect(page.getByTestId('next-challenge')).toBeVisible();
+  await expect(page.getByTestId('play-another')).toContainText('Challenge 2');
   // Expandable round details with labelled counts (no bare symbols).
   await page.getByTestId('round-1').getByRole('button').first().click();
   await expect(page.getByTestId('round-1')).toContainText('correct');
@@ -45,7 +45,7 @@ test('E2E-15 the hidden country never reaches the browser before a win', async (
   expect(joined).not.toContain(JSON.stringify(r2.eliminated_ids));
 });
 
-test('E2E-16 losing ends the game without revealing the country and starts a cooldown', async ({ page }) => {
+test('E2E-16 losing ends the game, reveals the country only after the end, and starts a cooldown', async ({ page }) => {
   const u = await newUser();
   await login(page, u.email);
   const id = await startDaily(page);
@@ -57,11 +57,15 @@ test('E2E-16 losing ends the game without revealing the country and starts a coo
   // One wrong pick and every match missed: far more than 2 points.
   await selectViaHook(page, [t.active.find((c) => !t.eliminated.includes(c) && c !== t.hidden)!]);
   await page.getByTestId('submit-btn').click();
-  await expect(page.getByTestId('review')).toBeVisible();
-  await page.getByTestId('review-continue').click();
+  // The game ends straight on the end-of-game screen (no ordinary round modal).
+  await expect(page.getByTestId('game-outcome')).toHaveAttribute('data-outcome', 'loss');
+  await expect(page.getByTestId('review')).toHaveCount(0);
+  await page.getByTestId('outcome-details').click();
   await page.waitForURL(/\/results\//);
   await expect(page.getByTestId('result-title')).toHaveText('Out of points');
-  await expect(page.getByTestId('hidden-country')).toHaveCount(0);
+  // Once the attempt is over, the hidden country is revealed (it never reaches the browser before).
+  const [{ name }] = await q(`select name from public.countries where id = $1`, [t.hidden]);
+  await expect(page.getByTestId('hidden-country')).toContainText(name);
   await expect(page.getByTestId('cooldown-note')).toBeVisible();
   await page.goto('/');
   await expect(page.getByTestId('cooldown')).toBeVisible();

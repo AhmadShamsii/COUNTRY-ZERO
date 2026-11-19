@@ -228,7 +228,13 @@
       "missed_other": "{{count}} übersehen",
       "wrong_one": "{{count}} falsch",
       "wrong_other": "{{count}} falsch"
-    }
+    },
+    "finalLeft": "Übrig gelassen:",
+    "finalHidden": "Verstecktes Land:",
+    "legend": "Legende",
+    "legendCorrect": "Richtig: passend und ausgewählt (keine Kosten)",
+    "legendMissed": "Übersehen: passend, aber nicht ausgewählt (je −1)",
+    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)"
   },
   "archive": {
     "title": "Archiv",
@@ -319,7 +325,23 @@
     "s12t": "Gäste und Konten",
     "s12": "Du kannst sofort als Gast spielen. Erstelle ein Konto oder melde dich mit Google an, um Fortschritt und Verlauf auf allen Geräten zu behalten; deine Gastspiele werden ins Konto übernommen.",
     "s13t": "Eine Frage melden",
-    "s13": "Hätte ein Land zählen sollen (oder nicht)? Nutze nach einer Runde „Sollte noch etwas zählen?“. Ein Admin prüft jede Meldung."
+    "s13": "Hätte ein Land zählen sollen (oder nicht)? Nutze nach einer Runde „Sollte noch etwas zählen?“. Ein Admin prüft jede Meldung.",
+    "v2": {
+      "s1t": "Lies den Hinweis",
+      "s1": "Jede Frage sagt dir, welche Länder du eliminieren sollst.",
+      "s2t": "Länder auswählen",
+      "s2": "Wähle die passenden Länder auf der Karte oder in der Länderliste.",
+      "s3t": "Eliminieren",
+      "s3": "Sende deine Auswahl ab, um diese Länder zu eliminieren.",
+      "s4t": "Schütze deine Punkte",
+      "s4": "Falsche Auswahl und übersehene passende Länder kosten Punkte.",
+      "s5t": "Finde das letzte Land",
+      "s5": "Lass genau ein Land übrig, um zu gewinnen.",
+      "worldT": "Welt täglich:",
+      "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "continentsT": "Kontinente:",
+      "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+    }
   },
   "errors": {
     "not_authenticated": "Bitte melde dich erneut an.",
@@ -360,7 +382,7 @@
     "unmute": "Ton an"
   },
   "lobby": {
-    "headline": "Wie gut kennst du die Welt?",
+    "headline": "Findest du das letzte verbleibende Land?",
     "body": "Jede Runde nennt eine Gruppe von Ländern, die du eliminieren sollst. Entferne sie von der Karte, schütze das versteckte Land und behalte am Ende genau ein Land übrig. Welt-Spiele beginnen mit {{world}} Punkten; jedes übersehene und jedes falsch gewählte Land kostet einen Punkt.",
     "playDaily": "Tägliche Challenge spielen",
     "playContinents": "Kontinente spielen",
@@ -441,5 +463,40 @@
     "note": "Ein Admin prüft Meldungen. Sie ändern das Ergebnis dieses Spiels nicht.",
     "send": "Meldung senden",
     "thanks": "Danke. Deine Meldung wird geprüft."
+  },
+  "theme": {
+    "useLight": "Zum hellen Design wechseln",
+    "useDark": "Zum dunklen Design wechseln"
+  },
+  "audio": {
+    "mute": "Gesamten Ton stummschalten",
+    "unmute": "Ton einschalten",
+    "settings": "Toneinstellungen",
+    "all": "Ton",
+    "music": "Hintergrundmusik",
+    "effects": "Soundeffekte",
+    "musicVolume": "Musik",
+    "effectsVolume": "Effekte"
+  },
+  "outcome": {
+    "win": "Gewonnen!",
+    "loss": "Spiel vorbei",
+    "hiddenWas": "Das versteckte Land war",
+    "finalScore": "Endpunktzahl",
+    "rounds": "Runden",
+    "mistakes": "Fehler",
+    "accuracy": "Genauigkeit",
+    "time": "Zeit",
+    "details": "Detaillierte Ergebnisse ansehen",
+    "home": "Zurück zur Startseite",
+    "nextChallenge": "Nächste Herausforderung spielen",
+    "playAgainContinent": "Noch eine: {{mode}}",
+    "playContinents": "Kontinente spielen",
+    "reason": {
+      "won": "Du hast das versteckte Land bis zum Schluss geschützt.",
+      "outOfPoints": "Dir sind die Punkte ausgegangen.",
+      "wrongFinal": "Du hast {{country}} übrig gelassen, aber das war nicht das versteckte Land.",
+      "lost": "Das Spiel ist vorbei."
+    }
   }
 }

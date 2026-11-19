@@ -24,7 +24,7 @@ test.describe('gameplay', () => {
     const tip = page.getByTestId('map-tooltip');
     await expect(tip).toBeVisible();
     await expect(tip).toContainText(name);
-    await expect(tip.locator('img')).toHaveAttribute('src', /\/flags\/[a-z]{2}\.svg$/);
+    await expect(tip.locator('[data-flag]')).toHaveAttribute('data-flag', /^[a-z]{2}$/);
     await page.mouse.click(box!.x + pt.x, box!.y + pt.y);
     await expect(page.locator(`[data-country="${target}"]`)).toHaveAttribute('data-state', 'selected');
     await expect(page.getByTestId('selected-count')).toHaveText('1');
@@ -117,8 +117,14 @@ test.describe('gameplay', () => {
     await waitForMap(page);
     await page.evaluate(() => (window as any).__czMap.ready());
     await page.waitForTimeout(500);
-    const pt = await page.evaluate(() => (window as any).__czMap.project('X_GRL'));
     const box = await page.getByTestId('world-map').boundingBox();
+    // Greenland sits under the floating question card at the default view: pan the map down first.
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2 + 260, { steps: 8 });
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    const pt = await page.evaluate(() => (window as any).__czMap.project('X_GRL'));
     await page.mouse.click(box!.x + pt.x, box!.y + pt.y);
     await expect(page.getByTestId('disabled-dialog')).toContainText('Denmark');
     await page.keyboard.press('Escape');
@@ -186,7 +192,7 @@ test.describe('gameplay', () => {
     await page.getByTestId('clear-btn').click();
     await selectViaHook(page, t.eliminated);
     await page.getByTestId('submit-btn').click();
-    await expect(page.getByTestId('review')).toBeVisible();
+    await expect(page.getByTestId('game-outcome')).toHaveAttribute('data-outcome', 'win');
   });
 
   test('E2E-27 "Should something else count?" sends a report from the round modal', async ({ page }) => {

@@ -25,7 +25,7 @@ test('E2E-29 guests see "Save your progress" before the next challenge, never mi
   // No reminder during the first game.
   await expect(page.getByTestId('signin-prompt')).toHaveCount(0);
   await playToWin(page, id);
-  await page.getByTestId('next-challenge').click();
+  await page.getByTestId('play-another').click();
   const prompt = page.getByTestId('signin-prompt');
   await expect(prompt).toBeVisible();
   await expect(prompt).toContainText('Save your progress');
@@ -82,11 +82,12 @@ test('E2E-31 Continents: pick a continent, 25 points, unlimited and no cooldown'
   const t = await truthFor(id);
   await selectViaHook(page, [t.active.find((c) => !t.eliminated.includes(c) && c !== t.hidden)!]);
   await page.getByTestId('submit-btn').click();
-  await page.getByTestId('review-continue').click();
+  await expect(page.getByTestId('game-outcome')).toHaveAttribute('data-outcome', 'loss');
+  await page.getByTestId('outcome-details').click();
   await page.waitForURL(/\/results\//);
   await expect(page.getByTestId('result-title')).toHaveText('Out of points');
   await expect(page.getByTestId('cooldown-note')).toHaveCount(0);
-  await page.getByTestId('play-again').click();
+  await page.getByTestId('play-another').click();
   // First finished game as a guest: the save-progress reminder comes first.
   await page.getByTestId('signin-prompt-later').click();
   await page.waitForURL((u) => u.pathname.startsWith('/play/') && !u.pathname.endsWith(id));
@@ -106,7 +107,7 @@ test('E2E-32 lobby map: pan/zoom controls and a hover tooltip with flag and name
   await page.mouse.move(box.x + pt.x, box.y + pt.y);
   const tip = page.getByTestId('lobby-map-tooltip');
   await expect(tip).toContainText('Brazil');
-  await expect(tip.locator('img')).toHaveAttribute('src', '/flags/br.svg');
+  await expect(tip.locator('[data-flag]')).toHaveAttribute('data-flag', 'br');
   await page.getByRole('button', { name: 'Zoom in' }).click();
   // Clicking a country on the lobby map selects nothing and opens nothing.
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
@@ -115,12 +116,13 @@ test('E2E-32 lobby map: pan/zoom controls and a hover tooltip with flag and name
 
 test('E2E-33 sound toggle and the typing question respect the player', async ({ page }) => {
   await page.goto('/');
+  // Sound is on by default (the audio system's default); muting is remembered.
   const btn = page.getByTestId('sound-toggle');
-  await expect(btn).toHaveAttribute('aria-pressed', 'false');
+  await expect(btn).toHaveAttribute('data-muted', '0');
   await btn.click();
-  await expect(btn).toHaveAttribute('aria-pressed', 'true');
+  await expect(btn).toHaveAttribute('data-muted', '1');
   await page.reload();
-  await expect(page.getByTestId('sound-toggle')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByTestId('sound-toggle')).toHaveAttribute('data-muted', '1');
   // Reduced motion: the statement appears in full at once.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.getByTestId('play-daily').click();

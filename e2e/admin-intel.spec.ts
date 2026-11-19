@@ -119,10 +119,14 @@ test('E2E-43 admin: discovery topics are ideas without answers; AI shows "not co
 });
 
 test('E2E-44 admin: the algorithm explorer explains a simulated sequence and changes nothing', async ({ page }) => {
-  await asAdmin(page);
-  const before = await q<{ c: number; a: number; r: number }>(
-    `select (select count(*)::int from public.challenges) c, (select count(*)::int from public.attempts) a, (select count(*)::int from public.generation_runs) r`,
-  );
+  const u = await asAdmin(page);
+  // Other tests run in parallel, so count only what this admin could have created.
+  const counts = () =>
+    q(
+      `select (select count(*)::int from public.challenges where created_by = $1) c, (select count(*)::int from public.attempts where user_id = $1) a, (select count(*)::int from public.generation_runs where created_by = $1) r`,
+      [u.id],
+    );
+  const before = await counts();
   await page.goto('/admin/algorithm');
   await page.getByTestId('algo-mode').selectOption('continent');
   await page.getByTestId('algo-run').click();
@@ -131,8 +135,7 @@ test('E2E-44 admin: the algorithm explorer explains a simulated sequence and cha
     await expect(page.getByTestId('algo-round').first()).toContainText('Eliminates');
     await expect(page.getByTestId('algo-round').last()).toContainText('Final round');
   }
-  const after = await q(`select (select count(*)::int from public.challenges) c, (select count(*)::int from public.attempts) a, (select count(*)::int from public.generation_runs) r`);
-  expect(after).toEqual(before);
+  expect(await counts()).toEqual(before);
 });
 
 test('E2E-45 admin: disabling a category removes its questions from the generator pool (and back)', async ({ page }) => {

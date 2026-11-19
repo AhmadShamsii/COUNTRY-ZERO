@@ -138,12 +138,32 @@ insert into public.question_category_groups (id, name, description, sort_order) 
 on conflict (id) do nothing;
 
 -- Existing categories keep their ids (published versions and challenges reference them); each joins a group.
-update public.question_categories c set group_id = m.g from (values
-  ('geography', 'geography_territory'), ('organizations', 'organizations_alliances'), ('brands', 'technology_brands'),
-  ('history', 'history'), ('climate', 'energy_resources'), ('science_nature', 'energy_resources'),
-  ('transportation', 'transport_infrastructure'), ('politics', 'politics_governance'), ('culture', 'culture_food'),
-  ('economy', 'economy_trade'), ('demographics', 'people_society'), ('other', 'other')) as m(c, g)
-where c.id = m.c and c.group_id is null;
+-- The mapping is a function plus an insert trigger, so it also applies when the categories are inserted
+-- after this migration (a fresh database is seeded after the migrations run).
+create or replace function public.category_default_group(p_id text) returns text
+language sql immutable set search_path = '' as $fn$
+  select case p_id
+    when 'geography' then 'geography_territory' when 'organizations' then 'organizations_alliances'
+    when 'brands' then 'technology_brands' when 'history' then 'history'
+    when 'climate' then 'energy_resources' when 'science_nature' then 'energy_resources'
+    when 'transportation' then 'transport_infrastructure' when 'politics' then 'politics_governance'
+    when 'culture' then 'culture_food' when 'economy' then 'economy_trade'
+    when 'demographics' then 'people_society' else 'other' end
+$fn$;
+
+create or replace function public.question_categories_default_group() returns trigger
+language plpgsql set search_path = '' as $fn$
+begin
+  if new.group_id is null then new.group_id := public.category_default_group(new.id); end if;
+  return new;
+end
+$fn$;
+drop trigger if exists question_categories_default_group on public.question_categories;
+create trigger question_categories_default_group before insert or update on public.question_categories
+  for each row execute function public.question_categories_default_group();
+revoke all on function public.question_categories_default_group() from public, anon, authenticated;
+
+update public.question_categories set group_id = public.category_default_group(id) where group_id is null;
 
 insert into public.question_categories (id, name, group_id, description, sort_order) values
   ('sports', 'Sports', 'sports', 'Hosting and results of defined competitions.', 50),
@@ -154,7 +174,6 @@ insert into public.question_categories (id, name, group_id, description, sort_or
   ('education', 'Education and Research', 'education_research', 'Universities and research institutions.', 140),
   ('energy', 'Energy', 'energy_resources', 'Power generation, reactors and fuels.', 70)
 on conflict (id) do nothing;
-update public.question_categories set group_id = 'other' where group_id is null;
 
 -- Category and group management (admin only).
 create or replace function public.admin_save_category_v2(p_id text, p_data jsonb)

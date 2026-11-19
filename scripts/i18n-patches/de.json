@@ -1,1 +1,66 @@
-{}
+{
+  "theme": {
+    "useLight": "Zum hellen Design wechseln",
+    "useDark": "Zum dunklen Design wechseln"
+  },
+  "howto": {
+    "v2": {
+      "s1t": "Lies den Hinweis",
+      "s1": "Jede Frage sagt dir, welche Länder du eliminieren sollst.",
+      "s2t": "Länder auswählen",
+      "s2": "Wähle die passenden Länder auf der Karte oder in der Länderliste.",
+      "s3t": "Eliminieren",
+      "s3": "Sende deine Auswahl ab, um diese Länder zu eliminieren.",
+      "s4t": "Schütze deine Punkte",
+      "s4": "Falsche Auswahl und übersehene passende Länder kosten Punkte.",
+      "s5t": "Finde das letzte Land",
+      "s5": "Lass genau ein Land übrig, um zu gewinnen.",
+      "worldT": "Welt täglich:",
+      "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "continentsT": "Kontinente:",
+      "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+    }
+  },
+  "lobby": {
+    "headline": "Findest du das letzte verbleibende Land?"
+  },
+  "audio": {
+    "mute": "Gesamten Ton stummschalten",
+    "unmute": "Ton einschalten",
+    "settings": "Toneinstellungen",
+    "all": "Ton",
+    "music": "Hintergrundmusik",
+    "effects": "Soundeffekte",
+    "musicVolume": "Musik",
+    "effectsVolume": "Effekte"
+  },
+  "outcome": {
+    "win": "Gewonnen!",
+    "loss": "Spiel vorbei",
+    "hiddenWas": "Das versteckte Land war",
+    "finalScore": "Endpunktzahl",
+    "rounds": "Runden",
+    "mistakes": "Fehler",
+    "accuracy": "Genauigkeit",
+    "time": "Zeit",
+    "details": "Detaillierte Ergebnisse ansehen",
+    "home": "Zurück zur Startseite",
+    "nextChallenge": "Nächste Herausforderung spielen",
+    "playAgainContinent": "Noch eine: {{mode}}",
+    "playContinents": "Kontinente spielen",
+    "reason": {
+      "won": "Du hast das versteckte Land bis zum Schluss geschützt.",
+      "outOfPoints": "Dir sind die Punkte ausgegangen.",
+      "wrongFinal": "Du hast {{country}} übrig gelassen, aber das war nicht das versteckte Land.",
+      "lost": "Das Spiel ist vorbei."
+    }
+  },
+  "results": {
+    "finalLeft": "Übrig gelassen:",
+    "finalHidden": "Verstecktes Land:",
+    "legend": "Legende",
+    "legendCorrect": "Richtig: passend und ausgewählt (keine Kosten)",
+    "legendMissed": "Übersehen: passend, aber nicht ausgewählt (je −1)",
+    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)"
+  }
+}

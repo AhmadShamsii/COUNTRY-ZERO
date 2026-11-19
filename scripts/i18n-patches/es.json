@@ -1,1 +1,66 @@
-{}
+{
+  "theme": {
+    "useLight": "Cambiar al tema claro",
+    "useDark": "Cambiar al tema oscuro"
+  },
+  "howto": {
+    "v2": {
+      "s1t": "Lee la pista",
+      "s1": "Cada pregunta te dice qué países eliminar.",
+      "s2t": "Selecciona países",
+      "s2": "Elige los países que coinciden en el mapa o en la lista de países.",
+      "s3t": "Elimina",
+      "s3": "Envía tu selección para eliminar esos países.",
+      "s4t": "Protege tus puntos",
+      "s4": "Las selecciones incorrectas y los países que coinciden y no marcas cuestan puntos.",
+      "s5t": "Encuentra el último país",
+      "s5": "Deja exactamente un país en pie para ganar.",
+      "worldT": "Mundo diario:",
+      "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras una derrota o tras la tercera victoria.",
+      "continentsT": "Continentes:",
+      "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
+    }
+  },
+  "lobby": {
+    "headline": "¿Puedes encontrar el último país en pie?"
+  },
+  "audio": {
+    "mute": "Silenciar todo el sonido",
+    "unmute": "Activar el sonido",
+    "settings": "Ajustes de sonido",
+    "all": "Sonido",
+    "music": "Música de fondo",
+    "effects": "Efectos de sonido",
+    "musicVolume": "Música",
+    "effectsVolume": "Efectos"
+  },
+  "outcome": {
+    "win": "¡Has ganado!",
+    "loss": "Fin de la partida",
+    "hiddenWas": "El país oculto era",
+    "finalScore": "Puntuación final",
+    "rounds": "Rondas",
+    "mistakes": "Errores",
+    "accuracy": "Precisión",
+    "time": "Tiempo",
+    "details": "Ver resultados detallados",
+    "home": "Volver al inicio",
+    "nextChallenge": "Jugar el siguiente desafío",
+    "playAgainContinent": "Jugar otra: {{mode}}",
+    "playContinents": "Jugar Continentes",
+    "reason": {
+      "won": "Protegiste el país oculto hasta el final.",
+      "outOfPoints": "Te quedaste sin puntos.",
+      "wrongFinal": "Dejaste en pie a {{country}}, pero no era el país oculto.",
+      "lost": "La partida ha terminado."
+    }
+  },
+  "results": {
+    "finalLeft": "Dejaste en pie:",
+    "finalHidden": "País oculto:",
+    "legend": "Etiquetas",
+    "legendCorrect": "Correcto: coincidía y lo seleccionaste (sin coste)",
+    "legendMissed": "Omitido: coincidía pero no lo seleccionaste (−1 cada uno)",
+    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)"
+  }
+}
