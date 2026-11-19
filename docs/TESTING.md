@@ -29,3 +29,9 @@ The suites cover the rules most likely to break the game: scoring, the reveal ru
 
 - `scripts/local-stack/verify-hosted-seed.sh` checks that the compact hosted seed produces exactly the same data as `supabase/seed.sql`, by comparing per-table fingerprints.
 - The hosted setup file (`scripts/build-hosted-setup.sh`) was run on a local copy of the database before it was used on the hosted project. It produced 262 countries, 4,210 facts, 45 questions, 93 challenges and 1 admin, the same counts later seen on the hosted project.
+
+## Performance and dependencies (2026-11-19)
+
+- Landing page on a local production build (Chromium, no throttling): first contentful paint 228 ms, largest contentful paint 644 ms, about 0.97 MB of uncompressed resources. The map code (MapLibre, 1.05 MB) and tiles (1.1 MB) load only on the play screen.
+- `pnpm audit`: no known vulnerabilities, in production or development dependencies.
+- These numbers come from one local run, not from a real device or network. Run Lighthouse on the deployed site for field-like numbers.
