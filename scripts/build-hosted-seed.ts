@@ -10,7 +10,7 @@
  *
  * Usage: pnpm tsx scripts/build-hosted-seed.ts [outDir]   (default: supabase/hosted-seed)
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATEGORIES, SEED_QUESTIONS } from '../data/questions/seed-questions';
 import { loadFacts, loadRegistry, seedExplicitIds, SOURCE_QUALITY } from './lib/load';
@@ -143,5 +143,5 @@ emit(`${String(n++).padStart(2, '0')}-publish.sql`, `select count(public.publish
 // challenges: re-encode supabase/seed-challenges.sql compactly (same generator output)
 const parsed = parseChallengeSeed(resolve(ROOT, 'supabase/seed-challenges.sql'));
 for (let i = 0; i < parsed.days.length; i += 11) emit(`${String(n++).padStart(2, '0')}-challenges.sql`, scheduleSql(parsed.days.slice(i, i + 11), false));
-emit(`${String(n++).padStart(2, '0')}-continent-pool.sql`, poolSql(parsed.pool));
+emit(`${String(n).padStart(2, '0')}-continent-pool.sql`, poolSql(parsed.pool));
 console.log(files.join('\n'));
