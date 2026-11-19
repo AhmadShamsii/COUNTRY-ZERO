@@ -1,43 +1,108 @@
 # Admin guide
 
-Sign in with an admin account and open **Admin** from the account menu (top right), or go to `/admin`. The admin area is in English only.
+Sign in with an admin account and open **Admin** from the account menu (top right), or go to `/admin`. The admin area is in English only. Every admin action is checked on the server (`require_admin()` in SQL); hiding the menu is not the protection.
 
 To grant the admin role to another user, run `insert into public.user_roles (user_id, role, granted_by) select id, 'admin', '<your name>' from auth.users where email = '<their email>';` in the SQL Editor.
 
-## Dashboard
-Shows player and attempt counts, question counts by status, and the upcoming schedule with each day's status and how many of its 3 slots are filled.
+Each section opens with three short blocks: **What this is**, **How it works** and **What you can do**. A status tag next to the title says honestly how far the section is built: **Live**, **Partial**, **Experimental** or **Not configured**.
 
-## Questions
-- Filter by status, category, difficulty or text. Manage categories (names in six languages) from the same page.
-- **Editor:** write the statement (with optional translations), pick the category, difficulty 1 to 5, family, leakage risk, source, reference period and explanation. Choose either an explicit country list (country picker) or a rule over a fact attribute (for example `population > 100000000`).
-- **Preview** shows the resulting answer set, the countries with unknown data, and every validation issue.
-- **Workflow:** draft, then pending review, then automatically or manually verified, then published. Rejected and archived are end states. Every save of a published question creates a new version. Existing challenges keep the version they were built with.
-- **History** lists every version and event.
+## Sections
 
-## Generator
-Pick World or a continent, a seed and the options, then run it. The generator is deterministic: the same seed and question bank give the same challenge. It shows each round's statement, how many countries it removes, the difficulty curve and the final pool, or the reasons it failed. **Save** sends only the question version IDs and the hidden country. The server recomputes and re-validates everything before storing it.
+| Section | Path | What it is for |
+|---|---|---|
+| Overview | `/admin` | Player and attempt counts, questions by status, upcoming schedule |
+| Question Library | `/admin/questions` | Search, filter and review every question |
+| Question Discovery | `/admin/discovery` | Topic ideas, optional AI research, turning a topic into a draft candidate (Partial: AI needs a server key) |
+| Question Algorithm | `/admin/algorithm` | Explore how the generator would build a challenge, without saving anything |
+| Challenge Preview | `/admin/generator` | Generate, validate and save a real challenge |
+| Challenge Management | `/admin/challenges`, `/admin/schedule` | Saved challenges, the daily schedule, the Continents pool |
+| Source Management | `/admin/sources`, `/admin/countries` | Datasets, cited sources, evidence websites, the country registry |
+| Player Reports | `/admin/reports`, `/admin/feedback` | "Should something else count?" reports and feedback |
+| Analytics | `/admin/analytics`, `/admin/players` | Activity and player statistics |
+| Settings | `/admin/settings` | Category groups and categories, read-only game configuration |
+
+## Question lifecycle
+
+The database keeps its existing status values; the admin area shows clearer labels.
+
+| Label | Meaning | How a question gets there |
+|---|---|---|
+| Draft | Being written | New question, or sent back |
+| AI discovered | Created from an AI suggestion, unverified | Only the system sets it (Discovery) |
+| Needs verification | Waiting for an admin to check facts and evidence | "Save and submit for verification" |
+| Needs investigation | Something is unclear; a note says what | Admin, with a note |
+| Evidence verified | An admin checked the answer set against evidence | Admin, with a note, only when readiness is clear |
+| Dataset verified | Rule over a published dataset (seed questions) | System only |
+| Published | In the live pool | **Approve and publish** only |
+| Rejected / Archived | End states | Admin (rejecting needs a note) |
+
+Rules the server enforces:
+
+- **Saving never publishes.** Publishing is a separate approval step that records who approved it and when (`approved_by`, `approved_at`).
+- An AI-discovered question cannot be verified directly: it must go to Needs verification first, and it can be published only after it is Evidence verified.
+- **Evidence verified** needs a note and an empty readiness list. For an explicit country list, readiness requires: completeness confirmed, no uncertain countries, at least one evidence item, and a verification method.
+- A published question cannot be moved to another status by hand: unpublish it first. A verified or published list cannot be weakened (marked incomplete or given uncertain countries) without un-verifying it first.
+- Editing a published question creates a new version. Existing challenges keep the version they were built with.
+
+## Question Library
+
+- Search by statement text or **by country** (shows every question whose answer set contains that country), and filter by status, verification state, group, category, difficulty and source. Filters live in the address bar, so a filtered view can be bookmarked or shared with another admin.
+- Status chips at the top show how many questions are in each state; clicking one filters to it.
+- Clicking a row opens the details drawer: readiness checklist, answer countries, evidence, the impact preview (how many countries the question removes from the world and from each continent), history, and the workflow buttons (Submit for verification, Verify, Approve and publish, Reject, Edit).
+
+## Writing a question
+
+- Statement (with optional translations), category, difficulty 1 to 5, family, leakage risk, time scope (current, as of a date, a period, ever), reference period, interest (1 to 5), inclusion and exclusion criteria, explanation and source.
+- Answer: either an explicit country list (country selector with search, flags, chips, "show selected only" and "clear all"; non-playable entities are shown but cannot be picked) or a rule over a dataset attribute (for example `population > 100000000`).
+- **Completeness:** for an explicit list, record whether the list is confirmed complete, list any uncertain countries and say how it was verified.
+- **Evidence:** add sources with name, URL (https only), type, publication and update dates, access date, excerpt, the countries it supports, and whether it supports, contradicts or only gives context. Removing evidence keeps it in history (soft delete) with a reason.
+- **Preview** shows the resulting answer set, readiness issues in plain English, and the elimination impact table.
+
+## Question Discovery
+
+1. **Topics** are ideas only. The 12 example topics (for example Olympic hosts, Formula 1 Grand Prix hosts, countries with nuclear power plants) are seeded with definition notes and **no answers**. Add your own, set a status (idea, researching, candidate created, parked, rejected).
+2. **AI research (optional).** "Ask AI for suggestions" calls the server-side function `discover-questions`. It is shown as **Not configured** until the function is deployed with an `ANTHROPIC_API_KEY` secret (see DEPLOYMENT.md). The key never reaches the browser. AI output is treated as unverified: suggested statements, definitions, proposed countries, candidate sources, ambiguities and missing evidence are shown for review. Proposed sources are leads to check, not evidence.
+3. **Use as draft** copies a suggestion into the candidate form. Country names are matched only exactly (name, translated name, alias or id); anything that does not match is listed for you to resolve by hand.
+4. **Create candidate** saves an AI-based candidate as **AI discovered**, or a hand-made one as **Draft**. Either way it goes through the normal verification and approval steps above. Nothing is published automatically.
+
+## Question Algorithm (explorer)
+
+Pick the mode (World or a continent), optionally a hidden country, number of rounds, difficulty range, how much each round may remove (min and max %), variety, novelty, a seed, and per-group weights (0 excludes a group, 2 doubles its weight). **Run** simulates the generator in a web worker and shows:
+
+- a summary with the difficulty curve and category/group distribution;
+- for each round: the chosen question and why, the eligible alternatives with their ranking, and the rejected questions grouped by reason (for example "would eliminate the hidden country", "removes too few countries");
+- if it fails, the reason and which questions were excluded up front.
+
+The explorer **saves nothing**: no challenge, no generation run, no attempt (checked by E2E-44). Ranking scores are visible only here, to admins.
+
+## Challenge Preview (generator)
+
+Pick World or a continent, a seed, the difficulty range and the number of rounds, then run. The generator is deterministic: the same seed and question bank give the same challenge. The page shows each round, a validation checklist, and readable reasons when it fails. **Save** sends only the question version IDs and the hidden country; the server recomputes and re-validates everything before storing it.
 
 Rules the generator and the server enforce:
+
 - World: 8 to 10 rounds. Continent: 5 to 7 rounds.
 - The final round starts with 5 to 8 countries and has difficulty 4 or 5. The first round has difficulty 3 or less, and difficulty never drops by more than 1 between rounds.
 - No round removes zero countries or the hidden country. Each question family is used once.
-- Israel is never the hidden country and is always eliminated. This setting is `never_hidden` in `game_config`.
-- No question that has unknown data for countries still in play.
+- Israel is never the hidden country and is always eliminated (`never_hidden` in `game_config`).
+- No question with unknown data for countries still in play.
+- Questions in a disabled category or group are left out of the pool.
 
-## Challenges
-Lists saved challenges with their status (validated, published, unpublished, archived). A challenge that belongs to a published day cannot be unpublished or archived.
+## Challenge Management
 
-## Schedule
-Each day holds up to three **World** challenges, in slot order (the Daily Challenge is World-only). Pick challenges for a date, save the draft, then publish it. A published day cannot be edited. It can be unpublished only while nobody has attempted it. The seed schedule covers 2026-11-09 to 2026-12-09. Add new days before 2026-12-09, or players will have nothing to play after that date.
+- **Challenges:** saved challenges with their status (validated, published, unpublished, archived). A challenge on a published day cannot be unpublished or archived.
+- **Schedule:** each day holds up to three World challenges in slot order. Save a draft for a date, then publish it. A published day cannot be edited, and can be unpublished only while nobody has played it. Add new days before the current schedule runs out.
+- **Continents pool:** every published continent challenge that is not on a schedule. To add one, save a continent challenge and publish it on the Challenges page. The Americas pool is the smallest.
 
-## Continents pool
-Continents mode draws from every published continent challenge that is not on a schedule. To add one, generate a continent challenge, save it, then set its status to **published** on the Challenges page. Keep a few per continent so players do not repeat games too soon. The Americas pool is the smallest.
+## Source Management
 
-## Reports and feedback
-**Reports** lists "Should something else count?" reports: the round's statement, the countries the player suggested, their explanation and optional source. Mark each one accepted, rejected or needs investigation, with notes. Reviewing a report never changes the question or any challenge. To act on it, edit the question, which creates a new version for future challenges only. **Feedback** lists messages from the lobby's Feedback and Contact links.
+Datasets used by rule questions, the sources cited by questions, and the websites used as evidence (with how many questions cite each). The Countries page shows the registry (playable status, entity type, continent and available facts); it is read-only because country data comes from the data pipeline (see DATA_SOURCES.md).
 
-## Countries
-The registry: playable status, entity type, continent and the facts available for each country. This page is read-only, because country data comes from the data pipeline (see DATA_SOURCES.md).
+## Player Reports
 
-## Players and analytics
-Players: recent players with language, timezone, attempts, wins, losses, average score and last played date. Analytics (7, 30 or 90 days): registered, new and returning players, challenge starts, completion rate, win rate, average score, a daily active players chart, and event counts.
+Mark each report accepted, rejected or needs investigation, with notes. Reviewing a report never changes a question or a challenge. To act on it, edit the question, which creates a new version for future challenges only. Open reports lower a question's ranking in the generator until they are resolved.
+
+## Settings
+
+- **Category groups and categories:** 17 groups (for example Sports, Geography and Territory, Organizations and Alliances). Every category belongs to one group. Old category ids are kept, because published versions refer to them. You can add or edit categories and groups, and enable or disable them. Disabling removes their questions from the generator pool; it does not change published versions or existing challenges.
+- **Game configuration:** read-only. Changing a game rule goes through a reviewed database migration, so it is never changed silently.

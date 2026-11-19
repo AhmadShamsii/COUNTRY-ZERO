@@ -1,5 +1,7 @@
 # Project status: gameplay, guest mode and rules redesign
 
+> **Update 2026-11-19:** the redesign below was merged and deployed. The later identity, audio and question-intelligence upgrade is reported in [IDENTITY_UPGRADE_REPORT.md](IDENTITY_UPGRADE_REPORT.md) (branch `identity-upgrade`, not merged yet). Where the two differ, for example the hidden country now being revealed after a loss, the upgrade report is current.
+
 Status on 2026-11-19. Work is on the `redesign` branch (commits `2b237b4`, `e46e537`, `ffe50fd` and the docs commit). It is **not merged and not deployed**: `main` deploys automatically, and the hosted database must be upgraded first (see [DEPLOYMENT.md](DEPLOYMENT.md)).
 
 Labels used below:
