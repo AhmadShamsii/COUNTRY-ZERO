@@ -2,7 +2,8 @@ import { lazy, Suspense, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
-import { RequireAdmin, RequireAuth } from '@/features/auth/guards';
+import { RequireAdmin, RequireAuth, RequireSession } from '@/features/auth/guards';
+import { PlayGateProvider } from '@/features/challenges/shared';
 import { HowToPlayProvider } from '@/components/HowToPlay';
 import { PageSpinner } from '@/components/ui';
 import { Layout } from './Layout';
@@ -52,6 +53,7 @@ export function App() {
       <BrowserRouter>
         <AuthProvider>
           <HowToPlayProvider>
+            <PlayGateProvider>
             <ErrorBoundary>
               <Suspense fallback={<PageSpinner />}>
                 <Routes>
@@ -60,11 +62,11 @@ export function App() {
                     <Route path="login" element={<LoginPage />} />
                     <Route path="register" element={<RegisterPage />} />
                     <Route path="c/:challengeId" element={<ChallengeLinkPage />} />
-                    <Route path="leaderboard" element={<RequireAuth><LeaderboardPage /></RequireAuth>} />
-                    <Route path="play/:attemptId" element={<RequireAuth><PlayPage /></RequireAuth>} />
-                    <Route path="results/:attemptId" element={<RequireAuth><ResultsPage /></RequireAuth>} />
-                    <Route path="archive" element={<RequireAuth><ArchivePage /></RequireAuth>} />
-                    <Route path="archive/:date" element={<RequireAuth><DayPage /></RequireAuth>} />
+                    <Route path="leaderboard" element={<RequireSession><LeaderboardPage /></RequireSession>} />
+                    <Route path="play/:attemptId" element={<RequireSession><PlayPage /></RequireSession>} />
+                    <Route path="results/:attemptId" element={<RequireSession><ResultsPage /></RequireSession>} />
+                    <Route path="archive" element={<RequireSession><ArchivePage /></RequireSession>} />
+                    <Route path="archive/:date" element={<RequireSession><DayPage /></RequireSession>} />
                     <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
                     <Route path="home" element={<Navigate to="/" replace />} />
@@ -73,6 +75,7 @@ export function App() {
                 </Routes>
               </Suspense>
             </ErrorBoundary>
+            </PlayGateProvider>
           </HowToPlayProvider>
         </AuthProvider>
       </BrowserRouter>

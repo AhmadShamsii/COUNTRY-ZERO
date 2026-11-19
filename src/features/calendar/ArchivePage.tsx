@@ -30,7 +30,8 @@ const TONE: Record<DayStatus, string> = {
   none: 'bg-transparent border-transparent opacity-40',
 };
 
-export default function ArchivePage() {
+/** The archive calendar. With onPick, days are buttons (used inside the archive modal); otherwise links. */
+export function ArchiveCalendar({ onPick }: { onPick?: (date: string) => void }) {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const [cursor, setCursor] = useState<{ y: number; m: number } | null>(null);
@@ -55,12 +56,8 @@ export default function ArchivePage() {
   const windowStart = today ? addDays(today, -6) : '';
 
   return (
-    <div className="space-y-6 cz-fade">
-      <header>
-        <h1 className="font-display text-3xl font-extrabold">{t('archive.title')}</h1>
-        <p className="mt-1 text-[var(--muted)]">{t('archive.subtitle')}</p>
-      </header>
-      <Card>
+    <div className="space-y-4">
+      <div>
         <div className="mb-4 flex items-center justify-between">
           <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-white/10" onClick={() => shift(-1)} aria-label={t('archive.prevMonth')}>
             <span className="rtl:rotate-180 inline-block">‹</span>
@@ -107,6 +104,10 @@ export default function ArchivePage() {
                 <div key={d} className={cls} role="gridcell" aria-label={label}>
                   {body}
                 </div>
+              ) : onPick ? (
+                <button type="button" key={d} onClick={() => onPick(d)} className={clsx(cls, 'hover:brightness-125')} role="gridcell" aria-label={label} data-testid={`day-${d}`} data-status={st}>
+                  {body}
+                </button>
               ) : (
                 <Link key={d} to={`/archive/${d}`} className={clsx(cls, 'hover:brightness-125')} role="gridcell" aria-label={label} data-testid={`day-${d}`} data-status={st}>
                   {body}
@@ -127,8 +128,23 @@ export default function ArchivePage() {
             {t('archive.legend.today')}
           </li>
         </ul>
-      </Card>
+      </div>
       <p className="text-xs text-[var(--muted)]">{t('archive.recoveryNote')}</p>
+    </div>
+  );
+}
+
+export default function ArchivePage() {
+  const { t } = useTranslation();
+  return (
+    <div className="space-y-6 cz-fade">
+      <header>
+        <h1 className="font-display text-3xl font-extrabold">{t('archive.title')}</h1>
+        <p className="mt-1 text-[var(--muted)]">{t('archive.subtitle')}</p>
+      </header>
+      <Card>
+        <ArchiveCalendar />
+      </Card>
     </div>
   );
 }

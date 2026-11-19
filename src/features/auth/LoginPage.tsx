@@ -4,25 +4,26 @@ import { useTranslation } from 'react-i18next';
 import { supabase } from '@/lib/supabase';
 import { Button } from '@/components/ui';
 import { useAuth } from './AuthProvider';
-import { AuthShell, Field, safeNext } from './AuthForm';
+import { AuthShell, Field, GoogleButton, OrDivider, safeNext } from './AuthForm';
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const { session } = useAuth();
+  const { session, isGuest, prepareUpgrade } = useAuth();
   const nav = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  if (session) return <Navigate to={next} replace />;
+  if (session && !isGuest) return <Navigate to={next} replace />;
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     setBusy(true);
     setError(null);
+    await prepareUpgrade();
     const { error: err } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     setBusy(false);
     if (err) {
@@ -34,7 +35,9 @@ export default function LoginPage() {
 
   return (
     <AuthShell title={t('auth.loginTitle')}>
-      {params.get('next') && <p className="mb-4 text-sm text-[var(--muted)]">{t('auth.required')}</p>}
+      {isGuest && <p className="mb-4 text-sm text-[var(--muted)]">{t('auth.guestKeepsProgress')}</p>}
+      <GoogleButton next={next} />
+      <OrDivider />
       <form onSubmit={submit} noValidate data-testid="login-form">
         <Field id="email" label={t('auth.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field id="password" label={t('auth.password')} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />

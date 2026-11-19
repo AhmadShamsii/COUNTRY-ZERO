@@ -1,75 +1,85 @@
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
-import { api } from '@/services/api';
+import { api, type DayData } from '@/services/api';
 import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
 import { formatDate } from '@/utils/format';
-import { modeLabel, useStartChallenge } from '@/features/challenges/shared';
+import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { dateEligibility } from '@/lib/engine/progression';
 
-export default function DayPage() {
-  const { date = '' } = useParams();
+type DaySlot = DayData['slots'][number];
+
+/**
+ * Display-only block reason for a slot. The server re-checks every rule in start_attempt.
+ * Order matches public.slot_block_reason: the cooldown is shown first so players always see when they can play.
+ */
+export function daySlotReason(d: DayData, i: number, activeId: string | undefined): string | null {
+  const s: DaySlot = d.slots[i];
+  if (s.attempt) return null;
+  const el = dateEligibility(d.date, d.today);
+  if (el === 'future') return 'not_yet_available';
+  if (el === 'expired') return 'expired';
+  if (d.cooldown_until && new Date(d.cooldown_until).getTime() > Date.now()) return 'cooldown_active';
+  if (i > 0) {
+    const prev = d.slots[i - 1].attempt;
+    if (!prev || prev.status === 'in_progress') return 'locked';
+    if (prev.status === 'lost') return 'locked_after_loss';
+  }
+  if (activeId) return 'other_attempt_in_progress';
+  return null;
+}
+
+/** One archive date: its three World challenges, personal results and what can be played. */
+export function DayDetail({ date, onBack }: { date: string; onBack?: () => void }) {
   const { t, i18n } = useTranslation();
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(date);
   const q = useQuery({ queryKey: ['day', date], enabled: valid, queryFn: () => api.day(date) });
   const home = useQuery({ queryKey: ['home'], queryFn: api.home });
-  const { start, busy, error } = useStartChallenge();
+  const { startDaily, busy, error } = usePlayGate();
   if (!valid) return <ErrorBox error={new Error('not_found')} />;
   if (q.isLoading) return <PageSpinner />;
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
   const el = dateEligibility(d.date, d.today);
-  // Block reasons are computed server-side per slot on the home screen for today only; derive the rest here for display.
-  // The server re-checks every rule in start_attempt.
   const activeId = home.data?.active_attempt?.id;
   return (
-    <div className="space-y-6 cz-fade">
+    <div className="space-y-5" data-testid="day-detail">
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <Link to="/archive" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
-            ‹ {t('archive.title')}
-          </Link>
-          <h1 className="font-display text-3xl font-extrabold">{formatDate(d.date, i18n.language, { dateStyle: 'full' })}</h1>
+          {onBack ? (
+            <button type="button" onClick={onBack} className="text-sm text-[var(--muted)] hover:text-[var(--text)]" data-testid="day-back">
+              <span className="inline-block rtl:rotate-180">‹</span> {t('archive.title')}
+            </button>
+          ) : (
+            <Link to="/archive" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
+              <span className="inline-block rtl:rotate-180">‹</span> {t('archive.title')}
+            </Link>
+          )}
+          <h2 className="font-display text-2xl font-extrabold">{formatDate(d.date, i18n.language, { dateStyle: 'full' })}</h2>
         </div>
         {el === 'expired' && <Badge>{t('archive.blocked.expired')}</Badge>}
-        {(el === 'recoverable') && <Badge tone="accent">{t('archive.legend.available')}</Badge>}
+        {el === 'recoverable' && <Badge tone="accent">{t('archive.legend.available')}</Badge>}
       </header>
       {!d.published || d.slots.length === 0 ? (
-        <Card>
-          <p className="text-[var(--muted)]">{t('archive.noSchedule')}</p>
-        </Card>
+        <p className="text-[var(--muted)]">{t('archive.noSchedule')}</p>
       ) : (
-        <div className="grid gap-4 md:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-3">
           {d.slots.map((s, i) => {
             const at = s.attempt;
-            const prev = i > 0 ? d.slots[i - 1].attempt : null;
-            const locked = i > 0 && !(prev && prev.status !== 'in_progress');
-            const reason = at
-              ? null
-              : el === 'future'
-                ? 'not_yet_available'
-                : el === 'expired'
-                  ? 'expired'
-                  : locked
-                    ? 'locked'
-                    : activeId
-                      ? 'other_attempt_in_progress'
-                      : d.cooldown_until
-                        ? 'cooldown_active'
-                        : null;
+            const reason = daySlotReason(d, i, activeId);
             return (
-              <Card key={s.slot} className="flex flex-col gap-3" data-testid={`day-slot-${s.slot}`}>
-                <div className="flex items-center justify-between">
+              <Card key={s.slot} className="flex flex-col gap-2 p-4" data-testid={`day-slot-${s.slot}`}>
+                <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('home.challengeN', { n: s.slot })}</span>
                   {at && <Badge tone={at.status === 'won' ? 'good' : at.status === 'lost' ? 'bad' : 'warn'}>{t(`home.status.${at.status}`)}</Badge>}
                 </div>
-                <p className="font-display text-2xl font-extrabold">{modeLabel(t, s.mode, s.continent)}</p>
-                <p className="text-sm text-[var(--muted)]">
+                <p className="font-display text-lg font-extrabold">{modeLabel(t, s.mode, s.continent)}</p>
+                <p className="text-xs text-[var(--muted)]">
                   {t('common.countries', { count: s.initial_count })} · {t('common.rounds', { count: s.round_count })}
                 </p>
                 {at?.score != null && <p className="text-sm">{t('common.points', { count: at.score })}</p>}
                 {at?.is_recovery && <Badge tone="warn">{t('game.recovery')}</Badge>}
-                <div className="mt-auto">
+                <div className="mt-auto pt-1">
                   {at?.status === 'in_progress' ? (
                     <Link to={`/play/${at.id}`}>
                       <Button size="sm">{t('archive.resume')}</Button>
@@ -81,9 +91,9 @@ export default function DayPage() {
                       </Button>
                     </Link>
                   ) : reason ? (
-                    <p className="text-xs text-[var(--muted)]">{t(`archive.blocked.${reason}`)}</p>
+                    <p className="text-xs text-[var(--muted)]">{t(`archive.blocked.${reason}`, { defaultValue: reason })}</p>
                   ) : (
-                    <Button size="sm" onClick={() => start(s.challenge_id)} disabled={!!busy} data-testid={`start-${s.slot}`}>
+                    <Button size="sm" onClick={() => void startDaily(s.challenge_id)} disabled={!!busy} data-testid={`start-${s.slot}`}>
                       {t('archive.start')}
                     </Button>
                   )}
@@ -98,7 +108,17 @@ export default function DayPage() {
           {error}
         </p>
       )}
-      <p className="text-xs text-[var(--muted)]">{t('archive.recoveryNote')}</p>
+    </div>
+  );
+}
+
+export default function DayPage() {
+  const { date = '' } = useParams();
+  return (
+    <div className="cz-fade">
+      <Card>
+        <DayDetail date={date} />
+      </Card>
     </div>
   );
 }

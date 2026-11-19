@@ -1,178 +1,187 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api, type HomeData } from '@/services/api';
-import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track } from '@/lib/analytics';
-import { Countdown, modeLabel, useStartChallenge } from '@/features/challenges/shared';
-import { formatDate } from '@/utils/format';
+import { Countdown, usePlayGate } from '@/features/challenges/shared';
+import { STARTING_POINTS } from '@/lib/engine/scoring';
+import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './LobbyDialogs';
 
+const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
+
+type Modal = null | 'archive' | 'continents' | 'about' | 'feedback' | 'contact';
+
+/** The lobby: headline, the four main actions, an explorable world map and the footer. */
 export default function HomePage() {
-  const { session, loading } = useAuth();
+  const { t } = useTranslation();
+  const { session, isGuest, claimedCount, ensureSession } = useAuth();
+  const qc = useQueryClient();
+  const howto = useHowToPlay();
+  const gate = usePlayGate();
+  const [modal, setModal] = useState<Modal>(null);
+  const homeQ = useQuery({ queryKey: ['home'], queryFn: api.home, enabled: !!session, refetchOnWindowFocus: true });
+  const h = homeQ.data;
+
   useEffect(() => {
-    track('landing_viewed', { signed_in: !!session });
+    track('landing_viewed', { signed_in: !!session && !isGuest });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  if (loading) return <PageSpinner />;
-  return session ? <PlayerHome /> : <Landing />;
-}
 
-function Hero({ children }: { children?: React.ReactNode }) {
-  const { t } = useTranslation();
-  return (
-    <section className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#14263f] via-[#0f1c2e] to-[#2a1612] px-6 py-12 sm:px-12">
-      <div aria-hidden className="pointer-events-none absolute -end-16 -top-16 h-72 w-72 rounded-full bg-[var(--coral)]/20 blur-3xl" />
-      <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--coral)]">{t('home.kicker')}</p>
-      <h1 className="max-w-2xl font-display text-4xl font-extrabold leading-tight sm:text-6xl">{t('home.headline')}</h1>
-      <p className="mt-4 max-w-xl text-[var(--muted)]">{t('home.intro')}</p>
-      {children}
-    </section>
-  );
-}
-
-function Landing() {
-  const { t } = useTranslation();
-  const howto = useHowToPlay();
-  return (
-    <div className="space-y-10 cz-fade">
-      <Hero>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Link to="/register">
-            <Button size="lg">{t('nav.register')}</Button>
-          </Link>
-          <Link to="/login">
-            <Button size="lg" variant="secondary">
-              {t('nav.login')}
-            </Button>
-          </Link>
-          <Button size="lg" variant="ghost" onClick={howto.open}>
-            {t('nav.howToPlay')}
-          </Button>
-        </div>
-        <p className="mt-4 text-sm text-[var(--muted)]">{t('home.signInToPlay')}</p>
-      </Hero>
-      <div className="grid gap-4 md:grid-cols-3">
-        {(['Map', 'Daily', 'Fair'] as const).map((k) => (
-          <Card key={k}>
-            <h2 className="font-display text-lg font-bold">{t(`home.feature${k}`)}</h2>
-            <p className="mt-1 text-sm text-[var(--muted)]">{t(`home.feature${k}Body`)}</p>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-function PlayerHome() {
-  const { t, i18n } = useTranslation();
-  const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['home'], queryFn: api.home, refetchOnWindowFocus: true });
-  const { start, busy, error } = useStartChallenge();
-  if (q.isLoading) return <PageSpinner />;
-  if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
-  const h = q.data;
-  const resumeId = h.active_attempt?.id;
-  const next = h.next;
-  const allDone = h.today_slots.length > 0 && h.today_slots.every((s) => s.attempt_status && s.attempt_status !== 'in_progress');
+  const playDaily = async () => {
+    let data = h;
+    if (!data) {
+      // First visit: create the guest session, then start today's next World challenge.
+      try {
+        await ensureSession();
+        data = await qc.fetchQuery({ queryKey: ['home'], queryFn: api.home });
+      } catch {
+        return setModal('archive');
+      }
+    }
+    if (!data) return setModal('archive');
+    if (data.next && !data.next.block_reason && !data.cooldown_until) return gate.startDaily(data.next.challenge_id);
+    setModal('archive');
+  };
 
   return (
-    <div className="space-y-8 cz-fade">
-      <Hero>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          {resumeId ? (
-            <Link to={`/play/${resumeId}`}>
-              <Button size="lg" data-testid="resume-btn">
-                {t('home.resume')}
+    <div className="flex min-h-[calc(100dvh-5rem)] flex-col gap-6 cz-fade" data-testid="lobby">
+      <div className="grid flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        <section className="flex flex-col justify-center py-4 lg:py-10">
+          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--coral)]">{t('home.kicker')}</p>
+          <h1 className="font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl xl:text-6xl" data-testid="lobby-headline">
+            {t('lobby.headline')}
+          </h1>
+          <p className="mt-4 max-w-lg text-[var(--muted)]">{t('lobby.body', { world: h?.budgets.world ?? STARTING_POINTS.world })}</p>
+
+          <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} />
+
+          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+            {h?.active_attempt ? (
+              <Link to={`/play/${h.active_attempt.id}`} className="sm:col-span-2">
+                <Button size="lg" className="w-full" data-testid="resume-btn">
+                  {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
+                </Button>
+              </Link>
+            ) : (
+              <Button
+                size="lg"
+                className="sm:col-span-2"
+                onClick={() => void playDaily()}
+                disabled={!!gate.busy || !!h?.cooldown_until}
+                data-testid="play-daily"
+              >
+                {gate.busy ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🌐</span>}
+                {t('lobby.playDaily')}
+                {h?.next && !h.cooldown_until && <span className="opacity-70">· {t('home.challengeN', { n: h.next.slot })}</span>}
               </Button>
-            </Link>
-          ) : h.cooldown_until ? (
-            <div className="rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-4 py-3" role="status" data-testid="cooldown">
-              <p className="font-bold text-[var(--gold)]">{t('home.cooldownTitle')}</p>
-              <p className="text-sm">
-                {t('home.cooldownBody')}{' '}
-                <Countdown until={h.cooldown_until} serverNow={h.server_now} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} />
-              </p>
-            </div>
-          ) : next && !next.block_reason ? (
-            <Button size="lg" onClick={() => start(next.challenge_id)} disabled={!!busy} data-testid="play-daily">
-              {t('home.playDaily')} · {t('home.challengeN', { n: next.slot })}
+            )}
+            <Button size="lg" variant="secondary" onClick={() => setModal('continents')} data-testid="play-continents">
+              <span aria-hidden>🧭</span> {t('lobby.playContinents')}
             </Button>
-          ) : null}
-          <Link to="/archive">
-            <Button size="lg" variant="secondary">
-              {t('home.viewArchive')}
+            <Button size="lg" variant="secondary" onClick={() => setModal('archive')} data-testid="open-archive">
+              <span aria-hidden>🗓️</span> {t('home.viewArchive')}
             </Button>
-          </Link>
-        </div>
-        {error && (
-          <p role="alert" className="mt-3 text-sm text-[#ff8fa6]">
-            {error}
-          </p>
-        )}
-      </Hero>
-      <section aria-labelledby="today-h">
-        <div className="mb-3 flex items-baseline justify-between">
-          <h2 id="today-h" className="font-display text-xl font-bold">
-            {t('home.todaysSet')}
-          </h2>
-          <span className="text-sm text-[var(--muted)]">{formatDate(h.today, i18n.language, { dateStyle: 'full' })}</span>
-        </div>
-        {h.today_slots.length === 0 ? (
-          <Card>
-            <p className="text-[var(--muted)]">{t('home.noChallengesToday')}</p>
-          </Card>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-3">
-            {h.today_slots.map((s) => (
-              <SlotCard key={s.slot} s={s} onStart={() => start(s.challenge_id)} busy={busy === s.challenge_id} />
-            ))}
+            <Button size="lg" variant="ghost" className="sm:col-span-2" onClick={() => howto.open()} data-testid="open-howto">
+              <span aria-hidden>?</span> {t('nav.howToPlay')}
+            </Button>
           </div>
-        )}
-        {allDone && <p className="mt-4 text-sm text-[var(--muted)]">{t('home.allDoneToday')}</p>}
-      </section>
+          {gate.error && !modal && (
+            <p role="alert" className="mt-3 text-sm text-[#ff8fa6]">
+              {gate.error}
+            </p>
+          )}
+          {claimedCount != null && claimedCount > 0 && (
+            <p role="status" className="mt-3 text-sm text-[var(--teal)]">
+              {t('guest.claimed', { count: claimedCount })}
+            </p>
+          )}
+        </section>
+        <section aria-label={t('lobby.mapLabel')} className="h-[52vh] min-h-[320px] lg:h-auto">
+          <Suspense fallback={<div className="h-full rounded-3xl border border-white/10 bg-[var(--ocean)]" />}>
+            <LobbyMap />
+          </Suspense>
+        </section>
+      </div>
+
+      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-[var(--muted)]" data-testid="lobby-footer">
+        <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-4 gap-y-2">
+          <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
+          <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
+          <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
+          <Link to="/leaderboard" className="hover:text-[var(--text)]">
+            {t('nav.leaderboard')}
+          </Link>
+          <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
+          <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
+        </nav>
+        <p className="text-xs">{t('footer.data')}</p>
+      </footer>
+
+      <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
+      <ContinentDialog open={modal === 'continents'} onOpenChange={(o) => setModal(o ? 'continents' : null)} />
+      <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
+      <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
     </div>
   );
 }
 
-type Slot = HomeData['today_slots'][number];
-export function SlotCard({ s, onStart, busy }: { s: Slot; onStart: () => void; busy?: boolean }) {
-  const { t } = useTranslation();
-  const status = s.attempt_status ?? (s.block_reason && s.block_reason !== 'resume' ? 'locked' : 'available');
-  const tone = status === 'won' ? 'good' : status === 'lost' ? 'bad' : status === 'in_progress' ? 'warn' : status === 'locked' ? 'neutral' : 'accent';
+function FooterButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
   return (
-    <Card className={clsx('flex flex-col gap-3', status === 'locked' && 'opacity-70')} data-testid={`slot-${s.slot}`}>
-      <div className="flex items-center justify-between">
-        <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('home.challengeN', { n: s.slot })}</span>
-        <Badge tone={tone}>{t(`home.status.${status}`)}</Badge>
-      </div>
-      <p className="font-display text-2xl font-extrabold">{modeLabel(t, s.mode, s.continent)}</p>
-      <p className="text-sm text-[var(--muted)]">
-        {t('common.countries', { count: s.initial_count })} · {t('common.rounds', { count: s.round_count })}
-      </p>
-      {s.score != null && <p className="text-sm">{t('common.points', { count: s.score })}</p>}
-      <div className="mt-auto">
-        {s.attempt_status === 'in_progress' && s.attempt_id ? (
-          <Link to={`/play/${s.attempt_id}`}>
-            <Button size="sm">{t('archive.resume')}</Button>
-          </Link>
-        ) : s.attempt_id && s.attempt_status ? (
-          <Link to={`/results/${s.attempt_id}`}>
-            <Button size="sm" variant="secondary">
-              {t('archive.viewResult')}
-            </Button>
-          </Link>
-        ) : !s.block_reason ? (
-          <Button size="sm" onClick={onStart} disabled={busy}>
-            {t('archive.start')}
-          </Button>
-        ) : (
-          <p className="text-xs text-[var(--muted)]">{t(`archive.blocked.${s.block_reason}`, { defaultValue: s.block_reason })}</p>
-        )}
-      </div>
-    </Card>
+    <button type="button" onClick={onClick} className="hover:text-[var(--text)]">
+      {children}
+    </button>
+  );
+}
+
+/** Today's three World challenges as a compact progress strip, plus the cooldown when one is running. */
+function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => void }) {
+  const { t } = useTranslation();
+  if (!h) return null;
+  return (
+    <div className="mt-6 space-y-3">
+      {h.today_slots.length > 0 && (
+        <ol className="flex gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
+          {h.today_slots.map((s) => {
+            const st = s.attempt_status ?? (s.block_reason && s.block_reason !== 'resume' ? 'locked' : 'available');
+            return (
+              <li
+                key={s.slot}
+                data-testid={`slot-${s.slot}`}
+                data-status={st}
+                className={clsx(
+                  'flex flex-1 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs',
+                  st === 'won' && 'border-[var(--teal)]/50 bg-[var(--teal)]/10',
+                  st === 'lost' && 'border-[var(--danger)]/50 bg-[var(--danger)]/10',
+                  st === 'in_progress' && 'border-[var(--gold)]/50 bg-[var(--gold)]/10',
+                  st === 'available' && 'border-[var(--coral)]/60 bg-[var(--coral)]/10',
+                  st === 'locked' && 'border-white/10 opacity-60',
+                )}
+              >
+                <span className="font-bold">{t('home.challengeN', { n: s.slot })}</span>
+                <span>
+                  {st === 'locked' ? '🔒 ' : ''}
+                  {t(`home.status.${st}`)}
+                  {s.score != null ? ` · ${s.score}` : ''}
+                </span>
+              </li>
+            );
+          })}
+        </ol>
+      )}
+      {h.cooldown_until && !h.active_attempt && (
+        <div className="rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-4 py-3" role="status" data-testid="cooldown">
+          <p className="font-bold text-[var(--gold)]">{t('home.cooldownTitle')}</p>
+          <p className="text-sm">
+            {t('home.cooldownBody')} <Countdown until={h.cooldown_until} serverNow={h.server_now} onDone={onDone} />
+          </p>
+          <p className="mt-1 text-xs text-[var(--muted)]">{t('lobby.cooldownContinents')}</p>
+        </div>
+      )}
+    </div>
   );
 }

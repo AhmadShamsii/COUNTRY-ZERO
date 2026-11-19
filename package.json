@@ -63,6 +63,7 @@
     "@vitejs/plugin-react": "^6.3.0",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",
+    "flag-icons": "7.5.0",
     "geojson-vt": "^5.0.4",
     "globals": "^17.14.0",
     "jose": "^6.2.17",

@@ -9,6 +9,7 @@ import { SchedulePage } from './SchedulePage';
 import { CountriesPage } from './CountriesPage';
 import { PlayersPage } from './PlayersPage';
 import { AnalyticsPage } from './AnalyticsPage';
+import { FeedbackPage, ReportsPage } from './ReportsPage';
 
 const NAV = [
   ['', 'Dashboard'],
@@ -19,6 +20,8 @@ const NAV = [
   ['countries', 'Countries'],
   ['players', 'Players'],
   ['analytics', 'Analytics'],
+  ['reports', 'Reports'],
+  ['feedback', 'Feedback'],
 ] as const;
 
 /** Admin area. English-only UI by design (see docs/assumptions.md). */
@@ -49,6 +52,8 @@ export default function AdminApp() {
           <Route path="countries" element={<CountriesPage />} />
           <Route path="players" element={<PlayersPage />} />
           <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
+          <Route path="feedback" element={<FeedbackPage />} />
         </Routes>
       </div>
     </div>

@@ -1,35 +1,135 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { api } from '@/services/api';
+import { api, type AttemptView, type HomeData } from '@/services/api';
 import { toAppError } from '@/lib/errors';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration } from '@/utils/format';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { SaveProgressDialog } from '@/features/auth/SaveProgressDialog';
+import { track } from '@/lib/analytics';
 
-/** Starts (or resumes) a challenge on the server and navigates to the game screen. */
-export function useStartChallenge() {
+type Action = { kind: 'daily'; challengeId: string } | { kind: 'continent'; continent: string };
+
+interface PlayGate {
+  /** Starts (or resumes) an official World challenge. */
+  startDaily: (challengeId: string) => Promise<void>;
+  /** Starts (or resumes) a Continents game. */
+  startContinent: (continent: string) => Promise<void>;
+  busy: string | null;
+  error: string | null;
+  clearError: () => void;
+}
+const GateCtx = createContext<PlayGate | null>(null);
+
+/**
+ * Every new game goes through here: it creates a guest session when needed, shows the
+ * "Save your progress" reminder to guests when the server says it is due (never mid-game,
+ * never to signed-in players), and then starts the game on the server.
+ */
+export function PlayGateProvider({ children }: { children: ReactNode }) {
   const nav = useNavigate();
+  const loc = useLocation();
   const qc = useQueryClient();
   const { t } = useTranslation();
+  const { ensureSession } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const start = async (challengeId: string) => {
-    setBusy(challengeId);
-    setError(null);
+  const [prompt, setPrompt] = useState<Action | null>(null);
+  const running = useRef(false);
+
+  const run = useCallback(
+    async (a: Action) => {
+      if (running.current) return;
+      running.current = true;
+      setBusy(a.kind === 'daily' ? a.challengeId : a.continent);
+      setError(null);
+      try {
+        let v: AttemptView;
+        if (a.kind === 'daily') v = await api.startAttempt(a.challengeId);
+        else v = await api.startContinent(a.continent);
+        qc.setQueryData(['attempt', v.id], v);
+        void qc.invalidateQueries({ queryKey: ['home'] });
+        nav(`/play/${v.id}`);
+      } catch (e) {
+        const code = toAppError(e).code;
+        setError(t(`errors.${code}`, { defaultValue: t('errors.unknown') }));
+      } finally {
+        running.current = false;
+        setBusy(null);
+      }
+    },
+    [nav, qc, t],
+  );
+
+  const begin = useCallback(
+    async (a: Action) => {
+      setError(null);
+      try {
+        await ensureSession();
+      } catch {
+        setError(t('guest.unavailable'));
+        return;
+      }
+      let home: HomeData | undefined;
+      try {
+        home = await qc.fetchQuery({ queryKey: ['home'], queryFn: api.home, staleTime: 5_000 });
+      } catch {
+        /* the start call reports any real problem */
+      }
+      // Resuming the same game is not "starting the next challenge", so it never prompts.
+      const resuming =
+        a.kind === 'continent' ? home?.active_continent_attempt?.continent === a.continent : home?.active_attempt?.challenge_id === a.challengeId;
+      const cooling = a.kind === 'daily' && !!home?.cooldown_until;
+      if (home?.is_guest && home.signin_prompt_due && !resuming && !cooling) {
+        setPrompt(a);
+        track('signin_prompt_shown', { kind: a.kind });
+        return;
+      }
+      await run(a);
+    },
+    [ensureSession, qc, run, t],
+  );
+
+  const later = async () => {
+    const a = prompt;
+    setPrompt(null);
+    track('signin_prompt_later');
     try {
-      const a = await api.startAttempt(challengeId);
-      qc.setQueryData(['attempt', a.id], a);
-      void qc.invalidateQueries({ queryKey: ['home'] });
-      nav(`/play/${a.id}`);
-    } catch (e) {
-      const code = toAppError(e).code;
-      setError(t(`errors.${code}`, { defaultValue: t('errors.unknown') }));
-    } finally {
-      setBusy(null);
+      await api.dismissSigninPrompt();
+    } catch {
+      /* the reminder may show again next time; the game still starts */
     }
+    void qc.invalidateQueries({ queryKey: ['home'] });
+    if (a) await run(a);
   };
-  return { start, busy, error };
+
+  const value: PlayGate = {
+    startDaily: (challengeId) => begin({ kind: 'daily', challengeId }),
+    startContinent: (continent) => begin({ kind: 'continent', continent }),
+    busy,
+    error,
+    clearError: () => setError(null),
+  };
+  return (
+    <GateCtx.Provider value={value}>
+      {children}
+      <SaveProgressDialog open={!!prompt} next={loc.pathname} onLater={() => void later()} onClose={() => setPrompt(null)} />
+    </GateCtx.Provider>
+  );
+}
+
+export function usePlayGate(): PlayGate {
+  const g = useContext(GateCtx);
+  if (!g) throw new Error('PlayGateProvider missing');
+  return g;
+}
+
+/** Backwards-compatible wrapper used by pages that start official challenges. */
+export function useStartChallenge() {
+  const g = usePlayGate();
+  return { start: g.startDaily, busy: g.busy, error: g.error };
 }
 
 /** Countdown corrected by the server/client clock offset so it can't be gamed by changing the device clock (server still enforces). */
@@ -38,7 +138,13 @@ export function Countdown({ until, serverNow, onDone }: { until: string; serverN
   const [offset] = useState(() => new Date(serverNow).getTime() - Date.now());
   const now = useNow(1000) + offset;
   const left = new Date(until).getTime() - now;
-  if (left <= 0 && onDone) queueMicrotask(onDone);
+  const fired = useRef(false);
+  useEffect(() => {
+    if (left <= 0 && onDone && !fired.current) {
+      fired.current = true;
+      onDone();
+    }
+  }, [left, onDone]);
   return (
     <span className="tabular-nums" data-testid="countdown">
       {formatDuration(left, i18n.language)}

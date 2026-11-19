@@ -72,6 +72,26 @@ body {
     transform: scale(0.92);
   }
 }
+.cz-drop {
+  animation: cz-drop 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+@keyframes cz-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-28px);
+  }
+}
+.cz-caret {
+  display: inline-block;
+  margin-inline-start: 1px;
+  color: var(--coral);
+  animation: cz-blink 0.9s steps(2, start) infinite;
+}
+@keyframes cz-blink {
+  to {
+    visibility: hidden;
+  }
+}
 .cz-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.15) transparent;

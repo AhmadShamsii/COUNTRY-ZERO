@@ -150,10 +150,19 @@ function buildStyle(tilesUrl: string): StyleSpecification {
   };
 }
 
+function boundsOf(pts: [number, number][]): [[number, number], [number, number]] {
+  let w = Infinity, s = 90, e = -Infinity, n = -90;
+  for (const [x, y] of pts) {
+    w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
+  }
+  return [[w, s], [e, n]];
+}
+
 export interface ControllerCallbacks {
   onCountryClick: (country: Country) => void;
   onDisabledClick: (country: Country, lngLat: [number, number]) => void;
-  onHover?: (country: Country | null) => void;
+  /** Hovered country and the pointer position inside the map container (for tooltips). */
+  onHover?: (country: Country | null, point?: { x: number; y: number }) => void;
 }
 
 const LAYERS_FOR_STATE = ['countries', 'points'] as const;
@@ -175,9 +184,10 @@ export class MapController {
       style: buildStyle(tilesUrl),
       center: [15, 20],
       zoom: 1.1,
-      minZoom: 0.6,
+      minZoom: 0.8,
       maxZoom: 8,
-      renderWorldCopies: false,
+      // World copies let the Pacific be viewed as one ocean (e.g. New Zealand next to Kiribati and Samoa).
+      renderWorldCopies: true,
       dragRotate: false,
       pitchWithRotate: false,
       touchPitch: false,
@@ -236,11 +246,12 @@ export class MapController {
       const feats = map.queryRenderedFeatures(e.point, { layers: clickable });
       const fid = feats.length ? Number((feats.find((f) => f.layer.id === 'points-circle') ?? feats[0]).id) : null;
       map.getCanvas().style.cursor = fid ? 'pointer' : '';
-      if (fid === this.hovered) return;
-      if (this.hovered !== null) this.set(this.hovered, { hov: false });
-      this.hovered = fid;
-      if (fid !== null) this.set(fid, { hov: true });
-      this.cb?.onHover?.(fid !== null ? (BY_FEATURE.get(fid) ?? null) : null);
+      if (fid !== this.hovered) {
+        if (this.hovered !== null) this.set(this.hovered, { hov: false });
+        this.hovered = fid;
+        if (fid !== null) this.set(fid, { hov: true });
+      }
+      this.cb?.onHover?.(fid !== null ? (BY_FEATURE.get(fid) ?? null) : null, { x: e.point.x, y: e.point.y });
     });
     map.on('mouseout', () => {
       if (this.hovered !== null) this.set(this.hovered, { hov: false });
@@ -290,24 +301,30 @@ export class MapController {
   focusCountry(id: string) {
     const c = BY_ID.get(id);
     if (!c || !this.map) return;
-    const [w, s, e, n] = c.box;
+    const [w, s, e0, n] = c.box;
+    // Boxes that cross the date line (Fiji, Kiribati, Russia) are stored with west > east.
+    const e = e0 < w ? e0 + 360 : e0;
     const pad = Math.min(80, Math.round(Math.min(this.map.getContainer().clientWidth, this.map.getContainer().clientHeight) / 6));
     this.map.fitBounds([[w, s], [e, n]], { padding: pad, maxZoom: c.small ? 6 : 5, duration: 600 });
   }
 
-  /** Frames a set of countries (continent mode). Uses label points so antimeridian-spanning boxes don't blow up the view. */
+  /**
+   * Frames a set of countries (continent mode). Uses label points so antimeridian-spanning boxes
+   * don't blow up the view, and wraps across the date line when that gives a tighter frame
+   * (Asia & Oceania: the Pacific islands sit next to Australia instead of on the far side).
+   */
   fitToIds(ids: Iterable<string>, animate = false) {
     if (!this.map) return;
-    let w = 180, s = 90, e = -180, n = -90, count = 0;
+    const pts: [number, number][] = [];
     for (const id of ids) {
       const c = BY_ID.get(id);
-      if (!c) continue;
-      const [x, y] = c.label;
-      w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y);
-      count++;
+      if (c) pts.push(c.label);
     }
-    if (!count) return;
-    this.home = { bounds: [[w - 4, s - 4], [e + 4, n + 4]] };
+    if (!pts.length) return;
+    const b = boundsOf(pts);
+    const wrapped = boundsOf(pts.map(([x, y]) => [x < 0 ? x + 360 : x, y]));
+    const best = wrapped[1][0] - wrapped[0][0] < b[1][0] - b[0][0] ? wrapped : b;
+    this.home = { bounds: [[best[0][0] - 4, best[0][1] - 4], [best[1][0] + 4, best[1][1] + 4]] };
     const pad = Math.round(Math.min(this.map.getContainer().clientWidth, this.map.getContainer().clientHeight) / 12);
     this.map.fitBounds(this.home.bounds, { padding: pad, duration: animate ? 600 : 0, maxZoom: 4 });
   }

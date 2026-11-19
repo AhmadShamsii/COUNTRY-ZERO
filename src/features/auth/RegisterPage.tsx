@@ -6,13 +6,13 @@ import { Button } from '@/components/ui';
 import { acquisitionSource, track } from '@/lib/analytics';
 import { normalizeLang } from '@/i18n';
 import { useAuth } from './AuthProvider';
-import { AuthShell, Field, safeNext } from './AuthForm';
+import { AuthShell, Field, GoogleButton, OrDivider, safeNext } from './AuthForm';
 
 export default function RegisterPage() {
   const { t, i18n } = useTranslation();
   const [params] = useSearchParams();
   const next = safeNext(params.get('next'));
-  const { session } = useAuth();
+  const { session, isGuest, prepareUpgrade } = useAuth();
   const nav = useNavigate();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -21,7 +21,7 @@ export default function RegisterPage() {
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
 
-  if (session) return <Navigate to={next} replace />;
+  if (session && !isGuest) return <Navigate to={next} replace />;
 
   const nameOk = name.trim().length >= 2 && name.trim().length <= 32;
   const submit = async (e: FormEvent) => {
@@ -30,6 +30,7 @@ export default function RegisterPage() {
     if (password.length < 8) return setError(t('auth.passwordHint'));
     setBusy(true);
     setError(null);
+    await prepareUpgrade();
     const { data, error: err } = await supabase.auth.signUp({
       email: email.trim(),
       password,
@@ -54,6 +55,10 @@ export default function RegisterPage() {
       {done ? (
         <p role="status">{t('auth.checkEmail')}</p>
       ) : (
+        <>
+        {isGuest && <p className="mb-4 text-sm text-[var(--muted)]">{t('auth.guestKeepsProgress')}</p>}
+        <GoogleButton next={next} />
+        <OrDivider />
         <form onSubmit={submit} noValidate data-testid="register-form">
           <Field id="name" label={t('auth.displayName')} hint={t('auth.displayNameHint')} autoComplete="nickname" maxLength={32} required value={name} onChange={(e) => setName(e.target.value)} />
           <Field id="email" label={t('auth.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
@@ -67,6 +72,7 @@ export default function RegisterPage() {
             {t('auth.submitRegister')}
           </Button>
         </form>
+        </>
       )}
       <p className="mt-4 text-sm text-[var(--muted)]">
         {t('auth.haveAccount')}{' '}
