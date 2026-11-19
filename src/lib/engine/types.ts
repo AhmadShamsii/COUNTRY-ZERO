@@ -51,6 +51,12 @@ export interface EngineQuestion {
   sourceQuality: number; // 1 (weak) .. 3 (official statistics)
   matching: CountryId[];
   unknown: CountryId[];
+  /** Category group from the data-driven taxonomy (falls back to the category). Used for variety. */
+  group?: string;
+  /** Admin's interest rating 1..5 (secondary ranking signal, never a fact). */
+  interest?: number | null;
+  /** Open player reports on this question (secondary signal: reported questions are deprioritised). */
+  reports?: number;
 }
 
 export interface ChallengeRound {

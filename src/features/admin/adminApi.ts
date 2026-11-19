@@ -13,8 +13,116 @@ export async function select<T>(q: PromiseLike<{ data: unknown; error: { message
   return data as T;
 }
 
-export const QUESTION_STATUSES = ['draft', 'pending_review', 'automatically_verified', 'manually_verified', 'published', 'rejected', 'archived'] as const;
+export const QUESTION_STATUSES = [
+  'draft',
+  'ai_discovered',
+  'pending_review',
+  'needs_investigation',
+  'manually_verified',
+  'automatically_verified',
+  'published',
+  'rejected',
+  'archived',
+] as const;
 export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
+
+/** Lifecycle names shown to admins (database values stay backward compatible). */
+export const STATUS_LABEL: Record<QuestionStatus, string> = {
+  draft: 'Draft',
+  ai_discovered: 'AI discovered',
+  pending_review: 'Needs verification',
+  needs_investigation: 'Needs investigation',
+  manually_verified: 'Evidence verified',
+  automatically_verified: 'Dataset verified',
+  published: 'Published',
+  rejected: 'Rejected',
+  archived: 'Archived',
+};
+export const STATUS_HELP: Record<QuestionStatus, string> = {
+  draft: 'Being created or edited.',
+  ai_discovered: 'Suggested by discovery. Nothing about it is verified.',
+  pending_review: 'Waiting for evidence checks.',
+  needs_investigation: 'Wording or evidence needs more work.',
+  manually_verified: 'Verification requirements met. Waiting for an admin to approve and publish.',
+  automatically_verified: 'Computed from a cited dataset (seed questions). Still needs an admin to publish.',
+  published: 'Approved and eligible for new challenges.',
+  rejected: 'Reviewed and rejected.',
+  archived: 'Kept for history; never used.',
+};
+export const statusTone = (s: string) =>
+  (s === 'published' ? 'good' : s === 'rejected' || s === 'archived' ? 'bad' : s.endsWith('verified') ? 'accent' : 'warn') as 'good' | 'bad' | 'accent' | 'warn';
+
+export type Completeness = 'unchecked' | 'partial' | 'complete';
+export type TemporalScope = 'current' | 'as_of_date' | 'period' | 'ever';
+
+export interface LibraryRow {
+  id: string;
+  statement: string;
+  status: QuestionStatus;
+  category_id: string | null;
+  group_id: string | null;
+  difficulty: number;
+  answer_type: 'explicit_country_set' | 'attribute_rule';
+  source_name: string;
+  source_organization: string;
+  origin: string;
+  completeness_status: Completeness;
+  verification_level: string | null;
+  is_fixture: boolean;
+  created_at: string;
+  updated_at: string;
+  verified_at: string | null;
+  approved_at: string | null;
+  published_at: string | null;
+  evidence_count: number;
+  uncertain_count: number;
+  country_ids: string[];
+}
+
+export interface Evidence {
+  id: number;
+  question_id: string;
+  source_name: string;
+  source_url: string;
+  source_type: string;
+  source_published: string | null;
+  source_updated: string | null;
+  accessed_on: string;
+  excerpt: string;
+  country_ids: string[];
+  stance: 'supports' | 'contradicts' | 'context';
+  notes: string;
+  created_at: string;
+}
+export const SOURCE_TYPES = ['international_organization', 'government', 'dataset', 'company', 'sports_body', 'event_archive', 'academic', 'reference', 'news', 'other'] as const;
+
+export interface CategoryGroup {
+  id: string;
+  name: string;
+  names: Record<string, string>;
+  description: string;
+  sort_order: number;
+  enabled: boolean;
+}
+export interface Category {
+  id: string;
+  name: string;
+  names: Record<string, string>;
+  group_id: string | null;
+  description: string;
+  enabled: boolean;
+  sort_order: number;
+}
+export interface Topic {
+  id: string;
+  title: string;
+  group_id: string | null;
+  notes: string;
+  status: 'idea' | 'researching' | 'candidate_created' | 'parked' | 'rejected';
+  origin: 'seed' | 'manual' | 'ai';
+  created_at: string;
+  updated_at: string;
+}
 
 export interface QuestionRow {
   id: string;
@@ -47,6 +155,19 @@ export interface QuestionRow {
   is_fixture: boolean;
   current_version: number;
   updated_at: string;
+  completeness_status: Completeness;
+  uncertain_country_ids: string[];
+  inclusion_criteria: string;
+  exclusion_criteria: string;
+  temporal_scope: TemporalScope;
+  interest: number | null;
+  origin: string;
+  topic_id: string | null;
+  verification_method: string;
+  ai_payload: Record<string, unknown> | null;
+  verified_at: string | null;
+  approved_at: string | null;
+  created_at: string;
 }
 
 export const adminApi = {
@@ -64,7 +185,29 @@ export const adminApi = {
     select<{ id: string; version: number; statement: string; published_at: string; matching_country_ids: string[] }[]>(
       supabase.from('question_versions').select('id, version, statement, published_at, matching_country_ids').eq('question_id', id).order('version', { ascending: false }),
     ),
-  categories: () => select<{ id: string; name: string; names: Record<string, string> }[]>(supabase.from('question_categories').select('*').order('id')),
+  categories: () => select<Category[]>(supabase.from('question_categories').select('*').order('sort_order').order('id')),
+  groups: () => select<CategoryGroup[]>(supabase.from('question_category_groups').select('*').order('sort_order')),
+  saveCategory: (id: string, data: Omit<Category, 'id'>) => adminRpc('admin_save_category_v2', { p_id: id, p_data: data }),
+  saveGroup: (id: string, data: Omit<CategoryGroup, 'id'>) => adminRpc('admin_save_category_group', { p_id: id, p_data: data }),
+  library: () => adminRpc<LibraryRow[]>('admin_question_library'),
+  evidence: (questionId: string) =>
+    select<Evidence[]>(supabase.from('question_evidence').select('*').eq('question_id', questionId).is('deleted_at', null).order('created_at', { ascending: false })),
+  allEvidenceSources: () =>
+    select<{ source_name: string; source_url: string; source_type: string; question_id: string }[]>(
+      supabase.from('question_evidence').select('source_name, source_url, source_type, question_id').is('deleted_at', null).limit(2000),
+    ),
+  addEvidence: (questionId: string, data: Partial<Evidence>) => adminRpc<number>('admin_add_evidence', { p_question_id: questionId, p_data: data }),
+  removeEvidence: (id: number, reason?: string) => adminRpc('admin_remove_evidence', { p_id: id, p_reason: reason ?? null }),
+  saveMeta: (id: string, data: Partial<QuestionRow>) => adminRpc('admin_save_question_meta', { p_id: id, p_data: data }),
+  topics: () => select<Topic[]>(supabase.from('question_topics').select('*').order('created_at', { ascending: true })),
+  saveTopic: (id: string | null, data: Partial<Topic>) => adminRpc<string>('admin_save_topic', { p_id: id, p_data: data }),
+  createCandidate: (topicId: string | null, data: Record<string, unknown>, ai: Record<string, unknown> | null) =>
+    adminRpc<string>('admin_create_candidate', { p_topic_id: topicId, p_data: data, p_ai: ai }),
+  dataSources: () =>
+    select<{ id: string; name: string; organization: string; url: string | null; dataset: string | null; license: string | null; retrieved_at: string | null; notes: string | null }[]>(
+      supabase.from('data_sources').select('*').order('name'),
+    ),
+  gameConfig: () => select<{ key: string; value: unknown; is_public: boolean; description: string | null }[]>(supabase.from('game_config').select('*').order('key')),
   attributes: () =>
     select<{ id: string; label: string; value_type: string; unit: string | null; reference_period: string | null; source_id: string | null }[]>(
       supabase.from('fact_attributes').select('id, label, value_type, unit, reference_period, source_id').order('id'),
@@ -78,7 +221,7 @@ export const adminApi = {
   setStatus: (id: string, status: QuestionStatus, note?: string) => adminRpc('admin_set_question_status', { p_id: id, p_status: status, p_note: note ?? null }),
   publish: (id: string) => adminRpc('admin_publish_question', { p_id: id }),
   unpublish: (id: string) => adminRpc('admin_unpublish_question', { p_id: id }),
-  validate: (id: string) => adminRpc<{ errors: string[]; matching: string[]; unknown: string[] }>('admin_validate_question', { p_id: id }),
+  validate: (id: string) => adminRpc<{ errors: string[]; readiness?: string[]; matching: string[]; unknown: string[] }>('admin_validate_question', { p_id: id }),
   previewRule: (rule: unknown) => adminRpc<{ matching: string[]; unknown: string[] }>('admin_preview_rule', { p_rule: rule }),
   generatorPool: () => adminRpc<(EngineQuestion & { usage: number })[]>('admin_generator_pool'),
   saveChallenge: (p: Record<string, unknown>) => adminRpc<{ ok: boolean; id?: string; errors?: string[] }>('admin_save_challenge', { p }),

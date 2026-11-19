@@ -1,26 +1,12 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card } from '@/components/ui';
-import { COUNTRIES, PLAYABLE, countryName } from '@/features/countries/registry';
+import { PLAYABLE, countryName } from '@/features/countries/registry';
 import type { GenerateResult } from '@/lib/engine/generator';
 import { CONTINENT_GROUPS, type ContinentGroup, type GameMode } from '@/lib/engine/types';
 import { adminApi } from './adminApi';
 import { errText, H1, inputCls, Labeled, Msg, Table } from './common';
-
-function runWorker(input: unknown): Promise<{ result: GenerateResult; ms: number }> {
-  return new Promise((resolve, reject) => {
-    const w = new Worker(new URL('./generator.worker.ts', import.meta.url), { type: 'module' });
-    w.onmessage = (e) => {
-      resolve(e.data);
-      w.terminate();
-    };
-    w.onerror = (e) => {
-      reject(new Error(e.message));
-      w.terminate();
-    };
-    w.postMessage(input);
-  });
-}
+import { engineText, runEngine, usageOf, VALIDATION_CHECKS } from './engineClient';
 
 export function GeneratorPage() {
   const qc = useQueryClient();
@@ -30,6 +16,9 @@ export function GeneratorPage() {
   const [continent, setContinent] = useState<ContinentGroup>('europe');
   const [seed, setSeed] = useState(() => `admin-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 7)}`);
   const [hidden, setHidden] = useState('');
+  const [dMin, setDMin] = useState(1);
+  const [dMax, setDMax] = useState(5);
+  const [rounds, setRounds] = useState(0);
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<{ result: GenerateResult; ms: number } | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -42,10 +31,8 @@ export function GeneratorPage() {
     setMsg(null);
     setOut(null);
     try {
-      const usage: Record<string, number> = {};
-      for (const q of pool.data) usage[q.questionId] = q.usage;
-      const registry = COUNTRIES.map((c) => ({ id: c.id, name: c.name, continent: c.continent, playable: c.playable }));
-      const res = await runWorker({ registry, questions: pool.data, usage, ...params });
+      const preferences = { difficultyMin: dMin, difficultyMax: dMax, ...(rounds ? { rounds } : {}) };
+      const res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), ...params, preferences });
       setOut(res);
       if (!res.result.ok) {
         await adminApi.logGenerationFailure(params, res.result.reasons, res.result.report);
@@ -87,7 +74,7 @@ export function GeneratorPage() {
 
   return (
     <div className="space-y-5">
-      <H1>Challenge generator</H1>
+      <H1>Generate and validate</H1>
       <Card className="space-y-4">
         <div className="grid gap-3 sm:grid-cols-4">
           <Labeled label="Mode">
@@ -117,7 +104,25 @@ export function GeneratorPage() {
             </select>
           </Labeled>
         </div>
-        <p className="text-xs text-[var(--muted)]">Pool: {pool.data?.length ?? '…'} published question versions.</p>
+        <div className="grid gap-3 sm:grid-cols-4">
+          <Labeled label="Lowest difficulty">
+            <select className={inputCls} value={dMin} onChange={(e) => setDMin(Number(e.target.value))}>
+              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </Labeled>
+          <Labeled label="Highest difficulty">
+            <select className={inputCls} value={dMax} onChange={(e) => setDMax(Number(e.target.value))}>
+              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+            </select>
+          </Labeled>
+          <Labeled label="Rounds" hint={mode === 'world' ? 'World: 8 to 10' : 'Continent: 5 to 7'}>
+            <select className={inputCls} value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>
+              <option value={0}>Engine chooses</option>
+              {(mode === 'world' ? [8, 9, 10] : [5, 6, 7]).map((n) => <option key={n} value={n}>{n}</option>)}
+            </select>
+          </Labeled>
+        </div>
+        <p className="text-xs text-[var(--muted)]">Pool: {pool.data?.length ?? '…'} published question versions. Saving re-checks everything on the server; an invalid challenge cannot be saved.</p>
         <div className="flex gap-2">
           <Button onClick={generate} disabled={busy || !pool.data} data-testid="gen-run">{busy ? 'Working…' : 'Generate preview'}</Button>
           {out?.result.ok && <Button variant="secondary" onClick={save} disabled={busy} data-testid="gen-save">Save challenge</Button>}
@@ -128,7 +133,15 @@ export function GeneratorPage() {
       {out && !out.result.ok && (
         <Card>
           <h2 className="mb-2 font-bold text-[var(--danger)]">Generation failed ({out.ms} ms)</h2>
-          <ul className="list-disc ps-5 text-sm">{out.result.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
+          <ul className="list-disc ps-5 text-sm" data-testid="gen-errors">{out.result.reasons.map((r) => <li key={r}>{engineText(r)} <span className="text-xs text-[var(--muted)]">({r})</span></li>)}</ul>
+          {out.result.report.failures.length > 0 && (
+            <details className="mt-2 text-xs">
+              <summary className="cursor-pointer">Why each hidden country failed ({out.result.report.failures.length})</summary>
+              <ul className="mt-1 space-y-0.5">
+                {out.result.report.failures.slice(0, 40).map((f) => <li key={f.hidden}>{countryName(f.hidden, 'en')}: {engineText(f.reason)}</li>)}
+              </ul>
+            </details>
+          )}
           <p className="mt-2 text-xs text-[var(--muted)]">Tried {out.result.report.hiddenTried} hidden countries, {out.result.report.nodesExplored} search nodes. The failure was logged.</p>
         </Card>
       )}
@@ -155,6 +168,12 @@ export function GeneratorPage() {
               </tr>
             ))}
           </Table>
+          <div data-testid="gen-checks">
+            <p className="mb-1 text-sm font-semibold text-[var(--teal)]">Validation passed</p>
+            <ul className="grid gap-1 text-xs sm:grid-cols-2">
+              {VALIDATION_CHECKS.map((c) => <li key={c}>✓ {c}</li>)}
+            </ul>
+          </div>
         </Card>
       )}
 
@@ -164,7 +183,7 @@ export function GeneratorPage() {
           {(runs.data ?? []).map((r) => (
             <li key={r.id}>
               <span className={r.ok ? 'text-[var(--teal)]' : 'text-[var(--danger)]'}>{r.ok ? 'ok' : 'failed'}</span> · {new Date(r.created_at).toLocaleString()} · {String(r.params.mode ?? '')} {String(r.params.continent ?? '')} {String(r.params.seed ?? '')}
-              {!r.ok && ` · ${(r.failure_reasons ?? []).join(', ')}`}
+              {!r.ok && ` · ${(r.failure_reasons ?? []).map(engineText).join(' ')}`}
             </li>
           ))}
         </ul>
