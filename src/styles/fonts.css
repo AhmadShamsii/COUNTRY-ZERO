@@ -1,0 +1,4 @@
+/* Self-hosted fonts (SIL Open Font License). Only the Latin subsets are loaded; other scripts fall back to system fonts. */
+@import '@fontsource/bungee/latin-400.css';
+@import '@fontsource-variable/nunito/wght.css';
+@import '@fontsource-variable/dm-sans/wght.css';

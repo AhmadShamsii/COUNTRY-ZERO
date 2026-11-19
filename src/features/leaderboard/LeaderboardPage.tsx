@@ -22,11 +22,11 @@ export default function LeaderboardPage() {
   const range = lb ? (lb.from === lb.to ? formatDate(lb.from, i18n.language) : `${formatDate(lb.from, i18n.language)} – ${formatDate(lb.to, i18n.language)}`) : '';
   return (
     <div className="space-y-6 cz-fade">
-      <h1 className="font-display text-3xl font-extrabold">{t('leaderboard.title')}</h1>
+      <h1 className="font-display text-3xl">{t('leaderboard.title')}</h1>
       <Tabs.Root value={kind} onValueChange={(v) => { setKind(v as 'daily' | 'weekly'); setOffset(0); }}>
-        <Tabs.List className="inline-flex rounded-xl bg-white/5 p-1" aria-label={t('leaderboard.title')}>
+        <Tabs.List className="inline-flex rounded-xl bg-fg/5 p-1" aria-label={t('leaderboard.title')}>
           {(['daily', 'weekly'] as const).map((k) => (
-            <Tabs.Trigger key={k} value={k} className="rounded-lg px-4 py-1.5 text-sm data-[state=active]:bg-[var(--coral)] data-[state=active]:font-bold data-[state=active]:text-black">
+            <Tabs.Trigger key={k} value={k} className="rounded-lg px-4 py-1.5 text-sm data-[state=active]:bg-[var(--primary)] data-[state=active]:font-bold data-[state=active]:text-[var(--primary-ink)]">
               {t(`leaderboard.${k}`)}
             </Tabs.Trigger>
           ))}
@@ -34,11 +34,11 @@ export default function LeaderboardPage() {
       </Tabs.Root>
       <Card>
         <div className="mb-4 flex items-center justify-between gap-2">
-          <button type="button" className="rounded-lg px-3 py-1 hover:bg-white/10" onClick={() => setOffset((o) => o - 1)} aria-label="Previous">
+          <button type="button" className="rounded-lg px-3 py-1 hover:bg-fg/10" onClick={() => setOffset((o) => o - 1)} aria-label="Previous">
             <span className="inline-block rtl:rotate-180">‹</span>
           </button>
           <p className="text-sm font-semibold">{range}</p>
-          <button type="button" className="rounded-lg px-3 py-1 hover:bg-white/10 disabled:opacity-30" onClick={() => setOffset((o) => o + 1)} disabled={offset >= 0} aria-label="Next">
+          <button type="button" className="rounded-lg px-3 py-1 hover:bg-fg/10 disabled:opacity-30" onClick={() => setOffset((o) => o + 1)} disabled={offset >= 0} aria-label="Next">
             <span className="inline-block rtl:rotate-180">›</span>
           </button>
         </div>
@@ -62,10 +62,10 @@ export default function LeaderboardPage() {
               </thead>
               <tbody>
                 {lb.rows.map((r) => (
-                  <tr key={`${r.rank}-${r.display_name}`} className={clsx('border-t border-white/5', r.is_me && 'bg-[var(--coral)]/10 font-bold')}>
+                  <tr key={`${r.rank}-${r.display_name}`} className={clsx('border-t border-fg/5', r.is_me && 'bg-[var(--primary)]/10 font-bold')}>
                     <td className="py-2 tabular-nums">{r.rank}</td>
                     <td className="py-2">
-                      {r.display_name} {r.is_me && <span className="text-xs text-[var(--coral)]">({t('leaderboard.you')})</span>}
+                      {r.display_name} {r.is_me && <span className="text-xs text-[var(--primary)]">({t('leaderboard.you')})</span>}
                     </td>
                     <td className="py-2 text-end tabular-nums">{r.total}</td>
                     <td className="py-2 text-end tabular-nums">{r.wins}</td>

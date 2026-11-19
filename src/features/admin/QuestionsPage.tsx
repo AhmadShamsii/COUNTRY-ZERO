@@ -97,7 +97,7 @@ function Categories({ cats }: { cats: { id: string; name: string; names: Record<
       <ul className="mb-4 flex flex-wrap gap-2 text-xs">
         {cats.map((c) => (
           <li key={c.id}>
-            <button type="button" className="rounded-full bg-white/10 px-2.5 py-1 hover:bg-white/20" onClick={() => { setId(c.id); setName(c.name); }}>
+            <button type="button" className="rounded-full bg-fg/10 px-2.5 py-1 hover:bg-fg/20" onClick={() => { setId(c.id); setName(c.name); }}>
               {c.name} <span className="opacity-60">({c.id})</span>
             </button>
           </li>

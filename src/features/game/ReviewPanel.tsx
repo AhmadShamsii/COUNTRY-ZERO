@@ -8,7 +8,7 @@ import { Flag } from '@/components/Flag';
 import type { HistoryRound } from '@/services/api';
 import { ReportDialog } from './ReportDialog';
 
-const TONES = { correct: '#2ec4b6', missed: '#f6c445', incorrect: '#ef476f' } as const;
+const TONES = { correct: 'var(--res-correct)', missed: 'var(--res-missed)', incorrect: 'var(--res-incorrect)' } as const;
 
 /** A labelled group of countries with flags (used in the round modal and on the results page). */
 export function CountryGroup({ ids, tone, label, testId }: { ids: string[]; tone: keyof typeof TONES; label: string; testId?: string }) {
@@ -23,7 +23,7 @@ export function CountryGroup({ ids, tone, label, testId }: { ids: string[]; tone
       {sorted.length ? (
         <ul className="flex flex-wrap gap-1.5 text-xs">
           {sorted.map((id) => (
-            <li key={id} className="flex items-center gap-1.5 rounded-md bg-white/5 px-2 py-1" title={countryName(id, i18n.language)}>
+            <li key={id} className="flex items-center gap-1.5 rounded-md bg-fg/5 px-2 py-1" title={countryName(id, i18n.language)}>
               <Flag id={id} size={16} />
               {countryName(id, i18n.language)}
             </li>
@@ -41,7 +41,7 @@ export function RoundFacts({ h }: { h: HistoryRound }) {
   const { t, i18n } = useTranslation();
   return (
     <>
-      {h.explanation && <p className="rounded-lg bg-white/5 p-3 text-sm">{localized(h.explanation_i18n, h.explanation, i18n.language)}</p>}
+      {h.explanation && <p className="rounded-lg bg-fg/5 p-3 text-sm">{localized(h.explanation_i18n, h.explanation, i18n.language)}</p>}
       {h.source_name && (
         <p className="text-xs text-[var(--muted)]">
           {t('game.review.source')}:{' '}
@@ -80,7 +80,7 @@ export function RoundResultDialog({ onContinue }: { onContinue: () => void }) {
           <div className="space-y-4">
             {statement && <p className="text-sm text-[var(--muted)]">{statement}</p>}
             <div className="grid grid-cols-3 gap-2 text-center">
-              <Summary label={t('game.review.pointsLostLabel')} value={perfect ? '0' : `−${o.points_lost}`} tone={perfect ? 'text-[var(--teal)]' : 'text-[#ff8fa6]'} testId="points-lost" />
+              <Summary label={t('game.review.pointsLostLabel')} value={perfect ? '0' : `−${o.points_lost}`} tone={perfect ? 'text-[var(--teal)]' : 'text-[var(--danger)]'} testId="points-lost" />
               <Summary label={t('game.pointsLeft')} value={`${a.mistakes_remaining}/${a.starting_points}`} tone="text-[var(--text)]" testId="review-points" />
               <Summary label={t('game.remaining')} value={String(remaining)} tone="text-[var(--text)]" testId="review-remaining" />
             </div>
@@ -89,7 +89,7 @@ export function RoundResultDialog({ onContinue }: { onContinue: () => void }) {
             <CountryGroup ids={o.missed} tone="missed" label={t('game.review.missed')} testId="review-missed" />
             <CountryGroup ids={o.incorrect} tone="incorrect" label={t('game.review.incorrect')} testId="review-incorrect" />
             {h && <RoundFacts h={h} />}
-            <div className="flex flex-col-reverse gap-2 border-t border-white/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-col-reverse gap-2 border-t border-fg/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
               <button type="button" className="text-sm text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" onClick={() => setReporting(true)} data-testid="report-open">
                 {t('report.open')}
               </button>
@@ -107,9 +107,9 @@ export function RoundResultDialog({ onContinue }: { onContinue: () => void }) {
 
 function Summary({ label, value, tone, testId }: { label: string; value: string; tone: string; testId: string }) {
   return (
-    <div className="rounded-xl bg-white/5 px-2 py-2">
+    <div className="rounded-xl bg-fg/5 px-2 py-2">
       <p className="text-[11px] text-[var(--muted)]">{label}</p>
-      <p className={`font-display text-xl font-bold tabular-nums ${tone}`} data-testid={testId}>
+      <p className={`cz-num text-2xl ${tone}`} data-testid={testId}>
         {value}
       </p>
     </div>

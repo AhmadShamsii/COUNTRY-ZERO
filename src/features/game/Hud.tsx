@@ -21,9 +21,9 @@ export function Hud() {
   const roundNo = phase === 'review' || !cur ? (a.history[a.history.length - 1]?.round_no ?? a.round_count) : cur.round_no;
   const pts = a.mistakes_remaining;
   const ratio = a.starting_points ? pts / a.starting_points : 1;
-  const ptsTone = ratio <= 0.2 ? 'text-[#ff8fa6]' : ratio <= 0.5 ? 'text-[var(--gold)]' : 'text-[var(--teal)]';
+  const ptsTone = ratio <= 0.2 ? 'text-[var(--danger)]' : ratio <= 0.5 ? 'text-[var(--gold)]' : 'text-[var(--teal)]';
   return (
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-white/10 bg-[var(--panel-solid)] px-3 py-2 text-xs text-[var(--muted)] sm:px-4" data-testid="hud">
+    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-fg/10 bg-[var(--panel-solid)] px-3 py-1.5 text-xs text-[var(--muted)] sm:px-4" data-testid="hud">
       <Badge tone="accent" className="uppercase">
         {a.kind === 'continent' ? t('modes.continent') : t('hud.daily')} · {modeLabel(t, a.mode, a.continent)}
       </Badge>
@@ -41,7 +41,7 @@ export function Hud() {
         </Stat>
         <Stat label={t('game.pointsLeft')} testId="points" valueClass={ptsTone}>
           {pts}
-          <span className="text-[10px] font-normal text-[var(--muted)]">/{a.starting_points}</span>
+          <span className="text-xs font-bold text-[var(--muted)]">/{a.starting_points}</span>
         </Stat>
       </div>
     </div>
@@ -50,10 +50,10 @@ export function Hud() {
 
 function Stat({ label, children, testId, valueClass = 'text-[var(--text)]' }: { label: string; children: React.ReactNode; testId: string; valueClass?: string }) {
   return (
-    <span className="flex items-baseline gap-1.5">
-      <span className="hidden sm:inline">{label}</span>
+    <span className="flex flex-col items-start leading-none sm:items-center">
+      <span className="hidden text-[10px] font-bold uppercase tracking-wider sm:inline">{label}</span>
       <span className="sr-only sm:hidden">{label}</span>
-      <strong className={`tabular-nums text-sm sm:text-base ${valueClass}`} data-testid={testId}>
+      <strong className={`cz-num text-lg sm:text-2xl ${valueClass}`} data-testid={testId}>
         {children}
       </strong>
     </span>

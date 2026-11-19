@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { useMapStatus } from '@/features/map/mapStatus';
 import { localized } from '@/utils/format';
-import { typeTick } from '@/lib/sound';
+import { sfx } from '@/lib/audio';
 import { Badge } from '@/components/ui';
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -29,6 +29,7 @@ export function QuestionPanel() {
 
   useEffect(() => {
     if (mapLoading || !text) return;
+    if (useGameStore.getState().phase === 'playing') sfx('reveal');
     if (prefersReducedMotion()) {
       setShown(text.length);
       return;
@@ -38,7 +39,7 @@ export function QuestionPanel() {
     timer.current = window.setInterval(() => {
       i += 1;
       setShown(i);
-      if (i % 2 === 0 && text[i - 1] !== ' ') typeTick();
+      if (i % 2 === 0 && text[i - 1] !== ' ') sfx('type');
       if (i >= text.length && timer.current) window.clearInterval(timer.current);
     }, CHAR_MS);
     return () => {
@@ -58,13 +59,13 @@ export function QuestionPanel() {
       ) : (
         <section
           key={key}
-          className="cz-drop pointer-events-auto w-full max-w-2xl rounded-2xl border border-white/10 bg-[var(--panel-solid)]/95 px-4 py-3 shadow-2xl backdrop-blur"
+          className={`cz-drop pointer-events-auto w-full max-w-2xl rounded-3xl bg-[var(--panel-solid)]/95 px-4 py-3 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.5)] ring-1 backdrop-blur sm:px-5 ${isFinal ? 'ring-2 ring-[var(--gold)]' : 'ring-fg/10'}`}
           aria-labelledby="statement-heading"
           onClick={() => typing && setShown(text.length)}
           data-testid="question-panel"
         >
           <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
-            <span id="statement-heading" className="font-bold uppercase tracking-wider text-[var(--coral)]">
+            <span id="statement-heading" className={isFinal ? 'rounded-full bg-[var(--gold)] px-2 py-0.5 font-extrabold uppercase tracking-wider text-[var(--gold-ink)]' : 'font-bold uppercase tracking-wider text-[var(--primary)]'}>
               {isFinal ? t('game.finalRound') : t('game.round', { current: round.round_no, total: a.round_count })}
             </span>
             <Badge>{t(`categories.${round.category_id}`, { defaultValue: round.category_id })}</Badge>
@@ -73,7 +74,7 @@ export function QuestionPanel() {
               <span className="opacity-30">{'●'.repeat(Math.max(0, 5 - round.difficulty))}</span>
             </span>
           </div>
-          <p className="font-display text-base font-bold leading-snug text-[var(--text)] sm:text-xl" data-testid="statement">
+          <p className="font-game text-lg font-extrabold leading-snug text-[var(--text)] sm:text-2xl" data-testid="statement">
             <span className="sr-only" aria-live="polite">
               {t('game.statementLabel')}: {text}
             </span>

@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="flex items-center gap-1.5 rounded-lg border border-white/10 px-2.5 py-1.5 text-sm text-[var(--text)] hover:bg-white/10"
+        className="flex items-center gap-1.5 rounded-lg border border-fg/10 px-2.5 py-1.5 text-sm text-[var(--text)] hover:bg-fg/10"
         aria-label={t('nav.language')}
         data-testid="language-switcher"
       >
@@ -34,12 +34,12 @@ export function LanguageSwitcher() {
         <span className="uppercase">{current}</span>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-40 rounded-xl border border-white/10 bg-[var(--panel-solid)] p-1 shadow-xl">
+        <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-40 rounded-xl border border-fg/10 bg-[var(--panel-solid)] p-1 shadow-xl">
           {LANGUAGES.map((l) => (
             <DropdownMenu.Item
               key={l.code}
               onSelect={() => void change(l.code)}
-              className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm text-[var(--text)] outline-none data-[highlighted]:bg-white/10"
+              className="flex cursor-pointer items-center justify-between gap-4 rounded-lg px-3 py-2 text-sm text-[var(--text)] outline-none data-[highlighted]:bg-fg/10"
               data-lang={l.code}
               dir={l.dir}
             >

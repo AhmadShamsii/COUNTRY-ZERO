@@ -30,7 +30,7 @@ export function CountriesPage() {
       <div className="grid gap-4 lg:grid-cols-[1fr_360px]">
         <Table head={['', 'ID', 'Name', 'Continent', 'Type', 'Status']}>
           {rows.map((c) => (
-            <tr key={c.id} className={sel === c.id ? 'bg-white/5' : ''}>
+            <tr key={c.id} className={sel === c.id ? 'bg-fg/5' : ''}>
               <td><Flag iso2={c.iso2} /></td>
               <td className="font-mono text-xs">{c.id}</td>
               <td>

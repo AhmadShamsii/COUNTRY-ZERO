@@ -42,7 +42,7 @@ export default function LoginPage() {
         <Field id="email" label={t('auth.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         <Field id="password" label={t('auth.password')} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
         {error && (
-          <p role="alert" className="mb-3 text-sm text-[#ff8fa6]">
+          <p role="alert" className="mb-3 text-sm text-[var(--danger)]">
             {error}
           </p>
         )}
@@ -52,7 +52,7 @@ export default function LoginPage() {
       </form>
       <p className="mt-4 text-sm text-[var(--muted)]">
         {t('auth.noAccount')}{' '}
-        <Link className="font-semibold text-[var(--coral)]" to={`/register${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>
+        <Link className="font-semibold text-[var(--primary)]" to={`/register${params.get('next') ? `?next=${encodeURIComponent(next)}` : ''}`}>
           {t('nav.register')}
         </Link>
       </p>

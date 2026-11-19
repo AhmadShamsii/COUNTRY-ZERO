@@ -66,16 +66,16 @@ export default function ProfilePage() {
   return (
     <div className="grid gap-6 md:grid-cols-2 cz-fade">
       <Card>
-        <h1 className="mb-1 font-display text-2xl font-extrabold">{t('profile.title')}</h1>
+        <h1 className="mb-1 font-display text-2xl">{t('profile.title')}</h1>
         <p className="mb-5 text-sm text-[var(--muted)]">{session?.user.email}</p>
         <form onSubmit={save} className="space-y-4" data-testid="profile-form">
           <div>
             <label htmlFor="pf-name" className="mb-1 block text-sm font-semibold">{t('profile.displayName')}</label>
-            <input id="pf-name" value={name} maxLength={32} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2" />
+            <input id="pf-name" value={name} maxLength={32} onChange={(e) => setName(e.target.value)} className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2" />
           </div>
           <div>
             <label htmlFor="pf-lang" className="mb-1 block text-sm font-semibold">{t('profile.language')}</label>
-            <select id="pf-lang" value={lang} onChange={(e) => setLang(e.target.value)} className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2">
+            <select id="pf-lang" value={lang} onChange={(e) => setLang(e.target.value)} className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2">
               {LANGUAGES.map((l) => (
                 <option key={l.code} value={l.code}>{l.label}</option>
               ))}
@@ -83,7 +83,7 @@ export default function ProfilePage() {
           </div>
           <div>
             <label htmlFor="pf-tz" className="mb-1 block text-sm font-semibold">{t('profile.timezone')}</label>
-            <select id="pf-tz" value={tz} onChange={(e) => setTz(e.target.value)} aria-describedby="pf-tz-hint" className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2">
+            <select id="pf-tz" value={tz} onChange={(e) => setTz(e.target.value)} aria-describedby="pf-tz-hint" className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2">
               {(tzs.includes(tz) ? tzs : [tz, ...tzs]).map((z) => (
                 <option key={z} value={z}>{z}</option>
               ))}
@@ -91,7 +91,7 @@ export default function ProfilePage() {
             <p id="pf-tz-hint" className="mt-1 text-xs text-[var(--muted)]">{t('profile.timezoneHint')}</p>
           </div>
           {msg && (
-            <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'text-sm text-[var(--teal)]' : 'text-sm text-[#ff8fa6]'}>
+            <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'text-sm text-[var(--teal)]' : 'text-sm text-[var(--danger)]'}>
               {msg.text}
             </p>
           )}
@@ -99,7 +99,7 @@ export default function ProfilePage() {
         </form>
       </Card>
       <Card>
-        <h2 className="mb-4 font-display text-xl font-bold">{t('profile.stats')}</h2>
+        <h2 className="mb-4 font-display text-xl">{t('profile.stats')}</h2>
         {stats.isLoading ? (
           <PageSpinner />
         ) : stats.error ? (
@@ -109,7 +109,7 @@ export default function ProfilePage() {
             {cells.map(([k, v]) => (
               <div key={k}>
                 <dt className="text-xs text-[var(--muted)]">{k}</dt>
-                <dd className="font-display text-2xl font-bold tabular-nums">{v}</dd>
+                <dd className="cz-num text-2xl">{v}</dd>
               </div>
             ))}
           </dl>

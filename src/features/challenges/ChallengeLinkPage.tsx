@@ -27,7 +27,7 @@ export default function ChallengeLinkPage() {
       <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
         {formatDate(c.schedule_date, i18n.language)} · {t('home.challengeN', { n: c.slot })}
       </p>
-      <h1 className="mt-2 font-display text-3xl font-extrabold">{modeLabel(t, c.mode, c.continent)}</h1>
+      <h1 className="mt-2 font-display text-3xl">{modeLabel(t, c.mode, c.continent)}</h1>
       <p className="mt-1 text-[var(--muted)]">
         {t('common.countries', { count: c.initial_count })} · {t('common.rounds', { count: c.round_count })}
       </p>

@@ -182,7 +182,7 @@ export function QuestionEditor() {
             <input className={inputCls} value={f.family ?? ''} onChange={(e) => set('family', e.target.value)} disabled={readOnly} />
           </Labeled>
         </div>
-        <fieldset className="rounded-xl border border-white/10 p-4">
+        <fieldset className="rounded-xl border border-fg/10 p-4">
           <legend className="px-1 text-sm font-semibold">Answer</legend>
           <div className="mb-3 flex gap-4 text-sm">
             {(['attribute_rule', 'explicit_country_set'] as const).map((t) => (
@@ -237,7 +237,7 @@ export function QuestionEditor() {
                 <strong>{preview.matching.length}</strong> matching · <strong>{preview.unknown.length}</strong> without data · {195 - preview.matching.length - preview.unknown.length} not matching
               </p>
               {[...(preview.errors ?? []), ...localErrors].length > 0 && (
-                <ul className="list-disc ps-5 text-[#ff8fa6]">
+                <ul className="list-disc ps-5 text-[var(--danger)]">
                   {[...new Set([...(preview.errors ?? []), ...localErrors])].map((e) => (
                     <li key={e}>{e}</li>
                   ))}
@@ -345,7 +345,7 @@ function CountryPicker({ value, onChange, disabled }: { value: string[]; onChang
         <input className={inputCls} placeholder="Filter countries" value={filter} onChange={(e) => setFilter(e.target.value)} aria-label="Filter countries" />
         <span className="shrink-0 text-xs text-[var(--muted)]">{value.length} selected</span>
       </div>
-      <div className="grid max-h-64 grid-cols-2 gap-x-3 overflow-y-auto rounded-lg border border-white/10 p-2 text-sm sm:grid-cols-3">
+      <div className="grid max-h-64 grid-cols-2 gap-x-3 overflow-y-auto rounded-lg border border-fg/10 p-2 text-sm sm:grid-cols-3">
         {list.map((c) => (
           <label key={c.id} className="flex items-center gap-2 py-0.5">
             <input type="checkbox" checked={sel.has(c.id)} onChange={() => toggle(c.id)} disabled={disabled} />

@@ -1,9 +1,50 @@
 import { countryName, type Country } from '@/features/countries/registry';
+import sprite from '@/data/flag-sprite.json';
 
 /**
- * Positions a map tooltip (flag + name) next to the pointer. Written with DOM calls so hovering
- * never re-renders React; the name is set with textContent (no HTML injection).
+ * Map tooltip: the country name first, then its flag. Flags come from one small sprite
+ * (public/flags/sprite.webp, ~75 KB, built by scripts/build-flag-sprite.mjs) that is fetched once when
+ * a map mounts, so hovering never starts a network request and the flag appears with the name.
+ * Written with DOM calls so hovering never re-renders React; text is set with textContent (no HTML injection).
  */
+const SPRITE_URL = '/flags/sprite.webp';
+const SHOW_W = 20;
+const SHOW_H = 15;
+let spriteState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
+
+/** Starts loading the flag sprite (idempotent). Called when a map mounts, before the first hover. */
+export function preloadFlagSprite() {
+  if (spriteState !== 'idle' || typeof Image === 'undefined') return;
+  spriteState = 'loading';
+  const img = new Image();
+  img.decoding = 'async';
+  img.onload = () => (spriteState = 'ready');
+  img.onerror = () => (spriteState = 'failed');
+  img.src = SPRITE_URL;
+}
+
+/** A sprite-backed flag element, or a neutral placeholder when the flag is unknown or the sprite failed. */
+export function spriteFlag(iso2: string | null | undefined): HTMLElement {
+  const el = document.createElement('span');
+  el.setAttribute('aria-hidden', 'true');
+  el.className = 'inline-block shrink-0 rounded-[2px] ring-1 ring-fg/15';
+  el.style.width = `${SHOW_W}px`;
+  el.style.height = `${SHOW_H}px`;
+  const i = iso2 ? (sprite.index as Record<string, number>)[iso2.toLowerCase()] : undefined;
+  if (i === undefined || spriteState === 'failed') {
+    el.dataset.flag = 'fallback';
+    el.style.background = 'var(--chip)';
+    return el;
+  }
+  const [cw] = sprite.cell;
+  const scale = SHOW_W / cw;
+  el.dataset.flag = iso2!.toLowerCase();
+  el.style.backgroundImage = `url(${SPRITE_URL})`;
+  el.style.backgroundSize = `${sprite.cols * SHOW_W}px ${sprite.rows * SHOW_H}px`;
+  el.style.backgroundPosition = `-${(i % sprite.cols) * cw * scale}px -${Math.floor(i / sprite.cols) * SHOW_H}px`;
+  return el;
+}
+
 export function showMapTip(el: HTMLElement | null, c: Country | null, point: { x: number; y: number } | undefined, lang: string, extra?: string) {
   if (!el) return;
   if (!c || !point) {
@@ -11,24 +52,22 @@ export function showMapTip(el: HTMLElement | null, c: Country | null, point: { x
     return;
   }
   el.hidden = false;
-  el.replaceChildren();
-  if (c.iso2) {
-    const img = document.createElement('img');
-    img.src = `/flags/${c.iso2.toLowerCase()}.svg`;
-    img.alt = '';
-    img.width = 20;
-    img.height = 15;
-    img.className = 'inline-block h-[15px] w-5 rounded-[2px] object-cover';
-    el.appendChild(img);
-  }
-  const name = document.createElement('span');
-  name.textContent = countryName(c.id, lang);
-  el.appendChild(name);
-  if (extra) {
-    const x = document.createElement('span');
-    x.className = 'text-[10px] font-normal opacity-70';
-    x.textContent = extra;
-    el.appendChild(x);
+  // Only rebuild the content when the country changes; moving within one country just repositions.
+  const key = `${c.id}|${lang}|${extra ?? ''}`;
+  if (el.dataset.key !== key) {
+    el.dataset.key = key;
+    el.replaceChildren();
+    const name = document.createElement('span');
+    name.dataset.part = 'name';
+    name.textContent = countryName(c.id, lang);
+    el.appendChild(name);
+    el.appendChild(spriteFlag(c.iso2));
+    if (extra) {
+      const x = document.createElement('span');
+      x.className = 'rounded-md bg-fg/10 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--muted)]';
+      x.textContent = extra;
+      el.appendChild(x);
+    }
   }
   const parent = el.parentElement;
   const w = parent?.clientWidth ?? 0;
@@ -41,4 +80,4 @@ export function showMapTip(el: HTMLElement | null, c: Country | null, point: { x
 }
 
 export const TIP_CLASS =
-  'pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-lg border border-white/10 bg-black/80 px-2.5 py-1.5 text-xs font-semibold text-white shadow-lg';
+  'pointer-events-none absolute z-20 flex items-center gap-2 whitespace-nowrap rounded-xl bg-[var(--panel-solid)] px-3 py-1.5 font-game text-sm font-extrabold text-[var(--text)] shadow-[0_8px_24px_-8px_rgba(10,25,40,0.45)] ring-1 ring-fg/15';

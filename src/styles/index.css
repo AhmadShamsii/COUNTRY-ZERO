@@ -1,24 +1,81 @@
 @import 'tailwindcss';
 @import 'maplibre-gl/dist/maplibre-gl.css';
+@import './fonts.css';
+
+/* Class-based dark mode: the theme is chosen by the player (light by default), not the OS. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 @theme {
-  --font-display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
-  --font-sans: 'Inter', 'Segoe UI', system-ui, -apple-system, 'Noto Sans Arabic', sans-serif;
+  /* Bungee: logo and big headings only. Nunito: questions and numbers. DM Sans: everything else. */
+  --font-display: 'Bungee', 'Nunito Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-game: 'Nunito Variable', 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', 'DM Sans', 'Segoe UI', system-ui, -apple-system, 'Noto Sans Arabic', 'Tahoma', sans-serif;
+  /* Theme-aware colours usable with opacity, e.g. bg-fg/10, border-line. */
+  --color-fg: var(--text);
+  --color-line: var(--line);
+  --color-surface: var(--panel-solid);
+  --color-primary: var(--primary);
+  --color-accent: var(--gold);
 }
 
+/* ------------------------------------------------------------------ light (default) */
 :root {
-  --ocean: #0c1726;
-  --bg: #08111d;
-  --panel: rgba(19, 32, 51, 0.92);
-  --panel-strong: #132033;
-  --panel-solid: #101b2b;
-  --text: #f3ead6;
-  --muted: #9aa7bd;
-  --land: #e8d9b5;
-  --coral: #ff6a3d;
-  --teal: #2ec4b6;
+  --bg: #f5ecd9;
+  --bg-glow-1: #fbe7b8;
+  --bg-glow-2: #cfe9e1;
+  --ocean: #cfe2e6;
+  --panel: rgba(255, 250, 240, 0.9);
+  --panel-solid: #fffaf0;
+  --panel-strong: #f1e6cf;
+  --text: #14283b;
+  --muted: #566779;
+  --line: rgba(20, 40, 59, 0.14);
+  --land: #efe1bf;
+  --primary: #0e9a78;
+  --primary-ink: #ffffff;
+  --primary-shadow: rgba(14, 154, 120, 0.45);
+  --teal: #0e9a78;
+  --gold: #e6a417;
+  --gold-ink: #2a1c00;
+  --danger: #d23f5c;
+  --good-bg: rgba(14, 154, 120, 0.12);
+  --overlay: rgba(20, 30, 40, 0.45);
+  --chip: rgba(20, 40, 59, 0.06);
+  --input: #fffdf7;
+  /* Round-result colours (also used on the map). Shapes and labels carry the meaning too. */
+  --res-correct: #0e9a78;
+  --res-missed: #c98a00;
+  --res-incorrect: #d23f5c;
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------------------ dark */
+[data-theme='dark'] {
+  --bg: #0b1724;
+  --bg-glow-1: #123a4a;
+  --bg-glow-2: #3a2a12;
+  --ocean: #0a1520;
+  --panel: rgba(18, 36, 54, 0.92);
+  --panel-solid: #12243a;
+  --panel-strong: #19304b;
+  --text: #f4ecda;
+  --muted: #a3b3c5;
+  --line: rgba(244, 236, 218, 0.13);
+  --land: #2c4c55;
+  --primary: #2fd1a6;
+  --primary-ink: #04261d;
+  --primary-shadow: rgba(47, 209, 166, 0.35);
+  --teal: #2fd1a6;
   --gold: #f6c445;
-  --danger: #ef476f;
+  --gold-ink: #2a1c00;
+  --danger: #ff5c7c;
+  --good-bg: rgba(47, 209, 166, 0.14);
+  --overlay: rgba(2, 8, 14, 0.62);
+  --chip: rgba(244, 236, 218, 0.07);
+  --input: rgba(0, 0, 0, 0.28);
+  --res-correct: #2fd1a6;
+  --res-missed: #f6c445;
+  --res-incorrect: #ff5c7c;
   color-scheme: dark;
 }
 
@@ -29,23 +86,54 @@ body,
 }
 body {
   margin: 0;
-  background: radial-gradient(1200px 600px at 10% -10%, #15304f 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #3a1d1a 0%, transparent 55%), var(--bg);
+  background:
+    radial-gradient(1100px 600px at 8% -12%, var(--bg-glow-1) 0%, transparent 60%),
+    radial-gradient(900px 520px at 108% 8%, var(--bg-glow-2) 0%, transparent 55%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
+/* Type scale. Display font is reserved for the logo and short headings. */
 .font-display {
   font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+}
+.font-game {
+  font-family: var(--font-game);
+}
+.cz-num {
+  font-family: var(--font-game);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+}
+
+/* Arabic: the Latin display fonts have no Arabic glyphs, so headings use the body stack. */
+[lang='ar'] .font-display {
+  font-family: var(--font-sans);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
 }
 
 .cz-spinner {
   width: 1.1rem;
   height: 1.1rem;
   border-radius: 9999px;
-  border: 2px solid rgba(255, 255, 255, 0.15);
-  border-top-color: var(--coral);
+  border: 2px solid var(--line);
+  border-top-color: var(--primary);
   animation: cz-spin 0.8s linear infinite;
   display: inline-block;
 }
@@ -84,7 +172,7 @@ body {
 .cz-caret {
   display: inline-block;
   margin-inline-start: 1px;
-  color: var(--coral);
+  color: var(--primary);
   animation: cz-blink 0.9s steps(2, start) infinite;
 }
 @keyframes cz-blink {
@@ -92,18 +180,67 @@ body {
     visibility: hidden;
   }
 }
+/* Slow drift for the lobby map so the home screen feels alive. */
+.cz-float {
+  animation: cz-float 7s ease-in-out infinite;
+}
+@keyframes cz-float {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+/* Win screen: a burst of confetti pieces (pure CSS, no assets). */
+.cz-confetti {
+  position: absolute;
+  top: -10px;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: cz-confetti 2.6s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes cz-confetti {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--dx, 0px), 110vh, 0) rotate(var(--rot, 540deg));
+  }
+}
+.cz-stamp {
+  animation: cz-stamp 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+}
+@keyframes cz-stamp {
+  from {
+    opacity: 0;
+    transform: scale(1.8) rotate(-6deg);
+  }
+}
 .cz-scroll {
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.15) transparent;
+  scrollbar-color: var(--line) transparent;
 }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
+  }
+  .cz-confetti {
+    display: none;
   }
 }
 .maplibregl-ctrl-attrib {
   font-size: 10px;
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib {
+  background: rgba(10, 21, 32, 0.7);
+  color: #a3b3c5;
+}
+[data-theme='dark'] .maplibregl-ctrl-attrib a {
+  color: #c9d6e3;
 }

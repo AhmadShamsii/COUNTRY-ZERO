@@ -127,7 +127,7 @@ export function GeneratorPage() {
 
       {out && !out.result.ok && (
         <Card>
-          <h2 className="mb-2 font-bold text-[#ff8fa6]">Generation failed ({out.ms} ms)</h2>
+          <h2 className="mb-2 font-bold text-[var(--danger)]">Generation failed ({out.ms} ms)</h2>
           <ul className="list-disc ps-5 text-sm">{out.result.reasons.map((r) => <li key={r}>{r}</li>)}</ul>
           <p className="mt-2 text-xs text-[var(--muted)]">Tried {out.result.report.hiddenTried} hidden countries, {out.result.report.nodesExplored} search nodes. The failure was logged.</p>
         </Card>
@@ -163,7 +163,7 @@ export function GeneratorPage() {
         <ul className="space-y-1 text-xs">
           {(runs.data ?? []).map((r) => (
             <li key={r.id}>
-              <span className={r.ok ? 'text-[var(--teal)]' : 'text-[#ff8fa6]'}>{r.ok ? 'ok' : 'failed'}</span> · {new Date(r.created_at).toLocaleString()} · {String(r.params.mode ?? '')} {String(r.params.continent ?? '')} {String(r.params.seed ?? '')}
+              <span className={r.ok ? 'text-[var(--teal)]' : 'text-[var(--danger)]'}>{r.ok ? 'ok' : 'failed'}</span> · {new Date(r.created_at).toLocaleString()} · {String(r.params.mode ?? '')} {String(r.params.continent ?? '')} {String(r.params.seed ?? '')}
               {!r.ok && ` · ${(r.failure_reasons ?? []).join(', ')}`}
             </li>
           ))}

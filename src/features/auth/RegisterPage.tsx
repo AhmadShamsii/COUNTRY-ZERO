@@ -64,7 +64,7 @@ export default function RegisterPage() {
           <Field id="email" label={t('auth.email')} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
           <Field id="password" label={t('auth.password')} hint={t('auth.passwordHint')} type="password" autoComplete="new-password" minLength={8} required value={password} onChange={(e) => setPassword(e.target.value)} />
           {error && (
-            <p role="alert" className="mb-3 text-sm text-[#ff8fa6]">
+            <p role="alert" className="mb-3 text-sm text-[var(--danger)]">
               {error}
             </p>
           )}
@@ -76,7 +76,7 @@ export default function RegisterPage() {
       )}
       <p className="mt-4 text-sm text-[var(--muted)]">
         {t('auth.haveAccount')}{' '}
-        <Link className="font-semibold text-[var(--coral)]" to="/login">
+        <Link className="font-semibold text-[var(--primary)]" to="/login">
           {t('nav.login')}
         </Link>
       </p>

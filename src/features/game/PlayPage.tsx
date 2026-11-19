@@ -16,6 +16,8 @@ import { QuestionPanel } from './QuestionPanel';
 import { RemainingList } from './RemainingList';
 import { RoundResultDialog } from './ReviewPanel';
 import { DisabledDialog } from './DisabledDialog';
+import { GameOutcome } from './outcome';
+import { sfx } from '@/lib/audio';
 
 export default function PlayPage() {
   const { attemptId = '' } = useParams();
@@ -43,6 +45,17 @@ export default function PlayPage() {
     if (useGameStore.getState().attempt?.id !== q.data.id) useGameStore.getState().load(q.data);
   }, [q.data, nav]);
 
+  // Selection sounds: one cue per change (a bulk clear plays a single deselect).
+  useEffect(
+    () =>
+      useGameStore.subscribe((s, prev) => {
+        if (s.selected === prev.selected || s.attempt?.id !== prev.attempt?.id) return;
+        if (s.selected.size > prev.selected.size) sfx('select');
+        else if (s.selected.size < prev.selected.size && s.phase === 'playing') sfx('deselect');
+      }),
+    [],
+  );
+
   useEffect(() => {
     // Test-only hook (compiled out unless VITE_E2E_HOOKS=1): lets E2E tests select many countries quickly.
     if (import.meta.env.VITE_E2E_HOOKS === '1') (window as unknown as { __czGame?: unknown }).__czGame = { toggle: (id: string) => useGameStore.getState().toggle(id) };
@@ -68,9 +81,12 @@ export default function PlayPage() {
       if (left !== 1) return setFinalWarning(left);
     }
     const requestId = s.beginSubmit();
+    sfx('submit');
     try {
       const res = await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
       useGameStore.getState().applyResult(res.outcome, res.attempt);
+      // The end-of-game screen plays its own win/loss sound.
+      if (res.attempt.status === 'in_progress') window.setTimeout(() => sfx(res.outcome.points_lost === 0 ? 'correct' : 'incorrect'), 180);
       qc.setQueryData(['attempt', attemptId], res.attempt);
       setDrawer(false);
     } catch (e) {
@@ -97,6 +113,16 @@ export default function PlayPage() {
       nav(`/results/${a.id}`);
     }
   };
+  // Leaving the end-of-game screen: settle the store first, then go where the player chose.
+  const leave = (to: string | (() => void)) => {
+    const a = useGameStore.getState().attempt;
+    useGameStore.getState().continueAfterReview();
+    if (a) qc.setQueryData(['attempt', a.id], a);
+    void qc.invalidateQueries({ queryKey: ['home'] });
+    if (typeof to === 'string') nav(to);
+    else to();
+  };
+  const finishedAttempt = useGameStore((s) => (s.phase === 'review' && s.attempt && s.attempt.status !== 'in_progress' ? s.attempt : null));
 
   if (q.error) return <div className="p-6"><ErrorBox error={q.error} onRetry={() => q.refetch()} /></div>;
   if (q.isLoading || !loaded) return <PageSpinner label={t('game.loadingChallenge')} />;
@@ -118,10 +144,10 @@ export default function PlayPage() {
                 {submitError}
               </p>
             )}
-            <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white/10 bg-[var(--panel-solid)]/95 p-2 shadow-2xl backdrop-blur">
+            <div className="pointer-events-auto flex items-center gap-2 rounded-3xl bg-[var(--panel-solid)]/95 p-2 pb-3 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.55)] ring-1 ring-fg/10 backdrop-blur">
               <button
                 type="button"
-                className="rounded-xl border border-white/15 px-3 py-2.5 text-sm md:hidden"
+                className="rounded-xl border border-fg/15 px-3 py-2.5 text-sm md:hidden"
                 aria-expanded={drawer}
                 aria-controls="country-drawer"
                 onClick={() => setDrawer((d) => !d)}
@@ -129,13 +155,13 @@ export default function PlayPage() {
               >
                 <span aria-hidden>☰</span> <span className="sr-only">{drawer ? t('game.closeList') : t('game.openList')}</span>
               </button>
-              <Button variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct} data-testid="clear-btn">
+              <Button size="lg" variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct} data-testid="clear-btn">
                 {t('game.clear')}
               </Button>
-              <Button onClick={() => void submit()} disabled={!selectedCount || !canAct} data-testid="submit-btn">
+              <Button size="lg" onClick={() => void submit()} disabled={!selectedCount || !canAct} data-testid="submit-btn">
                 {busy ? t('game.submitting') : t('game.submit')}
                 {selectedCount > 0 && !busy && (
-                  <span className="rounded-full bg-black/20 px-2 py-0.5 text-xs tabular-nums" data-testid="selected-count">
+                  <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs tabular-nums" data-testid="selected-count">
                     {selectedCount}
                   </span>
                 )}
@@ -145,7 +171,7 @@ export default function PlayPage() {
         </div>
         <aside
           className={clsx(
-            'z-30 flex min-h-0 flex-col border-white/10 bg-[var(--panel-solid)]',
+            'z-30 flex min-h-0 flex-col border-fg/10 bg-[var(--panel-solid)]',
             'md:static md:flex md:w-[380px] md:border-s',
             drawer ? 'absolute inset-x-0 bottom-0 top-[15%] flex rounded-t-2xl border-t shadow-2xl' : 'hidden',
           )}
@@ -163,7 +189,11 @@ export default function PlayPage() {
           </div>
         </aside>
       </div>
-      <RoundResultDialog onContinue={onContinue} />
+      {finishedAttempt ? (
+        <GameOutcome a={finishedAttempt} onDetails={() => leave(`/results/${finishedAttempt.id}?details=1`)} onHome={() => leave('/')} onPlayAnother={(run) => leave(run)} />
+      ) : (
+        <RoundResultDialog onContinue={onContinue} />
+      )}
       <DisabledDialog country={disabled} onClose={() => setDisabled(null)} />
       <Dialog open={finalWarning !== null} onOpenChange={(o) => !o && setFinalWarning(null)} title={t('final.title')} testId="final-round-dialog">
         <p className="text-sm leading-relaxed">{t('final.body')}</p>

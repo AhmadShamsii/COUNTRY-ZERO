@@ -24,9 +24,9 @@ const TONE: Record<DayStatus, string> = {
   completed: 'bg-[var(--teal)]/25 border-[var(--teal)]/50',
   attempted: 'bg-[var(--gold)]/20 border-[var(--gold)]/50',
   missed: 'bg-[var(--danger)]/15 border-[var(--danger)]/30',
-  available: 'bg-[var(--coral)]/20 border-[var(--coral)]/60',
-  expired: 'bg-white/[0.03] border-white/10 opacity-60',
-  future: 'bg-transparent border-white/5 opacity-40',
+  available: 'bg-[var(--primary)]/20 border-[var(--primary)]/60',
+  expired: 'bg-[var(--chip)] border-fg/10 opacity-60',
+  future: 'bg-transparent border-fg/5 opacity-40',
   none: 'bg-transparent border-transparent opacity-40',
 };
 
@@ -59,13 +59,13 @@ export function ArchiveCalendar({ onPick }: { onPick?: (date: string) => void })
     <div className="space-y-4">
       <div>
         <div className="mb-4 flex items-center justify-between">
-          <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-white/10" onClick={() => shift(-1)} aria-label={t('archive.prevMonth')}>
+          <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-fg/10" onClick={() => shift(-1)} aria-label={t('archive.prevMonth')}>
             <span className="rtl:rotate-180 inline-block">‹</span>
           </button>
-          <h2 className="font-display text-xl font-bold capitalize" aria-live="polite">
+          <h2 className="font-display text-xl capitalize" aria-live="polite">
             {monthName}
           </h2>
-          <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-white/10" onClick={() => shift(1)} aria-label={t('archive.nextMonth')}>
+          <button type="button" className="rounded-lg px-3 py-1.5 hover:bg-fg/10" onClick={() => shift(1)} aria-label={t('archive.nextMonth')}>
             <span className="rtl:rotate-180 inline-block">›</span>
           </button>
         </div>
@@ -93,13 +93,13 @@ export function ArchiveCalendar({ onPick }: { onPick?: (date: string) => void })
                     <span className="mt-1 flex gap-0.5" aria-hidden>
                       {Array.from({ length: info.challenge_count }, (_, i) => {
                         const at = info.attempts.find((x) => x.slot === i + 1);
-                        return <span key={i} className={clsx('h-1.5 w-1.5 rounded-full', at?.status === 'won' ? 'bg-[var(--teal)]' : at?.status === 'lost' ? 'bg-[var(--danger)]' : at ? 'bg-[var(--gold)]' : 'bg-white/30')} />;
+                        return <span key={i} className={clsx('h-1.5 w-1.5 rounded-full', at?.status === 'won' ? 'bg-[var(--teal)]' : at?.status === 'lost' ? 'bg-[var(--danger)]' : at ? 'bg-[var(--gold)]' : 'bg-fg/30')} />;
                       })}
                     </span>
                   )}
                 </>
               );
-              const cls = clsx('flex aspect-square flex-col items-center justify-center rounded-xl border transition', TONE[st], isToday && 'ring-2 ring-[var(--coral)]', d < windowStart && 'saturate-50');
+              const cls = clsx('flex aspect-square flex-col items-center justify-center rounded-xl border transition', TONE[st], isToday && 'ring-2 ring-[var(--primary)]', d < windowStart && 'saturate-50');
               return st === 'none' || st === 'future' ? (
                 <div key={d} className={cls} role="gridcell" aria-label={label}>
                   {body}
@@ -124,7 +124,7 @@ export function ArchiveCalendar({ onPick }: { onPick?: (date: string) => void })
             </li>
           ))}
           <li className="flex items-center gap-1.5">
-            <span className="inline-block h-3 w-3 rounded ring-2 ring-[var(--coral)]" aria-hidden />
+            <span className="inline-block h-3 w-3 rounded ring-2 ring-[var(--primary)]" aria-hidden />
             {t('archive.legend.today')}
           </li>
         </ul>
@@ -139,7 +139,7 @@ export default function ArchivePage() {
   return (
     <div className="space-y-6 cz-fade">
       <header>
-        <h1 className="font-display text-3xl font-extrabold">{t('archive.title')}</h1>
+        <h1 className="font-display text-3xl">{t('archive.title')}</h1>
         <p className="mt-1 text-[var(--muted)]">{t('archive.subtitle')}</p>
       </header>
       <Card>

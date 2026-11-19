@@ -34,7 +34,7 @@ export default function AdminApp() {
             key={to}
             to={`/admin/${to}`}
             end={to === ''}
-            className={({ isActive }) => clsx('whitespace-nowrap rounded-lg px-3 py-2 text-sm', isActive ? 'bg-[var(--coral)] font-bold text-black' : 'text-[var(--muted)] hover:bg-white/5 hover:text-[var(--text)]')}
+            className={({ isActive }) => clsx('whitespace-nowrap rounded-lg px-3 py-2 text-sm', isActive ? 'bg-[var(--primary)] font-bold text-[var(--primary-ink)]' : 'text-[var(--muted)] hover:bg-fg/5 hover:text-[var(--text)]')}
           >
             {label}
           </NavLink>

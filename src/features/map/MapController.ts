@@ -3,7 +3,7 @@
  * the map: game state changes are pushed here and applied with feature-state on
  * individual features, so selecting one country touches exactly one feature.
  */
-import { Map as MaplibreMap, addProtocol, setWorkerUrl, type MapGeoJSONFeature, type StyleSpecification } from 'maplibre-gl';
+import { Map as MaplibreMap, addProtocol, setWorkerUrl, type AllPaintProperties, type MapGeoJSONFeature, type StyleSpecification } from 'maplibre-gl';
 type MLMap = MaplibreMap;
 import { PMTiles, Protocol, type RangeResponse, type Source } from 'pmtiles';
 // Bundle MapLibre's worker as a same-origin asset (keeps the CSP strict: no blob or CDN workers).
@@ -20,20 +20,64 @@ export interface FeatureFlags {
   hov?: boolean;
 }
 
-const C = {
-  ocean: '#0c1726',
-  oceanGlow: '#10223a',
-  land: '#e8d9b5',
-  landHover: '#f6e7c1',
-  border: '#0c1726',
-  selected: '#ff6a3d',
-  eliminated: '#3a4659',
-  out: '#1d2a3d',
-  disabled: '#5b6476',
-  correct: '#2ec4b6',
-  missed: '#f6c445',
-  incorrect: '#ef476f',
-  win: '#ffd166',
+export type MapTheme = 'light' | 'dark';
+
+/** Map palettes. Land uses four close tones (by feature id) so neighbours read apart without a political-map look. */
+interface Palette {
+  ocean: string;
+  land: [string, string, string, string];
+  landHover: string;
+  border: string;
+  selected: string;
+  selectedLine: string;
+  eliminated: string;
+  out: string;
+  disabled: string;
+  hatch: [string, string];
+  dispute: [string, string];
+  disputeLine: string;
+  correct: string;
+  missed: string;
+  incorrect: string;
+  win: string;
+}
+export const PALETTES: Record<MapTheme, Palette> = {
+  light: {
+    ocean: '#cfe2e6',
+    land: ['#f1e3c2', '#ecdcb6', '#f4e8cc', '#e8d7ae'],
+    landHover: '#fff3d6',
+    border: '#8c9aa3',
+    selected: '#ff7a3d',
+    selectedLine: '#7a2e0c',
+    eliminated: '#c9cdd1',
+    out: '#e2ddd2',
+    disabled: '#d6cfc0',
+    hatch: ['#a9a08c', '#ddd5c4'],
+    dispute: ['#9b7fd1', '#e6dcf4'],
+    disputeLine: '#7d5fc0',
+    correct: '#0e9a78',
+    missed: '#e0a419',
+    incorrect: '#d23f5c',
+    win: '#f2b233',
+  },
+  dark: {
+    ocean: '#0a1520',
+    land: ['#2c4c55', '#2f525b', '#284650', '#335760'],
+    landHover: '#3f6c74',
+    border: '#0a1520',
+    selected: '#ff8a4c',
+    selectedLine: '#fff1e2',
+    eliminated: '#1a2833',
+    out: '#13202b',
+    disabled: '#3b4654',
+    hatch: ['#6d7a8c', '#2f3846'],
+    dispute: ['#c9a3ff', '#2a2440'],
+    disputeLine: '#c9a3ff',
+    correct: '#2fd1a6',
+    missed: '#f6c445',
+    incorrect: '#ff5c7c',
+    win: '#ffd166',
+  },
 };
 
 /**
@@ -106,21 +150,38 @@ function hatchImage(color: string, bg: string) {
   return { width: size, height: size, data };
 }
 
-const fillColor: any = [
-  'case',
-  ['boolean', ['feature-state', 'win'], false], C.win,
-  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'c'], C.correct,
-  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'm'], C.missed,
-  ['==', ['coalesce', ['feature-state', 'rev'], ''], 'i'], C.incorrect,
-  ['boolean', ['feature-state', 'sel'], false], C.selected,
-  ['==', ['get', 'np'], 1], C.disabled,
-  ['boolean', ['feature-state', 'out'], false], C.out,
-  ['boolean', ['feature-state', 'elim'], false], C.eliminated,
-  ['boolean', ['feature-state', 'hov'], false], C.landHover,
-  C.land,
-];
+ 
+function fillColor(C: Palette): any {
+  return [
+    'case',
+    ['boolean', ['feature-state', 'win'], false], C.win,
+    ['==', ['coalesce', ['feature-state', 'rev'], ''], 'c'], C.correct,
+    ['==', ['coalesce', ['feature-state', 'rev'], ''], 'm'], C.missed,
+    ['==', ['coalesce', ['feature-state', 'rev'], ''], 'i'], C.incorrect,
+    ['boolean', ['feature-state', 'sel'], false], C.selected,
+    ['==', ['get', 'np'], 1], C.disabled,
+    ['boolean', ['feature-state', 'out'], false], C.out,
+    ['boolean', ['feature-state', 'elim'], false], C.eliminated,
+    ['boolean', ['feature-state', 'hov'], false], C.landHover,
+    ['match', ['%', ['to-number', ['id'], 0], 4], 0, C.land[0], 1, C.land[1], 2, C.land[2], C.land[3]],
+  ];
+}
 
-function buildStyle(tilesUrl: string): StyleSpecification {
+/** Paint properties that depend on the theme (applied at creation and on theme change, without reloading tiles). */
+ 
+function themedPaint(C: Palette): [string, keyof AllPaintProperties, any][] {
+  return [
+    ['ocean', 'background-color', C.ocean],
+    ['countries-fill', 'fill-color', fillColor(C)],
+    ['countries-line', 'line-color', C.border],
+    ['disputed-line', 'line-color', C.disputeLine],
+    ['countries-selected-line', 'line-color', C.selectedLine],
+    ['points-circle', 'circle-color', fillColor(C)],
+    ['points-circle', 'circle-stroke-color', ['case', ['boolean', ['feature-state', 'sel'], false], C.selectedLine, C.border]],
+  ];
+}
+
+function buildStyle(tilesUrl: string, C: Palette): StyleSpecification {
   return {
     version: 8,
     sources: {
@@ -128,21 +189,21 @@ function buildStyle(tilesUrl: string): StyleSpecification {
     },
     layers: [
       { id: 'ocean', type: 'background', paint: { 'background-color': C.ocean } },
-      { id: 'countries-fill', type: 'fill', source: 'world', 'source-layer': 'countries', paint: { 'fill-color': fillColor, 'fill-antialias': true } },
+      { id: 'countries-fill', type: 'fill', source: 'world', 'source-layer': 'countries', paint: { 'fill-color': fillColor(C), 'fill-antialias': true } },
       { id: 'countries-hatch', type: 'fill', source: 'world', 'source-layer': 'countries', filter: ['==', ['get', 'np'], 1], paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.55 } },
       { id: 'disputed-fill', type: 'fill', source: 'world', 'source-layer': 'disputed', paint: { 'fill-pattern': 'hatch-dispute', 'fill-opacity': 0.75 } },
       { id: 'countries-line', type: 'line', source: 'world', 'source-layer': 'countries', paint: { 'line-color': C.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } },
-      { id: 'disputed-line', type: 'line', source: 'world', 'source-layer': 'disputed', paint: { 'line-color': '#c9a3ff', 'line-width': 1, 'line-dasharray': [2, 2] } },
+      { id: 'disputed-line', type: 'line', source: 'world', 'source-layer': 'disputed', paint: { 'line-color': C.disputeLine, 'line-width': 1, 'line-dasharray': [2, 2] } },
       {
         id: 'countries-selected-line', type: 'line', source: 'world', 'source-layer': 'countries',
-        paint: { 'line-color': '#fff4e6', 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 2.2, ['boolean', ['feature-state', 'win'], false], 3, 0] },
+        paint: { 'line-color': C.selectedLine, 'line-width': ['case', ['boolean', ['feature-state', 'sel'], false], 2.2, ['boolean', ['feature-state', 'win'], false], 3, 0] },
       },
       {
         id: 'points-circle', type: 'circle', source: 'world', 'source-layer': 'points', filter: ['==', ['get', 'small'], 1],
         paint: {
-          'circle-color': fillColor,
+          'circle-color': fillColor(C),
           'circle-radius': ['interpolate', ['linear'], ['zoom'], 1, 3.5, 4, 6, 7, 9],
-          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'sel'], false], '#fff4e6', C.border],
+          'circle-stroke-color': ['case', ['boolean', ['feature-state', 'sel'], false], C.selectedLine, C.border],
           'circle-stroke-width': ['case', ['boolean', ['feature-state', 'sel'], false], 2, 1],
         },
       },
@@ -174,14 +235,16 @@ export class MapController {
   private ready: Promise<void> | null = null;
   private cb: ControllerCallbacks | null = null;
   private failed = false;
+  private theme: MapTheme = 'light';
 
-  mount(container: HTMLElement, tilesUrl: string, cb: ControllerCallbacks): Promise<void> {
+  mount(container: HTMLElement, tilesUrl: string, cb: ControllerCallbacks, theme: MapTheme = 'light'): Promise<void> {
+    this.theme = theme;
     ensureProtocol(tilesUrl, this.failed);
     this.failed = false;
     this.cb = cb;
     const map = new MaplibreMap({
       container,
-      style: buildStyle(tilesUrl),
+      style: buildStyle(tilesUrl, PALETTES[theme]),
       center: [15, 20],
       zoom: 1.1,
       minZoom: 0.8,
@@ -199,9 +262,8 @@ export class MapController {
     map.keyboard.enable();
     this.map = map;
     // Pattern images are generated in code and supplied on demand (no sprite request needed).
-    const patterns: Record<string, [string, string]> = { hatch: ['#8792a6', '#4a5366'], 'hatch-dispute': ['#c9a3ff', '#2a2440'] };
     map.setMissingStyleImageResolver((id) => {
-      const p = patterns[id];
+      const p = this.patterns()[id];
       if (p && !map.hasImage(id)) map.addImage(id, hatchImage(p[0], p[1]));
     });
     // eslint-disable-next-line @typescript-eslint/no-this-alias
@@ -223,8 +285,9 @@ export class MapController {
         if (settled) return;
         settled = true;
         window.clearTimeout(timer);
-        // Re-apply any state set before load.
+        // Re-apply any state set before load, and the theme if it changed while loading.
         for (const [fid, f] of this.flags) this.write(fid, f);
+        for (const [layer, prop, value] of themedPaint(PALETTES[this.theme])) map.setPaintProperty(layer, prop, value);
         resolve();
       });
     });
@@ -259,6 +322,28 @@ export class MapController {
       this.cb?.onHover?.(null);
     });
     return this.ready;
+  }
+
+  private patterns(): Record<string, [string, string]> {
+    const C = PALETTES[this.theme];
+    return { hatch: C.hatch, 'hatch-dispute': C.dispute };
+  }
+
+  /**
+   * Switches the map between the light and dark palettes in place: paint properties and pattern
+   * images change, but the map, its tiles, camera and every feature state stay as they are.
+   */
+  setTheme(theme: MapTheme) {
+    if (theme === this.theme) return;
+    this.theme = theme;
+    const map = this.map;
+    if (!map || !map.isStyleLoaded()) return;
+    for (const [layer, prop, value] of themedPaint(PALETTES[theme])) map.setPaintProperty(layer, prop, value);
+    for (const [id, [a, b]] of Object.entries(this.patterns())) if (map.hasImage(id)) map.updateImage(id, hatchImage(a, b));
+  }
+
+  getTheme(): MapTheme {
+    return this.theme;
   }
 
   whenReady() {
