@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Downloads the raw source datasets into data/raw (not committed; see docs/QUESTION_ENGINE.md).
+# Downloads the raw source datasets into data/raw (not committed; see docs/DATA_SOURCES.md).
 set -euo pipefail
 cd "$(dirname "$0")/../data/raw"
 R=https://raw.githubusercontent.com
