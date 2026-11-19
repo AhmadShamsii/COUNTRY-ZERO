@@ -98,8 +98,8 @@ begin
   if p_d[n] < public.cfg_int('final_min_difficulty', 4) then return false; end if;
   h := n / 2;
   if h > 0 then
-    select avg(x) into a from unnest(p_d[1:h]) x;
-    select avg(x) into b from unnest(p_d[h + 1:n]) x;
+    select avg(x) into a from unnest(p_d) with ordinality t(x, o) where o <= h;
+    select avg(x) into b from unnest(p_d) with ordinality t(x, o) where o > h;
     if b < a then return false; end if;
   end if;
   return true;
