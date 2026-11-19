@@ -10,10 +10,11 @@
  *
  * Usage: pnpm tsx scripts/build-hosted-seed.ts [outDir]   (default: supabase/hosted-seed)
  */
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CATEGORIES, SEED_QUESTIONS } from '../data/questions/seed-questions';
 import { loadFacts, loadRegistry, seedExplicitIds, SOURCE_QUALITY } from './lib/load';
+import { parseChallengeSeed, poolSql, scheduleSql } from './lib/challenge-seed';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const OUT = resolve(ROOT, process.argv[2] ?? 'supabase/hosted-seed');
@@ -117,7 +118,7 @@ const qs = SEED_QUESTIONS.map((q) => {
   return {
     k: q.key, st: q.status, s: q.statement, c: q.category, d: q.difficulty, r: q.rule ?? null, e: explicit.join(' '),
     df: definition, ex: `Source: ${s.organization}${referencePeriod ? ` (${referencePeriod})` : ''}. ${attr ? attr.description : ''}`.trim(),
-    sn: none ? '' : s.name, so: s.organization, su: none ? '' : s.url, sd: s.dataset, rp: referencePeriod, vn: q.verificationNotes, f: q.family, l: q.leakage,
+    sn: none ? '' : s.name, so: s.organization, su: none ? '' : (s.url ?? s.repository ?? ''), sd: s.dataset, rp: referencePeriod, vn: q.verificationNotes, f: q.family, l: q.leakage,
     sq: SOURCE_QUALITY[q.sourceId] ?? 1, di: !!q.isDisputed, ac: !!(q.explicitFrom && !none), fx: !!q.isFixture,
   };
 });
@@ -140,40 +141,7 @@ if (qc.length) emit(`${String(n++).padStart(2, '0')}-questions.sql`, qSql(qc));
 emit(`${String(n++).padStart(2, '0')}-publish.sql`, `select count(public.publish_question_internal(id, null)) published from public.questions where status = 'automatically_verified' and current_version = 0;`);
 
 // challenges: re-encode supabase/seed-challenges.sql compactly (same generator output)
-const ch = readFileSync(resolve(ROOT, 'supabase/seed-challenges.sql'), 'utf8');
-const days: unknown[] = [];
-let cur: { o: number; c: unknown[] } | null = null;
-for (const line of ch.split('\n')) {
-  const d = line.match(/d := current_date \+ \((-?\d+)\);/);
-  if (d) {
-    cur = { o: Number(d[1]), c: [] };
-    days.push(cur);
-    continue;
-  }
-  const m = line.match(/'mode', '(\w+)', 'continent', (?:'(\w+)'|null), 'hidden_country_id', '(\w+)', 'seed', '([^']+)', 'generator_version', '([^']+)', 'score', ([-\d.e]+), 'question_version_ids', jsonb_build_array\((.*)\)\), null\);/);
-  if (m && cur) {
-    const keys = [...m[7].matchAll(/q\.seed_key = '([^']+)'/g)].map((x) => x[1]);
-    cur.c.push([m[1], m[2] ?? null, m[3], m[4], m[5], Number(m[6]), keys.join(' ')]);
-  }
-}
-const chSql = (part: unknown[]) => `do $do$
-declare p jsonb := ${dollar(JSON.stringify(part))}::jsonb; d jsonb; c jsonb; v_date date; v_id uuid; v_slot int;
-begin
-  for d in select * from jsonb_array_elements(p) loop
-    v_date := current_date + (d->>0)::int;
-    insert into public.schedule_days (schedule_date, notes) values (v_date, 'Development schedule (generated)') on conflict do nothing;
-    if exists (select 1 from public.schedule_slots where schedule_date = v_date) then continue; end if;
-    v_slot := 0;
-    for c in select * from jsonb_array_elements(d->1) loop
-      v_id := public.save_challenge_internal(jsonb_build_object('mode', c->>0, 'continent', c->>1, 'hidden_country_id', c->>2, 'seed', c->>3, 'generator_version', c->>4, 'score', (c->>5)::numeric,
-        'question_version_ids', (select jsonb_agg(v.id order by k.o) from unnest(string_to_array(c->>6, ' ')) with ordinality k(key, o)
-          join public.questions q on q.seed_key = k.key join public.question_versions v on v.question_id = q.id and v.version = q.current_version)), null);
-      v_slot := v_slot + 1;
-      insert into public.schedule_slots (schedule_date, slot, challenge_id) values (v_date, v_slot, v_id);
-    end loop;
-    perform public.publish_schedule_internal(v_date);
-  end loop;
-end $do$;`;
-const compact = days.map((d: any) => [d.o, d.c]);
-for (let i = 0; i < compact.length; i += 11) emit(`${String(n++).padStart(2, '0')}-challenges.sql`, chSql(compact.slice(i, i + 11)));
+const parsed = parseChallengeSeed(resolve(ROOT, 'supabase/seed-challenges.sql'));
+for (let i = 0; i < parsed.days.length; i += 11) emit(`${String(n++).padStart(2, '0')}-challenges.sql`, scheduleSql(parsed.days.slice(i, i + 11), false));
+emit(`${String(n).padStart(2, '0')}-continent-pool.sql`, poolSql(parsed.pool));
 console.log(files.join('\n'));

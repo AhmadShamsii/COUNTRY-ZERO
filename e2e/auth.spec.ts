@@ -1,18 +1,23 @@
 import { test, expect } from '@playwright/test';
 import { login, newUser, PASSWORD } from './helpers';
 
-test('E2E-01 landing page for guests and How to Play modal', async ({ page }) => {
+test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Play modal', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('195 countries');
+  await expect(page.getByTestId('lobby-headline')).toHaveText('How well do you know the world?');
+  for (const id of ['play-daily', 'play-continents', 'open-archive', 'open-howto']) await expect(page.getByTestId(id)).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
+  await expect(page.getByTestId('top-controls')).toBeVisible();
+  await expect(page.getByTestId('lobby-footer')).toContainText('Scoring');
   await page.getByTestId('open-howto').click();
   const dlg = page.getByTestId('how-to-play');
   await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('Mistakes cost points');
+  await expect(dlg).toContainText('World games start with 50 points and Continents games with 25');
+  await expect(dlg).toContainText('The final round');
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();
 });
 
-test('E2E-02 registration creates an account and shows today’s challenges', async ({ page }) => {
+test('E2E-02 registration creates an account and returns to the lobby with today’s challenges', async ({ page }) => {
   const email = `e2e-reg-${Date.now()}@example.test`;
   await page.goto('/register');
   await page.fill('#name', 'Reg Tester');
@@ -20,7 +25,7 @@ test('E2E-02 registration creates an account and shows today’s challenges', as
   await page.fill('#password', PASSWORD);
   await page.getByRole('button', { name: 'Create account' }).click();
   await expect(page.getByTestId('slot-1')).toBeVisible();
-  await expect(page.getByText("Today's challenges")).toBeVisible();
+  await expect(page.getByTestId('account-menu')).toContainText('Reg Tester');
 });
 
 test('E2E-03 wrong password shows an error and stays on login', async ({ page }) => {
@@ -33,24 +38,24 @@ test('E2E-03 wrong password shows an error and stays on login', async ({ page })
   await expect(page).toHaveURL(/\/login/);
 });
 
-test('E2E-04 protected routes redirect to login and return afterwards', async ({ page }) => {
+test('E2E-04 account-only routes redirect to login and return afterwards', async ({ page }) => {
   const u = await newUser();
-  await page.goto('/archive');
-  await expect(page).toHaveURL(/\/login\?next=%2Farchive/);
+  await page.goto('/profile');
+  await expect(page).toHaveURL(/\/login\?next=%2Fprofile/);
   await page.fill('#email', u.email);
   await page.fill('#password', PASSWORD);
   await page.click('button[type=submit]');
-  await expect(page).toHaveURL(/\/archive$/);
-  await expect(page.getByTestId('calendar')).toBeVisible();
+  await expect(page).toHaveURL(/\/profile$/);
 });
 
 test('E2E-05 session persists across reload and logout clears it', async ({ page }) => {
-  const u = await newUser();
+  const u = await newUser({ name: 'Persist Me' });
   await login(page, u.email);
   await page.reload();
   await expect(page.getByTestId('slot-1')).toBeVisible();
-  await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page.getByRole('link', { name: 'Log in' }).first()).toBeVisible();
+  await page.getByTestId('account-menu').click();
+  await page.getByTestId('menu-logout').click();
+  await expect(page.getByTestId('account-menu')).toHaveText('Log in');
   await page.goto('/profile');
   await expect(page).toHaveURL(/\/login/);
 });

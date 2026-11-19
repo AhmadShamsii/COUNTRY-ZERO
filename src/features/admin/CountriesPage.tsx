@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Card } from '@/components/ui';
-import { COUNTRIES, normalizeSearch, flagEmoji } from '@/features/countries/registry';
+import { COUNTRIES, normalizeSearch } from '@/features/countries/registry';
+import { Flag } from '@/components/Flag';
 import { adminApi } from './adminApi';
 import { H1, inputCls, Table } from './common';
 
@@ -30,7 +31,7 @@ export function CountriesPage() {
         <Table head={['', 'ID', 'Name', 'Continent', 'Type', 'Status']}>
           {rows.map((c) => (
             <tr key={c.id} className={sel === c.id ? 'bg-white/5' : ''}>
-              <td>{flagEmoji(c.iso2)}</td>
+              <td><Flag iso2={c.iso2} /></td>
               <td className="font-mono text-xs">{c.id}</td>
               <td>
                 <button type="button" className="hover:underline" onClick={() => setSel(c.id)}>{c.name}</button>

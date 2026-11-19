@@ -5,7 +5,10 @@ import {
   accuracy,
   addDays,
   applyPoints,
+  bandFloors,
   competitiveScore,
+  finalRoundSurvivors,
+  STARTING_POINTS,
   cooldownActive,
   cooldownUntil,
   createRng,
@@ -277,13 +280,29 @@ describe('ENG-SCORE scoring', () => {
     expect(applyPoints(3, -4)).toBe(3);
   });
   it('ENG-SCORE-04 bands, accuracy and competitive score (time never used)', () => {
-    expect(performanceBand(true, 100)).toBe('cartographer');
-    expect(performanceBand(true, 60)).toBe('voyager');
-    expect(performanceBand(false, 80)).toBe('stranded');
+    expect(performanceBand(true, 50, 50)).toBe('cartographer');
+    expect(performanceBand(true, 30, 50)).toBe('voyager');
+    expect(performanceBand(false, 40, 50)).toBe('stranded');
+    // ratio based: 24/25 in Continents is the same band as 48/50 in World
+    expect(performanceBand(true, 24, 25)).toBe('cartographer');
+    expect(performanceBand(true, 48, 50)).toBe('cartographer');
+    expect(performanceBand(true, 12, 25)).toBe('wanderer');
     expect(accuracy(0, 0, 0)).toBe(1);
     expect(accuracy(3, 1, 0)).toBe(0.75);
     expect(competitiveScore(false, 90)).toBe(0);
-    expect(competitiveScore(true, 90)).toBe(90);
+    expect(competitiveScore(true, 40)).toBe(40);
+    expect(competitiveScore(true, 90, 25)).toBe(25);
+  });
+  it('UNIT-SCORE-10 starting points are 50 for World and 25 for Continents; band floors scale', () => {
+    expect(STARTING_POINTS).toEqual({ world: 50, continent: 25 });
+    expect(bandFloors(50)).toEqual({ cartographer: 48, navigator: 43, explorer: 35, voyager: 25, wanderer: 1 });
+    expect(bandFloors(25).cartographer).toBe(24);
+  });
+  it('UNIT-SCORE-11 the final round must leave exactly one country', () => {
+    const active = ['AAA', 'BBB', 'CCC'];
+    expect(finalRoundSurvivors(active, ['AAA', 'BBB'])).toBe(1);
+    expect(finalRoundSurvivors(active, ['AAA'])).toBe(2);
+    expect(finalRoundSurvivors(active, active)).toBe(0);
   });
 });
 

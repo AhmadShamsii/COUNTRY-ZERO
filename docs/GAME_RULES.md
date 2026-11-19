@@ -1,0 +1,74 @@
+# Game rules
+
+These are the rules as the server enforces them (`supabase/migrations/20261119000008_guest_modes_reports.sql`). The browser shows them but never decides them.
+
+## A game
+
+- Each round shows a statement, for example "Eliminate every country that is landlocked".
+- Select every country still in play that matches it, on the map or in the Remaining Countries list, then press **Eliminate Selected**. **Clear Selection** empties the selection.
+- Every matching country leaves the board after the round, whether or not you selected it.
+- Each missed match costs 1 point. Each wrong selection costs 1 point. Correct selections cost nothing.
+- Points never go below 0. Reaching 0 ends the game as a loss.
+- Time is recorded and shown, but never affects the score.
+
+## Starting points
+
+| Mode | Starting points | Rounds |
+|---|---|---|
+| World (Daily Challenge) | 50 | 8 to 10 |
+| Continents | 25 | 5 to 7 |
+
+The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it.
+
+## The final round
+
+- The final round must leave **exactly one** country.
+- If a selection would leave zero countries or more than one, the game shows the Final Round dialog with a **Review Selection** button. Nothing is recorded and no points are deducted. The server checks the same rule (`final_must_leave_one`) in case the browser is bypassed.
+- If the one remaining country is the hidden country, the game is won and the hidden country is revealed.
+- If the one remaining country is not the hidden country, the game is lost, even with points left. The hidden country stays secret.
+
+## World mode (Daily Challenge)
+
+- Each day has 3 World challenges, played in order.
+- Challenge 2 unlocks only after Challenge 1 is won, and Challenge 3 only after Challenge 2 is won.
+- A loss locks the rest of that day's challenges and starts a 12-hour cooldown.
+- Winning Challenge 3 also starts a 12-hour cooldown.
+- During the cooldown no new World or archive challenge can start. An unfinished game can still be resumed.
+- "Today" comes from the server clock and the player's stored timezone. A player can change their timezone at most once every 24 hours.
+
+## Archive
+
+- Today and the previous 6 days can be played as recovery.
+- Recovery games follow the same unlock order and cooldown rules.
+- Older days are view-only.
+
+## Continents mode
+
+- Pick one of four groups: Africa, Americas, Asia & Oceania, Europe.
+- Games start with 25 points and draw from a pool of published continent challenges. The least-played challenge for that player comes first.
+- Play is unlimited. There is no cooldown, and the World cooldown does not block Continents.
+- Only one Continents game can be in progress at a time. Starting the same continent again resumes it; a different continent is refused until it is finished.
+- Continents games do not count toward the leaderboards.
+
+## Results and bands
+
+- Score is the points left on a win, and 0 on a loss.
+- The band is based on the share of starting points kept, so both modes read the same: Cartographer (95% or more), Navigator (85%), Explorer (70%), Voyager (50%), Wanderer (any win below that), Stranded (loss).
+- Daily and weekly leaderboards count World games only, ranked by total score and then wins.
+
+## Guests
+
+- A first-time visitor plays straight away as a guest (a Supabase anonymous account named "Guest …"). Guests follow every rule above, including the cooldown.
+- After a guest's first finished game, starting the next game shows **Save your progress**: "Create an account to keep your progress and access your game history across devices." Pressing **Later** starts the game. The reminder returns after 3 more finished games.
+- The reminder never interrupts a game and is never shown to signed-in players. If a cooldown is active, the cooldown message comes first.
+- Creating an account or signing in (email or Google) moves the guest's games, cooldown and progress to the account.
+
+## Countries
+
+- 195 playable countries: 193 UN members, the Holy See and the State of Palestine.
+- Territories and partially recognised states are drawn on the map but cannot be selected. Clicking one explains why.
+- Israel is never the hidden country and is always eliminated by a normal question.
+
+## Reporting a round
+
+After a round, **Should something else count?** lets a player suggest countries and add an explanation and an optional source. Reports go to the admin moderation queue. A report never changes a published question or challenge.

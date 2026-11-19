@@ -1,0 +1,54 @@
+{
+  "nav": { "account": "Konto" },
+  "sound": { "mute": "Ton aus", "unmute": "Ton an" },
+  "lobby": {
+    "headline": "Wie gut kennst du die Welt?",
+    "body": "Jede Runde nennt eine Gruppe von Ländern, die du eliminieren sollst. Entferne sie von der Karte, schütze das versteckte Land und behalte am Ende genau ein Land übrig. Welt-Spiele beginnen mit {{world}} Punkten; jedes übersehene und jedes falsch gewählte Land kostet einen Punkt.",
+    "playDaily": "Tägliche Challenge spielen",
+    "playContinents": "Kontinente spielen",
+    "mapLabel": "Weltkarte erkunden",
+    "mapHint": "Ziehen zum Verschieben, scrollen oder zoomen mit zwei Fingern, für Namen darüberfahren",
+    "mapError": "Die Karte konnte nicht geladen werden.",
+    "cooldownContinents": "Der Kontinente-Modus hat keine Pause, dort kannst du weiterspielen."
+  },
+  "footer": { "label": "Fußzeile", "about": "Über", "rules": "Regeln", "scoring": "Punkte", "feedback": "Feedback", "contact": "Kontakt", "data": "Länderdaten: Weltbank, UN, Natural Earth, Our World in Data." },
+  "about": {
+    "title": "Über Country Zero",
+    "p1": "Country Zero ist ein Geografie-Ausscheidungsspiel. Jede Challenge versteckt ein Land, und in jeder Runde eliminierst du die Länder, auf die eine Aussage zutrifft, bis nur noch das versteckte übrig ist.",
+    "p2": "Die Antworten werden auf dem Server aus zitierten öffentlichen Datensätzen berechnet (Weltbank, UN-Statistikabteilung, Natural Earth und Our World in Data), nie von Hand eingetragen, und das versteckte Land wird nur bei einem Sieg gezeigt.",
+    "p3": "Das Spiel umfasst die 193 UN-Mitgliedstaaten und die beiden UN-Beobachterstaaten. Andere Gebiete sind zur Orientierung auf der Karte zu sehen, können aber nicht ausgewählt werden."
+  },
+  "feedback": { "title": "Feedback senden", "contactTitle": "Kontakt", "message": "Dein Feedback", "contactMessage": "Deine Nachricht", "contact": "Wie erreichen wir dich? (optional)", "contactHint": "Gib Kontaktdaten nur an, wenn du eine Antwort möchtest. Admins lesen diese Nachrichten.", "send": "Senden", "thanks": "Danke. Deine Nachricht wurde gesendet.", "tooShort": "Bitte schreib etwas mehr (mindestens 5 Zeichen)." },
+  "continents": { "title": "Kontinente spielen", "body": "Wähle einen Kontinent. Kontinente-Spiele beginnen mit {{points}} Punkten, können beliebig oft gespielt werden und haben keine Pause.", "resume": "Runde {{current}} von {{total}} fortsetzen", "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste." },
+  "guest": { "guest": "Gast", "playingAs": "Du spielst als {{name}}", "unavailable": "Spielen als Gast ist gerade nicht möglich. Bitte melde dich an.", "claimed_one": "Dein Gastspiel wurde in deinem Konto gespeichert.", "claimed_other": "Deine {{count}} Gastspiele wurden in deinem Konto gespeichert." },
+  "signinPrompt": { "title": "Fortschritt speichern", "body": "Erstelle ein Konto, um deinen Fortschritt zu behalten und deinen Spielverlauf auf allen Geräten zu sehen.", "signIn": "Anmelden", "later": "Später" },
+  "auth": { "google": "Weiter mit Google", "googleUnavailable": "Die Google-Anmeldung ist noch nicht eingerichtet. Nutze vorerst E-Mail.", "guestKeepsProgress": "Dein Gastfortschritt wird auf dieses Konto übertragen." },
+  "hud": { "daily": "Täglich", "round": "Runde", "time": "Zeit" },
+  "game": { "submit": "Auswahl eliminieren", "clear": "Auswahl löschen", "remainingTitle": "Verbleibende Länder", "roundN": "Runde {{n}}", "finalRound": "Letzte Runde", "finalHint": "Lass genau ein Land übrig: das versteckte.", "review": { "pointsLostLabel": "Verlorene Punkte" } },
+  "final": { "title": "Letzte Runde", "body": "Das ist die letzte Runde: Deine Auswahl muss genau ein Land auf der Karte übrig lassen, nämlich das, das du für versteckt hältst.", "none": "Deine Auswahl würde alle verbleibenden Länder eliminieren.", "many_one": "Deine Auswahl würde {{count}} Land übrig lassen.", "many_other": "Deine Auswahl würde {{count}} Länder übrig lassen.", "noPenalty": "Es wurde nichts gesendet und keine Punkte abgezogen.", "review": "Auswahl prüfen" },
+  "report": { "open": "Sollte noch etwas zählen?", "title": "Sollte noch etwas zählen?", "countries": "Welche Länder? (optional)", "countriesHint": "Füge Länder hinzu, die deiner Meinung nach zu dieser Aussage passen sollten oder nicht.", "selectedCountries": "Gewählte Länder", "remove": "{{name}} entfernen", "explanation": "Warum? (erforderlich)", "explanationShort": "Bitte begründe mit mindestens 10 Zeichen.", "source": "Link zu einer Quelle (optional)", "note": "Ein Admin prüft Meldungen. Sie ändern das Ergebnis dieses Spiels nicht.", "send": "Meldung senden", "thanks": "Danke. Deine Meldung wird geprüft." },
+  "results": {
+    "score": "Punktzahl", "lostBody": "Deine Punkte sind aufgebraucht. Das versteckte Land bleibt geheim.", "lostWrongSurvivor": "Das Land, das du übrig gelassen hast, war nicht das versteckte. Das versteckte Land bleibt geheim.", "scale": "Punkteskala (von {{max}})", "bandLost": "verloren",
+    "shareText": "Country Zero {{date}} · Challenge {{slot}} · {{result}} · {{score}}/{{max}}", "shareTextContinent": "Country Zero · {{mode}} · {{result}} · {{score}}/{{max}}", "playAgain": "{{mode}} noch einmal spielen", "continentNote": "Kontinente-Spiele haben keine Pause und erscheinen nicht in der Rangliste.", "breakdownHint": "Wähle eine Runde, um alle Länder, die Erklärung und die Quelle zu sehen.", "roundCounts": "{{before}} Länder waren im Spiel; {{after}} blieben nach dieser Runde übrig. Punkte nach der Runde: {{points}}.",
+    "pointsDelta_one": "−{{count}} Punkt", "pointsDelta_other": "−{{count}} Punkte", "pointsDelta_zero": "Keine Punkte verloren",
+    "chip": { "correct_one": "{{count}} richtig", "correct_other": "{{count}} richtig", "missed_one": "{{count}} übersehen", "missed_other": "{{count}} übersehen", "wrong_one": "{{count}} falsch", "wrong_other": "{{count}} falsch" }
+  },
+  "home": { "kicker": "Tägliches Geografie-Ausscheiden", "status": { "locked": "Gesperrt" } },
+  "archive": { "blocked": { "locked": "Gewinne zuerst die vorherige Challenge", "locked_after_loss": "Nach einer Niederlage an diesem Tag gesperrt" } },
+  "howto": {
+    "s1t": "Dein Ziel", "s1": "Jede Challenge versteckt ein Land. Eliminiere alle anderen, bis genau eines übrig ist: das versteckte.",
+    "s2t": "Ausscheidungsaussagen", "s2": "Jede Runde zeigt eine Aussage wie „Eliminiere Länder mit mehr als 20 Millionen Einwohnern“. Sie gilt nur für Länder, die noch im Spiel sind.",
+    "s3t": "Länder auswählen", "s3": "Klicke Länder auf der Karte oder in der Liste der verbleibenden Länder an (die Suche funktioniert in allen Sprachen). Erneut klicken hebt die Auswahl auf. Drücke dann Auswahl eliminieren oder Auswahl löschen, um neu zu beginnen.",
+    "s4t": "Übersehene fallen auch weg", "s4": "Nach dem Absenden wird jedes Land eliminiert, auf das die Aussage zutrifft, auch die übersehenen.",
+    "s5t": "Punkte", "s5": "Welt-Spiele beginnen mit {{world}} Punkten, Kontinente-Spiele mit {{continent}}. Jedes übersehene passende Land kostet 1 Punkt, jede falsche Auswahl ebenfalls 1 Punkt. Richtige Auswahlen kosten nichts. Deine Punktzahl sind die Punkte, die dir beim Sieg bleiben.",
+    "s6t": "Die letzte Runde", "s6": "In der letzten Runde muss deine Auswahl genau ein Land übrig lassen. Würde sie keines oder mehrere übrig lassen, wird nichts gesendet und du kannst deine Auswahl ohne Punktverlust prüfen.",
+    "s7t": "Gewinnen und verlieren", "s7": "Du gewinnst, wenn das letzte Land das versteckte ist. Du verlierst, wenn deine Punkte null erreichen oder das Land, das du in der letzten Runde übrig lässt, nicht das versteckte ist.",
+    "s8t": "Welt täglich", "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird erst nach einem Sieg in Challenge 1 freigeschaltet, Challenge 3 erst nach einem Sieg in Challenge 2. Eine Niederlage sperrt den Rest des Tages.",
+    "s9t": "Pause", "s9": "Eine verlorene Welt-Challenge oder ein Sieg in Challenge 3 startet eine 12-stündige Pause für Welt-Spiele, auch im Archiv. Danach beginnt ein neuer Zyklus mit Challenge 1 des nächsten spielbaren Datums.",
+    "s10t": "Das Sieben-Tage-Archiv", "s10": "Einen Tag verpasst? Du kannst seine Welt-Challenges innerhalb von sieben Kalendertagen (heute und die sechs Tage davor) der Reihe nach spielen. Jede Challenge kann einmal gespielt werden.",
+    "s11t": "Kontinente", "s11": "Wähle Afrika, Amerika, Asien & Ozeanien oder Europa und spiele so oft du willst. Es gibt keine Pause, und diese Spiele zählen nicht für die Tagesrangliste.",
+    "s12t": "Gäste und Konten", "s12": "Du kannst sofort als Gast spielen. Erstelle ein Konto oder melde dich mit Google an, um Fortschritt und Verlauf auf allen Geräten zu behalten; deine Gastspiele werden ins Konto übernommen.",
+    "s13t": "Eine Frage melden", "s13": "Hätte ein Land zählen sollen (oder nicht)? Nutze nach einer Runde „Sollte noch etwas zählen?“. Ein Admin prüft jede Meldung."
+  },
+  "errors": { "locked": "Gewinne zuerst die vorherige Challenge dieses Tages.", "locked_after_loss": "Eine Niederlage hat die Welt-Challenges dieses Tages beendet.", "final_must_leave_one": "Die letzte Runde muss genau ein Land übrig lassen.", "continent_in_progress": "Du hast bereits ein laufendes Kontinente-Spiel. Beende es zuerst.", "continent_invalid": "Dieser Kontinent ist nicht verfügbar.", "no_challenge_available": "Für diesen Kontinent ist gerade keine Challenge verfügbar.", "claim_invalid": "Dein Gastfortschritt konnte nicht übertragen werden (der Link ist abgelaufen).", "still_guest": "Bitte melde dich zuerst an.", "not_guest": "Diese Aktion ist nur für Gäste.", "already_reported": "Du hast diese Runde bereits gemeldet.", "report_invalid": "Die Meldung konnte nicht gesendet werden. Prüfe die gewählten Länder.", "report_explanation_invalid": "Bitte begründe mit 10 bis 1000 Zeichen.", "report_url_invalid": "Der Link muss mit http:// oder https:// beginnen.", "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen." }
+}

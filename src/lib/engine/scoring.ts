@@ -1,6 +1,12 @@
-import type { CountryId } from './types';
+import type { CountryId, GameMode } from './types';
 
-export const MISTAKE_BUDGET = 100;
+/**
+ * Starting points per mode. The server (public.app_config world_mistake_budget /
+ * continent_mistake_budget) is authoritative; these defaults only label UI before data loads.
+ */
+export const STARTING_POINTS: Record<GameMode, number> = { world: 50, continent: 25 };
+/** @deprecated kept for older callers; use STARTING_POINTS. */
+export const MISTAKE_BUDGET = STARTING_POINTS.world;
 
 export interface RoundOutcome {
   correct: CountryId[];
@@ -36,17 +42,37 @@ export function accuracy(correct: number, missed: number, incorrect: number): nu
   return denom === 0 ? 1 : correct / denom;
 }
 
-/** Performance band from completion status and remaining points (time never affects it). */
-export function performanceBand(won: boolean, remaining: number): PerformanceBand {
+/**
+ * Performance band from completion status and the share of starting points kept
+ * (time never affects it). Ratio based, so World (50) and Continents (25) read the same.
+ */
+export function performanceBand(won: boolean, remaining: number, startingPoints: number = MISTAKE_BUDGET): PerformanceBand {
   if (!won) return 'stranded';
-  if (remaining >= 95) return 'cartographer';
-  if (remaining >= 85) return 'navigator';
-  if (remaining >= 70) return 'explorer';
-  if (remaining >= 50) return 'voyager';
+  const r = startingPoints > 0 ? remaining / startingPoints : 0;
+  if (r >= 0.95) return 'cartographer';
+  if (r >= 0.85) return 'navigator';
+  if (r >= 0.7) return 'explorer';
+  if (r >= 0.5) return 'voyager';
   return 'wanderer';
 }
 
+/** Lower bound (in points) of each winning band for a given starting budget, for the results legend. */
+export function bandFloors(startingPoints: number): Record<Exclude<PerformanceBand, 'stranded'>, number> {
+  const f = (x: number) => Math.ceil(startingPoints * x);
+  return { cartographer: f(0.95), navigator: f(0.85), explorer: f(0.7), voyager: f(0.5), wanderer: 1 };
+}
+
 /** Competitive score: remaining points on a win, 0 on a loss. */
-export function competitiveScore(won: boolean, remaining: number): number {
-  return won ? Math.max(0, Math.min(MISTAKE_BUDGET, remaining)) : 0;
+export function competitiveScore(won: boolean, remaining: number, startingPoints: number = MISTAKE_BUDGET): number {
+  return won ? Math.max(0, Math.min(startingPoints, remaining)) : 0;
+}
+
+/**
+ * Final-round rule: the submission must leave exactly one country standing.
+ * Returns how many would remain; the round may be submitted only when this is 1.
+ * Mirrors the server check (final_must_leave_one), which is authoritative.
+ */
+export function finalRoundSurvivors(active: readonly CountryId[], selected: readonly CountryId[]): number {
+  const sel = new Set(selected);
+  return active.filter((id) => !sel.has(id)).length;
 }

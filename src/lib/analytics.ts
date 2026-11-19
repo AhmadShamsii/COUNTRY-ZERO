@@ -1,6 +1,16 @@
 import { supabase } from './supabase';
 
-type ClientEvent = 'landing_viewed' | 'registration_completed' | 'archive_opened' | 'result_shared' | 'language_changed' | 'how_to_play_opened';
+type ClientEvent =
+  | 'landing_viewed'
+  | 'registration_completed'
+  | 'archive_opened'
+  | 'result_shared'
+  | 'language_changed'
+  | 'how_to_play_opened'
+  | 'signin_prompt_shown'
+  | 'signin_prompt_later'
+  | 'continent_selected'
+  | 'sound_toggled';
 
 function safeGet(key: string): string | null {
   try {

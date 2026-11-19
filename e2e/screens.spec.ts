@@ -10,7 +10,8 @@ test('screens', async ({ page }) => {
   await playToWin(page, id);
   await page.waitForTimeout(500);
   await page.screenshot({ path: `${OUT}/results.png`, fullPage: true });
-  await page.goto('/archive');
+  await page.goto('/');
+  await page.getByTestId('open-archive').click();
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}/archive.png` });
   await page.goto('/admin/questions');

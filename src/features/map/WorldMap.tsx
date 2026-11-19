@@ -1,7 +1,8 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
-import { countryName, type Country } from '@/features/countries/registry';
+import { type Country } from '@/features/countries/registry';
+import { showMapTip, TIP_CLASS } from './tooltip';
 import { MapController, webglSupported } from './MapController';
 import { useMapStatus, type MapStatus } from './mapStatus';
 
@@ -35,6 +36,10 @@ function WorldMapImpl({ onDisabled }: Props) {
   }, []);
   const langRef = useRef(i18n.language);
   langRef.current = i18n.language;
+  const tipNotPlayable = useRef('');
+  tipNotPlayable.current = t('map.legend.disabled');
+  const tipEliminated = useRef('');
+  tipEliminated.current = t('map.legend.eliminated');
   const onDisabledRef = useRef(onDisabled);
   onDisabledRef.current = onDisabled;
 
@@ -50,15 +55,12 @@ function WorldMapImpl({ onDisabled }: Props) {
           if (s.active.has(c.id)) s.toggle(c.id);
         },
         onDisabledClick: (c) => onDisabledRef.current(c),
-        onHover: (c) => {
-          const el = tipRef.current;
-          if (!el) return;
-          if (!c) {
-            el.hidden = true;
-            return;
-          }
-          el.hidden = false;
-          el.textContent = countryName(c.id, langRef.current);
+        onHover: (c, point) => {
+          const s = useGameStore.getState();
+          // Countries outside this challenge (continent mode) get no tooltip.
+          if (c && c.playable && s.pool && !s.pool.has(c.id)) return showMapTip(tipRef.current, null, undefined, langRef.current);
+          const extra = c && !c.playable ? tipNotPlayable.current : c && s.eliminated.has(c.id) ? tipEliminated.current : undefined;
+          showMapTip(tipRef.current, c, point, langRef.current, extra);
         },
       })
       .then(() => {
@@ -132,7 +134,7 @@ function WorldMapImpl({ onDisabled }: Props) {
           data-map-status={status}
         />
       )}
-      <div ref={tipRef} hidden className="pointer-events-none absolute start-3 top-3 z-10 rounded-md bg-black/70 px-2 py-1 text-xs font-semibold text-white" aria-hidden />
+      <div ref={tipRef} hidden className={TIP_CLASS} style={{ left: 0, top: 0 }} aria-hidden data-testid="map-tooltip" />
       {status === 'loading' && (
         <div className="absolute inset-0 grid place-items-center" role="status" aria-live="polite">
           <div className="flex items-center gap-3 rounded-full bg-[var(--panel)] px-4 py-2 text-sm text-[var(--muted)]">
@@ -154,7 +156,7 @@ function WorldMapImpl({ onDisabled }: Props) {
         </div>
       )}
       {status === 'ready' && (
-        <div className="absolute bottom-10 end-3 z-10 flex flex-col gap-1">
+        <div className="absolute bottom-24 end-3 z-10 flex flex-col gap-1">
           <MapButton label={t('map.zoomIn')} onClick={() => mapController.zoomBy(1)}>+</MapButton>
           <MapButton label={t('map.zoomOut')} onClick={() => mapController.zoomBy(-1)}>−</MapButton>
           <MapButton label={t('map.resetView')} onClick={() => mapController.resetView()}>⟲</MapButton>
@@ -182,7 +184,7 @@ function Legend() {
     ['repeating-linear-gradient(45deg,#8792a6 0 2px,#4a5366 2px 6px)', t('map.legend.disabled')],
   ];
   return (
-    <ul className="absolute bottom-3 start-3 z-10 hidden gap-3 rounded-lg bg-[var(--panel)] px-3 py-2 text-[11px] text-[var(--muted)] md:flex" aria-label="Legend">
+    <ul className="absolute bottom-3 start-3 z-10 hidden gap-3 rounded-lg bg-[var(--panel)] px-3 py-2 text-[11px] text-[var(--muted)] 2xl:flex" aria-label="Legend">
       {items.map(([bg, label]) => (
         <li key={label} className="flex items-center gap-1.5">
           <span className="inline-block h-3 w-3 rounded-sm" style={{ background: bg }} aria-hidden />

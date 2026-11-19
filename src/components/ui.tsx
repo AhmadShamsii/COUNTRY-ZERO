@@ -80,7 +80,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
   );
 }
 
-export function Dialog({ open, onOpenChange, title, children, wide, testId }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; wide?: boolean; testId?: string }) {
+export function Dialog({ open, onOpenChange, title, children, wide, testId, hideClose }: { open: boolean; onOpenChange: (o: boolean) => void; title: string; children: ReactNode; wide?: boolean | 'xl'; testId?: string; hideClose?: boolean }) {
   const { t } = useTranslation();
   return (
     <RDialog.Root open={open} onOpenChange={onOpenChange}>
@@ -89,15 +89,17 @@ export function Dialog({ open, onOpenChange, title, children, wide, testId }: { 
         <RDialog.Content
           data-testid={testId}
           className={clsx(
-            'cz-pop fixed inset-x-3 bottom-3 top-auto z-50 max-h-[88dvh] overflow-y-auto rounded-2xl border border-white/10 bg-[var(--panel-solid)] p-5 text-[var(--text)] shadow-2xl sm:inset-x-auto sm:start-1/2 sm:top-1/2 sm:bottom-auto sm:w-[92vw] sm:-translate-y-1/2 sm:ltr:-translate-x-1/2 sm:rtl:translate-x-1/2',
-            wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
+            'cz-pop cz-scroll fixed start-1/2 top-1/2 z-50 max-h-[90dvh] w-[calc(100vw-1.5rem)] -translate-y-1/2 overflow-y-auto rounded-2xl border border-white/10 bg-[var(--panel-solid)] p-5 text-[var(--text)] shadow-2xl ltr:-translate-x-1/2 rtl:translate-x-1/2 sm:w-[92vw]',
+            wide === 'xl' ? 'sm:max-w-3xl' : wide ? 'sm:max-w-2xl' : 'sm:max-w-md',
           )}
         >
           <div className="mb-4 flex items-start justify-between gap-4">
             <RDialog.Title className="font-display text-xl font-bold">{title}</RDialog.Title>
-            <RDialog.Close className="rounded-lg p-1 text-[var(--muted)] hover:bg-white/10 hover:text-white" aria-label={t('common.close')}>
-              ✕
-            </RDialog.Close>
+            {!hideClose && (
+              <RDialog.Close className="rounded-lg p-1 text-[var(--muted)] hover:bg-white/10 hover:text-white" aria-label={t('common.close')}>
+                ✕
+              </RDialog.Close>
+            )}
           </div>
           <RDialog.Description className="sr-only">{title}</RDialog.Description>
           {children}

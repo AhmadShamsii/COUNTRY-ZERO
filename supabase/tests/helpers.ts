@@ -15,16 +15,23 @@ export async function sql<T = any>(text: string, params: unknown[] = []): Promis
   return r.rows as T[];
 }
 
-export async function createUser(opts: { tz?: string; name?: string } = {}): Promise<string> {
+/** Users created as guests (Supabase anonymous auth): their JWT carries is_anonymous = true. */
+const GUESTS = new Set<string>();
+
+export async function createUser(opts: { tz?: string; name?: string; guest?: boolean } = {}): Promise<string> {
   const id = randomUUID();
-  const email = `t-${id.slice(0, 8)}@example.test`;
+  const email = opts.guest ? null : `t-${id.slice(0, 8)}@example.test`;
+  const meta = opts.guest ? { timezone: opts.tz ?? 'UTC' } : { display_name: opts.name ?? `Tester ${id.slice(0, 4)}`, timezone: opts.tz ?? 'UTC' };
   await sql(
-    `insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, raw_app_meta_data, created_at, updated_at)
-     values ('00000000-0000-0000-0000-000000000000', $1, 'authenticated', 'authenticated', $2, $3, '{}', now(), now())`,
-    [id, email, JSON.stringify({ display_name: opts.name ?? `Tester ${id.slice(0, 4)}`, timezone: opts.tz ?? 'UTC' })],
+    `insert into auth.users (instance_id, id, aud, role, email, raw_user_meta_data, raw_app_meta_data, is_anonymous, created_at, updated_at)
+     values ('00000000-0000-0000-0000-000000000000', $1, 'authenticated', 'authenticated', $2, $3, '{}', $4, now(), now())`,
+    [id, email, JSON.stringify(meta), !!opts.guest],
   );
+  if (opts.guest) GUESTS.add(id);
   return id;
 }
+
+export const createGuest = (opts: { tz?: string } = {}) => createUser({ ...opts, guest: true });
 
 export async function makeAdmin(uid: string) {
   await sql(`insert into public.user_roles (user_id, role, granted_by) values ($1, 'admin', 'test') on conflict do nothing`, [uid]);
@@ -36,7 +43,7 @@ export async function as<T>(who: Role, fn: (q: (text: string, params?: unknown[]
   const client = await pool.connect();
   try {
     await client.query('begin');
-    const claims = who.uid ? { sub: who.uid, role: 'authenticated', aud: 'authenticated' } : { role: 'anon' };
+    const claims = who.uid ? { sub: who.uid, role: 'authenticated', aud: 'authenticated', is_anonymous: GUESTS.has(who.uid) } : { role: 'anon' };
     await client.query(`select set_config('request.jwt.claims', $1, true)`, [JSON.stringify(claims)]);
     await client.query(`set local role ${who.uid ? 'authenticated' : 'anon'}`);
     const q = async (text: string, params: unknown[] = []) => (await client.query(text, params)).rows;
@@ -84,6 +91,24 @@ export async function slotChallenge(date: string, slot: number): Promise<string>
 export async function roundTruth(challengeId: string, roundNo: number) {
   const [r] = await sql(`select active_before, eliminated_ids from public.challenge_rounds where challenge_id = $1 and round_no = $2`, [challengeId, roundNo]);
   return { active: r.active_before as string[], eliminated: r.eliminated_ids as string[] };
+}
+
+/** A challenge from the published Continents Mode pool. */
+export async function continentChallengeIds(continent: string): Promise<string[]> {
+  const rows = await sql(`select id from public.challenges where mode = 'continent' and continent = $1 and status = 'published'`, [continent]);
+  return rows.map((r) => r.id);
+}
+
+/** Plays one round so that the player loses exactly at this round (points forced to the round's cost). */
+export async function loseNow(uid: string, attemptId: string, challengeId: string) {
+  const view = await rpc(uid, 'get_attempt', { p_attempt_id: attemptId });
+  const t = await roundTruth(challengeId, view.current_round);
+  await sql(`update public.attempts set mistakes_remaining = 1 where id = $1`, [attemptId]);
+  const isFinal = view.current_round === view.round_count;
+  // Non-final: select nothing (costs every matching country). Final: keep one wrong survivor (costs 2).
+  const hidden = t.active.find((x) => !t.eliminated.includes(x))!;
+  const pick = isFinal ? [...t.eliminated.slice(1), hidden] : [];
+  return rpc(uid, 'submit_round', { p_attempt_id: attemptId, p_round_no: view.current_round, p_selected: pick, p_request_id: randomUUID() });
 }
 
 /** Plays an attempt perfectly to the end. */

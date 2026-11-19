@@ -16,9 +16,11 @@ export const currentRoundSchema = z.object({
   category_id: z.string(),
   difficulty: z.number(),
   active_ids: ids,
+  is_final: z.boolean().catch(false),
 });
 export const historyRoundSchema = z.object({
   round_no: z.number(),
+  question_id: z.string().nullable().optional(),
   statement: z.string(),
   statement_i18n: i18nMap,
   category_id: z.string(),
@@ -32,14 +34,18 @@ export const historyRoundSchema = z.object({
   correct: ids,
   missed: ids,
   incorrect: ids,
+  eliminated: ids.optional(),
+  active_before_count: z.number().optional(),
+  remaining_count: z.number().optional(),
   points_lost: z.number(),
   remaining_after: z.number(),
 });
 export const attemptSchema = z.object({
   id: z.string(),
   challenge_id: z.string(),
-  schedule_date: z.string(),
-  slot: z.number(),
+  kind: z.enum(['daily', 'continent']).catch('daily'),
+  schedule_date: z.string().nullable(),
+  slot: z.number().nullable(),
   mode: z.enum(['world', 'continent']),
   continent: z.string().nullable(),
   initial_count: z.number(),
@@ -47,6 +53,7 @@ export const attemptSchema = z.object({
   is_recovery: z.boolean(),
   current_round: z.number(),
   round_count: z.number(),
+  starting_points: z.number().catch(50),
   mistakes_remaining: z.number(),
   correct_count: z.number(),
   missed_count: z.number(),
@@ -59,13 +66,22 @@ export const attemptSchema = z.object({
   history: z.array(historyRoundSchema),
   remaining_ids: ids.nullable(),
   hidden_country_id: z.string().nullable(),
-  last_slot: z.number(),
+  last_slot: z.number().nullable().optional(),
   server_now: z.string(),
 });
 export type AttemptView = z.infer<typeof attemptSchema>;
 export type HistoryRound = z.infer<typeof historyRoundSchema>;
 
-export const outcomeSchema = z.object({ round_no: z.number(), correct: ids, missed: ids, incorrect: ids, points_lost: z.number() });
+export const outcomeSchema = z.object({
+  round_no: z.number(),
+  correct: ids,
+  missed: ids,
+  incorrect: ids,
+  eliminated: ids.optional(),
+  remaining_count: z.number().optional(),
+  remaining_after: z.number().optional(),
+  points_lost: z.number(),
+});
 export type RoundOutcome = z.infer<typeof outcomeSchema>;
 const submitSchema = z.object({ replayed: z.boolean(), outcome: outcomeSchema, attempt: attemptSchema });
 
@@ -88,9 +104,13 @@ export const homeSchema = z.object({
   cooldown_until: z.string().nullable(),
   cooldown_reason: z.string().nullable(),
   active_attempt: z.object({ id: z.string(), challenge_id: z.string(), schedule_date: z.string(), slot: z.number(), current_round: z.number(), round_count: z.number() }).nullable(),
+  active_continent_attempt: z.object({ id: z.string(), continent: z.string(), current_round: z.number(), round_count: z.number() }).nullable().optional(),
   today_slots: z.array(slotSchema),
   next: slotSchema.nullable(),
   recovery_days: z.number(),
+  is_guest: z.boolean().catch(false),
+  signin_prompt_due: z.boolean().catch(false),
+  budgets: z.object({ world: z.number(), continent: z.number() }).catch({ world: 50, continent: 25 }),
 });
 export type HomeData = z.infer<typeof homeSchema>;
 
@@ -133,7 +153,31 @@ export const statsSchema = z.object({
   average_score: z.number().nullable(),
   streak: z.number(),
   perfect_games: z.number(),
+  continent_played: z.number().optional(),
 });
+
+export const reportSchema = z.object({
+  id: z.number(),
+  status: z.string(),
+  created_at: z.string(),
+  reviewed_at: z.string().nullable(),
+  question_id: z.string(),
+  version: z.number().nullable(),
+  statement: z.string().nullable(),
+  question_status: z.string(),
+  round_no: z.number(),
+  challenge_id: z.string(),
+  suggested_country_ids: ids,
+  explanation: z.string(),
+  supporting_source_url: z.string().nullable(),
+  admin_notes: z.string().nullable(),
+  reporter: z.string(),
+  reporter_is_guest: z.boolean(),
+});
+export type QuestionReport = z.infer<typeof reportSchema>;
+export const feedbackSchema = z.object({ id: z.number(), kind: z.string(), message: z.string(), contact: z.string().nullable() }).passthrough();
+export type FeedbackRow = z.infer<typeof feedbackSchema>;
+export type ReportStatus = 'pending_review' | 'accepted' | 'rejected' | 'needs_investigation';
 
 export async function rpc<T>(fn: string, args: Record<string, unknown>, schema: z.ZodType<T>): Promise<T> {
   let data: unknown;
@@ -152,6 +196,16 @@ export const api = {
   calendar: (from: string, to: string) => rpc('get_calendar', { p_from: from, p_to: to }, calendarSchema),
   day: (date: string) => rpc('get_day', { p_date: date }, daySchema),
   startAttempt: (challengeId: string) => rpc('start_attempt', { p_challenge_id: challengeId }, attemptSchema),
+  startContinent: (continent: string) => rpc('start_continent_attempt', { p_continent: continent }, attemptSchema),
+  dismissSigninPrompt: () => rpc('dismiss_signin_prompt', {}, z.unknown()),
+  createGuestClaim: () => rpc('create_guest_claim', {}, z.string().regex(/^[0-9a-f]{64}$/)),
+  claimGuestProgress: (token: string) => rpc('claim_guest_progress', { p_token: token }, z.object({ moved: z.number() }).passthrough()),
+  submitReport: (attemptId: string, roundNo: number, countryIds: string[], explanation: string, sourceUrl: string | null) =>
+    rpc('submit_question_report', { p_attempt_id: attemptId, p_round_no: roundNo, p_country_ids: countryIds, p_explanation: explanation, p_source_url: sourceUrl }, z.object({ id: z.number(), status: z.string() })),
+  submitFeedback: (kind: 'feedback' | 'contact', message: string, contact: string | null) => rpc('submit_feedback', { p_kind: kind, p_message: message, p_contact: contact }, z.unknown()),
+  adminReports: (status: string | null) => rpc('admin_list_question_reports', { p_status: status }, z.array(reportSchema)),
+  adminUpdateReport: (id: number, status: ReportStatus, notes: string) => rpc('admin_update_question_report', { p_id: id, p_status: status, p_notes: notes }, z.unknown()),
+  adminFeedback: () => rpc('admin_list_feedback', {}, z.array(feedbackSchema)),
   attempt: (id: string) => rpc('get_attempt', { p_attempt_id: id }, attemptSchema),
   submitRound: (attemptId: string, roundNo: number, selected: string[], requestId: string) =>
     rpc('submit_round', { p_attempt_id: attemptId, p_round_no: roundNo, p_selected: selected, p_request_id: requestId }, submitSchema),

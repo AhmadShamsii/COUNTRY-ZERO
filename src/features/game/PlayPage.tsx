@@ -8,11 +8,13 @@ import { toAppError } from '@/lib/errors';
 import { useGameStore } from '@/store/gameStore';
 import { useMapStatus } from '@/features/map/mapStatus';
 import { WorldMap } from '@/features/map/WorldMap';
-import { CountryList } from '@/features/countries/CountryList';
 import { Button, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import type { Country } from '@/features/countries/registry';
+import { finalRoundSurvivors } from '@/lib/engine/scoring';
 import { Hud } from './Hud';
-import { ReviewPanel } from './ReviewPanel';
+import { QuestionPanel } from './QuestionPanel';
+import { RemainingList } from './RemainingList';
+import { RoundResultDialog } from './ReviewPanel';
 import { DisabledDialog } from './DisabledDialog';
 
 export default function PlayPage() {
@@ -26,7 +28,7 @@ export default function PlayPage() {
   const mapLoading = useMapStatus((s) => s.status === 'loading');
   const selectedCount = useGameStore((s) => s.selected.size);
   const [disabled, setDisabled] = useState<Country | null>(null);
-  const [confirmEmpty, setConfirmEmpty] = useState(false);
+  const [finalWarning, setFinalWarning] = useState<number | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [drawer, setDrawer] = useState(false);
 
@@ -57,28 +59,35 @@ export default function PlayPage() {
 
   const submit = useCallback(async () => {
     const s = useGameStore.getState();
-    if (!s.attempt?.current || s.phase !== 'playing') return;
-    setConfirmEmpty(false);
+    const cur = s.attempt?.current;
+    if (!s.attempt || !cur || s.phase !== 'playing' || s.selected.size === 0) return;
     setSubmitError(null);
+    // Final round: exactly one country must remain. Checked here for a friendly message and again on the server.
+    if (cur.is_final) {
+      const left = finalRoundSurvivors([...s.active], [...s.selected]);
+      if (left !== 1) return setFinalWarning(left);
+    }
     const requestId = s.beginSubmit();
     try {
-      const res = await api.submitRound(s.attempt.id, s.attempt.current.round_no, [...s.selected], requestId);
+      const res = await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
       useGameStore.getState().applyResult(res.outcome, res.attempt);
       qc.setQueryData(['attempt', attemptId], res.attempt);
       setDrawer(false);
     } catch (e) {
       const code = toAppError(e).code;
+      useGameStore.getState().submitFailed();
+      if (code === 'final_must_leave_one') {
+        setFinalWarning(finalRoundSurvivors([...s.active], [...s.selected]));
+        return;
+      }
       if (code === 'round_out_of_order' || code === 'attempt_finished') {
         setSubmitError(t(`errors.${code}`));
         await reload().catch(() => undefined);
         return;
       }
-      useGameStore.getState().submitFailed();
       setSubmitError(code === 'network' || code === 'unknown' ? t('game.networkError') : t(`errors.${code}`, { defaultValue: t('errors.unknown') }));
     }
   }, [attemptId, qc, reload, t]);
-
-  const onSubmitClick = () => (selectedCount === 0 ? setConfirmEmpty(true) : void submit());
 
   const onContinue = () => {
     const a = useGameStore.getState().attempt;
@@ -89,11 +98,11 @@ export default function PlayPage() {
     }
   };
 
-  if (q.isLoading || (!loaded && !q.error)) return <PageSpinner label={t('game.loadingChallenge')} />;
   if (q.error) return <div className="p-6"><ErrorBox error={q.error} onRetry={() => q.refetch()} /></div>;
+  if (q.isLoading || !loaded) return <PageSpinner label={t('game.loadingChallenge')} />;
 
   const busy = phase === 'submitting';
-  const review = phase === 'review';
+  const canAct = phase === 'playing' && !mapLoading;
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="play">
@@ -101,21 +110,46 @@ export default function PlayPage() {
       <div className="relative flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           <WorldMap onDisabled={setDisabled} />
-          {review && (
-            <div className="pointer-events-none absolute inset-0 z-20 flex items-end justify-center p-3 md:items-center md:justify-start">
-              <div className="pointer-events-auto max-h-[70%] w-full max-w-md md:max-h-[85%]">
-                <ReviewPanel onContinue={onContinue} />
-              </div>
+          <QuestionPanel />
+          {/* Bottom-center actions, over the map. */}
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+            {submitError && (
+              <p role="alert" className="pointer-events-auto max-w-md rounded-lg bg-[var(--danger)]/90 px-3 py-1.5 text-center text-xs text-white">
+                {submitError}
+              </p>
+            )}
+            <div className="pointer-events-auto flex items-center gap-2 rounded-2xl border border-white/10 bg-[var(--panel-solid)]/95 p-2 shadow-2xl backdrop-blur">
+              <button
+                type="button"
+                className="rounded-xl border border-white/15 px-3 py-2.5 text-sm md:hidden"
+                aria-expanded={drawer}
+                aria-controls="country-drawer"
+                onClick={() => setDrawer((d) => !d)}
+                data-testid="toggle-list"
+              >
+                <span aria-hidden>☰</span> <span className="sr-only">{drawer ? t('game.closeList') : t('game.openList')}</span>
+              </button>
+              <Button variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct} data-testid="clear-btn">
+                {t('game.clear')}
+              </Button>
+              <Button onClick={() => void submit()} disabled={!selectedCount || !canAct} data-testid="submit-btn">
+                {busy ? t('game.submitting') : t('game.submit')}
+                {selectedCount > 0 && !busy && (
+                  <span className="rounded-full bg-black/20 px-2 py-0.5 text-xs tabular-nums" data-testid="selected-count">
+                    {selectedCount}
+                  </span>
+                )}
+              </Button>
             </div>
-          )}
+          </div>
         </div>
         <aside
           className={clsx(
             'z-30 flex min-h-0 flex-col border-white/10 bg-[var(--panel-solid)]',
-            'md:static md:flex md:w-[340px] md:border-s',
-            drawer ? 'absolute inset-x-0 bottom-0 top-[18%] flex rounded-t-2xl border-t shadow-2xl' : 'hidden',
+            'md:static md:flex md:w-[380px] md:border-s',
+            drawer ? 'absolute inset-x-0 bottom-0 top-[15%] flex rounded-t-2xl border-t shadow-2xl' : 'hidden',
           )}
-          aria-label={t('game.listTitle')}
+          aria-label={t('game.remainingTitle')}
           id="country-drawer"
         >
           <div className="flex justify-center py-1.5 md:hidden">
@@ -123,53 +157,25 @@ export default function PlayPage() {
               ▾ {t('game.closeList')}
             </button>
           </div>
-          <div className="min-h-0 flex-1">
-            <CountryList onDisabled={setDisabled} />
+          {/* On phones the action bar floats over the drawer, so the list keeps room for it. */}
+          <div className="min-h-0 flex-1 pb-20 md:pb-0">
+            <RemainingList />
           </div>
         </aside>
       </div>
-      <div className="flex items-center gap-2 border-t border-white/10 bg-[var(--panel-solid)] px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          className="rounded-lg border border-white/15 px-3 py-2 text-sm md:hidden"
-          aria-expanded={drawer}
-          aria-controls="country-drawer"
-          onClick={() => setDrawer((d) => !d)}
-          data-testid="toggle-list"
-        >
-          ☰ {drawer ? t('game.closeList') : t('game.openList')}
-        </button>
-        <span className="text-sm text-[var(--muted)]" aria-live="polite" data-testid="selected-count">
-          {t('game.selected', { count: selectedCount })}
-        </span>
-        {submitError && (
-          <span role="alert" className="hidden truncate text-xs text-[#ff8fa6] sm:inline">
-            {submitError}
-          </span>
-        )}
-        <div className="ms-auto flex gap-2">
-          <Button variant="ghost" size="sm" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || phase !== 'playing'} data-testid="clear-btn">
-            {t('game.clear')}
-          </Button>
-          <Button onClick={onSubmitClick} disabled={phase !== 'playing' || mapLoading} data-testid="submit-btn">
-            {busy ? t('game.submitting') : t('game.submit')}
-          </Button>
-        </div>
-      </div>
-      {submitError && (
-        <p role="alert" className="bg-[var(--danger)]/15 px-3 py-1 text-xs text-[#ff8fa6] sm:hidden">
-          {submitError}
-        </p>
-      )}
+      <RoundResultDialog onContinue={onContinue} />
       <DisabledDialog country={disabled} onClose={() => setDisabled(null)} />
-      <Dialog open={confirmEmpty} onOpenChange={setConfirmEmpty} title={t('game.submit')} testId="confirm-empty">
-        <p className="text-sm">{t('game.confirmEmpty')}</p>
-        <div className="mt-4 flex justify-end gap-2">
-          <Button variant="secondary" onClick={() => setConfirmEmpty(false)}>
-            {t('common.cancel')}
-          </Button>
-          <Button onClick={() => void submit()} data-testid="confirm-empty-yes">
-            {t('game.submit')}
+      <Dialog open={finalWarning !== null} onOpenChange={(o) => !o && setFinalWarning(null)} title={t('final.title')} testId="final-round-dialog">
+        <p className="text-sm leading-relaxed">{t('final.body')}</p>
+        {finalWarning !== null && (
+          <p className="mt-2 text-sm text-[var(--gold)]" data-testid="final-left">
+            {finalWarning === 0 ? t('final.none') : t('final.many', { count: finalWarning })}
+          </p>
+        )}
+        <p className="mt-2 text-xs text-[var(--muted)]">{t('final.noPenalty')}</p>
+        <div className="mt-5 flex justify-end">
+          <Button onClick={() => setFinalWarning(null)} autoFocus data-testid="final-review">
+            {t('final.review')}
           </Button>
         </div>
       </Dialog>

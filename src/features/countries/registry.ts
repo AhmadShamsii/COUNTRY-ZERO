@@ -45,8 +45,3 @@ export function matchesQuery(c: Country, normalizedQuery: string): boolean {
   if (!normalizedQuery) return true;
   return c.search.includes(normalizedQuery);
 }
-
-export function flagEmoji(iso2: string | null): string {
-  if (!iso2 || iso2.length !== 2) return '🏳️';
-  return String.fromCodePoint(...[...iso2.toUpperCase()].map((ch) => 0x1f1e6 + ch.charCodeAt(0) - 65));
-}

@@ -43,6 +43,11 @@ export async function login(page: Page, email: string) {
   await expect(page).not.toHaveURL(/\/login/);
 }
 
+/** Id of the signed-in browser user (guest or account), read from the stored Supabase session. */
+export async function browserUserId(page: Page): Promise<string> {
+  return page.evaluate(() => JSON.parse(localStorage.getItem('cz.auth') ?? '{}')?.user?.id as string);
+}
+
 /** Starts today's next available challenge from the home page and returns the attempt id. */
 export async function startDaily(page: Page) {
   await page.goto('/');
@@ -70,10 +75,10 @@ export async function selectViaHook(page: Page, ids: string[]) {
 export async function playRoundPerfect(page: Page, attemptId: string) {
   const t = await truthFor(attemptId);
   await selectViaHook(page, t.eliminated);
-  await expect(page.getByTestId('selected-count')).toContainText(String(t.eliminated.length));
+  await expect(page.getByTestId('selected-count')).toHaveText(String(t.eliminated.length));
   await page.getByTestId('submit-btn').click();
   await expect(page.getByTestId('review')).toBeVisible();
-  await expect(page.getByTestId('points-lost')).toContainText(/Perfect/);
+  await expect(page.getByTestId('points-lost')).toHaveText('0');
   await page.getByTestId('review-continue').click();
   return t;
 }
@@ -82,7 +87,7 @@ export async function playToWin(page: Page, attemptId: string) {
   for (;;) {
     const t = await playRoundPerfect(page, attemptId);
     if (t.round >= t.rounds) break;
-    await expect(page.getByTestId('round-label')).toContainText(`${t.round + 1}`);
+    await expect(page.getByTestId('round-label')).toHaveText(`${t.round + 1}/${t.rounds}`);
   }
   await page.waitForURL(/\/results\//);
 }
