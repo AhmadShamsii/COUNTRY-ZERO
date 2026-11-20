@@ -159,14 +159,14 @@
     "freshness_class": "periodic",
     "data_reference_year": 2026,
     "update_interval_months": 12,
-    "source_name": "German Mission to the International Organizations in Vienna: OPEC",
-    "source_organization": "Federal Foreign Office (Germany)",
-    "source_url": "https://wien-io.diplo.de/iow-en/international-organizations/opec/1996002",
+    "source_name": "OPEC: brief history",
+    "source_organization": "Organization of the Petroleum Exporting Countries",
+    "source_url": "https://www.opec.org/brief-history.html",
     "evidence": [
       {
-        "source_name": "German Mission in Vienna: OPEC",
-        "url": "https://wien-io.diplo.de/iow-en/international-organizations/opec/1996002",
-        "source_type": "government",
+        "source_name": "OPEC: brief history",
+        "url": "https://www.opec.org/brief-history.html",
+        "source_type": "international_organization",
         "country_ids": [
           "DZA",
           "COG",
@@ -181,7 +181,7 @@
           "ARE",
           "VEN"
         ],
-        "stance": "lists_all",
+        "stance": "supports",
         "excerpt": "",
         "accessed_on": "2026-11-20"
       },

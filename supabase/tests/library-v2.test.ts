@@ -401,4 +401,10 @@ describe('DB-LIB2 question library v2', { timeout: 180_000 }, () => {
       await tx.fails(() => tx.as(player, () => tx.q(`select public.verify_pending_sources(1)`)), 'permission denied');
     });
   });
+
+  it('DB-LIB2-10 page text keeps everything between scripts, styles and comments', async () => {
+    const html = '<html><head><script>var a=1;</script><style>.x{}</style></head><body><!-- note --><p>Austria</p><script type="x">b()</script><p>France &amp; Germany</p><noscript>n</noscript><p>St. Lucia</p></body></html>';
+    const r = await pool.query(`select public.html_to_plain($1) t`, [html]);
+    expect(r.rows[0].t).toBe('austria france and germany saint lucia');
+  });
 });

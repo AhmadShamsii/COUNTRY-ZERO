@@ -88,14 +88,14 @@
     "reference_period": "static",
     "freshness_class": "static",
     "temporal_scope": "ever",
-    "source_name": "ICPDR",
-    "source_organization": "International Commission for the Protection of the Danube River",
-    "source_url": "https://www.icpdr.org/danube-basin/countries",
+    "source_name": "IHK Ulm: Danube River facts",
+    "source_organization": "IHK Ulm (Chamber of Industry and Commerce)",
+    "source_url": "https://ihk.de/ulm/international/kompetenzzentrum/danube-river-facts-3492670",
     "evidence": [
       {
-        "source_name": "ICPDR: countries of the Danube River Basin",
-        "url": "https://www.icpdr.org/danube-basin/countries",
-        "source_type": "international_organization",
+        "source_name": "IHK Ulm: Danube River facts",
+        "url": "https://ihk.de/ulm/international/kompetenzzentrum/danube-river-facts-3492670",
+        "source_type": "government",
         "country_ids": [
           "DEU",
           "AUT",
