@@ -88,14 +88,14 @@
     "reference_period": "static",
     "freshness_class": "static",
     "temporal_scope": "ever",
-    "source_name": "IHK Ulm: Danube River facts",
-    "source_organization": "IHK Ulm (Chamber of Industry and Commerce)",
-    "source_url": "https://ihk.de/ulm/international/kompetenzzentrum/danube-river-facts-3492670",
+    "source_name": "Danube Commission: Danube States",
+    "source_organization": "Danube Commission",
+    "source_url": "https://www.danubecommission.org/dc/?p=12845",
     "evidence": [
       {
-        "source_name": "IHK Ulm: Danube River facts",
-        "url": "https://ihk.de/ulm/international/kompetenzzentrum/danube-river-facts-3492670",
-        "source_type": "government",
+        "source_name": "Danube Commission: Danube States",
+        "url": "https://www.danubecommission.org/dc/?p=12845",
+        "source_type": "international_organization",
         "country_ids": [
           "DEU",
           "AUT",
@@ -275,11 +275,10 @@
     "definition": "A country counts if it is a UN member state on the UN-OHRLLS list of Small Island Developing States (SIDS).",
     "inclusion_criteria": "UN member states on the UN-OHRLLS SIDS list.",
     "exclusion_criteria": "Non-UN members and associate members on the list (for example territories such as Aruba or Guam).",
-    "explanation": "38 UN member states are Small Island Developing States, from the Caribbean to the Pacific and the Indian Ocean.",
+    "explanation": "37 UN member states are Small Island Developing States, from the Caribbean to the Pacific and the Indian Ocean.",
     "explicit_country_ids": [
       "ATG",
       "BHS",
-      "BHR",
       "BRB",
       "BLZ",
       "CPV",
@@ -329,7 +328,6 @@
         "country_ids": [
           "ATG",
           "BHS",
-          "BHR",
           "BRB",
           "BLZ",
           "CPV",
@@ -377,7 +375,6 @@
         "country_ids": [
           "ATG",
           "BHS",
-          "BHR",
           "BRB",
           "BLZ",
           "CPV",

@@ -44,13 +44,13 @@
     "freshness_class": "periodic",
     "data_reference_year": 2026,
     "update_interval_months": 12,
-    "source_name": "IAEA PRIS",
-    "source_organization": "International Atomic Energy Agency",
-    "source_url": "https://pris.iaea.org/PRIS/WorldStatistics/OperationalReactorsByCountry.aspx",
+    "source_name": "World Nuclear Association: nuclear power in the world today",
+    "source_organization": "World Nuclear Association",
+    "source_url": "https://www.world-nuclear.org/information-library/current-and-future-generation/nuclear-power-in-the-world-today.aspx",
     "evidence": [
       {
-        "source_name": "IAEA PRIS: operational reactors by country",
-        "url": "https://pris.iaea.org/PRIS/WorldStatistics/OperationalReactorsByCountry.aspx",
+        "source_name": "World Nuclear Association: nuclear power in the world today",
+        "url": "https://www.world-nuclear.org/information-library/current-and-future-generation/nuclear-power-in-the-world-today.aspx",
         "source_type": "international_organization",
         "country_ids": [
           "ARG",
@@ -85,7 +85,7 @@
           "GBR",
           "USA"
         ],
-        "stance": "lists_all",
+        "stance": "supports",
         "excerpt": "",
         "accessed_on": "2026-11-20"
       },
@@ -159,14 +159,14 @@
     "freshness_class": "periodic",
     "data_reference_year": 2026,
     "update_interval_months": 12,
-    "source_name": "OPEC: brief history",
-    "source_organization": "Organization of the Petroleum Exporting Countries",
-    "source_url": "https://www.opec.org/brief-history.html",
+    "source_name": "US Energy Information Administration",
+    "source_organization": "US Energy Information Administration",
+    "source_url": "https://www.eia.gov/todayinenergy/detail.php?id=61102",
     "evidence": [
       {
-        "source_name": "OPEC: brief history",
-        "url": "https://www.opec.org/brief-history.html",
-        "source_type": "international_organization",
+        "source_name": "EIA: Today in Energy",
+        "url": "https://www.eia.gov/todayinenergy/detail.php?id=61102",
+        "source_type": "government",
         "country_ids": [
           "DZA",
           "COG",
