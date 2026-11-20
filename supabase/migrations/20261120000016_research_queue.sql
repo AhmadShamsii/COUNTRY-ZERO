@@ -3,6 +3,15 @@
 -- "not checked"; a background job (pg_cron, free on Supabase) then runs the database's own source check on a few
 -- questions a minute. Nothing here can mark evidence as checked: only verify_question_evidence does that.
 
+-- Name matching also accepts "St." for "Saint" and "&" for "and" (St. Lucia, Trinidad & Tobago).
+create or replace function public.normalize_quote(p text) returns text
+language sql immutable as $fn$
+  select btrim(regexp_replace(regexp_replace(regexp_replace(
+    translate(lower(coalesce(p, '')), '''’‘"“”-–—', '         '),
+    '\mst\.\s', 'saint ', 'g'), '\s&\s', ' and ', 'g'), '\s+', ' ', 'g'))
+$fn$;
+select public.refresh_country_name_forms() where exists (select 1 from public.countries);
+
 -- Source check, now also listing other countries a complete-list page names (a hint of a missed answer).
 create or replace function public.verify_question_evidence(p_id uuid)
 returns jsonb language plpgsql security definer set search_path = public, pg_temp as $fn$
