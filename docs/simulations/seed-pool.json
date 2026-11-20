@@ -4,43 +4,43 @@
   "world": {
     "startingPoints": 50,
     "attempted": 60,
-    "generated": 51,
-    "successRate": 0.85,
+    "generated": 59,
+    "successRate": 0.983,
     "rounds": {
-      "mean": 10,
-      "min": 10,
+      "mean": 9.69,
+      "min": 9,
       "max": 10
     },
     "maxRoundShareOfPoints": {
-      "p50": 0.82,
-      "p95": 0.96,
-      "max": 0.96
+      "p50": 1.04,
+      "p95": 1.28,
+      "max": 1.28
     },
-    "largestRoundPenalty": 48,
+    "largestRoundPenalty": 64,
     "categoryRepeats": {
-      "mean": 0.75,
+      "mean": 0.58,
       "max": 2
     },
-    "distinctCategories": 5.29,
+    "distinctCategories": 5.46,
     "difficultyByRound": [
-      2.08,
-      2.35,
-      2.51,
-      2.8,
-      2.8,
-      2.84,
-      2.43,
-      2.45,
-      3.24,
-      4.31
+      2.22,
+      2.22,
+      2.63,
+      2.81,
+      2.83,
+      3.05,
+      2.92,
+      3.17,
+      4.02,
+      4.12
     ],
     "players": {
       "expert": {
-        "meanPointsLeft": 37.45,
+        "meanPointsLeft": 37.96,
         "gameOverRate": 0
       },
       "typical": {
-        "meanPointsLeft": 9.49,
+        "meanPointsLeft": 11.57,
         "gameOverRate": 0
       },
       "novice": {
@@ -49,7 +49,7 @@
       }
     },
     "failures": {
-      "no_valid_sequence_for_any_candidate": 9
+      "no_valid_sequence_for_any_candidate": 1
     }
   },
   "europe": {

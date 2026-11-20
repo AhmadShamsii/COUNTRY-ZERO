@@ -407,7 +407,7 @@
   "about": {
     "title": "About Country Zero",
     "p1": "Country Zero is a geography elimination game. Every challenge hides one country, and each round asks you to eliminate the countries that match a statement until only the hidden one remains.",
-    "p2": "Answers are computed on the server from cited public datasets (World Bank, the UN Statistics Division, Natural Earth and Our World in Data), never written by hand, and the hidden country is only revealed when you win.",
+    "p2": "Every answer comes from a cited source: public datasets (World Bank, the UN Statistics Division, Natural Earth and Our World in Data) or official pages that an administrator has checked. Answers are checked on the server, and the hidden country is only revealed when the game ends.",
     "p3": "The game includes the 193 UN member states plus the two UN observer states. Other territories are shown on the map for reference but cannot be selected."
   },
   "feedback": {

@@ -110,7 +110,7 @@ console.log(`seed.sql written: ${registry.length} countries, ${rows.length} fact
 
 // ---------------------------------------------------------------- hosted update for the third batch
 // pnpm tsx scripts/build-seed-sql.ts --hosted <out.sql>
-// Migrations 10-12, then the data refresh: attribute metadata and fact values are updated in place
+// Migrations 10-13, then the data refresh: attribute metadata and fact values are updated in place
 // (published question versions keep their own answer snapshots), and the library questions are added
 // as "ready for review". Existing questions are never deleted or unpublished.
 const hostedAt = process.argv.indexOf('--hosted');
@@ -118,9 +118,9 @@ if (hostedAt > 0) {
   const target = process.argv[hostedAt + 1];
   if (!target) throw new Error('usage: build-seed-sql.ts --hosted <out.sql>');
   const { readFileSync } = await import('node:fs');
-  const migs = ['20261120000010_points_system.sql', '20261120000011_feedback_delivery.sql', '20261120000012_library_freshness.sql'];
+  const migs = ['20261120000010_points_system.sql', '20261120000011_feedback_delivery.sql', '20261120000012_library_freshness.sql', '20261120000013_discovery_jobs.sql'];
   const h: string[] = [
-    '-- Country Zero: hosted update for the third batch (migrations 10, 11, 12 and the question library refresh).',
+    '-- Country Zero: hosted update for the third batch (migrations 10 to 13 and the question library refresh).',
     '-- Paste the whole file into Supabase > SQL Editor and press Run. It runs as one transaction: if anything fails, nothing changes.',
     'begin;',
   ];

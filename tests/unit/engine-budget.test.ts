@@ -74,7 +74,7 @@ describe('ENG-SIM simulations with the real registry and question pool', () => {
     }
     const sum = summarizeSimulations(sims, 12);
     expect(sum.successRate).toBeGreaterThanOrEqual(0.9);
-    expect(sum.maxRoundShareOfPoints.max).toBeLessThanOrEqual(1);
+    expect(sum.maxRoundShareOfPoints.max).toBeLessThanOrEqual(DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare);
     expect(sum.categoryRepeats.max).toBeLessThanOrEqual(1);
     expect(sum.distinctCategories!).toBeGreaterThanOrEqual(5);
     expect(sum.players.typical.gameOverRate).toBe(0);

@@ -407,7 +407,7 @@
   "about": {
     "title": "À propos de Country Zero",
     "p1": "Country Zero est un jeu d’élimination géographique. Chaque défi cache un pays, et chaque manche vous demande d’éliminer les pays qui correspondent à une affirmation jusqu’à ce qu’il ne reste que le pays caché.",
-    "p2": "Les réponses sont calculées sur le serveur à partir de données publiques citées (Banque mondiale, Division de statistique de l’ONU, Natural Earth et Our World in Data), jamais saisies à la main, et le pays caché n’est révélé qu’en cas de victoire.",
+    "p2": "Chaque réponse provient d’une source citée : des données publiques (Banque mondiale, Division de statistique de l’ONU, Natural Earth et Our World in Data) ou des pages officielles vérifiées par un administrateur. Les réponses sont vérifiées sur le serveur, et le pays caché n’est révélé qu’à la fin de la partie.",
     "p3": "Le jeu comprend les 193 États membres de l’ONU et les deux États observateurs. Les autres territoires figurent sur la carte à titre indicatif mais ne peuvent pas être sélectionnés."
   },
   "feedback": {

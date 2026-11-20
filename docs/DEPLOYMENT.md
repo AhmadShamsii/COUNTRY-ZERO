@@ -46,16 +46,35 @@ It was tested on a local database built to the migration-8 state with the full s
 
 Merge `identity-upgrade` into `main` only after this has run, because `main` deploys automatically and the new frontend needs the new database functions.
 
-## AI question discovery (optional)
+## Upgrading the hosted database to the third batch (migrations 10 to 13)
 
-The Question Discovery page can ask an AI model for topic research. It works only after the Edge Function is deployed with a key; until then the page shows "Not configured" and everything else works.
+1. Build it: `pnpm tsx scripts/build-seed-sql.ts --hosted out.sql` (a copy is `hosted-sql/batch3-update.sql` in the project files).
+2. Paste it into Supabase, SQL Editor, and press Run. It is one transaction.
+3. It adds the points system (World 50, Continents from the registry), feedback delivery tracking, freshness and stages, discovery jobs, refreshes dataset values in place (published question versions keep their own answer snapshots), and adds 164 library questions as **Ready for review**. Nothing is deleted or unpublished.
+4. The query at the end shows questions by status and freshness and the starting points per continent.
 
-1. Get an Anthropic API key (this is a paid service; usage is billed by Anthropic).
-2. With the Supabase CLI logged in: `supabase functions deploy discover-questions --project-ref <ref>`.
-3. Set the secret: `supabase secrets set ANTHROPIC_API_KEY=<key> --project-ref <ref>` (or Edge Functions, then Secrets, in the dashboard).
-4. The function checks that the caller is an admin (`is_admin` with the caller's JWT) before calling the model. The key stays on the server and is never sent to the browser or committed.
+It was tested on a local database at the migration-9 state with the previous seed and challenges: it applied cleanly, and running it a second time changed nothing.
 
-The function has not been deployed to the hosted project and has not been called against the real API from this project: it needs the key above.
+Merge `batch3` into `main` only after this has run.
+
+## Edge Functions for the third batch
+
+Deploy with the Supabase CLI logged in (or the dashboard). Secrets go in Edge Functions, Secrets. Keys are never sent to the browser.
+
+| Function | Purpose | Secrets |
+|---|---|---|
+| `send-feedback` | Delivers stored feedback to the inbox | `RESEND_API_KEY`, `FEEDBACK_RECIPIENT_EMAIL`, optional `FEEDBACK_FROM_EMAIL` and `FEEDBACK_CRON_SECRET` (for retrying stored messages on a schedule) |
+| `auth-email` | Branded account emails (Send Email hook); needs a verified sending domain | `SEND_EMAIL_HOOK_SECRET`, `RESEND_API_KEY`, `AUTH_FROM_EMAIL` |
+| `discovery-worker` | Add Question research and discovery jobs | `ANTHROPIC_API_KEY` (paid, billed by Anthropic), optional `DISCOVERY_CRON_SECRET` |
+| `discover-questions` | The older topic suggestions on the Discovery page | `ANTHROPIC_API_KEY` |
+
+`supabase functions deploy discovery-worker --project-ref <ref>` (and the same for the others).
+
+**Scheduled discovery (optional).** To let queued jobs run without pressing Run now, call the worker every 10 to 15 minutes with
+`POST /functions/v1/discovery-worker` and the headers `x-cron-secret: <DISCOVERY_CRON_SECRET>` and `content-type: application/json`, body `{"action":"process"}`
+(for example with Supabase Cron and `pg_net`). Daily, batch and active-job limits still apply.
+
+None of these functions has been deployed to the hosted project or called with real keys from this project yet: they need the secrets above.
 
 ## Email (account emails and feedback)
 

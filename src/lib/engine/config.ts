@@ -61,7 +61,9 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       firstRoundMaxDifficulty: 3,
       maxPerCategory: 3,
       allowMediumLeakage: true,
-      pointBudget: { maxRoundShare: 1, softRoundShare: 0.6, maxTypicalLossShare: 0.85 },
+      // World: at most 1.5 × 50 = 75 matching countries per round, preferably at most 50. Stricter values (1.0 hard, 0.6 soft)
+      // left too few valid sequences with the current pool: with the real pool 14 of 20 seeds succeeded, against 20 of 20.
+      pointBudget: { maxRoundShare: 1.5, softRoundShare: 1, maxTypicalLossShare: 0.85 },
       stages: [
         { upTo: 0.3, minPct: 10, maxPct: 50, minCount: 5 },
         { upTo: 0.7, minPct: 12, maxPct: 60, minCount: 3 },

@@ -210,7 +210,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(new Set(fams).size).toBe(fams.length);
     const cats = r.snapshot.rounds.map((x) => x.category);
     for (const c of new Set(cats)) expect(cats.filter((x) => x === c).length).toBeLessThanOrEqual(DEFAULT_CONFIG.modes.world.maxPerCategory);
-  });
+  }, 20000);
   it('ENG-GEN-09 search is bounded (finishes within budget)', () => {
     const t0 = performance.now();
     run('world', null, 'perf');

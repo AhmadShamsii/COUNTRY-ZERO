@@ -407,7 +407,7 @@
   "about": {
     "title": "Über Country Zero",
     "p1": "Country Zero ist ein Geografie-Ausscheidungsspiel. Jede Challenge versteckt ein Land, und in jeder Runde eliminierst du die Länder, auf die eine Aussage zutrifft, bis nur noch das versteckte übrig ist.",
-    "p2": "Die Antworten werden auf dem Server aus zitierten öffentlichen Datensätzen berechnet (Weltbank, UN-Statistikabteilung, Natural Earth und Our World in Data), nie von Hand eingetragen, und das versteckte Land wird nur bei einem Sieg gezeigt.",
+    "p2": "Jede Antwort stammt aus einer zitierten Quelle: öffentlichen Datensätzen (Weltbank, UN-Statistikabteilung, Natural Earth und Our World in Data) oder offiziellen Seiten, die ein Administrator geprüft hat. Die Antworten werden auf dem Server geprüft, und das versteckte Land wird erst am Ende des Spiels gezeigt.",
     "p3": "Das Spiel umfasst die 193 UN-Mitgliedstaaten und die beiden UN-Beobachterstaaten. Andere Gebiete sind zur Orientierung auf der Karte zu sehen, können aber nicht ausgewählt werden."
   },
   "feedback": {
