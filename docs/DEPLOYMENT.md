@@ -57,6 +57,11 @@ The Question Discovery page can ask an AI model for topic research. It works onl
 
 The function has not been deployed to the hosted project and has not been called against the real API from this project: it needs the key above.
 
+## Email (account emails and feedback)
+
+See [EMAIL.md](EMAIL.md): custom SMTP or the `auth-email` hook for account emails, and the `send-feedback` function
+with its secrets for feedback delivery.
+
 ## Cloudflare Pages
 
 1. Workers & Pages, then Create application, then Pages, then Import an existing Git repository. Pick the repository.

@@ -39,13 +39,15 @@ const server = http.createServer((req, res) => {
     res.writeHead(404, { 'content-type': 'application/json', ...CORS });
     return res.end(JSON.stringify({ message: 'no route' }));
   }
-  if (!apikey || !KEYS.has(String(apikey))) {
+  // Like Supabase's gateway, links opened from emails and OAuth redirects need no apikey.
+  const open = target === AUTH && ['/verify', '/callback', '/authorize'].includes(url.pathname.slice('/auth/v1'.length));
+  if (!open && (!apikey || !KEYS.has(String(apikey)))) {
     res.writeHead(401, { 'content-type': 'application/json', ...CORS });
     return res.end(JSON.stringify({ message: 'Invalid API key' }));
   }
   const headers = { ...req.headers, host: `${target.host}:${target.port}` };
   // Like Supabase's gateway: if no user JWT is sent, forward the apikey as the bearer.
-  if (!headers.authorization) headers.authorization = `Bearer ${apikey}`;
+  if (!headers.authorization && apikey) headers.authorization = `Bearer ${apikey}`;
   const upstream = http.request({ ...target, method: req.method, path, headers }, (up) => {
     res.writeHead(up.statusCode ?? 502, { ...up.headers, ...CORS });
     up.pipe(res);
