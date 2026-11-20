@@ -1,0 +1,239 @@
+{
+  "questions": 43,
+  "runsPerSetup": 60,
+  "world": {
+    "startingPoints": 50,
+    "attempted": 60,
+    "generated": 51,
+    "successRate": 0.85,
+    "rounds": {
+      "mean": 10,
+      "min": 10,
+      "max": 10
+    },
+    "maxRoundShareOfPoints": {
+      "p50": 0.82,
+      "p95": 0.96,
+      "max": 0.96
+    },
+    "largestRoundPenalty": 48,
+    "categoryRepeats": {
+      "mean": 0.75,
+      "max": 2
+    },
+    "distinctCategories": 5.29,
+    "difficultyByRound": [
+      2.08,
+      2.35,
+      2.51,
+      2.8,
+      2.8,
+      2.84,
+      2.43,
+      2.45,
+      3.24,
+      4.31
+    ],
+    "players": {
+      "expert": {
+        "meanPointsLeft": 37.45,
+        "gameOverRate": 0
+      },
+      "typical": {
+        "meanPointsLeft": 9.49,
+        "gameOverRate": 0
+      },
+      "novice": {
+        "meanPointsLeft": 0,
+        "gameOverRate": 1
+      }
+    },
+    "failures": {
+      "no_valid_sequence_for_any_candidate": 9
+    }
+  },
+  "europe": {
+    "startingPoints": 11,
+    "attempted": 60,
+    "generated": 60,
+    "successRate": 1,
+    "rounds": {
+      "mean": 6.1,
+      "min": 5,
+      "max": 7
+    },
+    "maxRoundShareOfPoints": {
+      "p50": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "largestRoundPenalty": 11,
+    "categoryRepeats": {
+      "mean": 0.7,
+      "max": 2
+    },
+    "distinctCategories": 4.2,
+    "difficultyByRound": [
+      2.47,
+      3.32,
+      2.88,
+      2.67,
+      3.98,
+      4.27,
+      4
+    ],
+    "players": {
+      "expert": {
+        "meanPointsLeft": 8.34,
+        "gameOverRate": 0
+      },
+      "typical": {
+        "meanPointsLeft": 2.54,
+        "gameOverRate": 0
+      },
+      "novice": {
+        "meanPointsLeft": 0,
+        "gameOverRate": 1
+      }
+    },
+    "failures": {}
+  },
+  "africa": {
+    "startingPoints": 14,
+    "attempted": 60,
+    "generated": 60,
+    "successRate": 1,
+    "rounds": {
+      "mean": 6.93,
+      "min": 6,
+      "max": 7
+    },
+    "maxRoundShareOfPoints": {
+      "p50": 0.929,
+      "p95": 1,
+      "max": 1
+    },
+    "largestRoundPenalty": 14,
+    "categoryRepeats": {
+      "mean": 0.12,
+      "max": 1
+    },
+    "distinctCategories": 4.85,
+    "difficultyByRound": [
+      2.1,
+      2.77,
+      3.13,
+      3.05,
+      2.93,
+      3.72,
+      4.32
+    ],
+    "players": {
+      "expert": {
+        "meanPointsLeft": 10.69,
+        "gameOverRate": 0
+      },
+      "typical": {
+        "meanPointsLeft": 3.43,
+        "gameOverRate": 0
+      },
+      "novice": {
+        "meanPointsLeft": 0,
+        "gameOverRate": 1
+      }
+    },
+    "failures": {}
+  },
+  "asia_oceania": {
+    "startingPoints": 16,
+    "attempted": 60,
+    "generated": 60,
+    "successRate": 1,
+    "rounds": {
+      "mean": 7,
+      "min": 7,
+      "max": 7
+    },
+    "maxRoundShareOfPoints": {
+      "p50": 0.875,
+      "p95": 1,
+      "max": 1
+    },
+    "largestRoundPenalty": 16,
+    "categoryRepeats": {
+      "mean": 0.17,
+      "max": 2
+    },
+    "distinctCategories": 4.8,
+    "difficultyByRound": [
+      1.92,
+      2.4,
+      2.72,
+      3.18,
+      3.17,
+      3.27,
+      4.18
+    ],
+    "players": {
+      "expert": {
+        "meanPointsLeft": 12.21,
+        "gameOverRate": 0
+      },
+      "typical": {
+        "meanPointsLeft": 3.83,
+        "gameOverRate": 0
+      },
+      "novice": {
+        "meanPointsLeft": 0,
+        "gameOverRate": 1
+      }
+    },
+    "failures": {}
+  },
+  "americas": {
+    "startingPoints": 9,
+    "attempted": 60,
+    "generated": 60,
+    "successRate": 1,
+    "rounds": {
+      "mean": 6.12,
+      "min": 5,
+      "max": 7
+    },
+    "maxRoundShareOfPoints": {
+      "p50": 1,
+      "p95": 1,
+      "max": 1
+    },
+    "largestRoundPenalty": 9,
+    "categoryRepeats": {
+      "mean": 0.03,
+      "max": 1
+    },
+    "distinctCategories": 4.52,
+    "difficultyByRound": [
+      3,
+      2.73,
+      2.77,
+      3.22,
+      3.12,
+      3.98,
+      5
+    ],
+    "players": {
+      "expert": {
+        "meanPointsLeft": 6.9,
+        "gameOverRate": 0
+      },
+      "typical": {
+        "meanPointsLeft": 2.23,
+        "gameOverRate": 0
+      },
+      "novice": {
+        "meanPointsLeft": 0,
+        "gameOverRate": 1
+      }
+    },
+    "failures": {}
+  }
+}

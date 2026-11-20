@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { resolveAttributeRule, resolveExplicitSet } from '../../src/lib/engine/rules';
 import type { EngineQuestion, FactTable, RegistryCountry } from '../../src/lib/engine/types';
 import { SEED_QUESTIONS, type SeedQuestion } from '../../data/questions/seed-questions';
+import { LIBRARY_QUESTIONS } from '../../data/questions/library-questions';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 export const loadRegistry = (): any[] => JSON.parse(readFileSync(resolve(ROOT, 'src/data/countries.json'), 'utf8'));
@@ -22,11 +23,20 @@ export function seedExplicitIds(q: SeedQuestion, facts: FactTable, playable: str
   });
 }
 
-export function engineQuestionsFromSeed(): { questions: EngineQuestion[]; registry: RegistryCountry[] } {
+/**
+ * The seed questions as the engine sees them. With includeLibrary, the dataset library questions are added as if an
+ * administrator had approved them (and the seed questions they supersede are dropped): for simulations only.
+ */
+export function engineQuestionsFromSeed(opts: { includeLibrary?: boolean } = {}): { questions: EngineQuestion[]; registry: RegistryCountry[] } {
   const reg = loadRegistry();
   const { facts } = loadFacts();
   const playable = reg.filter((c) => c.playable).map((c) => c.id);
-  const questions = SEED_QUESTIONS.filter((q) => q.status === 'automatically_verified').map((q, i) => {
+  const superseded = new Set(opts.includeLibrary ? LIBRARY_QUESTIONS.flatMap((q) => q.supersedes ?? []) : []);
+  const pool: SeedQuestion[] = [
+    ...SEED_QUESTIONS.filter((q) => q.status === 'automatically_verified' && !superseded.has(q.key)),
+    ...(opts.includeLibrary ? LIBRARY_QUESTIONS : []),
+  ];
+  const questions = pool.map((q, i) => {
     const res = q.rule ? resolveAttributeRule(q.rule, playable, facts) : resolveExplicitSet(seedExplicitIds(q, facts, playable));
     return {
       versionId: `v-${String(i).padStart(3, '0')}-${q.key}`,

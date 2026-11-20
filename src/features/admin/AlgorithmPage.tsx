@@ -226,6 +226,14 @@ export function AlgorithmPage() {
               <Badge>{trace.poolSize} countries at start</Badge>
               <Badge>{trace.rounds.length} rounds</Badge>
               <Badge>sequence score {r.snapshot.score.toFixed(2)}</Badge>
+              {trace.startingPoints !== undefined && (
+                <span data-testid="algo-budget">
+                  <Badge>
+                    {trace.startingPoints} starting points · a typical player is expected to lose about {trace.typicalExpectedLoss}
+                  </Badge>
+                </span>
+              )}
+              {(r.report.sequencesRejected ?? 0) > 0 && <Badge tone="warn">{r.report.sequencesRejected} sequences rejected by the point-budget check</Badge>}
               <span className="text-xs text-[var(--muted)]">
                 {out!.ms} ms · {r.report.hiddenTried} hidden tried · {r.report.solutionsFound} valid sequences compared
               </span>
