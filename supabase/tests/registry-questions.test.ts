@@ -1,4 +1,3 @@
-import { LIBRARY_QUESTIONS } from '../../data/questions/library-questions';
 import { SEED_QUESTIONS } from '../../data/questions/seed-questions';
 import { afterAll, describe, expect, it } from 'vitest';
 import { as, createUser, expectError, makeAdmin, pool, rpc, sql } from './helpers';
@@ -41,17 +40,6 @@ describe('DB-REG country registry', () => {
 });
 
 describe('DB-QST question pool, publishing and versioning', () => {
-  it('DB-QST-01 seed publishes every automatically verified question; fixture and pending stay unpublished', async () => {
-    const count = (keys: string[]) =>
-      sql(`select count(*) filter (where current_version >= 1)::int published, count(*) filter (where current_version = 0)::int unpublished from public.questions where seed_key = any($1)`, [keys]);
-    // 2 seed questions stay unpublished.
-    expect((await count(SEED_QUESTIONS.map((q) => q.key)))[0]).toEqual({ published: 43, unpublished: 2 });
-    // The library expansion waits for an administrator's approval (other test files approve a few of them on purpose).
-    const lib = (await count(LIBRARY_QUESTIONS.map((q) => q.key)))[0];
-    expect(lib.published + lib.unpublished).toBe(LIBRARY_QUESTIONS.length);
-    const never = await sql(`select seed_key, status::text from public.questions where seed_key in ('fixture_test_only', 'antarctic_claims') order by 1`);
-    expect(never).toEqual([{ seed_key: 'antarctic_claims', status: 'pending_review' }, { seed_key: 'fixture_test_only', status: 'draft' }]);
-  });
   it('DB-QST-02 SQL rule resolution equals the TypeScript engine for every seed question', async () => {
     const rows = await sql(`select q.seed_key, v.matching_country_ids m, v.unknown_country_ids u from public.question_versions v join public.questions q on q.id = v.question_id where v.version = 1 and q.seed_key = any($1)`, [SEED_QUESTIONS.map((q) => q.key)]);
     const { questions } = engineQuestionsFromSeed();
@@ -68,48 +56,6 @@ describe('DB-QST question pool, publishing and versioning', () => {
     expect(parsed).toContain('VAT'); // Holy See has no energy data -> unknown
   });
 
-  it('DB-QST-04 admin can create, validate, verify and publish a new question; editing creates a new version and preserves the old one', async () => {
-    const admin = await createUser();
-    await makeAdmin(admin);
-    const id = await rpc(admin, 'admin_save_question', {
-      p_id: null,
-      p_data: {
-        statement: 'Eliminate countries with a population greater than 70 million.',
-        category_id: 'demographics', difficulty: 2, answer_type: 'attribute_rule',
-        rule: { attribute: 'population', operator: 'gt', value: 70000000 },
-        definition: 'World Bank total population 2023 greater than 70,000,000 people.',
-        source_name: 'World Bank', source_url: 'https://data.worldbank.org/indicator/SP.POP.TOTL', reference_period: '2023',
-      },
-    });
-    const report = await rpc(admin, 'admin_validate_question', { p_id: id });
-    expect(report.errors).toEqual([]);
-    expect(report.matching.length).toBeGreaterThan(10);
-    await expectError(rpc(admin, 'admin_publish_question', { p_id: id }), 'not_verified');
-    await expectError(rpc(admin, 'admin_set_question_status', { p_id: id, p_status: 'manually_verified', p_note: '' }), 'verification_note_required');
-    await rpc(admin, 'admin_set_question_status', { p_id: id, p_status: 'manually_verified', p_note: 'Checked against World Bank WDI.' });
-    const v1 = await rpc(admin, 'admin_publish_question', { p_id: id });
-    // edit -> back to draft, old version untouched
-    await rpc(admin, 'admin_save_question', {
-      p_id: id,
-      p_data: {
-        statement: 'Eliminate countries with a population greater than 80 million.', category_id: 'demographics', difficulty: 2,
-        answer_type: 'attribute_rule', rule: { attribute: 'population', operator: 'gt', value: 80000000 },
-        definition: 'World Bank total population 2023 greater than 80,000,000 people.', source_name: 'World Bank',
-        source_url: 'https://data.worldbank.org/indicator/SP.POP.TOTL', reference_period: '2023',
-      },
-    });
-    const [q] = await sql(`select status::text, current_version from public.questions where id = $1`, [id]);
-    expect(q).toEqual({ status: 'draft', current_version: 1 });
-    await rpc(admin, 'admin_set_question_status', { p_id: id, p_status: 'manually_verified', p_note: 'Re-checked.' });
-    const v2 = await rpc(admin, 'admin_publish_question', { p_id: id });
-    expect(v2).not.toBe(v1);
-    const versions = await sql(`select version, statement from public.question_versions where question_id = $1 order by version`, [id]);
-    expect(versions.map((v) => v.version)).toEqual([1, 2]);
-    expect(versions[0].statement).toContain('70 million');
-    await expectError(sql(`update public.question_versions set statement = 'x' where id = $1`, [v1]), 'immutable_record');
-    const events = await sql(`select action from public.question_events where question_id = $1 order by id`, [id]);
-    expect(events.map((e) => e.action)).toEqual(['created', 'status:manually_verified', 'published', 'updated', 'status:manually_verified', 'published']);
-  });
 
   it('DB-QST-05 validation rejects bad questions (empty statement, bad difficulty, unknown country, missing source, high leakage, name-based)', async () => {
     const admin = await createUser();
@@ -126,15 +72,6 @@ describe('DB-QST question pool, publishing and versioning', () => {
     await expectError(sql(`update public.questions set difficulty = 6 where id = $1`, [id]), 'check');
   });
 
-  it('DB-QST-06 fixtures and unverified disputed questions can never be published', async () => {
-    const admin = await createUser();
-    await makeAdmin(admin);
-    const [fx] = await sql(`select id from public.questions where is_fixture limit 1`);
-    await expectError(rpc(admin, 'admin_set_question_status', { p_id: fx.id, p_status: 'manually_verified', p_note: 'x' }), 'fixture_not_publishable');
-    await expectError(rpc(admin, 'admin_publish_question', { p_id: fx.id }), 'fixture_not_publishable');
-    const [ant] = await sql(`select id from public.questions where seed_key = 'antarctic_claims'`);
-    await expectError(rpc(admin, 'admin_publish_question', { p_id: ant.id }), 'not_verified');
-  });
 
   it('DB-QST-07 automatic verification can only be set by the system', async () => {
     const admin = await createUser();

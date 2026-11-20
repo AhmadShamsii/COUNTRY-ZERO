@@ -18,6 +18,7 @@ import {
   difficultyProgressionOk,
   evaluateRule,
   generateChallenge,
+  inFinalPool,
   isValidTimeZone,
   localDate,
   performanceBand,
@@ -146,7 +147,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(final.activeBefore.length).toBeGreaterThanOrEqual(5);
     expect(final.activeBefore.length).toBeLessThanOrEqual(8);
     expect(final.activeBefore.filter((x) => !final.eliminated.includes(x))).toEqual([s.hiddenCountryId]);
-    expect(final.difficulty).toBeGreaterThanOrEqual(4);
+    expect(final.difficulty).toBeGreaterThanOrEqual(3); // hard or expert
     for (const round of s.rounds) {
       expect(round.eliminated.length).toBeGreaterThan(0);
       expect(round.eliminated).not.toContain(s.hiddenCountryId);
@@ -188,7 +189,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(generateChallenge({ registry: seed.registry, questions: high, mode: 'world', seed: 'x' })).toMatchObject({ ok: false });
   });
   it('ENG-GEN-06 rejects when no hidden country can be preserved (no final question)', () => {
-    const noFinal = seed.questions.map((q) => ({ ...q, difficulty: Math.min(q.difficulty, 3) }));
+    const noFinal = seed.questions.map((q) => ({ ...q, difficulty: Math.min(q.difficulty, 2) }));
     const r = generateChallenge({ registry: seed.registry, questions: noFinal, mode: 'continent', continent: 'europe', seed: 'x' });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.report.failures.every((f) => f.reason === 'no_final_question')).toBe(true);
@@ -264,7 +265,20 @@ describe('ENG-SNAP snapshot validation edge cases', () => {
     expect(difficultyProgressionOk([1, 2, 3, 4], DEFAULT_CONFIG.modes.world)).toBe(true);
     expect(difficultyProgressionOk([4, 4, 4, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // first round too hard
     expect(difficultyProgressionOk([1, 3, 1, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // drop of 2
-    expect(difficultyProgressionOk([1, 2, 3, 3], DEFAULT_CONFIG.modes.world)).toBe(false); // final < 4
+    expect(difficultyProgressionOk([1, 2, 2, 2], DEFAULT_CONFIG.modes.world)).toBe(false); // final below hard
+    expect(difficultyProgressionOk([1, 2, 3, 3], DEFAULT_CONFIG.modes.world)).toBe(true); // hard final is enough
+    expect(difficultyProgressionOk([3, 3, 3, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // first round must be easy or medium
+  });
+  it('ENG-SNAP-09 the final round only uses curated final-round candidates for the mode', () => {
+    const q = seed.questions[0];
+    expect(inFinalPool({ ...q, finalWorld: undefined, finalContinents: undefined }, 'world', null)).toBe(true);
+    expect(inFinalPool({ ...q, finalWorld: false, finalContinents: ['europe'] }, 'world', null)).toBe(false);
+    expect(inFinalPool({ ...q, finalWorld: false, finalContinents: ['europe'] }, 'continent', 'europe')).toBe(true);
+    expect(inFinalPool({ ...q, finalWorld: true, finalContinents: [] }, 'continent', 'africa')).toBe(false);
+    // With no World final candidates, no World challenge can be built.
+    const none = seed.questions.map((x) => ({ ...x, finalWorld: false, finalContinents: [] }));
+    const r = generateChallenge({ registry: seed.registry, questions: none, mode: 'world', seed: 'x' });
+    expect(r.ok).toBe(false);
   });
 });
 

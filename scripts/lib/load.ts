@@ -11,6 +11,15 @@ export const loadRegistry = (): any[] => JSON.parse(readFileSync(resolve(ROOT, '
 export const loadFacts = (): { facts: FactTable; sources: any[]; attributes: any[]; retrievedAt: string } =>
   JSON.parse(readFileSync(resolve(ROOT, 'data/generated/facts.json'), 'utf8'));
 
+/** Pre-v2 categories mapped onto the 16 library categories (local fixtures only). */
+export const FIXTURE_CATEGORY: Record<string, string> = {
+  geography: 'geography', history: 'history', politics: 'organizations', economy: 'economy', culture: 'culture_heritage',
+  science_nature: 'energy', organizations: 'organizations', brands: 'technology', transportation: 'transport', climate: 'energy',
+  demographics: 'unusual', other: 'landmarks',
+};
+/** Old 1..5 difficulty to the four levels (1, 2, 2, 3, 4), so the old first-round and final-round rules map onto the new ones. */
+export const fixtureDifficulty = (d: number) => [1, 1, 2, 2, 3, 4][Math.min(5, Math.max(1, d))];
+
 export const SOURCE_QUALITY: Record<string, number> = { wb_population: 3, wb_gdp: 3, un_m49: 3, owid_energy: 3, owid_co2: 3, derived: 3, ne_admin0: 2, mledoze: 2 };
 
 export function seedExplicitIds(q: SeedQuestion, facts: FactTable, playable: string[]): string[] {
@@ -42,8 +51,11 @@ export function engineQuestionsFromSeed(opts: { includeLibrary?: boolean } = {})
       versionId: `v-${String(i).padStart(3, '0')}-${q.key}`,
       questionId: q.key,
       statement: q.statement.en,
-      category: q.category,
-      difficulty: q.difficulty,
+      category: FIXTURE_CATEGORY[q.category] ?? 'unusual',
+      group: FIXTURE_CATEGORY[q.category] ?? 'unusual',
+      difficulty: fixtureDifficulty(q.difficulty),
+      finalWorld: fixtureDifficulty(q.difficulty) >= 3,
+      finalContinents: fixtureDifficulty(q.difficulty) >= 3 ? (['asia_oceania', 'europe', 'africa', 'americas'] as const).slice() : [],
       family: q.family,
       leakageRisk: q.leakage,
       sourceQuality: SOURCE_QUALITY[q.sourceId] ?? 1,

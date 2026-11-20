@@ -14,6 +14,8 @@ delete from auth.users;
 SQL
 for f in "$ROOT"/supabase/migrations/*.sql; do psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$f" >/dev/null; done
 psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/seed.sql" >/dev/null
+# Local-only fixture questions (never applied to the hosted project).
+[ -f "$ROOT/supabase/dev-fixtures.sql" ] && psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/dev-fixtures.sql" >/dev/null
 [ -f "$ROOT/supabase/seed-challenges.sql" ] && psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/seed-challenges.sql" >/dev/null
 psql "$DB_URL" -q -c "notify pgrst, 'reload schema'"
 echo "Database reset with migrations + seed"

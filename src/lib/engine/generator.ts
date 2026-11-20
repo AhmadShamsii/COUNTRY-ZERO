@@ -81,12 +81,13 @@ export type RejectReason =
   | 'leaves_too_few_for_final'
   | 'leaves_too_many_for_remaining_rounds'
   | 'final_difficulty_too_low'
+  | 'not_in_final_pool'
   | 'does_not_leave_only_hidden';
 
 export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   leakage_high: 'High leakage risk: never used.',
   leakage_medium_not_allowed: 'Medium leakage risk is not allowed in this mode.',
-  difficulty_invalid: 'Difficulty is not a whole number from 1 to 5.',
+  difficulty_invalid: 'Difficulty is not a whole number from 1 (easy) to 4 (expert).',
   round_penalty_too_high: 'Too many matching countries for this round: missing them all would cost more points than the round budget allows.',
   outside_difficulty_range: 'Outside the chosen difficulty range.',
   group_excluded: 'Its category group is switched off for this simulation.',
@@ -105,6 +106,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   leaves_too_few_for_final: 'Would leave too few countries for a fair final round.',
   leaves_too_many_for_remaining_rounds: 'Would leave too many countries for the rounds left.',
   final_difficulty_too_low: 'Too easy for the final round.',
+  not_in_final_pool: 'Not a curated final-round candidate for this mode.',
   does_not_leave_only_hidden: 'As a final question it would not leave exactly the hidden country.',
 };
 
@@ -182,9 +184,9 @@ export function initialPool(registry: readonly RegistryCountry[], mode: GameMode
     .sort((a, b) => (a.id < b.id ? -1 : 1));
 }
 
-/** Target difficulty curve from ~1.5 in round 1 to ~4.5 in the final round. */
-function targetDifficulty(r: number, planned: number) {
-  return 1.5 + (3 * r) / Math.max(1, planned - 1);
+/** Target difficulty curve from ~1.3 (easy) in round 1 to ~3.7 (hard to expert) in the final round. */
+export function targetDifficulty(r: number, planned: number) {
+  return 1.3 + (2.4 * r) / Math.max(1, planned - 1);
 }
 
 /** Ideal elimination % so that the pool shrinks geometrically towards ~6.5 before the final round. */
@@ -225,7 +227,7 @@ export function scoreSequence(
   }
   s -= steps.reduce((a, st) => a + st.usage, 0) * 0.1;
   s -= Math.abs(finalPool - 6.5) * 0.1;
-  s += steps[steps.length - 1].difficulty === 5 ? 0.3 : 0;
+  s += steps[steps.length - 1].difficulty === 4 ? 0.3 : 0;
   s += (steps.reduce((a, st) => a + st.sourceQuality, 0) / planned) * 0.2;
   s -= steps.filter((st) => st.leakage === 'medium').length * 0.3;
   return Math.round(s * 1000) / 1000;
@@ -249,6 +251,17 @@ interface CheckCtx {
   minCount: number;
   /** Most matching countries a non-final round may have (point budget). */
   maxRoundPenalty: number;
+  mode: GameMode;
+  continent: ContinentGroup | null;
+}
+
+/**
+ * The final round only uses curated final-round candidates for the mode (World pool, or the continent's pool).
+ * Questions without pool flags (older data, tests) are treated as candidates so they keep working.
+ */
+export function inFinalPool(q: EngineQuestion, mode: GameMode, continent: ContinentGroup | null): boolean {
+  if (q.finalWorld === undefined && q.finalContinents === undefined) return true;
+  return mode === 'world' ? q.finalWorld === true : !!continent && (q.finalContinents ?? []).includes(continent);
 }
 
 /** Hard eligibility for a non-final round. Returns the reason it fails, or null with the elimination set. */
@@ -275,6 +288,7 @@ function checkRound(pq: PreparedQuestion, x: CheckCtx): { reason: RejectReason |
 
 /** Hard eligibility for the final round: it must leave exactly the hidden country. */
 function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet): RejectReason | null {
+  if (!inFinalPool(pq.q, x.mode, x.continent)) return 'not_in_final_pool';
   if (pq.q.difficulty < x.cfg.finalMinDifficulty) return 'final_difficulty_too_low';
   if (x.families.has(pq.q.family)) return 'family_already_used';
   if ((x.cats.get(pq.q.category) ?? 0) >= x.cfg.maxPerCategory) return 'category_limit_reached';
@@ -302,7 +316,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   const variety = clamp(prefs.variety ?? 1, 0, 2);
   const novelty = clamp(prefs.novelty ?? 1, 0, 2);
   const dMin = prefs.difficultyMin ?? 1;
-  const dMax = prefs.difficultyMax ?? 5;
+  const dMax = prefs.difficultyMax ?? 4;
   const weight = (q: EngineQuestion) => clamp(prefs.groupWeights?.[groupOf(q)] ?? 1, 0, 2);
 
   const pool = initialPool(input.registry, input.mode, input.continent);
@@ -322,7 +336,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   const prefilter = (q: EngineQuestion): RejectReason | null => {
     if (q.leakageRisk === 'high') return 'leakage_high';
     if (q.leakageRisk === 'medium' && !cfg.allowMediumLeakage) return 'leakage_medium_not_allowed';
-    if (!Number.isInteger(q.difficulty) || q.difficulty < 1 || q.difficulty > 5) return 'difficulty_invalid';
+    if (!Number.isInteger(q.difficulty) || q.difficulty < 1 || q.difficulty > 4) return 'difficulty_invalid';
     if (q.difficulty < dMin || q.difficulty > dMax) return 'outside_difficulty_range';
     if (weight(q) === 0) return 'group_excluded';
     return null;
@@ -423,7 +437,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
     report.hiddenTried++;
     const h = index.get(hidden)!;
     const qs = prepared.filter((pq) => !pq.match.has(h) && !pq.unknown.has(h));
-    const finals = qs.filter((pq) => pq.q.difficulty >= cfg.finalMinDifficulty);
+    const finals = qs.filter((pq) => pq.q.difficulty >= cfg.finalMinDifficulty && inFinalPool(pq.q, input.mode, input.continent ?? null));
     lastFinals = finals.length;
     if (!finals.length) {
       report.failures.push({ hidden, reason: 'no_final_question' });
@@ -469,7 +483,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
       const r = path.length;
       const n = active.count();
       const prevD = r ? path[r - 1].pq.q.difficulty : null;
-      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: prevD, families, cats, maxRoundPenalty, ...stageBounds(cfg, r, planned, prefs) };
+      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: prevD, families, cats, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null, ...stageBounds(cfg, r, planned, prefs) };
 
       // Final round attempt
       if (n >= cfg.finalPoolMin && n <= cfg.finalPoolMax && r + 1 >= cfg.minRounds && r + 1 <= cfg.maxRounds) {
@@ -570,7 +584,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
       const active = step.activeBefore;
       const n = active.count();
       const isFinal = r === b.steps.length - 1;
-      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: r ? b.steps[r - 1].pq.q.difficulty : null, families, cats, maxRoundPenalty, ...stageBounds(cfg, r, planned, prefs) };
+      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: r ? b.steps[r - 1].pq.q.difficulty : null, families, cats, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null, ...stageBounds(cfg, r, planned, prefs) };
       const target = active.andNot(BitSet.from(size, [h]));
       const eligible: TraceCandidate[] = [];
       const rejected: TraceCandidate[] = [];

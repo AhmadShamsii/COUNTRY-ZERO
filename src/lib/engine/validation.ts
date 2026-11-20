@@ -82,7 +82,7 @@ export function validateQuestion(d: QuestionDraft, ctx: ValidationContext): Vali
   if (statement && VISUAL.test(statement)) warn('visual_leakage_wording');
 
   if (!ctx.categoryIds.has(d.categoryId)) err('category_invalid');
-  if (!Number.isInteger(d.difficulty) || d.difficulty < 1 || d.difficulty > 5) err('difficulty_invalid');
+  if (!Number.isInteger(d.difficulty) || d.difficulty < 1 || d.difficulty > 4) err('difficulty_invalid');
   if ((d.definition?.trim().length ?? 0) < 20) err('definition_unclear');
   if (!d.sourceName?.trim()) err('source_missing');
   if (!/^https:\/\/[^\s]+\.[^\s]+/.test(d.sourceUrl ?? '')) err('source_url_invalid');

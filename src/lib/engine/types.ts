@@ -57,6 +57,9 @@ export interface EngineQuestion {
   interest?: number | null;
   /** Open player reports on this question (secondary signal: reported questions are deprioritised). */
   reports?: number;
+  /** Curated final-round pools (World, and per continent). Undefined = no pool data (treated as a candidate). */
+  finalWorld?: boolean;
+  finalContinents?: ContinentGroup[];
 }
 
 export interface ChallengeRound {
