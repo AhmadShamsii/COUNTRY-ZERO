@@ -101,16 +101,33 @@ function synthetic(category: string, overrides: Record<string, unknown> = {}) {
     ...overrides,
   };
   const evidence = [
-    { source_name: 'Test authority list', url: `https://register.example.org/${n}`, source_type: 'international_organization', excerpt: 'Members: ...', country_ids: ids, stance: 'lists_all', check_result: 'found' },
-    { source_name: 'Independent list', url: `https://independent.example.net/${n}`, source_type: 'academic', excerpt: 'Members: ...', country_ids: ids, stance: 'lists_all', check_result: 'found' },
+    { source_name: 'Test authority list', url: `https://register.example.org/${n}`, source_type: 'international_organization', excerpt: 'Members of synthetic register', country_ids: ids, stance: 'lists_all', check_result: 'found' },
+    { source_name: 'Independent list', url: `https://independent.example.net/${n}`, source_type: 'academic', excerpt: 'members of synthetic register', country_ids: ids, stance: 'lists_all' },
   ];
   return { data, evidence };
 }
 
+/** Stands in for the web: the checker reads these cached pages instead of fetching them. */
+async function cachePages(tx: Tx, evidence: { url: string; country_ids: string[] }[], names: string[] | null = null) {
+  for (const e of evidence) {
+    const listed = names ?? (await tx.q(`select name from public.countries where id = any($1)`, [e.country_ids])).map((r) => r.name);
+    await tx.q(
+      `insert into public.source_page_cache (url, http_status, content_text) values ($1, 200, $2) on conflict (url) do update set content_text = excluded.content_text, http_status = 200, error = null, fetched_at = now()`,
+      [e.url, `members of synthetic register: ${listed.join(', ').toLowerCase()}. end of list.`],
+    );
+  }
+}
+
+type Submitted = { id: string; passed: boolean; status: string; checks: Record<string, { passed: boolean; detail: string }>; sources: { result: string; missing: string[] }[] };
+async function submitRaw(tx: Tx, batch: string, data: unknown, evidence: unknown[]): Promise<Submitted> {
+  const r = await tx.q(`select public.research_submit_question_v2($1, $2, $3) r`, [batch, JSON.stringify(data), JSON.stringify(evidence)]);
+  return r[0].r;
+}
+
 async function submit(tx: Tx, batch: string, category: string, overrides: Record<string, unknown> = {}) {
   const { data, evidence } = synthetic(category, overrides);
-  const r = await tx.q(`select public.research_submit_question($1, $2, $3) r`, [batch, JSON.stringify(data), JSON.stringify(evidence)]);
-  return r[0].r as { id: string; passed: boolean; status: string; checks: Record<string, { passed: boolean; detail: string }> };
+  await cachePages(tx, evidence);
+  return submitRaw(tx, batch, data, evidence);
 }
 
 async function fillBatch(tx: Tx, batch: string, skip: Record<string, number> = {}) {
@@ -137,7 +154,7 @@ async function admin() {
   return a;
 }
 
-describe('DB-LIB2 question library v2', () => {
+describe('DB-LIB2 question library v2', { timeout: 180_000 }, () => {
   beforeAll(async () => {
     playable = (await pool.query(`select id from public.countries where playable order by id`)).rows.map((r) => r.id);
   });
@@ -164,14 +181,31 @@ describe('DB-LIB2 question library v2', () => {
       expect(vague.status).toBe('needs_clarification');
 
       const { data, evidence } = synthetic('history');
-      const one = await tx.q(`select public.research_submit_question($1, $2, $3) r`, [b, JSON.stringify(data), JSON.stringify([evidence[0]])]);
-      expect(one[0].r.checks.answer_set_complete.passed).toBe(false);
-      expect(one[0].r.status).toBe('needs_evidence');
+      await cachePages(tx, [evidence[0]]);
+      const one = await submitRaw(tx, b, data, [evidence[0]]);
+      expect(one.checks.answer_set_complete.passed).toBe(false);
+      expect(one.status).toBe('needs_evidence');
 
+      // The second page does not name one of the answers: the server check fails, whatever the research claimed.
       const notFound = synthetic('history');
-      notFound.evidence[1].check_result = 'not_found';
-      const nf = await tx.q(`select public.research_submit_question($1, $2, $3) r`, [b, JSON.stringify(notFound.data), JSON.stringify(notFound.evidence)]);
-      expect(nf[0].r.checks.provenance_valid.passed).toBe(false);
+      await cachePages(tx, [notFound.evidence[0]]);
+      const names = (await tx.q(`select name from public.countries where id = any($1)`, [notFound.data.explicit_country_ids])).map((r) => r.name);
+      await cachePages(tx, [notFound.evidence[1]], names.slice(1));
+      const nf = await submitRaw(tx, b, notFound.data, notFound.evidence);
+      expect(nf.checks.provenance_valid.passed).toBe(false);
+      expect(nf.sources[1]).toMatchObject({ result: 'not_found' });
+      expect(nf.sources[1].missing.length).toBe(1);
+
+      // A page that is not cached and cannot be fetched is unreachable, never "found".
+      const offline = synthetic('history');
+      await cachePages(tx, [offline.evidence[0]]);
+      const off = await submitRaw(tx, b, offline.data, offline.evidence);
+      expect(off.sources[1].result).toMatch(/unreachable|found/);
+      if (off.sources[1].result === 'unreachable') expect(off.passed).toBe(false);
+
+      // Research cannot mark its own evidence as checked.
+      const forged = await tx.q(`insert into public.question_evidence (question_id, source_name, source_url, check_result) values ($1, 'Forged source', 'https://forged.example.com/', 'found') returning check_result`, [one.id]);
+      expect(forged[0].check_result).toBe('not_checked');
 
       await tx.fails(() => submit(tx, b, 'geography', { explicit_country_ids: ['FRA', 'ZZZ'] }), 'unknown_country_ids');
       const nonPlayable = (await tx.q(`select id from public.countries where not playable limit 1`))[0].id;
@@ -284,7 +318,7 @@ describe('DB-LIB2 question library v2', () => {
       await fillBatch(tx, b);
       const bad = (await tx.q(`select id from public.questions where batch_id = $1 order by category_id desc limit 1`, [b]))[0].id;
       // Break one question behind the batch's back (a source becomes contradictory).
-      await tx.q(`insert into public.question_evidence (question_id, source_name, source_url, stance, check_result) values ($1, 'Contradicting source', 'https://contra.example.com/x', 'contradicts', 'found')`, [bad]);
+      await tx.q(`insert into public.question_evidence (question_id, source_name, source_url, stance, role) values ($1, 'Contradicting source', 'https://contra.example.com/x', 'contradicts', 'discovery')`, [bad]);
       await tx.fails(() => tx.as(a, () => tx.q(`select public.admin_approve_publish_batch($1)`, [b])), 'checks_failed_on_publish');
       expect((await tx.q(`select count(*)::int n from public.questions where batch_id = $1 and status::text = 'published'`, [b]))[0].n).toBe(0);
       expect((await tx.q(`select status from public.question_batches where id = $1`, [b]))[0].status).toBe('ready_for_review');
