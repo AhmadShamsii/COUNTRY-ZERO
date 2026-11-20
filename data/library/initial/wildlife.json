@@ -1,0 +1,80 @@
+[
+  {
+    "statement": "Eliminate the 13 tiger range countries recognised by the Global Tiger Initiative.",
+    "difficulty": 3,
+    "definition": "A country counts if it is one of the 13 tiger range countries that signed the 2010 St Petersburg Declaration on tiger conservation.",
+    "inclusion_criteria": "The 13 officially recognised tiger range countries.",
+    "exclusion_criteria": "Countries where tigers live only in zoos, and countries not in the 13 (for example Kazakhstan, where tigers are being reintroduced).",
+    "explanation": "Wild tigers survive in fewer countries than the 13 range countries; in Cambodia, Laos and Vietnam they are thought to be locally extinct.",
+    "explicit_country_ids": [
+      "BGD",
+      "BTN",
+      "KHM",
+      "CHN",
+      "IND",
+      "IDN",
+      "LAO",
+      "MYS",
+      "MMR",
+      "NPL",
+      "RUS",
+      "THA",
+      "VNM"
+    ],
+    "topic_key": "tiger_range_countries",
+    "reference_period": "2010 to today",
+    "source_name": "WWF",
+    "source_organization": "WWF",
+    "source_url": "https://wwf.ca/stories/13-countries-wild-tigers/",
+    "evidence": [
+      {
+        "source_name": "WWF Canada: 13 countries where you might find wild tigers",
+        "url": "https://wwf.ca/stories/13-countries-wild-tigers/",
+        "source_type": "international_organization",
+        "country_ids": [
+          "BGD",
+          "BTN",
+          "KHM",
+          "CHN",
+          "IND",
+          "IDN",
+          "LAO",
+          "MYS",
+          "MMR",
+          "NPL",
+          "RUS",
+          "THA",
+          "VNM"
+        ],
+        "stance": "lists_all",
+        "excerpt": "",
+        "accessed_on": "2026-11-20"
+      },
+      {
+        "source_name": "Wikipedia: Tiger conservation",
+        "url": "https://en.wikipedia.org/wiki/Tiger_conservation",
+        "source_type": "reference",
+        "country_ids": [
+          "BGD",
+          "BTN",
+          "KHM",
+          "CHN",
+          "IND",
+          "IDN",
+          "LAO",
+          "MYS",
+          "MMR",
+          "NPL",
+          "RUS",
+          "THA",
+          "VNM"
+        ],
+        "stance": "lists_all",
+        "excerpt": "",
+        "accessed_on": "2026-11-20"
+      }
+    ],
+    "freshness_class": "stable",
+    "temporal_scope": "current"
+  }
+]

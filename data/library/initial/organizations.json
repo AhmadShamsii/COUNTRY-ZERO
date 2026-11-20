@@ -1,0 +1,68 @@
+[
+  {
+    "statement": "Eliminate member countries of the Amazon Cooperation Treaty Organization.",
+    "difficulty": 3,
+    "definition": "A country counts if it is a member state of the Amazon Cooperation Treaty Organization (ACTO / OTCA).",
+    "inclusion_criteria": "The member states of the Amazon Cooperation Treaty.",
+    "exclusion_criteria": "France (French Guiana is in the Amazon but France is not a member).",
+    "explanation": "Eight South American countries share the Amazon and coordinate its protection through ACTO.",
+    "explicit_country_ids": [
+      "BOL",
+      "BRA",
+      "COL",
+      "ECU",
+      "GUY",
+      "PER",
+      "SUR",
+      "VEN"
+    ],
+    "topic_key": "acto_members",
+    "reference_period": "2026",
+    "final_continents": [
+      "americas"
+    ],
+    "source_name": "ACTO",
+    "source_organization": "Amazon Cooperation Treaty Organization",
+    "source_url": "https://otca.org/en/who-we-are/",
+    "evidence": [
+      {
+        "source_name": "ACTO: who we are",
+        "url": "https://otca.org/en/who-we-are/",
+        "source_type": "international_organization",
+        "country_ids": [
+          "BOL",
+          "BRA",
+          "COL",
+          "ECU",
+          "GUY",
+          "PER",
+          "SUR",
+          "VEN"
+        ],
+        "stance": "lists_all",
+        "excerpt": "",
+        "accessed_on": "2026-11-20"
+      },
+      {
+        "source_name": "Wikipedia: Amazon Cooperation Treaty Organization",
+        "url": "https://en.wikipedia.org/wiki/Amazon_Cooperation_Treaty_Organization",
+        "source_type": "reference",
+        "country_ids": [
+          "BOL",
+          "BRA",
+          "COL",
+          "ECU",
+          "GUY",
+          "PER",
+          "SUR",
+          "VEN"
+        ],
+        "stance": "lists_all",
+        "excerpt": "",
+        "accessed_on": "2026-11-20"
+      }
+    ],
+    "freshness_class": "stable",
+    "temporal_scope": "current"
+  }
+]
