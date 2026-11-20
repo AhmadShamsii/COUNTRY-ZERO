@@ -419,7 +419,22 @@
     "contactHint": "N’ajoutez vos coordonnées que si vous souhaitez une réponse. Les administrateurs lisent ces messages.",
     "send": "Envoyer",
     "thanks": "Merci. Votre message a été envoyé.",
-    "tooShort": "Écrivez un peu plus (au moins 5 caractères)."
+    "tooShort": "Écrivez un peu plus (au moins 5 caractères).",
+    "thanksPending": "Merci. Nous avons bien reçu et enregistré votre message. L’envoi par e-mail à notre équipe est en attente ; vous n’avez rien d’autre à faire.",
+    "failed": "Votre message n’a pas pu être enregistré. Réessayez.",
+    "tooLong": "Votre message doit faire moins de 2 000 caractères.",
+    "emailInvalid": "Cette adresse e-mail semble incorrecte. Corrigez-la ou laissez le champ vide.",
+    "email": "Votre e-mail (facultatif)",
+    "emailHint": "Ajoutez-le seulement si vous souhaitez une réponse. Il ne sert à rien d’autre.",
+    "category": "De quoi s’agit-il ?",
+    "categories": {
+      "bug": "Quelque chose ne fonctionne pas",
+      "idea": "Une idée ou suggestion",
+      "question": "Une question",
+      "content": "Une question ou réponse du jeu",
+      "account": "Mon compte",
+      "other": "Autre chose"
+    }
   },
   "continents": {
     "title": "Jouer Continents",

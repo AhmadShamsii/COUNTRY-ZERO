@@ -90,5 +90,23 @@
   },
   "continents": {
     "body2": "Wähle einen Kontinent. Jeder startet mit einem Punkt pro vier spielbaren Ländern, aufgerundet. Spiele so oft du willst, ohne Pause."
+  },
+  "feedback": {
+    "thanks": "Danke. Deine Nachricht wurde gesendet.",
+    "thanksPending": "Danke. Wir haben deine Nachricht erhalten und gespeichert. Die E-Mail an unser Team wird noch zugestellt; du musst nichts weiter tun.",
+    "failed": "Deine Nachricht konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "tooLong": "Bitte bleib unter 2.000 Zeichen.",
+    "emailInvalid": "Diese E-Mail-Adresse sieht nicht richtig aus. Korrigiere sie oder lass das Feld leer.",
+    "email": "Deine E-Mail (optional)",
+    "emailHint": "Nur angeben, wenn du eine Antwort möchtest. Wir nutzen sie für nichts anderes.",
+    "category": "Worum geht es?",
+    "categories": {
+      "bug": "Etwas funktioniert nicht",
+      "idea": "Eine Idee oder ein Vorschlag",
+      "question": "Eine Frage",
+      "content": "Eine Frage oder Antwort im Spiel",
+      "account": "Mein Konto",
+      "other": "Etwas anderes"
+    }
   }
 }

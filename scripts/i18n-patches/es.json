@@ -90,5 +90,23 @@
   },
   "continents": {
     "body2": "Elige un continente. Cada uno empieza con un punto por cada cuatro de sus países jugables, redondeado hacia arriba. Juega tanto como quieras, sin tiempo de espera."
+  },
+  "feedback": {
+    "thanks": "Gracias. Tu mensaje se ha enviado.",
+    "thanksPending": "Gracias. Hemos recibido y guardado tu mensaje. El envío por correo a nuestro equipo está pendiente; no tienes que hacer nada más.",
+    "failed": "No se pudo guardar tu mensaje. Inténtalo de nuevo.",
+    "tooLong": "Escribe menos de 2.000 caracteres.",
+    "emailInvalid": "Esa dirección de correo no parece válida. Corrígela o deja el campo vacío.",
+    "email": "Tu correo (opcional)",
+    "emailHint": "Añádelo solo si quieres una respuesta. No lo usamos para nada más.",
+    "category": "¿De qué se trata?",
+    "categories": {
+      "bug": "Algo no funciona",
+      "idea": "Una idea o sugerencia",
+      "question": "Una pregunta",
+      "content": "Una pregunta o respuesta del juego",
+      "account": "Mi cuenta",
+      "other": "Otra cosa"
+    }
   }
 }

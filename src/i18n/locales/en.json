@@ -419,7 +419,22 @@
     "contactHint": "Only add contact details if you want a reply. Admins read these messages.",
     "send": "Send",
     "thanks": "Thank you. Your message has been sent.",
-    "tooShort": "Please write a little more (at least 5 characters)."
+    "tooShort": "Please write a little more (at least 5 characters).",
+    "thanksPending": "Thank you. We received your message and saved it. Email delivery to our team is pending, so there is nothing more you need to do.",
+    "failed": "Your message could not be saved. Please try again.",
+    "tooLong": "Please keep your message under 2,000 characters.",
+    "emailInvalid": "That email address does not look right. Fix it or leave the field empty.",
+    "email": "Your email (optional)",
+    "emailHint": "Only add it if you would like a reply. We use it for nothing else.",
+    "category": "What is it about?",
+    "categories": {
+      "bug": "Something is broken",
+      "idea": "An idea or suggestion",
+      "question": "A question",
+      "content": "A question or answer in the game",
+      "account": "My account",
+      "other": "Something else"
+    }
   },
   "continents": {
     "title": "Play Continents",

@@ -90,5 +90,23 @@
   },
   "continents": {
     "body2": "Pick a continent. Each one starts with one point for every four of its playable countries, rounded up. Play as often as you like, with no cooldown."
+  },
+  "feedback": {
+    "thanks": "Thank you. Your message has been sent.",
+    "thanksPending": "Thank you. We received your message and saved it. Email delivery to our team is pending, so there is nothing more you need to do.",
+    "failed": "Your message could not be saved. Please try again.",
+    "tooLong": "Please keep your message under 2,000 characters.",
+    "emailInvalid": "That email address does not look right. Fix it or leave the field empty.",
+    "email": "Your email (optional)",
+    "emailHint": "Only add it if you would like a reply. We use it for nothing else.",
+    "category": "What is it about?",
+    "categories": {
+      "bug": "Something is broken",
+      "idea": "An idea or suggestion",
+      "question": "A question",
+      "content": "A question or answer in the game",
+      "account": "My account",
+      "other": "Something else"
+    }
   }
 }
