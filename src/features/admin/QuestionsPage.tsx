@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { COUNTRIES, BY_ID, normalizeSearch } from '@/features/countries/registry';
-import { adminApi, FRESHNESS_LABEL, QUESTION_STATUSES, STAGE_LABEL, STATUS_LABEL, type FreshnessStatus, type LibraryRow } from './adminApi';
+import { adminApi, FRESHNESS_LABEL, QUESTION_STATUSES, STAGE_LABEL, STATUS_LABEL, type FreshnessStatus, type LibraryRow, type Stage } from './adminApi';
 import { AuditPanel, BulkBar, FreshnessBadge } from './LibraryTools';
 import { fmtDate, H1, inputCls, Table } from './common';
 import { QuestionDrawerBody, StatusBadge } from './QuestionDetails';
@@ -53,6 +53,7 @@ export function QuestionsPage() {
   const sort = (get('sort') || 'updated') as SortKey;
   const open = get('open');
   const fresh = get('freshness');
+  const stage = get('stage');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const toggle = (id: string) =>
     setPicked((p) => {
@@ -81,6 +82,7 @@ export function QuestionsPage() {
           (!diff || String(r.difficulty) === diff) &&
           (!source || r.source_name === source) &&
           (!fresh || (r.freshness_status ?? 'current') === fresh) &&
+          (!stage || r.stage === stage) &&
           (!verif ||
             (verif === 'evidence' && r.evidence_count > 0) ||
             (verif === 'no_evidence' && r.evidence_count === 0) ||
@@ -89,13 +91,13 @@ export function QuestionsPage() {
             (r.answer_type === 'explicit_country_set' && r.completeness_status === verif)),
       )
       .sort((a, b) => dateOf(b, sort).localeCompare(dateOf(a, sort)));
-  }, [q.data, text, country, status, cat, group, diff, source, verif, fresh, sort]);
+  }, [q.data, text, country, status, cat, group, diff, source, verif, fresh, stage, sort]);
 
   if (q.isLoading) return <PageSpinner />;
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const catName = (id: string | null) => cats.data?.find((c) => c.id === id)?.name ?? id ?? '—';
   const counts = (q.data ?? []).reduce<Record<string, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
-  const anyFilter = !!(text || country || status || cat || group || diff || verif || source || fresh);
+  const anyFilter = !!(text || country || status || cat || group || diff || verif || source || fresh || stage);
   const visiblePicked = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
 
   return (
@@ -200,6 +202,14 @@ export function QuestionsPage() {
           {[1, 2, 3, 4, 5].map((d) => (
             <option key={d} value={d}>
               Difficulty {d}
+            </option>
+          ))}
+        </select>
+        <select className={inputCls} value={stage} onChange={(e) => setP('stage', e.target.value)} aria-label="Stage" data-testid="library-stage">
+          <option value="">Any stage</option>
+          {(Object.keys(STAGE_LABEL) as Stage[]).map((st) => (
+            <option key={st} value={st}>
+              {STAGE_LABEL[st]}
             </option>
           ))}
         </select>

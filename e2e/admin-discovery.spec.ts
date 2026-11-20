@@ -103,3 +103,21 @@ test('E2E-52 discovery jobs: start a batch, pause, resume and cancel it; limits 
   const [row] = await q(`select status, batch_size from public.discovery_jobs where prompt = $1`, [prompt]);
   expect(row).toMatchObject({ status: 'cancelled', batch_size: 3 });
 });
+
+test('E2E-53 overview: library stats by stage, group, freshness and source, with honest milestone progress', async ({ page }) => {
+  await asAdmin(page);
+  await page.goto('/admin');
+  const stats = page.getByTestId('library-stats');
+  await expect(stats).toBeVisible();
+  const [{ n }] = await q<{ n: number }>(`select count(*)::int n from public.questions where status = 'published' and not is_fixture`);
+  await expect(page.getByTestId('library-milestone')).toHaveText(`${n} of 500`);
+  await expect(page.getByTestId('stats-stage')).toContainText('Ready for review');
+  await expect(page.getByTestId('stats-freshness')).toContainText('Up to date');
+  await page.getByTestId('stats-stage').getByRole('link', { name: 'Ready for review' }).click();
+  await expect(page).toHaveURL(/stage=ready_for_review/);
+  await expect(page.getByTestId('library-stage')).toHaveValue('ready_for_review');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/admin');
+  await expect(page.getByTestId('stats-source')).toBeVisible();
+  await stats.screenshot({ path: '/mnt/project-files/batch3/admin-library-stats.png' });
+});
