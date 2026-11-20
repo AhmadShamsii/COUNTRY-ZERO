@@ -66,6 +66,8 @@ export const attemptSchema = z.object({
   history: z.array(historyRoundSchema),
   remaining_ids: ids.nullable(),
   hidden_country_id: z.string().nullable(),
+  end_reason: z.enum(['won', 'out_of_points', 'wrong_final_country', 'lost']).nullable().optional(),
+  final_country_id: z.string().nullable().optional(),
   last_slot: z.number().nullable().optional(),
   server_now: z.string(),
 });

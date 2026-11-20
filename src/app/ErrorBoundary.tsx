@@ -15,7 +15,7 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, { error: E
       <div className="grid min-h-[50vh] place-items-center p-6 text-center" role="alert">
         <div>
           <p className="mb-4 text-lg">{i18n.t('common.somethingWrong')}</p>
-          <button type="button" className="rounded-xl bg-[var(--coral)] px-4 py-2 font-semibold text-black" onClick={() => window.location.assign('/')}>
+          <button type="button" className="rounded-xl bg-[var(--primary)] px-4 py-2 font-semibold text-[var(--primary-ink)]" onClick={() => window.location.assign('/')}>
             {i18n.t('common.goHome')}
           </button>
         </div>

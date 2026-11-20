@@ -1,15 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api, type HomeData } from '@/services/api';
-import { Button } from '@/components/ui';
+import { Button, buttonClass } from '@/components/ui';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
-import { STARTING_POINTS } from '@/lib/engine/scoring';
 import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './LobbyDialogs';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
@@ -23,7 +22,13 @@ export default function HomePage() {
   const qc = useQueryClient();
   const howto = useHowToPlay();
   const gate = usePlayGate();
-  const [modal, setModal] = useState<Modal>(null);
+  const [params, setParams] = useSearchParams();
+  const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'continents' ? 'continents' : null));
+  useEffect(() => {
+    // "Play Continents" from a results screen lands here with ?play=continents; clean the URL afterwards.
+    if (params.get('play')) setParams({}, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const homeQ = useQuery({ queryKey: ['home'], queryFn: api.home, enabled: !!session, refetchOnWindowFocus: true });
   const h = homeQ.data;
 
@@ -49,84 +54,108 @@ export default function HomePage() {
   };
 
   return (
-    <div className="flex min-h-[calc(100dvh-5rem)] flex-col gap-6 cz-fade" data-testid="lobby">
-      <div className="grid flex-1 items-stretch gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <section className="flex flex-col justify-center py-4 lg:py-10">
-          <p className="mb-3 text-xs font-bold uppercase tracking-[0.2em] text-[var(--coral)]">{t('home.kicker')}</p>
-          <h1 className="font-display text-4xl font-extrabold leading-[1.05] sm:text-5xl xl:text-6xl" data-testid="lobby-headline">
+    <div className="relative flex min-h-0 flex-1 flex-col cz-fade" data-testid="lobby">
+      {/* The world map is the backdrop of the lobby; the panel floats over it and never blocks the controls. */}
+      <section aria-label={t('lobby.mapLabel')} className="absolute inset-0">
+        <Suspense fallback={<div className="h-full bg-[var(--ocean)]" />}>
+          <LobbyMap background />
+        </Suspense>
+      </section>
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
+
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-4 pt-[34vh] sm:px-6 lg:justify-center lg:pt-6">
+        <section className="pointer-events-auto w-full max-w-xl">
+          <h1 className="font-display text-[2.6rem] leading-[0.98] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
             {t('lobby.headline')}
           </h1>
-          <p className="mt-4 max-w-lg text-[var(--muted)]">{t('lobby.body', { world: h?.budgets.world ?? STARTING_POINTS.world })}</p>
 
           <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} />
 
           <div className="mt-6 grid gap-3 sm:grid-cols-2">
             {h?.active_attempt ? (
-              <Link to={`/play/${h.active_attempt.id}`} className="sm:col-span-2">
-                <Button size="lg" className="w-full" data-testid="resume-btn">
-                  {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
-                </Button>
+              <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'sm:col-span-2')} data-testid="resume-btn">
+                {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
               </Link>
             ) : (
               <Button
-                size="lg"
+                size="xl"
                 className="sm:col-span-2"
                 onClick={() => void playDaily()}
                 disabled={!!gate.busy || !!h?.cooldown_until}
                 data-testid="play-daily"
               >
-                {gate.busy ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🌐</span>}
+                {gate.busy ? <span className="cz-spinner" aria-hidden /> : <GlobeIcon />}
                 {t('lobby.playDaily')}
-                {h?.next && !h.cooldown_until && <span className="opacity-70">· {t('home.challengeN', { n: h.next.slot })}</span>}
+                {h?.next && !h.cooldown_until && <span className="text-base opacity-75">· {t('home.challengeN', { n: h.next.slot })}</span>}
               </Button>
             )}
-            <Button size="lg" variant="secondary" onClick={() => setModal('continents')} data-testid="play-continents">
-              <span aria-hidden>🧭</span> {t('lobby.playContinents')}
+            <Button size="lg" variant="gold" onClick={() => setModal('continents')} data-testid="play-continents">
+              <CompassIcon /> {t('lobby.playContinents')}
             </Button>
             <Button size="lg" variant="secondary" onClick={() => setModal('archive')} data-testid="open-archive">
-              <span aria-hidden>🗓️</span> {t('home.viewArchive')}
-            </Button>
-            <Button size="lg" variant="ghost" className="sm:col-span-2" onClick={() => howto.open()} data-testid="open-howto">
-              <span aria-hidden>?</span> {t('nav.howToPlay')}
+              <CalendarIcon /> {t('home.viewArchive')}
             </Button>
           </div>
+          <Button variant="ghost" className="mt-2 w-full sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
+            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
+          </Button>
           {gate.error && !modal && (
-            <p role="alert" className="mt-3 text-sm text-[#ff8fa6]">
+            <p role="alert" className="mt-3 text-sm font-semibold text-[var(--danger)]">
               {gate.error}
             </p>
           )}
           {claimedCount != null && claimedCount > 0 && (
-            <p role="status" className="mt-3 text-sm text-[var(--teal)]">
+            <p role="status" className="mt-3 text-sm font-semibold text-[var(--teal)]">
               {t('guest.claimed', { count: claimedCount })}
             </p>
           )}
         </section>
-        <section aria-label={t('lobby.mapLabel')} className="h-[52vh] min-h-[320px] lg:h-auto">
-          <Suspense fallback={<div className="h-full rounded-3xl border border-white/10 bg-[var(--ocean)]" />}>
-            <LobbyMap />
-          </Suspense>
-        </section>
-      </div>
 
-      <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-white/10 pt-4 text-sm text-[var(--muted)]" data-testid="lobby-footer">
-        <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-4 gap-y-2">
-          <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
-          <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
-          <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
-          <Link to="/leaderboard" className="hover:text-[var(--text)]">
-            {t('nav.leaderboard')}
-          </Link>
-          <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
-          <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
-        </nav>
-        <p className="text-xs">{t('footer.data')}</p>
-      </footer>
+        <footer className="pointer-events-auto mt-6 text-sm text-[var(--muted)] lg:absolute lg:bottom-4 lg:mt-0" data-testid="lobby-footer">
+          <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-4 gap-y-1">
+            <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
+            <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
+            <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
+            <Link to="/leaderboard" className="hover:text-[var(--text)]">
+              {t('nav.leaderboard')}
+            </Link>
+            <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
+            <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
+          </nav>
+        </footer>
+      </div>
 
       <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
       <ContinentDialog open={modal === 'continents'} onOpenChange={(o) => setModal(o ? 'continents' : null)} />
       <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
       <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
     </div>
+  );
+}
+
+const iconProps = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true };
+function GlobeIcon() {
+  return (
+    <svg {...iconProps} width={26} height={26}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19" />
+    </svg>
+  );
+}
+function CompassIcon() {
+  return (
+    <svg {...iconProps}>
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="m15.5 8.5-2 5-5 2 2-5z" />
+    </svg>
+  );
+}
+function CalendarIcon() {
+  return (
+    <svg {...iconProps}>
+      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
+      <path d="M3.5 10h17M8 3v4M16 3v4" />
+    </svg>
   );
 }
 
@@ -138,14 +167,14 @@ function FooterButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-/** Today's three World challenges as a compact progress strip, plus the cooldown when one is running. */
+/** Today's three World challenges as three compact pills, plus the cooldown when one is running. */
 function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => void }) {
   const { t } = useTranslation();
   if (!h) return null;
   return (
-    <div className="mt-6 space-y-3">
+    <div className="mt-5 space-y-3">
       {h.today_slots.length > 0 && (
-        <ol className="flex gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
+        <ol className="flex flex-wrap gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
           {h.today_slots.map((s) => {
             const st = s.attempt_status ?? (s.block_reason && s.block_reason !== 'resume' ? 'locked' : 'available');
             return (
@@ -154,32 +183,29 @@ function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => voi
                 data-testid={`slot-${s.slot}`}
                 data-status={st}
                 className={clsx(
-                  'flex flex-1 items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs',
-                  st === 'won' && 'border-[var(--teal)]/50 bg-[var(--teal)]/10',
-                  st === 'lost' && 'border-[var(--danger)]/50 bg-[var(--danger)]/10',
-                  st === 'in_progress' && 'border-[var(--gold)]/50 bg-[var(--gold)]/10',
-                  st === 'available' && 'border-[var(--coral)]/60 bg-[var(--coral)]/10',
-                  st === 'locked' && 'border-white/10 opacity-60',
+                  'flex items-center gap-1.5 rounded-full px-3 py-1 font-game text-sm font-extrabold ring-2',
+                  st === 'won' && 'bg-[var(--teal)]/15 text-[var(--teal)] ring-[var(--teal)]/40',
+                  st === 'lost' && 'bg-[var(--danger)]/12 text-[var(--danger)] ring-[var(--danger)]/35',
+                  st === 'in_progress' && 'bg-[var(--gold)]/15 ring-[var(--gold)]/50',
+                  st === 'available' && 'bg-[var(--panel-solid)] ring-[var(--primary)]/60',
+                  st === 'locked' && 'bg-[var(--panel-solid)]/70 text-[var(--muted)] ring-fg/10',
                 )}
               >
-                <span className="font-bold">{t('home.challengeN', { n: s.slot })}</span>
-                <span>
-                  {st === 'locked' ? '🔒 ' : ''}
-                  {t(`home.status.${st}`)}
-                  {s.score != null ? ` · ${s.score}` : ''}
-                </span>
+                <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : s.slot}</span>
+                <span className="sr-only">{t('home.challengeN', { n: s.slot })}: </span>
+                <span>{t(`home.status.${st}`)}</span>
+                {s.score != null && <span className="opacity-80">· {s.score}</span>}
               </li>
             );
           })}
         </ol>
       )}
       {h.cooldown_until && !h.active_attempt && (
-        <div className="rounded-2xl border border-[var(--gold)]/30 bg-[var(--gold)]/10 px-4 py-3" role="status" data-testid="cooldown">
-          <p className="font-bold text-[var(--gold)]">{t('home.cooldownTitle')}</p>
-          <p className="text-sm">
-            {t('home.cooldownBody')} <Countdown until={h.cooldown_until} serverNow={h.server_now} onDone={onDone} />
+        <div className="rounded-2xl bg-[var(--panel-solid)]/90 px-4 py-3 ring-2 ring-[var(--gold)]/50" role="status" data-testid="cooldown">
+          <p className="font-game font-extrabold">
+            {t('home.cooldownTitle')} <span className="cz-num text-[var(--gold)]"><Countdown until={h.cooldown_until} serverNow={h.server_now} onDone={onDone} /></span>
           </p>
-          <p className="mt-1 text-xs text-[var(--muted)]">{t('lobby.cooldownContinents')}</p>
+          <p className="text-sm text-[var(--muted)]">{t('lobby.cooldownContinents')}</p>
         </div>
       )}
     </div>

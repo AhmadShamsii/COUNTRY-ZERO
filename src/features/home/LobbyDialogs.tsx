@@ -72,14 +72,14 @@ export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenC
                 type="button"
                 onClick={() => pick(c)}
                 disabled={!!busy}
-                className="flex w-full items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-start transition hover:border-[var(--coral)]/60 hover:bg-white/[0.06] disabled:opacity-60"
+                className="flex w-full items-center gap-3 rounded-2xl border border-fg/10 bg-[var(--chip)] p-4 text-start transition hover:border-[var(--primary)]/60 hover:bg-fg/10 disabled:opacity-60"
                 data-testid={`continent-${c}`}
               >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--coral)]/15 text-2xl" aria-hidden>
+                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--primary)]/15 text-2xl" aria-hidden>
                   {CONTINENT_ICON[c]}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-bold">{t(`modes.${c}`)}</span>
+                  <span className="block font-display text-lg">{t(`modes.${c}`)}</span>
                   <span className="block text-xs text-[var(--muted)]">
                     {resuming ? t('continents.resume', { current: active!.current_round, total: active!.round_count }) : t('common.countries', { count: counts[c] })}
                   </span>
@@ -91,7 +91,7 @@ export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenC
         })}
       </ul>
       {error && (
-        <p role="alert" className="mt-3 text-sm text-[#ff8fa6]">
+        <p role="alert" className="mt-3 text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -162,7 +162,7 @@ export function FeedbackDialog({ open, onOpenChange, kind }: { open: boolean; on
             onChange={(e) => setMessage(e.target.value)}
             maxLength={2000}
             rows={5}
-            className="w-full rounded-lg border border-white/15 bg-black/30 p-3 text-sm focus:border-[var(--coral)] focus:outline-none"
+            className="w-full rounded-lg border border-fg/15 bg-[var(--input)] p-3 text-sm focus:border-[var(--primary)] focus:outline-none"
             data-testid="feedback-message"
           />
           <label className="block text-sm font-semibold" htmlFor="fb-contact">
@@ -173,11 +173,11 @@ export function FeedbackDialog({ open, onOpenChange, kind }: { open: boolean; on
             value={contact}
             onChange={(e) => setContact(e.target.value)}
             maxLength={200}
-            className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm focus:border-[var(--coral)] focus:outline-none"
+            className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
           />
           <p className="text-xs text-[var(--muted)]">{t('feedback.contactHint')}</p>
           {error && (
-            <p role="alert" className="text-sm text-[#ff8fa6]">
+            <p role="alert" className="text-sm text-[var(--danger)]">
               {error}
             </p>
           )}

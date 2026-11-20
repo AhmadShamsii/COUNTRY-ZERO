@@ -77,18 +77,31 @@ export async function playRoundPerfect(page: Page, attemptId: string) {
   await selectViaHook(page, t.eliminated);
   await expect(page.getByTestId('selected-count')).toHaveText(String(t.eliminated.length));
   await page.getByTestId('submit-btn').click();
+  if (t.round >= t.rounds) {
+    // The final round goes straight to the dedicated end-of-game screen (no ordinary round modal).
+    await expect(page.getByTestId('game-outcome')).toBeVisible();
+    await expect(page.getByTestId('review')).toHaveCount(0);
+    return t;
+  }
   await expect(page.getByTestId('review')).toBeVisible();
   await expect(page.getByTestId('points-lost')).toHaveText('0');
   await page.getByTestId('review-continue').click();
   return t;
 }
 
-export async function playToWin(page: Page, attemptId: string) {
+/** Plays every round perfectly and stops on the WIN screen (call openDetails to reach the results page). */
+export async function playToWinScreen(page: Page, attemptId: string) {
   for (;;) {
     const t = await playRoundPerfect(page, attemptId);
-    if (t.round >= t.rounds) break;
+    if (t.round >= t.rounds) return t;
     await expect(page.getByTestId('round-label')).toHaveText(`${t.round + 1}/${t.rounds}`);
   }
+}
+
+export async function playToWin(page: Page, attemptId: string) {
+  await playToWinScreen(page, attemptId);
+  await expect(page.getByTestId('game-outcome')).toHaveAttribute('data-outcome', 'win');
+  await page.getByTestId('outcome-details').click();
   await page.waitForURL(/\/results\//);
 }
 

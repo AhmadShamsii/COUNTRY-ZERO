@@ -61,7 +61,7 @@ describe('DB-RULE scoring, final round and progression', () => {
     expect(won.outcome.remaining_count).toBe(1);
   });
 
-  it('DB-RULE-03 leaving a single wrong country in the final round loses even with points left, and keeps the hidden country secret', async () => {
+  it('DB-RULE-03 leaving a single wrong country in the final round loses even with points left, and reveals the hidden country only after the loss', async () => {
     const u = await createUser();
     const v0 = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
     const v = await toFinalRound(u, v0.id, v0.challenge_id);
@@ -72,8 +72,8 @@ describe('DB-RULE scoring, final round and progression', () => {
     expect(res.attempt.mistakes_remaining).toBeGreaterThan(0);
     expect(res.attempt.status).toBe('lost');
     expect(res.attempt.score).toBe(0);
-    expect(res.attempt.hidden_country_id).toBeNull();
-    expect(JSON.stringify(res)).not.toContain(`"hidden_country_id":"${hidden}"`);
+    // Since the identity upgrade the hidden country is revealed once the attempt has ended (GAME_RULES).
+    expect(res.attempt.hidden_country_id).toBe(hidden);
   });
 
   it('DB-RULE-04 World progression: Challenge 2 unlocks only after a win; a loss locks the rest of that day and starts the cooldown', async () => {

@@ -1,13 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
+import clsx from 'clsx';
 import { useTranslation } from 'react-i18next';
 import { MapController, webglSupported } from '@/features/map/MapController';
-import { showMapTip, TIP_CLASS } from '@/features/map/tooltip';
+import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip';
+import { useTheme } from '@/lib/theme';
 
 /**
  * The lobby's explore-only world map: pan, zoom and hover for each country's flag and name.
  * It has its own MapController instance, separate from the one used in games, and nothing on it can be selected.
  */
-export function LobbyMap() {
+export function LobbyMap({ background = false }: { background?: boolean }) {
   const { t, i18n } = useTranslation();
   const ref = useRef<HTMLDivElement>(null);
   const tipRef = useRef<HTMLDivElement>(null);
@@ -21,6 +23,7 @@ export function LobbyMap() {
 
   useEffect(() => {
     if (!webglSupported() || !ref.current) return;
+    preloadFlagSprite();
     const ctl = new MapController();
     ctlRef.current = ctl;
     let cancelled = false;
@@ -29,25 +32,34 @@ export function LobbyMap() {
         onCountryClick: () => undefined,
         onDisabledClick: () => undefined,
         onHover: (c, p) => showMapTip(tipRef.current, c, p, lang.current, c && !c.playable ? notPlayable.current : undefined),
+      }, useTheme.getState().theme)
+      .then(() => {
+        if (cancelled) return;
+        if (background) frameForLobby(ctl, true);
+        setStatus('ready');
       })
-      .then(() => !cancelled && setStatus('ready'))
       .catch(() => !cancelled && setStatus('error'));
     if (import.meta.env.VITE_E2E_HOOKS === '1') {
       (window as unknown as { __czLobby?: unknown }).__czLobby = { project: (id: string) => ctl.project(id), ready: () => ctl.whenReady() };
     }
-    const ro = new ResizeObserver(() => ctl.resize());
+    const unsubTheme = useTheme.subscribe((s) => ctl.setTheme(s.theme));
+    const ro = new ResizeObserver(() => {
+      ctl.resize();
+      if (background) frameForLobby(ctl, false);
+    });
     ro.observe(ref.current);
     return () => {
       cancelled = true;
+      unsubTheme();
       delete (window as unknown as { __czLobby?: unknown }).__czLobby;
       ro.disconnect();
       ctl.destroy();
       ctlRef.current = null;
     };
-  }, [attempt]);
+  }, [attempt, background]);
 
   return (
-    <div className="relative h-full min-h-[320px] w-full overflow-hidden rounded-3xl border border-white/10 bg-[var(--ocean)]" data-testid="lobby-map-shell">
+    <div className={clsx('relative h-full w-full overflow-hidden bg-[var(--ocean)]', background ? '' : 'min-h-[320px] rounded-3xl ring-1 ring-fg/10')} data-testid="lobby-map-shell">
       {status !== 'unsupported' && (
         <div
           ref={ref}
@@ -70,10 +82,10 @@ export function LobbyMap() {
       )}
       {(status === 'error' || status === 'unsupported') && (
         <div className="absolute inset-0 grid place-items-center p-6 text-center">
-          <div className="max-w-xs rounded-xl bg-[var(--panel)] p-4 text-sm">
+          <div className={clsx('max-w-xs rounded-xl bg-[var(--panel)] p-4 text-sm', background && 'hidden lg:block')}>
             <p>{status === 'error' ? t('lobby.mapError') : t('game.mapUnsupported')}</p>
             {status === 'error' && (
-              <button type="button" className="mt-3 rounded-lg bg-[var(--coral)] px-4 py-2 font-bold text-black" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1); }}>
+              <button type="button" className="mt-3 rounded-lg bg-[var(--primary)] px-4 py-2 font-bold text-[var(--primary-ink)]" onClick={() => { setStatus('loading'); setAttempt((n) => n + 1); }}>
                 {t('common.retry')}
               </button>
             )}
@@ -82,8 +94,8 @@ export function LobbyMap() {
       )}
       {status === 'ready' && (
         <>
-          <p className="pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-black/50 px-3 py-1 text-[11px] text-white/80">{t('lobby.mapHint')}</p>
-          <div className="absolute bottom-8 end-3 z-10 flex flex-col gap-1">
+          {!background && <p className="pointer-events-none absolute start-3 top-3 z-10 rounded-full bg-[var(--panel-solid)]/85 px-3 py-1 text-[11px] text-[var(--muted)]">{t('lobby.mapHint')}</p>}
+          <div className={clsx('absolute end-3 z-20 flex flex-col gap-1', background ? 'top-20 lg:top-auto lg:bottom-8' : 'bottom-8')}>
             {[
               ['+', t('map.zoomIn'), () => ctlRef.current?.zoomBy(1)],
               ['−', t('map.zoomOut'), () => ctlRef.current?.zoomBy(-1)],
@@ -95,7 +107,7 @@ export function LobbyMap() {
                 aria-label={label as string}
                 title={label as string}
                 onClick={fn as () => void}
-                className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-[var(--panel)] text-lg font-bold hover:bg-white/10"
+                className="grid h-9 w-9 place-items-center rounded-xl bg-[var(--panel-solid)] text-lg font-bold text-[var(--text)] shadow ring-1 ring-fg/15 hover:bg-fg/10"
               >
                 {sym as string}
               </button>
@@ -105,4 +117,20 @@ export function LobbyMap() {
       )}
     </div>
   );
+}
+
+/**
+ * As a lobby backdrop the map keeps the world clear of the panel: on wide screens the left part is
+ * padded out (right in RTL), on phones the bottom. The first framing glides in for a little motion.
+ */
+function frameForLobby(ctl: MapController, intro: boolean) {
+  const map = ctl.map;
+  if (!map) return;
+  const el = map.getContainer();
+  const wide = el.clientWidth >= 1024;
+  const rtl = document.documentElement.dir === 'rtl';
+  const side = wide ? Math.round(el.clientWidth * 0.42) : 0;
+  const padding = { top: 40, bottom: wide ? 20 : Math.round(el.clientHeight * 0.5), left: rtl ? 0 : side, right: rtl ? side : 0 };
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  map.easeTo({ padding, center: [20, 22], zoom: wide ? 1.35 : 0.9, duration: intro && !reduce ? 2200 : 0 });
 }

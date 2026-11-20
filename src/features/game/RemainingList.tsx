@@ -26,11 +26,11 @@ export function RemainingList({ onSelected }: { onSelected?: () => void }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col" data-testid="country-list">
-      <div className="space-y-2 border-b border-white/10 p-3">
+      <div className="space-y-2 border-b border-fg/10 p-3">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-sm font-bold">{t('game.remainingTitle')}</h2>
+          <h2 className="font-game text-sm font-extrabold uppercase tracking-wider">{t('game.remainingTitle')}</h2>
           <span className="text-xs text-[var(--muted)] tabular-nums">
-            {selectedCount > 0 && <span className="me-2 text-[var(--coral)]">{t('game.selected', { count: selectedCount })}</span>}
+            {selectedCount > 0 && <span className="me-2 text-[var(--primary)]">{t('game.selected', { count: selectedCount })}</span>}
             {ids.length}
           </span>
         </div>
@@ -41,7 +41,7 @@ export function RemainingList({ onSelected }: { onSelected?: () => void }) {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('game.searchPlaceholder')}
-            className="w-full rounded-lg border border-white/10 bg-black/30 px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:border-[var(--coral)] focus:outline-none"
+            className="w-full rounded-lg border border-fg/10 bg-[var(--input)] px-3 py-2 text-sm text-[var(--text)] placeholder:text-[var(--muted)] focus:border-[var(--primary)] focus:outline-none"
             data-testid="country-search"
             autoComplete="off"
             spellCheck={false}
@@ -87,7 +87,7 @@ const Row = memo(function Row({ id, lang, focusOnSelect, onSelected }: { id: str
       data-state={selected ? 'selected' : 'active'}
       className={clsx(
         'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-xs transition-colors sm:text-sm',
-        selected ? 'bg-[var(--coral)]/25 text-white ring-1 ring-[var(--coral)]' : 'text-[var(--text)] hover:bg-white/[0.07]',
+        selected ? 'bg-[var(--primary)]/20 text-[var(--text)] font-semibold ring-2 ring-[var(--primary)]' : 'text-[var(--text)] hover:bg-fg/10',
       )}
     >
       <Flag id={id} size={20} />

@@ -3,22 +3,24 @@
 Every automated test has an ID at the start of its title. This file lists them all, with the latest results.
 No line-coverage percentage is measured or claimed.
 
-## Latest results (2026-11-19, local stack, branch `redesign`)
+## Latest results (2026-11-19, local stack, branch `identity-upgrade`)
 
 | Suite | Command | Runs against | Result |
 |---|---|---|---|
-| Unit: engine | `pnpm test` | Pure TypeScript (`src/lib/engine`) | 39/39 passed |
+| Unit: engine | `pnpm test` | Pure TypeScript (`src/lib/engine`) | 44/44 passed |
 | Unit: translations | `pnpm test` | The six locale files | 10/10 passed (key and placeholder parity, 5 languages × 2 checks) |
-| Database | `pnpm test:db` | Local Postgres 16 + Supabase Auth + PostgREST | 63/63 passed |
-| End-to-end | `pnpm exec playwright test --trace off` | Production build (`vite preview`, `VITE_E2E_HOOKS=1`) + local stack; Chromium desktop and Pixel 7 projects | 35 passed, 0 failed, 1 skipped |
-| Lint, types, build | `pnpm lint`, `pnpm typecheck`, `pnpm build` | | clean |
-| Dependency audit | `pnpm audit` | | no known vulnerabilities |
+| Database | `pnpm test:db` | Local Postgres 16 + Supabase Auth + PostgREST | 71/71 passed (twice in a row, then again after applying the hosted migration-9 file to a migration-8 database) |
+| End-to-end, desktop | `pnpm exec playwright test --project desktop --trace off` | Production build (`vite preview`, `VITE_E2E_HOOKS=1`) + local stack, freshly reset database | 39 passed, 0 failed, 4 skipped |
+| End-to-end, mobile | `pnpm exec playwright test --project mobile --trace off` | Pixel 7 emulation | 2/2 passed |
+| Lint, types | `pnpm lint`, `npx tsc -b` | | clean |
 
-Notes on the end-to-end run, stated exactly:
+Notes on this run, stated exactly:
 
-- The full run passed 30 tests. 5 failed on the first run and were fixed. The causes were a race with the test hook, the mobile list drawer covering the action bar (a real bug, fixed in the app), the Continents test not pressing "Later" on the reminder, and an out-of-date expectation in the admin report test. Only those 5 were re-run after the fixes, and they passed. The full suite was not re-run after the final mobile z-index change.
-- The skipped test is `e2e/screens.spec.ts`, a screenshot helper that only runs when `SHOTS_DIR` is set. It has no assertions.
-- No test is skipped, disabled or quarantined to make the suite pass.
+- The first full end-to-end run had 28 passes and 11 failures. All 11 came from intended design changes that the tests had not caught up with: the new lobby headline and How to Play text, flag-sprite tooltips (no `<img>`), the dedicated WIN/LOSS screen (no round dialog after the last round, new button ids), sound on by default, the hidden country revealed after a loss, and Greenland now sitting under the floating question card (the test pans the map first). The tests were updated to the new behaviour; no assertion about game rules was loosened.
+- Two failures were test-environment problems, fixed in the tests: DB-CHAL-04 left a seed question as a draft on every run (it now restores it), and E2E-44 counted every attempt in the database while other tests ran in parallel (it now counts only its own admin's rows). E2E-14's leaderboard check failed on a long-used database with more than 50 tied players; it passes on a freshly reset database.
+- Resetting the database found one real bug, fixed in migration 9: on a fresh database the seed inserts categories after the migrations, so they were not mapped into groups. A default-group trigger now maps them whenever they are inserted.
+- The 4 skipped tests are screenshot helpers (`e2e/screens.spec.ts`, `e2e/dev/visual.spec.ts`, `e2e/dev/admin-tour.spec.ts`) that run only when `SHOTS_DIR` is set. They have no assertions. No test is skipped, disabled or quarantined to make the suite pass.
+- The production build was run with `VITE_E2E_HOOKS=1` for the end-to-end tests; `pnpm audit` was not re-run for this upgrade (only font packages were added).
 
 ## Unit tests (Vitest, `pnpm test`)
 
@@ -65,6 +67,11 @@ Notes on the end-to-end run, stated exactly:
 | ENG-PRNG-01 | seeded rng is deterministic | `tests/unit/engine.test.ts` |
 | UNIT-I18N-01 | each language has every English key | `tests/unit/i18n.test.ts` |
 | UNIT-I18N-02 | each language keeps the placeholders of each English string | `tests/unit/i18n.test.ts` |
+| ENG-TRACE-01 | a trace replays the chosen sequence with eligible and rejected questions and reasons | `tests/unit/engine.test.ts` |
+| ENG-TRACE-02 | tracing does not change the result | `tests/unit/engine.test.ts` |
+| ENG-PREF-01 | difficulty range, fixed rounds and an excluded group are respected; hard rules still hold | `tests/unit/engine.test.ts` |
+| ENG-PREF-02 | rounds outside the mode range are clamped, never broken | `tests/unit/engine.test.ts` |
+| ENG-VAR-01 | with category groups, repeated groups are penalised in sequence scoring | `tests/unit/engine.test.ts` |
 
 ## Database integration and security tests (Vitest against the local stack, `pnpm test:db`)
 
@@ -107,7 +114,7 @@ Notes on the end-to-end run, stated exactly:
 | DB-CONN-01 | a submission whose client disconnects mid-transaction leaves no partial state | `supabase/tests/gameplay.test.ts` |
 | DB-RULE-01 | World challenges start with 50 points and Continents challenges with 25 (server decides) | `supabase/tests/redesign.test.ts` |
 | DB-RULE-02 | a final round that leaves zero or several countries is rejected without recording or deducting anything | `supabase/tests/redesign.test.ts` |
-| DB-RULE-03 | leaving a single wrong country in the final round loses even with points left, and keeps the hidden country secret | `supabase/tests/redesign.test.ts` |
+| DB-RULE-03 | leaving a single wrong country in the final round loses even with points left, and reveals the hidden country only after the loss | `supabase/tests/redesign.test.ts` |
 | DB-RULE-04 | World progression: Challenge 2 unlocks only after a win; a loss locks the rest of that day and starts the cooldown | `supabase/tests/redesign.test.ts` |
 | DB-RULE-05 | Continents Mode is unlimited, has no cooldown, and is not blocked by the World cooldown | `supabase/tests/redesign.test.ts` |
 | DB-RULE-06 | an unfinished continent game resumes for the same continent and blocks a different one | `supabase/tests/redesign.test.ts` |
@@ -133,6 +140,14 @@ Notes on the end-to-end run, stated exactly:
 | DB-QST-05 | validation rejects bad questions (empty statement, bad difficulty, unknown country, missing source, high leakage, name-based) | `supabase/tests/registry-questions.test.ts` |
 | DB-QST-06 | fixtures and unverified disputed questions can never be published | `supabase/tests/registry-questions.test.ts` |
 | DB-QST-07 | automatic verification can only be set by the system | `supabase/tests/registry-questions.test.ts` |
+| DB-QI-01 | players cannot use the new admin functions or read evidence and topics | `supabase/tests/question-intel.test.ts` |
+| DB-QI-02 | every category belongs to a group, old category ids are kept, and seeded topics carry no answers | `supabase/tests/question-intel.test.ts` |
+| DB-QI-03 | an AI candidate needs verification, evidence and complete answers before an admin can approve it | `supabase/tests/question-intel.test.ts` |
+| DB-QI-04 | rejecting or flagging needs a note; "AI discovered" and "published" cannot be set by hand | `supabase/tests/question-intel.test.ts` |
+| DB-QI-05 | evidence is validated and only soft-deleted (history kept) | `supabase/tests/question-intel.test.ts` |
+| DB-QI-06 | a disabled category or group leaves the generator pool; published versions are untouched | `supabase/tests/question-intel.test.ts` |
+| DB-QI-07 | the library lists answer sets for search by country (admins only) | `supabase/tests/question-intel.test.ts` |
+| DB-QI-08 | theme and audio analytics events are accepted | `supabase/tests/question-intel.test.ts` |
 
 ## Browser end-to-end tests (Playwright)
 
@@ -170,9 +185,15 @@ Notes on the end-to-end run, stated exactly:
 | E2E-35 | mobile lobby: actions and map fit the screen; modals are centered | `e2e/mobile.spec.ts` |
 | E2E-14 | winning reveals the hidden country, unlocks the next challenge and appears on the leaderboard | `e2e/progression.spec.ts` |
 | E2E-15 | the hidden country never reaches the browser before a win | `e2e/progression.spec.ts` |
-| E2E-16 | losing ends the game without revealing the country and starts a cooldown | `e2e/progression.spec.ts` |
+| E2E-16 | losing ends the game, reveals the country only after the end, and starts a cooldown | `e2e/progression.spec.ts` |
 | E2E-17 | archive modal: calendar shows recoverable days and a past challenge can be started as recovery | `e2e/progression.spec.ts` |
 | E2E-18 | expired dates are view-only | `e2e/progression.spec.ts` |
+| E2E-40 | admin: ten sections, each opens with What / How / What can I do, and honest status labels | `e2e/admin-intel.spec.ts` |
+| E2E-41 | admin: author an explicit-set question; saving never publishes; verification needs evidence; approval publishes | `e2e/admin-intel.spec.ts` |
+| E2E-42 | admin: library search by country and status filter | `e2e/admin-intel.spec.ts` |
+| E2E-43 | admin: discovery topics are ideas without answers; AI shows "not configured"; a hand-made candidate is a draft | `e2e/admin-intel.spec.ts` |
+| E2E-44 | admin: the algorithm explorer explains a simulated sequence and changes nothing | `e2e/admin-intel.spec.ts` |
+| E2E-45 | admin: disabling a category removes its questions from the generator pool (and back) | `e2e/admin-intel.spec.ts` |
 
 ## Manual checks (not automated)
 
@@ -187,4 +208,6 @@ Notes on the end-to-end run, stated exactly:
 - **Real email delivery.** The local stack confirms sign-ups automatically.
 - **Load.** There is no test with many concurrent players.
 - **Visual quality** of the map, flags and share card is reviewed through screenshots, not assertions.
-- **Sound.** E2E-33 checks the toggle and its saved setting, not the audio itself.
+- **Sound.** E2E-33 checks the mute toggle and its saved setting, not the audio itself. Music, effects and crossfades have not been verified by an automated test or by ear in this environment.
+- **AI discovery against the real API.** No key is configured, so only the "not configured" path is tested (E2E-43).
+- **Light and dark map palettes** are reviewed through screenshots (admin tour and visual helpers), not assertions.

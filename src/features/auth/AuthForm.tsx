@@ -7,7 +7,7 @@ export function AuthShell({ title, children }: { title: string; children: ReactN
   return (
     <div className="mx-auto max-w-md py-6 cz-fade">
       <Card>
-        <h1 className="mb-5 font-display text-2xl font-extrabold">{title}</h1>
+        <h1 className="mb-5 font-display text-2xl">{title}</h1>
         {children}
       </Card>
     </div>
@@ -24,7 +24,7 @@ export function Field({ label, hint, id, ...rest }: { label: string; hint?: stri
         id={id}
         {...rest}
         aria-describedby={hint ? `${id}-hint` : undefined}
-        className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2.5 text-[var(--text)] focus:border-[var(--coral)] focus:outline-none"
+        className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2.5 text-[var(--text)] focus:border-[var(--primary)] focus:outline-none"
       />
       {hint && (
         <p id={`${id}-hint`} className="mt-1 text-xs text-[var(--muted)]">
@@ -70,7 +70,7 @@ export function GoogleButton({ next, className }: { next: string; className?: st
         {t('auth.google')}
       </Button>
       {error && (
-        <p role="alert" className="mt-2 text-sm text-[#ff8fa6]">
+        <p role="alert" className="mt-2 text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -82,9 +82,9 @@ export function OrDivider() {
   const { t } = useTranslation();
   return (
     <div className="my-4 flex items-center gap-3 text-xs uppercase tracking-wider text-[var(--muted)]" aria-hidden>
-      <span className="h-px flex-1 bg-white/10" />
+      <span className="h-px flex-1 bg-fg/10" />
       {t('common.or')}
-      <span className="h-px flex-1 bg-white/10" />
+      <span className="h-px flex-1 bg-fg/10" />
     </div>
   );
 }

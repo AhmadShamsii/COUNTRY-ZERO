@@ -10,7 +10,9 @@ type ClientEvent =
   | 'signin_prompt_shown'
   | 'signin_prompt_later'
   | 'continent_selected'
-  | 'sound_toggled';
+  | 'sound_toggled'
+  | 'theme_changed'
+  | 'audio_changed';
 
 function safeGet(key: string): string | null {
   try {

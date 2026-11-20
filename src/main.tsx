@@ -4,8 +4,11 @@ import './styles/index.css';
 import './i18n';
 import { App } from './app/App';
 import { captureAcquisitionSource } from './lib/analytics';
+import { installAudio } from './lib/audio';
+import './lib/theme';
 
 captureAcquisitionSource(window.location.search);
+installAudio();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

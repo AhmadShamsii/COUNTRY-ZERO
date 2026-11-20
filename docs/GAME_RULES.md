@@ -1,6 +1,6 @@
 # Game rules
 
-These are the rules as the server enforces them (`supabase/migrations/20261119000008_guest_modes_reports.sql`). The browser shows them but never decides them.
+These are the rules as the server enforces them (`supabase/migrations/20261119000008_guest_modes_reports.sql`, with the end-of-game reveal from `20261120000009_identity_question_intel.sql`). The browser shows them but never decides them.
 
 ## A game
 
@@ -25,7 +25,13 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 - The final round must leave **exactly one** country.
 - If a selection would leave zero countries or more than one, the game shows the Final Round dialog with a **Review Selection** button. Nothing is recorded and no points are deducted. The server checks the same rule (`final_must_leave_one`) in case the browser is bypassed.
 - If the one remaining country is the hidden country, the game is won and the hidden country is revealed.
-- If the one remaining country is not the hidden country, the game is lost, even with points left. The hidden country stays secret.
+- If the one remaining country is not the hidden country, the game is lost, even with points left.
+
+## End of the game
+
+- A game ends with a WIN or LOSS screen straight after the last submission (no ordinary round dialog). It shows the result, the score, and the hidden country.
+- **The hidden country is revealed once the attempt is over, whether it was won or lost.** While a game is in progress it never reaches the browser (DB-GAME-01, E2E-15). Before the identity upgrade (2026-11-19) a loss kept it secret; that changed by design in the identity upgrade.
+- From the end screen the player can see the round details, go home, or start the next game: the next Daily challenge if it is unlocked, another game on the same continent, or Continents.
 
 ## World mode (Daily Challenge)
 

@@ -78,7 +78,7 @@ export function ReportDialog({
         </div>
       ) : (
         <form onSubmit={submit} noValidate className="space-y-4">
-          <p className="rounded-lg bg-white/5 p-3 text-sm">
+          <p className="rounded-lg bg-fg/5 p-3 text-sm">
             <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('game.roundN', { n: roundNo })}</span>
             <br />
             {statement}
@@ -94,16 +94,16 @@ export function ReportDialog({
               placeholder={t('game.searchPlaceholder')}
               autoComplete="off"
               disabled={picked.length >= MAX_COUNTRIES}
-              className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm focus:border-[var(--coral)] focus:outline-none"
+              className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
               data-testid="report-country-search"
             />
             {matches.length > 0 && (
-              <ul className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-white/10 bg-[var(--panel-strong)] p-1">
+              <ul className="mt-1 max-h-48 overflow-y-auto rounded-lg border border-fg/10 bg-[var(--panel-strong)] p-1">
                 {matches.map((c) => (
                   <li key={c.id}>
                     <button
                       type="button"
-                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-white/10"
+                      className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-start text-sm hover:bg-fg/10"
                       onClick={() => {
                         setPicked((p) => [...p, c.id]);
                         setQuery('');
@@ -119,10 +119,10 @@ export function ReportDialog({
             {picked.length > 0 && (
               <ul className="mt-2 flex flex-wrap gap-1.5" aria-label={t('report.selectedCountries')}>
                 {picked.map((id) => (
-                  <li key={id} className="flex items-center gap-1.5 rounded-full bg-white/10 py-0.5 pe-1 ps-2 text-xs">
+                  <li key={id} className="flex items-center gap-1.5 rounded-full bg-fg/10 py-0.5 pe-1 ps-2 text-xs">
                     <Flag id={id} size={14} />
                     {countryName(id, lang)}
-                    <button type="button" className="rounded-full px-1 text-[var(--muted)] hover:text-white" aria-label={t('report.remove', { name: countryName(id, lang) })} onClick={() => setPicked((p) => p.filter((x) => x !== id))}>
+                    <button type="button" className="rounded-full px-1 text-[var(--muted)] hover:text-[var(--text)]" aria-label={t('report.remove', { name: countryName(id, lang) })} onClick={() => setPicked((p) => p.filter((x) => x !== id))}>
                       ✕
                     </button>
                   </li>
@@ -141,7 +141,7 @@ export function ReportDialog({
               onChange={(e) => setExplanation(e.target.value)}
               rows={4}
               maxLength={1000}
-              className="w-full rounded-lg border border-white/15 bg-black/30 p-3 text-sm focus:border-[var(--coral)] focus:outline-none"
+              className="w-full rounded-lg border border-fg/15 bg-[var(--input)] p-3 text-sm focus:border-[var(--primary)] focus:outline-none"
               data-testid="report-explanation"
             />
           </div>
@@ -157,12 +157,12 @@ export function ReportDialog({
               onChange={(e) => setUrl(e.target.value)}
               maxLength={500}
               placeholder="https://"
-              className="w-full rounded-lg border border-white/15 bg-black/30 px-3 py-2 text-sm focus:border-[var(--coral)] focus:outline-none"
+              className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2 text-sm focus:border-[var(--primary)] focus:outline-none"
             />
           </div>
           <p className="text-xs text-[var(--muted)]">{t('report.note')}</p>
           {error && (
-            <p role="alert" className="text-sm text-[#ff8fa6]">
+            <p role="alert" className="text-sm text-[var(--danger)]">
               {error}
             </p>
           )}

@@ -33,11 +33,35 @@ Notes:
 - Run it once. A second run fails on the constraints it adds, and changes nothing because of the transaction.
 - Merge the `redesign` branch to `main` only after this has run, because `main` deploys automatically and the new frontend needs the new database functions.
 
+## Upgrading the hosted database to the identity and question-intelligence upgrade (migration 9)
+
+The hosted project is at migration 8 after the redesign update. One file brings it to migration 9:
+
+1. Build it: `pnpm tsx scripts/build-hosted-intel-update.ts out.sql` (a copy built on 2026-11-19 is `hosted-sql/question-intel-update.sql` in the project files).
+2. Open it in a plain text editor, copy everything, paste it into Supabase, SQL Editor, and press Run. Choose "Run without RLS" if asked.
+3. It runs as one transaction. It adds two status values, category groups (and maps the existing categories into them), new categories, topics (12 examples, no answers), evidence, new question columns and admin functions, and records the migration. Nothing is deleted and no question changes status.
+4. The query at the end should show 17 groups, 0 categories without a group, 12 topics, and the same question counts by status as before.
+
+It was tested on a local database built to the migration-8 state with the full seed: it applied in one transaction, and the full database and end-to-end suites then passed against it.
+
+Merge `identity-upgrade` into `main` only after this has run, because `main` deploys automatically and the new frontend needs the new database functions.
+
+## AI question discovery (optional)
+
+The Question Discovery page can ask an AI model for topic research. It works only after the Edge Function is deployed with a key; until then the page shows "Not configured" and everything else works.
+
+1. Get an Anthropic API key (this is a paid service; usage is billed by Anthropic).
+2. With the Supabase CLI logged in: `supabase functions deploy discover-questions --project-ref <ref>`.
+3. Set the secret: `supabase secrets set ANTHROPIC_API_KEY=<key> --project-ref <ref>` (or Edge Functions, then Secrets, in the dashboard).
+4. The function checks that the caller is an admin (`is_admin` with the caller's JWT) before calling the model. The key stays on the server and is never sent to the browser or committed.
+
+The function has not been deployed to the hosted project and has not been called against the real API from this project: it needs the key above.
+
 ## Cloudflare Pages
 
 1. Workers & Pages, then Create application, then Pages, then Import an existing Git repository. Pick the repository.
 2. Production branch `main`. Framework preset None. Build command `pnpm build`. Output directory `dist`.
-3. Environment variables (build time; no new variables were added by the redesign):
+3. Environment variables (build time; no new variables were added by the redesign or the identity upgrade):
    - `VITE_SUPABASE_URL` = `https://<ref>.supabase.co`
    - `VITE_SUPABASE_ANON_KEY` = the project's anon (publishable) key. This key is public by design. Never put the service-role key in the frontend.
 4. `.node-version` pins Node 22. `public/_redirects` sends every route to `index.html`. `public/_headers` sets the CSP, `nosniff`, `frame-ancestors 'none'` and long caching for hashed assets and tiles.

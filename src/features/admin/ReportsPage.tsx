@@ -64,14 +64,14 @@ function ReportCard({ r }: { r: QuestionReport }) {
     }
   };
   return (
-    <li className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm" data-testid={`report-${r.id}`}>
+    <li className="space-y-2 rounded-xl border border-fg/10 bg-[var(--chip)] p-4 text-sm" data-testid={`report-${r.id}`}>
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={TONE[r.status] ?? 'neutral'}>{r.status.replace('_', ' ')}</Badge>
         <span className="text-xs text-[var(--muted)]">
           #{r.id} · {new Date(r.created_at).toLocaleString()} · {r.reporter}
           {r.reporter_is_guest ? ' (guest)' : ''} · round {r.round_no} · question v{r.version ?? '?'}
         </span>
-        <Link to={`/admin/questions/${r.question_id}`} className="ms-auto text-xs text-[var(--coral)] underline">
+        <Link to={`/admin/questions/${r.question_id}`} className="ms-auto text-xs text-[var(--primary)] underline">
           Open question
         </Link>
       </div>
@@ -82,7 +82,7 @@ function ReportCard({ r }: { r: QuestionReport }) {
           {r.suggested_country_ids.map((id) => countryName(id, 'en')).join(', ')}
         </p>
       )}
-      <p className="whitespace-pre-wrap rounded-lg bg-black/20 p-2">{r.explanation}</p>
+      <p className="whitespace-pre-wrap rounded-lg bg-fg/10 p-2">{r.explanation}</p>
       {r.supporting_source_url && (
         <p className="text-xs">
           Source given:{' '}
@@ -110,7 +110,7 @@ export function FeedbackPage() {
       {q.isLoading ? <PageSpinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : q.data!.length === 0 ? <p className="text-sm text-[var(--muted)]">No messages yet.</p> : (
         <ul className="space-y-3">
           {q.data!.map((f) => (
-            <li key={f.id} className="rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+            <li key={f.id} className="rounded-xl border border-fg/10 bg-[var(--chip)] p-4 text-sm">
               <div className="mb-1 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
                 <Badge>{f.kind}</Badge>
                 {typeof f.created_at === 'string' && <span>{new Date(f.created_at).toLocaleString()}</span>}

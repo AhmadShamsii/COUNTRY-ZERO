@@ -228,7 +228,13 @@
       "missed_other": "{{count}} missed",
       "wrong_one": "{{count}} wrong",
       "wrong_other": "{{count}} wrong"
-    }
+    },
+    "finalLeft": "You left standing:",
+    "finalHidden": "Hidden country:",
+    "legend": "Labels",
+    "legendCorrect": "Correct: matched and selected (no cost)",
+    "legendMissed": "Missed: matched but not selected (−1 each)",
+    "legendWrong": "Wrong: selected but did not match (−1 each)"
   },
   "archive": {
     "title": "Archive",
@@ -319,7 +325,23 @@
     "s12t": "Guests and accounts",
     "s12": "You can play right away as a guest. Create an account or sign in with Google to keep your progress and history across devices; your guest games move to the account.",
     "s13t": "Reporting a question",
-    "s13": "Think a country should (or should not) have counted? Use “Should something else count?” after a round. An admin reviews every report."
+    "s13": "Think a country should (or should not) have counted? Use “Should something else count?” after a round. An admin reviews every report.",
+    "v2": {
+      "s1t": "Read the clue",
+      "s1": "Each question tells you which countries to eliminate.",
+      "s2t": "Select countries",
+      "s2": "Choose matching countries on the map or in the country list.",
+      "s3t": "Eliminate",
+      "s3": "Submit your selection to eliminate those countries.",
+      "s4t": "Protect your points",
+      "s4": "Wrong selections and missed matching countries cost points.",
+      "s5t": "Find the last country",
+      "s5": "Leave exactly one country remaining to win.",
+      "worldT": "World Daily:",
+      "world": "three daily challenges ({{world}} points each), with a cooldown after a loss or after the third win.",
+      "continentsT": "Continents:",
+      "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+    }
   },
   "errors": {
     "not_authenticated": "Please log in again.",
@@ -360,7 +382,7 @@
     "unmute": "Turn sound on"
   },
   "lobby": {
-    "headline": "How well do you know the world?",
+    "headline": "Can you find the last country standing?",
     "body": "Each round names a group of countries to eliminate. Clear them from the map, protect the hidden country, and finish with exactly one country left. World games start with {{world}} points; every miss and every wrong pick costs one.",
     "playDaily": "Play Daily Challenge",
     "playContinents": "Play Continents",
@@ -441,5 +463,40 @@
     "note": "Reports are reviewed by an admin. They do not change this game's score.",
     "send": "Send report",
     "thanks": "Thank you. Your report will be reviewed."
+  },
+  "theme": {
+    "useLight": "Switch to light theme",
+    "useDark": "Switch to dark theme"
+  },
+  "audio": {
+    "mute": "Mute all sound",
+    "unmute": "Turn sound on",
+    "settings": "Sound settings",
+    "all": "Sound",
+    "music": "Background music",
+    "effects": "Sound effects",
+    "musicVolume": "Music",
+    "effectsVolume": "Effects"
+  },
+  "outcome": {
+    "win": "You win!",
+    "loss": "Game over",
+    "hiddenWas": "The hidden country was",
+    "finalScore": "Final score",
+    "rounds": "Rounds",
+    "mistakes": "Mistakes",
+    "accuracy": "Accuracy",
+    "time": "Time",
+    "details": "View detailed results",
+    "home": "Back to home",
+    "nextChallenge": "Play next challenge",
+    "playAgainContinent": "Play another: {{mode}}",
+    "playContinents": "Play Continents",
+    "reason": {
+      "won": "You protected the hidden country to the very end.",
+      "outOfPoints": "You ran out of points.",
+      "wrongFinal": "You left {{country}} standing, but it was not the hidden country.",
+      "lost": "The game is over."
+    }
   }
 }

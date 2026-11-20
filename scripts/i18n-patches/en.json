@@ -1,175 +1,66 @@
 {
-  "nav": { "account": "Account" },
-  "sound": { "mute": "Turn sound off", "unmute": "Turn sound on" },
-  "lobby": {
-    "headline": "How well do you know the world?",
-    "body": "Each round names a group of countries to eliminate. Clear them from the map, protect the hidden country, and finish with exactly one country left. World games start with {{world}} points; every miss and every wrong pick costs one.",
-    "playDaily": "Play Daily Challenge",
-    "playContinents": "Play Continents",
-    "mapLabel": "Explore the world map",
-    "mapHint": "Drag to pan, scroll or pinch to zoom, hover for names",
-    "mapError": "The map could not be loaded.",
-    "cooldownContinents": "Continents mode has no cooldown, so you can keep playing there."
-  },
-  "footer": {
-    "label": "Footer",
-    "about": "About",
-    "rules": "Rules",
-    "scoring": "Scoring",
-    "feedback": "Feedback",
-    "contact": "Contact",
-    "data": "Country data: World Bank, UN, Natural Earth, Our World in Data."
-  },
-  "about": {
-    "title": "About Country Zero",
-    "p1": "Country Zero is a geography elimination game. Every challenge hides one country, and each round asks you to eliminate the countries that match a statement until only the hidden one remains.",
-    "p2": "Answers are computed on the server from cited public datasets (World Bank, the UN Statistics Division, Natural Earth and Our World in Data), never written by hand, and the hidden country is only revealed when you win.",
-    "p3": "The game includes the 193 UN member states plus the two UN observer states. Other territories are shown on the map for reference but cannot be selected."
-  },
-  "feedback": {
-    "title": "Send feedback",
-    "contactTitle": "Contact us",
-    "message": "Your feedback",
-    "contactMessage": "Your message",
-    "contact": "How can we reach you? (optional)",
-    "contactHint": "Only add contact details if you want a reply. Admins read these messages.",
-    "send": "Send",
-    "thanks": "Thank you. Your message has been sent.",
-    "tooShort": "Please write a little more (at least 5 characters)."
-  },
-  "continents": {
-    "title": "Play Continents",
-    "body": "Pick a continent. Continents games start with {{points}} points, can be played as often as you like, and have no cooldown.",
-    "resume": "Resume round {{current}} of {{total}}",
-    "note": "Continents results count toward your history but not the daily leaderboard."
-  },
-  "guest": {
-    "guest": "Guest",
-    "playingAs": "Playing as {{name}}",
-    "unavailable": "Guest play is not available right now. Please sign in to play.",
-    "claimed_one": "Your guest game was saved to your account.",
-    "claimed_other": "Your {{count}} guest games were saved to your account."
-  },
-  "signinPrompt": {
-    "title": "Save your progress",
-    "body": "Create an account to keep your progress and access your game history across devices.",
-    "signIn": "Sign in",
-    "later": "Later"
-  },
-  "auth": {
-    "google": "Continue with Google",
-    "googleUnavailable": "Google sign-in is not set up yet. Use email for now.",
-    "guestKeepsProgress": "Your guest progress will move to this account."
-  },
-  "hud": { "daily": "Daily", "round": "Round", "time": "Time" },
-  "game": {
-    "submit": "Eliminate Selected",
-    "clear": "Clear Selection",
-    "remainingTitle": "Remaining Countries",
-    "roundN": "Round {{n}}",
-    "finalRound": "Final round",
-    "finalHint": "Leave exactly one country: the hidden one.",
-    "review": { "pointsLostLabel": "Points lost" }
-  },
-  "final": {
-    "title": "Final Round",
-    "body": "This is the final round, so your selection must leave exactly one country on the map: the one you think is hidden.",
-    "none": "Your selection would eliminate every remaining country.",
-    "many_one": "Your selection would leave {{count}} country.",
-    "many_other": "Your selection would leave {{count}} countries.",
-    "noPenalty": "Nothing was submitted and no points were deducted.",
-    "review": "Review Selection"
-  },
-  "report": {
-    "open": "Should something else count?",
-    "title": "Should something else count?",
-    "countries": "Which countries? (optional)",
-    "countriesHint": "Add countries you think should, or should not, match this statement.",
-    "selectedCountries": "Selected countries",
-    "remove": "Remove {{name}}",
-    "explanation": "Why? (required)",
-    "explanationShort": "Please explain in at least 10 characters.",
-    "source": "Supporting source link (optional)",
-    "note": "Reports are reviewed by an admin. They do not change this game's score.",
-    "send": "Send report",
-    "thanks": "Thank you. Your report will be reviewed."
-  },
-  "results": {
-    "score": "Score",
-    "lostBody": "Your points reached zero. The hidden country stays secret.",
-    "lostWrongSurvivor": "The country you left standing was not the hidden one. The hidden country stays secret.",
-    "scale": "Score scale (out of {{max}})",
-    "bandLost": "lost",
-    "shareText": "Country Zero {{date}} · Challenge {{slot}} · {{result}} · {{score}}/{{max}}",
-    "shareTextContinent": "Country Zero · {{mode}} · {{result}} · {{score}}/{{max}}",
-    "playAgain": "Play {{mode}} again",
-    "continentNote": "Continents games have no cooldown and are not on the leaderboard.",
-    "breakdownHint": "Select a round to see every country, the explanation and the source.",
-    "roundCounts": "{{before}} countries were in play; {{after}} remained after this round. Points after the round: {{points}}.",
-    "pointsDelta_one": "−{{count}} point",
-    "pointsDelta_other": "−{{count}} points",
-    "pointsDelta_zero": "No points lost",
-    "chip": {
-      "correct_one": "{{count}} correct",
-      "correct_other": "{{count}} correct",
-      "missed_one": "{{count}} missed",
-      "missed_other": "{{count}} missed",
-      "wrong_one": "{{count}} wrong",
-      "wrong_other": "{{count}} wrong"
-    }
-  },
-  "home": {
-    "kicker": "Daily geography elimination",
-    "status": { "locked": "Locked" }
-  },
-  "archive": {
-    "blocked": {
-      "locked": "Win the previous challenge first",
-      "locked_after_loss": "Locked after a loss on this day"
-    }
+  "theme": {
+    "useLight": "Switch to light theme",
+    "useDark": "Switch to dark theme"
   },
   "howto": {
-    "s1t": "Your objective",
-    "s1": "Each challenge hides one country. Eliminate every other country until exactly one remains: the hidden one.",
-    "s2t": "Elimination statements",
-    "s2": "Each round shows a statement such as “Eliminate countries with a population greater than 20 million.” It applies only to countries still in play.",
-    "s3t": "Selecting countries",
-    "s3": "Click countries on the map or in the Remaining Countries list (search works in every language). Click again to deselect. Then press Eliminate Selected, or Clear Selection to start over.",
-    "s4t": "Missed countries go too",
-    "s4": "After you submit, every country that matches the statement is eliminated, including the ones you missed.",
-    "s5t": "Scoring",
-    "s5": "World games start with {{world}} points and Continents games with {{continent}}. Each missed matching country costs 1 point and each wrong selection costs 1 point. Correct selections cost nothing. Your score is the points you have left when you win.",
-    "s6t": "The final round",
-    "s6": "In the final round your selection must leave exactly one country. If it would leave none or several, nothing is submitted and you can review your selection without losing points.",
-    "s7t": "Winning and losing",
-    "s7": "You win when the one country left is the hidden country. You lose if your points reach zero, or if the country you leave in the final round is not the hidden one.",
-    "s8t": "World Daily",
-    "s8": "Each day has three World challenges. Challenge 2 unlocks only after you win Challenge 1, and Challenge 3 only after you win Challenge 2. A loss locks the rest of that day.",
-    "s9t": "Cooldown",
-    "s9": "Losing a World challenge, or winning Challenge 3, starts a 12-hour cooldown for World play, including the archive. When it ends, a new cycle starts at Challenge 1 of the next date you can play.",
-    "s10t": "The seven-day archive",
-    "s10": "Missed a day? You can play its World challenges within seven calendar days (today and the six days before), in order. Each challenge can be played once.",
-    "s11t": "Continents",
-    "s11": "Pick Africa, the Americas, Asia & Oceania or Europe and play as often as you like. There is no cooldown, and these games do not count on the daily leaderboard.",
-    "s12t": "Guests and accounts",
-    "s12": "You can play right away as a guest. Create an account or sign in with Google to keep your progress and history across devices; your guest games move to the account.",
-    "s13t": "Reporting a question",
-    "s13": "Think a country should (or should not) have counted? Use “Should something else count?” after a round. An admin reviews every report."
+    "v2": {
+      "s1t": "Read the clue",
+      "s1": "Each question tells you which countries to eliminate.",
+      "s2t": "Select countries",
+      "s2": "Choose matching countries on the map or in the country list.",
+      "s3t": "Eliminate",
+      "s3": "Submit your selection to eliminate those countries.",
+      "s4t": "Protect your points",
+      "s4": "Wrong selections and missed matching countries cost points.",
+      "s5t": "Find the last country",
+      "s5": "Leave exactly one country remaining to win.",
+      "worldT": "World Daily:",
+      "world": "three daily challenges ({{world}} points each), with a cooldown after a loss or after the third win.",
+      "continentsT": "Continents:",
+      "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+    }
   },
-  "errors": {
-    "locked": "Win the previous challenge of this day first.",
-    "locked_after_loss": "A loss ended this day's World challenges.",
-    "final_must_leave_one": "The final round must leave exactly one country.",
-    "continent_in_progress": "You already have a Continents game in progress. Finish it first.",
-    "continent_invalid": "That continent is not available.",
-    "no_challenge_available": "No challenge is available for this continent right now.",
-    "claim_invalid": "Your guest progress could not be moved (the link expired).",
-    "still_guest": "Please sign in first.",
-    "not_guest": "This action is only for guests.",
-    "already_reported": "You already reported this round.",
-    "report_invalid": "That report could not be sent. Check the countries you picked.",
-    "report_explanation_invalid": "Please explain in 10 to 1000 characters.",
-    "report_url_invalid": "The source link must start with http:// or https://.",
-    "feedback_invalid": "Please write between 5 and 2000 characters."
+  "lobby": {
+    "headline": "Can you find the last country standing?"
+  },
+  "audio": {
+    "mute": "Mute all sound",
+    "unmute": "Turn sound on",
+    "settings": "Sound settings",
+    "all": "Sound",
+    "music": "Background music",
+    "effects": "Sound effects",
+    "musicVolume": "Music",
+    "effectsVolume": "Effects"
+  },
+  "outcome": {
+    "win": "You win!",
+    "loss": "Game over",
+    "hiddenWas": "The hidden country was",
+    "finalScore": "Final score",
+    "rounds": "Rounds",
+    "mistakes": "Mistakes",
+    "accuracy": "Accuracy",
+    "time": "Time",
+    "details": "View detailed results",
+    "home": "Back to home",
+    "nextChallenge": "Play next challenge",
+    "playAgainContinent": "Play another: {{mode}}",
+    "playContinents": "Play Continents",
+    "reason": {
+      "won": "You protected the hidden country to the very end.",
+      "outOfPoints": "You ran out of points.",
+      "wrongFinal": "You left {{country}} standing, but it was not the hidden country.",
+      "lost": "The game is over."
+    }
+  },
+  "results": {
+    "finalLeft": "You left standing:",
+    "finalHidden": "Hidden country:",
+    "legend": "Labels",
+    "legendCorrect": "Correct: matched and selected (no cost)",
+    "legendMissed": "Missed: matched but not selected (−1 each)",
+    "legendWrong": "Wrong: selected but did not match (−1 each)"
   }
 }

@@ -1,6 +1,6 @@
 # Security review
 
-Reviewed 2026-11-19 for the gameplay, guest mode and rules redesign (branch `redesign`). This describes the measures in place and their known limits. It is not a claim that the application is completely secure. No external penetration test has been done.
+Reviewed 2026-11-19 for the gameplay, guest mode and rules redesign (branch `redesign`), and again the same day for the identity and question-intelligence upgrade (branch `identity-upgrade`). This describes the measures in place and their known limits. It is not a claim that the application is completely secure. No external penetration test has been done.
 
 ## Measures
 
@@ -8,7 +8,7 @@ Reviewed 2026-11-19 for the gameplay, guest mode and rules redesign (branch `red
 - **Row level security on every table.** All grants to `anon` and `authenticated` on the public schema are revoked, and only named RPCs are granted. Players can read only their own attempts and rounds. The new tables (`guest_claims`, `question_reports`, `feedback`) have RLS enabled and no player policies; only definer functions touch them.
 - **Server-side scoring and rules.** `submit_round` validates the selection, scores it and updates points and progression in one transaction under a row lock. Starting points, the final-round rule, win-to-unlock, the cooldown and Continents limits are all decided in SQL (DB-RULE-01…08). Request IDs make retries idempotent, and simultaneous submissions or starts score or create once (DB-GAME-11, DB-RULE-07).
 - **Cooldown cannot be bypassed by the client.** `slot_block_reason` checks the cooldown before slot locks, archive starts are blocked too, and a guest who signs in keeps the later of the two cooldowns (DB-GAME-05, DB-GUEST-03).
-- **No early reveal.** The hidden country, matching sets and future rounds never leave the server before the reveal. A final round that leaves the wrong country loses without revealing the hidden one (DB-GAME-01, DB-SEC-01, DB-RULE-03, E2E-15).
+- **No early reveal.** The hidden country, matching sets and future rounds never leave the server while a game is in progress. The hidden country is revealed only once the attempt has ended (won or lost) (DB-GAME-01, DB-SEC-01, DB-RULE-03, E2E-15).
 - **Admin checks in SQL.** Every `admin_*` RPC, including the new report and feedback RPCs, calls `require_admin()` (DB-SEC-04, DB-REP-02, E2E-21). Guests cannot open the admin area, and the UI guard is not the only protection.
 - **Tamper-proof challenges.** `compute_challenge` recomputes every round on the server. Snapshots are immutable, and reviewing a report never edits a question or challenge (DB-SEC-07, DB-REP-02).
 - **Rate limits.** Starting (20/min), submitting (30/min), guest claims (10 per 10 min), reports (5 per 10 min), feedback (5 per 10 min) and analytics events (60/min per user, 5,000/min overall).
@@ -27,6 +27,20 @@ Reviewed 2026-11-19 for the gameplay, guest mode and rules redesign (branch `red
 | Google sign-in | Uses Supabase's OAuth flow. No Google secret is in the repository or the frontend. | Not tested; the provider is not configured |
 | Test hooks | `window.__czGame`, `__czMap` and `__czLobby` exist only when built with `VITE_E2E_HOOKS=1`. Production builds leave them out. | Checked by build flag |
 
+## Changes reviewed in the identity and question-intelligence upgrade (branch `identity-upgrade`)
+
+| Area | What was checked | Result |
+|---|---|---|
+| End-of-game reveal | `attempt_view` now includes the hidden country once the attempt is won **or lost**. While it is in progress the field is null, and future rounds' answer sets are never sent. | Tested: DB-GAME-01, DB-RULE-03 (updated), E2E-15, E2E-16 (updated) |
+| New admin functions | Every new RPC (`admin_save_category_v2`, `admin_save_category_group`, `admin_save_topic`, `admin_add_evidence`, `admin_remove_evidence`, `admin_save_question_meta`, `admin_create_candidate`, `admin_question_library`, the replaced status and publish functions) calls `require_admin()`. Players get `forbidden`. | Tested for four of them (DB-QI-01); the rest reviewed in the migration |
+| New tables | `question_topics` and `question_evidence` have RLS with admin-only read policies; players cannot read them. `question_category_groups` is public read (names only). `question_readiness` has execute revoked from players. | Tested: DB-QI-01 (tables); the revoke was reviewed, not tested |
+| Manual approval | Saving never publishes; AI-discovered questions cannot be verified straight away or published before evidence verification; verification needs a note and a clear readiness list; automatic and AI statuses are system-only. | Tested: DB-QI-03, DB-QI-04, E2E-41 |
+| Evidence input | URLs must be https; country ids must be canonical; removal is a soft delete with a reason and an event log. | Tested: DB-QI-05 |
+| AI key | The Anthropic key exists only as an Edge Function secret. The browser calls the function with the admin's JWT; the function checks `is_admin` before calling the model. Inputs are length-limited and group ids pattern-checked. | Reviewed. Not tested against the real API (no key). CORS allows any origin, but every call still needs a valid admin JWT. |
+| AI output | Stored only in `ai_payload` on an admin-only question and shown to admins as unverified. It never reaches players and is never published without manual approval. | Tested for the not-configured path: E2E-43 |
+| Ranking scores | Explorer traces run in the admin's browser from the admin-only generator pool. Players never receive question rankings. | Reviewed |
+| Analytics | `theme_changed` and `audio_changed` were added to the event allow-list; values are short enums. | Tested: DB-QI-08 |
+
 ## Supabase advisor notes
 
 - "Security definer function executable by anon or authenticated" lists the intended API. Each function checks `auth.uid()` and, for admin functions, the admin role.
@@ -41,4 +55,5 @@ Reviewed 2026-11-19 for the gameplay, guest mode and rules redesign (branch `red
 - The client knows the full list of countries still in play each round, by design. It does not know which of them match.
 - No CAPTCHA on sign-up or on anonymous sign-in.
 - No load test and no external penetration test.
+- The `discover-questions` Edge Function has no rate limit of its own beyond admin-only access and Anthropic's limits. Admin accounts should be few and trusted.
 - `pnpm audit` reported no known vulnerabilities on 2026-11-19. That covers published advisories only.

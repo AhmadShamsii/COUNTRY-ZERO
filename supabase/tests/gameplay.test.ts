@@ -85,7 +85,8 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     expect(res.attempt.mistakes_remaining).toBe(0);
     expect(res.attempt.status).toBe('lost');
     expect(res.attempt.score).toBe(0);
-    expect(res.attempt.hidden_country_id).toBeNull();
+    // The hidden country is revealed after the attempt ends (win or loss).
+    expect(res.attempt.hidden_country_id).toBeTruthy();
     const [st] = await sql(`select cooldown_until > now() + interval '11 hours 59 minutes' as ok, cooldown_reason from public.player_state where user_id = $1`, [u]);
     expect(st).toEqual({ ok: true, cooldown_reason: 'loss' });
   });
@@ -408,6 +409,8 @@ describe('DB-CHAL challenge validation and scheduling', () => {
     expect(after.eliminated_ids).toEqual(r.eliminated_ids);
     const [v] = await sql(`select statement from public.question_versions where id = $1`, [r.question_version_id]);
     expect(v.statement).toBe(q.statement);
+    // Leave the shared database as we found it, so later runs still see this question as published.
+    await sql(`update public.questions set statement = $2, status = 'published' where id = $1`, [q.id, q.statement]);
   });
 });
 

@@ -18,7 +18,7 @@ function Bars({ data }: { data: Record<string, number> }) {
       {Object.entries(data).sort((a, b) => b[1] - a[1]).map(([k, v]) => (
         <li key={k} className="grid grid-cols-[120px_1fr_48px] items-center gap-2">
           <span className="truncate">{k}</span>
-          <span className="h-2 rounded-full bg-[var(--coral)]" style={{ width: `${(v / max) * 100}%` }} aria-hidden />
+          <span className="h-2 rounded-full bg-[var(--primary)]" style={{ width: `${(v / max) * 100}%` }} aria-hidden />
           <span className="text-end tabular-nums">{v}</span>
         </li>
       ))}

@@ -11,3 +11,6 @@
 
 /map/*
   Cache-Control: public, max-age=86400
+
+/flags/*
+  Cache-Control: public, max-age=604800

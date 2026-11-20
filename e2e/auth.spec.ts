@@ -3,7 +3,7 @@ import { login, newUser, PASSWORD } from './helpers';
 
 test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Play modal', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('lobby-headline')).toHaveText('How well do you know the world?');
+  await expect(page.getByTestId('lobby-headline')).toHaveText('Can you find the last country standing?');
   for (const id of ['play-daily', 'play-continents', 'open-archive', 'open-howto']) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByTestId('top-controls')).toBeVisible();
@@ -11,8 +11,9 @@ test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Pla
   await page.getByTestId('open-howto').click();
   const dlg = page.getByTestId('how-to-play');
   await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('World games start with 50 points and Continents games with 25');
-  await expect(dlg).toContainText('The final round');
+  await expect(dlg).toContainText('three daily challenges (50 points each)');
+  await expect(dlg).toContainText('unlimited continent challenges (25 points each)');
+  await expect(dlg).toContainText('Leave exactly one country remaining to win');
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();
 });

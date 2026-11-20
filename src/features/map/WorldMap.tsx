@@ -2,8 +2,9 @@ import { memo, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { type Country } from '@/features/countries/registry';
-import { showMapTip, TIP_CLASS } from './tooltip';
-import { MapController, webglSupported } from './MapController';
+import { preloadFlagSprite, showMapTip, TIP_CLASS } from './tooltip';
+import { MapController, PALETTES, webglSupported } from './MapController';
+import { useTheme } from '@/lib/theme';
 import { useMapStatus, type MapStatus } from './mapStatus';
 
 /** Module-level instance so the map survives round transitions without remounting. */
@@ -45,6 +46,7 @@ function WorldMapImpl({ onDisabled }: Props) {
 
   useEffect(() => {
     if (!webglSupported() || !ref.current) return;
+    preloadFlagSprite();
     const ctl = mapController;
     let cancelled = false;
     const tilesUrl = `${window.location.origin}/map/world.pmtiles`;
@@ -62,7 +64,7 @@ function WorldMapImpl({ onDisabled }: Props) {
           const extra = c && !c.playable ? tipNotPlayable.current : c && s.eliminated.has(c.id) ? tipEliminated.current : undefined;
           showMapTip(tipRef.current, c, point, langRef.current, extra);
         },
-      })
+      }, useTheme.getState().theme)
       .then(() => {
         if (cancelled) return;
         const s = useGameStore.getState();
@@ -104,11 +106,15 @@ function WorldMapImpl({ onDisabled }: Props) {
       if (s.focusId && s.focusId !== prev.focusId) ctl.focusCountry(s.focusId);
     });
 
+    // Theme changes repaint the existing map in place (no new map, no tile reload).
+    const unsubTheme = useTheme.subscribe((s) => ctl.setTheme(s.theme));
+
     const ro = new ResizeObserver(() => ctl.resize());
     ro.observe(ref.current);
     return () => {
       cancelled = true;
       unsub();
+      unsubTheme();
       ro.disconnect();
       ctl.destroy();
       delete window.__czMap;
@@ -148,7 +154,7 @@ function WorldMapImpl({ onDisabled }: Props) {
           <div className="max-w-sm rounded-xl bg-[var(--panel)] p-4 text-sm text-[var(--text)]">
             <p>{status === 'error' ? t('game.mapUnavailable') : t('game.mapUnsupported')}</p>
             {status === 'error' && (
-              <button type="button" onClick={retry} className="mt-3 rounded-lg bg-[var(--coral)] px-4 py-2 font-bold text-black" data-testid="map-retry">
+              <button type="button" onClick={retry} className="mt-3 rounded-lg bg-[var(--primary)] px-4 py-2 font-bold text-[var(--primary-ink)]" data-testid="map-retry">
                 {t('common.retry')}
               </button>
             )}
@@ -169,7 +175,7 @@ function WorldMapImpl({ onDisabled }: Props) {
 
 function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-9 w-9 place-items-center rounded-lg border border-white/10 bg-[var(--panel)] text-lg font-bold text-[var(--text)] shadow-lg hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-[var(--coral)]">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-9 w-9 place-items-center rounded-lg border border-fg/10 bg-[var(--panel)] text-lg font-bold text-[var(--text)] shadow-lg hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
       {children}
     </button>
   );
@@ -177,11 +183,12 @@ function MapButton({ label, onClick, children }: { label: string; onClick: () =>
 
 function Legend() {
   const { t } = useTranslation();
+  const P = PALETTES[useTheme((s) => s.theme)];
   const items: [string, string][] = [
-    ['var(--land)', t('map.legend.active')],
-    ['var(--coral)', t('map.legend.selected')],
-    ['#3a4659', t('map.legend.eliminated')],
-    ['repeating-linear-gradient(45deg,#8792a6 0 2px,#4a5366 2px 6px)', t('map.legend.disabled')],
+    [P.land[0], t('map.legend.active')],
+    [P.selected, t('map.legend.selected')],
+    [P.eliminated, t('map.legend.eliminated')],
+    [`repeating-linear-gradient(45deg,${P.hatch[0]} 0 2px,${P.hatch[1]} 2px 6px)`, t('map.legend.disabled')],
   ];
   return (
     <ul className="absolute bottom-3 start-3 z-10 hidden gap-3 rounded-lg bg-[var(--panel)] px-3 py-2 text-[11px] text-[var(--muted)] 2xl:flex" aria-label="Legend">

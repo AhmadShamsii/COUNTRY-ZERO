@@ -1,3 +1,4 @@
+import { sfx } from '@/lib/audio';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -51,6 +52,7 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         else v = await api.startContinent(a.continent);
         qc.setQueryData(['attempt', v.id], v);
         void qc.invalidateQueries({ queryKey: ['home'] });
+        sfx('start');
         nav(`/play/${v.id}`);
       } catch (e) {
         const code = toAppError(e).code;

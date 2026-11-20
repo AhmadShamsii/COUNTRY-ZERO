@@ -55,7 +55,7 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
               <span className="inline-block rtl:rotate-180">‹</span> {t('archive.title')}
             </Link>
           )}
-          <h2 className="font-display text-2xl font-extrabold">{formatDate(d.date, i18n.language, { dateStyle: 'full' })}</h2>
+          <h2 className="font-display text-2xl">{formatDate(d.date, i18n.language, { dateStyle: 'full' })}</h2>
         </div>
         {el === 'expired' && <Badge>{t('archive.blocked.expired')}</Badge>}
         {el === 'recoverable' && <Badge tone="accent">{t('archive.legend.available')}</Badge>}
@@ -73,7 +73,7 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
                   <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('home.challengeN', { n: s.slot })}</span>
                   {at && <Badge tone={at.status === 'won' ? 'good' : at.status === 'lost' ? 'bad' : 'warn'}>{t(`home.status.${at.status}`)}</Badge>}
                 </div>
-                <p className="font-display text-lg font-extrabold">{modeLabel(t, s.mode, s.continent)}</p>
+                <p className="font-display text-lg">{modeLabel(t, s.mode, s.continent)}</p>
                 <p className="text-xs text-[var(--muted)]">
                   {t('common.countries', { count: s.initial_count })} · {t('common.rounds', { count: s.round_count })}
                 </p>
@@ -104,7 +104,7 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
         </div>
       )}
       {error && (
-        <p role="alert" className="text-sm text-[#ff8fa6]">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
