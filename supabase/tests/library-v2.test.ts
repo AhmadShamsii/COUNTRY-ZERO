@@ -407,4 +407,26 @@ describe('DB-LIB2 question library v2', { timeout: 180_000 }, () => {
     const r = await pool.query(`select public.html_to_plain($1) t`, [html]);
     expect(r.rows[0].t).toBe('austria france and germany saint lucia');
   });
+
+  it('DB-LIB2-11 a source that cannot be read is ignored when the readable ones confirm everything; one that does not name an answer still fails', async () => {
+    await inTx(async (tx) => {
+      const [b] = await initialParts(tx);
+      const { data, evidence } = synthetic('festivals');
+      await cachePages(tx, evidence);
+      const blocked = { ...evidence[0], source_name: 'Blocked site', url: `https://blocked.example.com/${data.topic_key}` };
+      await tx.q(`insert into public.source_page_cache (url, http_status, content_text, error) values ($1, 403, '', 'http_403')`, [blocked.url]);
+      const r = await submitRaw(tx, b, data, [...evidence, blocked]);
+      expect(r.sources.map((x) => x.result).sort()).toEqual(['found', 'found', 'unreachable']);
+      expect(r.passed).toBe(true);
+
+      const other = synthetic('festivals');
+      await cachePages(tx, other.evidence);
+      const names = (await tx.q(`select name from public.countries where id = any($1)`, [other.data.explicit_country_ids])).map((x) => x.name);
+      const partial = { ...other.evidence[0], source_name: 'Partial list', url: `https://partial.example.org/${other.data.topic_key}` };
+      await cachePages(tx, [partial], names.slice(1));
+      const r2 = await submitRaw(tx, b, other.data, [...other.evidence, partial]);
+      expect(r2.passed).toBe(false);
+      expect(r2.checks.provenance_valid.passed).toBe(false);
+    });
+  });
 });
