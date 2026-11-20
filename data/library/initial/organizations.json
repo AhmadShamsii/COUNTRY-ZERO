@@ -26,8 +26,8 @@
     "source_url": "https://otca.org/en/who-we-are/",
     "evidence": [
       {
-        "source_name": "ACTO: who we are",
-        "url": "https://otca.org/en/who-we-are/",
+        "source_name": "ACTO (OTCA) website",
+        "url": "https://www.otca.org/en/",
         "source_type": "international_organization",
         "country_ids": [
           "BOL",
@@ -40,7 +40,7 @@
           "VEN"
         ],
         "stance": "lists_all",
-        "excerpt": "",
+        "excerpt": "Member countries",
         "accessed_on": "2026-11-20"
       },
       {
@@ -258,51 +258,50 @@
     "source_url": "https://www.oecd.org/en/about/members-partners.html",
     "evidence": [
       {
-        "source_name": "OECD: members and partners",
-        "url": "https://www.oecd.org/en/about/members-partners.html",
-        "source_type": "international_organization",
+        "source_name": "Austrian Federal Ministry of Agriculture: Member states and partner countries of the OECD",
+        "url": "https://www.bmluk.gv.at/en/topics/agriculture/eu-international-affairs/member-states-and-partner-countries-of-the-oecd.html",
+        "source_type": "government",
         "country_ids": [
           "AUS",
           "AUT",
           "BEL",
           "CAN",
+          "CHE",
           "CHL",
           "COL",
           "CRI",
           "CZE",
+          "DEU",
           "DNK",
+          "ESP",
           "EST",
           "FIN",
           "FRA",
-          "DEU",
+          "GBR",
           "GRC",
           "HUN",
-          "ISL",
           "IRL",
+          "ISL",
           "ISR",
           "ITA",
           "JPN",
-          "KOR",
-          "LVA",
           "LTU",
           "LUX",
+          "LVA",
           "MEX",
           "NLD",
-          "NZL",
           "NOR",
+          "NZL",
           "POL",
           "PRT",
           "SVK",
           "SVN",
-          "ESP",
           "SWE",
-          "CHE",
           "TUR",
-          "GBR",
           "USA"
         ],
-        "stance": "lists_all",
-        "excerpt": "",
+        "stance": "supports",
+        "excerpt": "The following states are full members",
         "accessed_on": "2026-11-20"
       },
       {
@@ -405,8 +404,8 @@
     "source_url": "https://www.consilium.europa.eu/en/policies/schengen-area/",
     "evidence": [
       {
-        "source_name": "Council of the EU: Schengen area",
-        "url": "https://www.consilium.europa.eu/en/policies/schengen-area/",
+        "source_name": "European Commission: Schengen Area",
+        "url": "https://home-affairs.ec.europa.eu/policies/schengen/schengen-area_en",
         "source_type": "international_organization",
         "country_ids": [
           "AUT",
@@ -440,7 +439,7 @@
           "CHE"
         ],
         "stance": "lists_all",
-        "excerpt": "",
+        "excerpt": "The Schengen Area is composed of 29 countries",
         "accessed_on": "2026-11-20"
       },
       {
@@ -726,9 +725,9 @@
     "source_url": "https://www.regjeringen.no/en/topics/high-north/arctic-council/id2008503",
     "evidence": [
       {
-        "source_name": "Norwegian Government: the Arctic Council",
-        "url": "https://www.regjeringen.no/en/topics/high-north/arctic-council/id2008503",
-        "source_type": "government",
+        "source_name": "Arctic Council: Arctic States",
+        "url": "https://arctic-council.org/about/states/",
+        "source_type": "international_organization",
         "country_ids": [
           "CAN",
           "DNK",
@@ -740,7 +739,7 @@
           "USA"
         ],
         "stance": "lists_all",
-        "excerpt": "",
+        "excerpt": "Arctic States",
         "accessed_on": "2026-11-20"
       },
       {
@@ -990,9 +989,9 @@
     "source_url": "https://www.mofa.go.jp/region/asia-paci/spf/palm2003/members.html",
     "evidence": [
       {
-        "source_name": "MOFA Japan: members of the Pacific Islands Forum",
-        "url": "https://www.mofa.go.jp/region/asia-paci/spf/palm2003/members.html",
-        "source_type": "government",
+        "source_name": "Pacific Islands Forum Secretariat: Who we are",
+        "url": "https://www.forumsec.org/who-we-arepacific-islands-forum/",
+        "source_type": "international_organization",
         "country_ids": [
           "AUS",
           "FJI",
@@ -1010,7 +1009,7 @@
           "VUT"
         ],
         "stance": "supports",
-        "excerpt": "",
+        "excerpt": "with 18 members across the Pacific Ocean",
         "accessed_on": "2026-11-20"
       },
       {

@@ -168,17 +168,11 @@
         "url": "https://www.eia.gov/todayinenergy/detail.php?id=61102",
         "source_type": "government",
         "country_ids": [
-          "DZA",
-          "COG",
-          "GNQ",
-          "GAB",
           "IRN",
           "IRQ",
           "KWT",
           "LBY",
-          "NGA",
           "SAU",
-          "ARE",
           "VEN"
         ],
         "stance": "supports",
