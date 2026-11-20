@@ -11,6 +11,7 @@ import { PlayersPage } from './PlayersPage';
 import { AnalyticsPage } from './AnalyticsPage';
 import { FeedbackPage, ReportsPage } from './ReportsPage';
 import { DiscoveryPage } from './DiscoveryPage';
+import { AddQuestionPage } from './AddQuestionPage';
 import { AlgorithmPage } from './AlgorithmPage';
 import { SourcesPage } from './SourcesPage';
 import { SettingsPage } from './SettingsPage';
@@ -179,7 +180,8 @@ export default function AdminApp() {
         <Routes>
           <Route index element={<DashboardPage />} />
           <Route path="questions" element={<QuestionsPage />} />
-          <Route path="questions/new" element={<QuestionEditor />} />
+          <Route path="questions/new" element={<AddQuestionPage />} />
+          <Route path="questions/new/manual" element={<QuestionEditor />} />
           <Route path="questions/:id" element={<QuestionEditor />} />
           <Route path="discovery" element={<DiscoveryPage />} />
           <Route path="algorithm" element={<AlgorithmPage />} />

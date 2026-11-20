@@ -3,7 +3,8 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { COUNTRIES, BY_ID, normalizeSearch } from '@/features/countries/registry';
-import { adminApi, QUESTION_STATUSES, STATUS_LABEL, type LibraryRow } from './adminApi';
+import { adminApi, FRESHNESS_LABEL, QUESTION_STATUSES, STAGE_LABEL, STATUS_LABEL, type FreshnessStatus, type LibraryRow } from './adminApi';
+import { AuditPanel, BulkBar, FreshnessBadge } from './LibraryTools';
 import { fmtDate, H1, inputCls, Table } from './common';
 import { QuestionDrawerBody, StatusBadge } from './QuestionDetails';
 
@@ -51,6 +52,15 @@ export function QuestionsPage() {
   const source = get('source');
   const sort = (get('sort') || 'updated') as SortKey;
   const open = get('open');
+  const fresh = get('freshness');
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const toggle = (id: string) =>
+    setPicked((p) => {
+      const n = new Set(p);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
 
   const countryMatches = useMemo(() => {
     const nq = normalizeSearch(countryText);
@@ -70,6 +80,7 @@ export function QuestionsPage() {
           (!group || r.group_id === group) &&
           (!diff || String(r.difficulty) === diff) &&
           (!source || r.source_name === source) &&
+          (!fresh || (r.freshness_status ?? 'current') === fresh) &&
           (!verif ||
             (verif === 'evidence' && r.evidence_count > 0) ||
             (verif === 'no_evidence' && r.evidence_count === 0) ||
@@ -78,13 +89,14 @@ export function QuestionsPage() {
             (r.answer_type === 'explicit_country_set' && r.completeness_status === verif)),
       )
       .sort((a, b) => dateOf(b, sort).localeCompare(dateOf(a, sort)));
-  }, [q.data, text, country, status, cat, group, diff, source, verif, sort]);
+  }, [q.data, text, country, status, cat, group, diff, source, verif, fresh, sort]);
 
   if (q.isLoading) return <PageSpinner />;
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const catName = (id: string | null) => cats.data?.find((c) => c.id === id)?.name ?? id ?? '—';
   const counts = (q.data ?? []).reduce<Record<string, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
-  const anyFilter = !!(text || country || status || cat || group || diff || verif || source);
+  const anyFilter = !!(text || country || status || cat || group || diff || verif || source || fresh);
+  const visiblePicked = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
 
   return (
     <div className="space-y-4" data-testid="library">
@@ -99,6 +111,11 @@ export function QuestionsPage() {
       >
         Questions
       </H1>
+      <p className="-mt-3 text-sm text-[var(--muted)]">
+        Every question in the library, whatever its stage. Only published questions that are not outdated can appear in new challenges. Tick questions to approve, refresh,
+        reject or archive several at once.
+      </p>
+      <AuditPanel onOpen={(id) => setP('open', id)} />
       <div className="flex flex-wrap gap-1.5 text-xs" aria-label="Questions by status">
         {QUESTION_STATUSES.filter((s) => counts[s]).map((s) => (
           <button key={s} type="button" onClick={() => setP('status', status === s ? '' : s)} className={`rounded-full px-2.5 py-1 ring-1 ring-fg/15 ${status === s ? 'bg-[var(--primary)] text-[var(--primary-ink)]' : 'bg-[var(--chip)]'}`}>
@@ -186,6 +203,14 @@ export function QuestionsPage() {
             </option>
           ))}
         </select>
+        <select className={inputCls} value={fresh} onChange={(e) => setP('freshness', e.target.value)} aria-label="Freshness" data-testid="library-freshness">
+          <option value="">Any freshness</option>
+          {(Object.keys(FRESHNESS_LABEL) as FreshnessStatus[]).map((f) => (
+            <option key={f} value={f}>
+              {FRESHNESS_LABEL[f]}
+            </option>
+          ))}
+        </select>
         <select className={inputCls} value={source} onChange={(e) => setP('source', e.target.value)} aria-label="Source">
           <option value="">Any source</option>
           {sources.map((s) => (
@@ -198,6 +223,9 @@ export function QuestionsPage() {
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
         <span data-testid="library-count">
           {rows.length} of {q.data?.length ?? 0} questions
+          <button type="button" className="ms-2 underline" onClick={() => setPicked(visiblePicked.length === rows.length ? new Set() : new Set(rows.map((r) => r.id)))} data-testid="library-pick-all">
+            {visiblePicked.length === rows.length && rows.length > 0 ? 'select none' : 'select all shown'}
+          </button>
           {anyFilter && (
             <button
               type="button"
@@ -222,12 +250,16 @@ export function QuestionsPage() {
           </select>
         </label>
       </div>
+      <BulkBar ids={visiblePicked} onDone={() => setPicked(new Set())} />
       {rows.length === 0 ? (
         <p className="rounded-xl bg-[var(--chip)] p-6 text-center text-sm text-[var(--muted)]">{anyFilter ? 'No question matches these filters.' : 'No questions yet. Create one or use Question Discovery.'}</p>
       ) : (
-        <Table head={['Statement', 'Category', 'Diff.', 'Countries', 'Evidence', 'Status', SORTS.find(([k]) => k === sort)![1]]}>
+        <Table head={['', 'Statement', 'Category', 'Diff.', 'Countries', 'Evidence', 'Status', SORTS.find(([k]) => k === sort)![1]]}>
           {rows.map((r) => (
             <tr key={r.id} className="cursor-pointer hover:bg-fg/5" onClick={() => setP('open', r.id)} data-testid="library-row">
+              <td onClick={(e) => e.stopPropagation()} className="w-8">
+                <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label={`Select: ${r.statement}`} data-testid="library-pick" />
+              </td>
               <td className="max-w-[420px]">
                 <button type="button" className="text-start hover:underline" onClick={() => setP('open', r.id)}>
                   {r.statement || <em className="text-[var(--muted)]">(empty)</em>}
@@ -251,6 +283,8 @@ export function QuestionsPage() {
               </td>
               <td>
                 <StatusBadge s={r.status} />
+                {r.stage && STAGE_LABEL[r.stage] !== STATUS_LABEL[r.status] && <span className="mt-0.5 block text-[11px] text-[var(--muted)]">{STAGE_LABEL[r.stage]}</span>}
+                <FreshnessBadge s={r.freshness_status} note={r.freshness_note} />
               </td>
               <td className="whitespace-nowrap text-xs">{fmtDate(dateOf(r, sort) || null)}</td>
             </tr>

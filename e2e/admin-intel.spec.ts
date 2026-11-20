@@ -25,7 +25,7 @@ test('E2E-40 admin: ten sections, each opens with What / How / What can I do, an
 
 test('E2E-41 admin: author an explicit-set question; saving never publishes; verification needs evidence; approval publishes', async ({ page }) => {
   const u = await asAdmin(page);
-  await page.goto('/admin/questions/new');
+  await page.goto('/admin/questions/new/manual');
   const statement = `Eliminate countries that are E2E test members ${Date.now() % 100000}.`;
   await page.getByTestId('q-statement').fill(statement);
   await page.getByText('Explicit country set').click();
