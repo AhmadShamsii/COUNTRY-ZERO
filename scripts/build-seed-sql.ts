@@ -6,7 +6,8 @@
  */
 import { writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { CATEGORIES, SEED_QUESTIONS } from '../data/questions/seed-questions';
+import { CATEGORIES, SEED_QUESTIONS, type SeedQuestion } from '../data/questions/seed-questions';
+import { LIBRARY_QUESTIONS, type LibraryQuestion } from '../data/questions/library-questions';
 import { loadFacts, loadRegistry, seedExplicitIds, SOURCE_QUALITY } from './lib/load';
 
 const ROOT = resolve(import.meta.dirname, '..');
@@ -69,7 +70,7 @@ for (let i = 0; i < rows.length; i += 400) {
 out.push('-- questions');
 const srcById = new Map(sources.map((s: any) => [s.id, s]));
 const attrById = new Map(attributes.map((a: any) => [a.id, a]));
-for (const q of SEED_QUESTIONS) {
+export function questionInsert(q: SeedQuestion & Partial<LibraryQuestion>, conflict = 'on conflict (seed_key) do nothing') {
   const s: any = srcById.get(q.sourceId);
   const attr: any = q.rule ? attrById.get(q.rule.attribute) : null;
   const explicit = q.explicitFrom && q.explicitFrom.attribute !== '__none__' ? seedExplicitIds(q, facts, playable) : [];
@@ -82,7 +83,7 @@ for (const q of SEED_QUESTIONS) {
   const sourceUrl = q.explicitFrom?.attribute === '__none__' ? '' : (s.url ?? s.repository ?? '');
   const referencePeriod = q.referencePeriod ?? attr?.referencePeriod ?? '';
   const explanation = `Source: ${s.organization}${referencePeriod ? ` (${referencePeriod})` : ''}. ${attr ? attr.description : ''}`.trim();
-  out.push(
+  return (
     `insert into public.questions (seed_key, status, verification_level, statement, statement_i18n, category_id, difficulty, answer_type, rule, explicit_country_ids, definition, explanation, source_name, source_organization, source_url, source_dataset, reference_period, retrieval_date, verification_notes, family, leakage_risk, source_quality, is_disputed, answer_complete, is_fixture) values (` +
       [
         lit(q.key), `${lit(q.status)}::public.question_status`, q.status === 'automatically_verified' ? lit('automatic') : 'null',
@@ -92,10 +93,60 @@ for (const q of SEED_QUESTIONS) {
         lit(retrievedAt), lit(q.verificationNotes), lit(q.family), `${lit(q.leakage)}::public.leakage_risk`, String(SOURCE_QUALITY[q.sourceId] ?? 1),
         q.isDisputed ? 'true' : 'false', q.explicitFrom && q.explicitFrom.attribute !== '__none__' ? 'true' : 'false', q.isFixture ? 'true' : 'false',
       ].join(', ') +
-      `) on conflict (seed_key) do nothing;`,
+      `) ${conflict};` +
+      (q.freshness
+        ? `\nupdate public.questions set origin = 'seed', freshness_class = ${lit(q.freshness)}, update_interval_months = ${q.freshness === 'periodic' ? 12 : q.freshness === 'stable' ? 24 : 'null'}, supersedes_seed_keys = ${arr(q.supersedes ?? [])} where seed_key = ${lit(q.key)};`
+        : '')
   );
 }
+for (const q of SEED_QUESTIONS) out.push(questionInsert(q));
+out.push('-- library expansion (pending review: approved by an administrator before use)');
+for (const q of LIBRARY_QUESTIONS) out.push(questionInsert(q));
 out.push(`select public.publish_question_internal(id, null) from public.questions where status = 'automatically_verified' and current_version = 0 order by seed_key;`);
+out.push(`select public.refresh_question_freshness();`);
 out.push('commit;');
 writeFileSync(resolve(ROOT, 'supabase/seed.sql'), out.join('\n') + '\n');
-console.log(`seed.sql written: ${registry.length} countries, ${rows.length} facts, ${SEED_QUESTIONS.length} questions`);
+console.log(`seed.sql written: ${registry.length} countries, ${rows.length} facts, ${SEED_QUESTIONS.length} + ${LIBRARY_QUESTIONS.length} questions`);
+
+// ---------------------------------------------------------------- hosted update for the third batch
+// pnpm tsx scripts/build-seed-sql.ts --hosted <out.sql>
+// Migrations 10-12, then the data refresh: attribute metadata and fact values are updated in place
+// (published question versions keep their own answer snapshots), and the library questions are added
+// as "ready for review". Existing questions are never deleted or unpublished.
+const hostedAt = process.argv.indexOf('--hosted');
+if (hostedAt > 0) {
+  const target = process.argv[hostedAt + 1];
+  if (!target) throw new Error('usage: build-seed-sql.ts --hosted <out.sql>');
+  const { readFileSync } = await import('node:fs');
+  const migs = ['20261120000010_points_system.sql', '20261120000011_feedback_delivery.sql', '20261120000012_library_freshness.sql'];
+  const h: string[] = [
+    '-- Country Zero: hosted update for the third batch (migrations 10, 11, 12 and the question library refresh).',
+    '-- Paste the whole file into Supabase > SQL Editor and press Run. It runs as one transaction: if anything fails, nothing changes.',
+    'begin;',
+  ];
+  for (const m of migs) {
+    h.push(`-- ===== ${m}`, readFileSync(resolve(ROOT, 'supabase/migrations', m), 'utf8'));
+    h.push(`insert into supabase_migrations.schema_migrations (version, name) values ('${m.slice(0, 14)}', '${m.slice(15, -4)}') on conflict do nothing;`);
+  }
+  h.push('-- ===== data sources and attributes (updated in place)');
+  for (const s of sources) {
+    h.push(`insert into public.data_sources (id, name, organization, url, dataset, license, retrieved_at) values (${[s.id, s.name, s.organization, s.url, s.dataset, s.license].map(lit).join(', ')}, ${lit(retrievedAt)}) on conflict (id) do update set name = excluded.name, organization = excluded.organization, url = excluded.url, dataset = excluded.dataset, retrieved_at = excluded.retrieved_at;`);
+  }
+  for (const a of attributes) {
+    h.push(`insert into public.fact_attributes (id, label, value_type, unit, reference_period, source_id, description) values (${[a.id, a.label, a.valueType, a.unit, a.referencePeriod, a.sourceId, a.description].map(lit).join(', ')}) on conflict (id) do update set label = excluded.label, unit = excluded.unit, reference_period = excluded.reference_period, source_id = excluded.source_id, description = excluded.description;`);
+  }
+  h.push('-- ===== fact values (latest data)');
+  for (let i = 0; i < rows.length; i += 400) {
+    h.push(`insert into public.country_facts (country_id, attribute_id, value_num, value_bool, value_list, source_id, reference_year) values\n${rows.slice(i, i + 400).join(',\n')}\non conflict (country_id, attribute_id) do update set value_num = excluded.value_num, value_bool = excluded.value_bool, value_list = excluded.value_list, source_id = excluded.source_id, reference_year = excluded.reference_year;`);
+  }
+  h.push('-- ===== library questions (ready for review; nothing is published by this file)');
+  for (const q of LIBRARY_QUESTIONS) h.push(questionInsert(q));
+  h.push('select public.refresh_question_freshness();', 'commit;', "notify pgrst, 'reload schema';");
+  h.push(`-- Check: questions by status and freshness, and the starting points per continent.
+select (select jsonb_object_agg(k, n) from (select status || '/' || freshness_status k, count(*) n from public.questions group by 1) x) questions,
+  public.starting_points_info() points;`);
+  const sqlText = h.join('\n\n').replace(/\$\$/g, '$fn$');
+  if (/\[\d+:\w+\]/.test(sqlText)) throw new Error('array slice syntax breaks the SQL Editor splitter');
+  writeFileSync(target, sqlText + '\n');
+  console.log(`wrote ${target} (${(sqlText.length / 1024).toFixed(0)} KB)`);
+}

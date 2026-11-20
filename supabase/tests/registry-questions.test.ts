@@ -1,3 +1,4 @@
+import { LIBRARY_QUESTIONS } from '../../data/questions/library-questions';
 import { afterAll, describe, expect, it } from 'vitest';
 import { as, createUser, expectError, makeAdmin, pool, rpc, sql } from './helpers';
 import { engineQuestionsFromSeed } from '../../scripts/lib/load';
@@ -41,7 +42,8 @@ describe('DB-REG country registry', () => {
 describe('DB-QST question pool, publishing and versioning', () => {
   it('DB-QST-01 seed publishes every automatically verified question; fixture and pending stay unpublished', async () => {
     const rows = await sql(`select count(*) filter (where current_version >= 1)::int published, count(*) filter (where current_version = 0)::int unpublished from public.questions where seed_key is not null`);
-    expect(rows[0]).toEqual({ published: 43, unpublished: 2 });
+    // 2 seed questions stay unpublished, plus the library expansion, which waits for an administrator's approval.
+    expect(rows[0]).toEqual({ published: 43, unpublished: 2 + LIBRARY_QUESTIONS.length });
     const never = await sql(`select seed_key, status::text from public.questions where seed_key in ('fixture_test_only', 'antarctic_claims') order by 1`);
     expect(never).toEqual([{ seed_key: 'antarctic_claims', status: 'pending_review' }, { seed_key: 'fixture_test_only', status: 'draft' }]);
   });

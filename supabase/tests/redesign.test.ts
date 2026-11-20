@@ -295,7 +295,7 @@ describe('DB-REP question reports, feedback and sources', () => {
   it('DB-REP-03 feedback is stored for admins only and validated', async () => {
     const g = await createGuest();
     await rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'Love the map!', p_contact: null });
-    await expectError(rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'no', p_contact: null }), 'feedback_invalid');
+    await expectError(rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'no', p_contact: null }), 'feedback_too_short' /* more precise code since migration 11 */);
     await expectError(rpc(g, 'admin_list_feedback'), 'forbidden');
     const admin = await createUser();
     await makeAdmin(admin);
