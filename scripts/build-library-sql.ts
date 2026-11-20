@@ -3,9 +3,10 @@
  *
  *   pnpm tsx scripts/build-library-sql.ts [outDir]
  *
- * Input: data/library/initial/<category>.json, one array of researched questions per category (format below).
- * Output: numbered files under 95 KB each, safe to paste into the Supabase SQL Editor. Each question is loaded with
- * research_queue_question(): its sources start as "not checked" and the database's background job fetches every
+ * Input: data/library/initial/<category>.json, one array of researched questions per category, in the compact form
+ * described in scripts/lib/compactQuestion.ts (expanded to the format below).
+ * Output: numbered files under 95 KB each, safe to paste into the Supabase SQL Editor. Questions are loaded with
+ * research_load(): their sources start as "not checked" and the database's background job fetches every
  * page and confirms the excerpt and every listed country itself. Nothing in these files can mark a source as checked.
  *
  * The script refuses data that could never pass: unknown or non-playable country codes, fewer than two sources on
@@ -15,6 +16,7 @@
 import { readdirSync, readFileSync, mkdirSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { loadRegistry } from './lib/load';
+import { expandCompact, type CompactQuestion } from './lib/compactQuestion';
 
 export interface ResearchedEvidence {
   source_name: string;
@@ -97,39 +99,58 @@ export function validate(cat: string, q: ResearchedQuestion, playable: Set<strin
 
 const lit = (s: string) => `$cz$${s}$cz$`;
 
-function main() {
-  const outDir = resolve(process.argv[2] ?? '/mnt/project-files/question-library/research');
-  const registry = loadRegistry();
+/** Reads every category file (compact form), validates it and returns the problems and the per-category items. */
+export function readLibrary(registry = loadRegistry()) {
   const known = new Set(registry.map((c) => c.id));
   const playable = new Set(registry.filter((c) => c.playable).map((c) => c.id));
   if (!existsSync(DIR)) throw new Error(`No research data in ${DIR}`);
   const topics = new Set<string>();
-  const statements: string[] = [];
   const problems: string[] = [];
+  const byCategory: [string, CompactQuestion[]][] = [];
   for (const f of readdirSync(DIR).filter((f) => f.endsWith('.json')).sort()) {
     const cat = f.replace(/\.json$/, '');
-    const list = JSON.parse(readFileSync(join(DIR, f), 'utf8')) as ResearchedQuestion[];
+    const list = JSON.parse(readFileSync(join(DIR, f), 'utf8')) as CompactQuestion[];
     if (list.length > PART_TARGETS[cat] * 6 * 1.5) problems.push(`${cat}: ${list.length} questions is far above the 600-question target`);
-    list.forEach((q, i) => {
+    list.forEach((c, i) => {
+      const q = expandCompact(c);
       const key = q.topic_key.toLowerCase();
       const errs = validate(cat, q, playable, known);
       if (topics.has(key)) errs.push(`duplicate topic_key ${key}`);
       topics.add(key);
-      if (errs.length) problems.push(`${cat}[${i}] ${q.statement}: ${errs.join('; ')}`);
-      // Fill parts in order: the first <target> questions of a category go to part 1, the next to part 2, ...
-      // Questions beyond 6 x target are spares (part 6) that replace ones that fail their checks.
-      const part = Math.min(6, Math.floor(i / PART_TARGETS[cat]) + 1);
-      const { evidence, ...data } = q;
-      statements.push(
-        `select public.research_queue_question((select id from public.question_batches where kind = 'initial' and part = ${part}), ` +
-          `${lit(JSON.stringify({ ...data, category_id: cat, answer_complete: true }))}::jsonb, ${lit(JSON.stringify(evidence))}::jsonb);`,
-      );
+      if (errs.length) problems.push(`${cat}[${i}] ${q.topic_key}: ${errs.join('; ')}`);
     });
+    byCategory.push([cat, list]);
   }
+  return { problems, byCategory };
+}
+
+/** SQL statements that load the given items (compact form) with research_load(), about 40 KB each. */
+export function loadStatements(byCategory: [string, CompactQuestion[]][]): string[] {
+  const statements: string[] = [];
+  for (const [cat, list] of byCategory) {
+    let chunk: object[] = [];
+    const flush = () => {
+      if (chunk.length) statements.push(`select public.research_load(${lit(JSON.stringify(chunk))}::jsonb);`);
+      chunk = [];
+    };
+    for (const c of list) {
+      chunk.push({ c: cat, ...c });
+      if (JSON.stringify(chunk).length > 40_000) flush();
+    }
+    flush();
+  }
+  return statements;
+}
+
+function main() {
+  const outDir = resolve(process.argv[2] ?? '/mnt/project-files/question-library/research');
+  const { problems, byCategory } = readLibrary();
   if (problems.length) {
     console.error(problems.join('\n'));
     process.exit(1);
   }
+  // research_load() puts each question in the first initial part whose category still has room, so file order matters.
+  const statements = loadStatements(byCategory);
   mkdirSync(outDir, { recursive: true });
   const files: string[][] = [[]];
   let size = 0;
@@ -146,16 +167,14 @@ function main() {
     writeFileSync(
       join(outDir, name),
       [
-        `-- Country Zero: researched questions, file ${i + 1} of ${files.length} (${body.length} questions). Generated by scripts/build-library-sql.ts.`,
+        `-- Country Zero: researched questions, file ${i + 1} of ${files.length}. Generated by scripts/build-library-sql.ts.`,
         '-- Sources start as not checked; the database checks every page itself in the background.',
-        'begin;',
         ...body,
-        'commit;',
         `select count(*) as questions_loaded from public.questions where batch_id is not null;`,
         '',
       ].join('\n'),
     );
-    console.log(`${name}: ${body.length} questions`);
+    console.log(`${name}: ${body.length} statements`);
   });
 }
 

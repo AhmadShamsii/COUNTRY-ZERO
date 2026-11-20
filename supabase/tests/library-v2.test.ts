@@ -429,4 +429,47 @@ describe('DB-LIB2 question library v2', { timeout: 180_000 }, () => {
       expect(r2.checks.provenance_valid.passed).toBe(false);
     });
   });
+
+  it('DB-LIB2-12 the compact loader matches the script, fills parts in order and reports bad items without stopping', async () => {
+    await inTx(async (tx) => {
+      const { expandCompact } = await import('../../scripts/lib/compactQuestion');
+      const parts = await initialParts(tx);
+      const items = [0, 1, 2].map(() => synthetic('economy'));
+      const compact = items.map(({ data, evidence }) => ({
+        c: 'economy',
+        k: data.topic_key,
+        s: data.statement,
+        d: data.difficulty,
+        def: data.definition,
+        inc: data.inclusion_criteria,
+        exc: data.exclusion_criteria,
+        ids: data.explicit_country_ids.join(' '),
+        f: 'historical',
+        rp: '2025',
+        e: [
+          ['Test authority: list', evidence[0].url, 'international_organization', 'L', 'Members of synthetic register'],
+          ['Independent list', evidence[1].url, 'academic', 'S', '', data.explicit_country_ids.slice(0, 2).join(' ')],
+        ],
+      }));
+      // The database expands an item exactly as the script does.
+      const [db] = await tx.q(`select data, evidence from public.research_expand_item('economy', $1)`, [JSON.stringify(compact[0])]);
+      const ts = expandCompact(compact[0] as never);
+      expect(db.data.explicit_country_ids).toEqual(ts.explicit_country_ids);
+      expect(db.data.source_organization).toBe('Test authority');
+      expect(db.evidence.map((e: { stance: string; country_ids: string[] }) => [e.stance, e.country_ids])).toEqual(
+        ts.evidence.map((e) => [e.stance, e.country_ids]),
+      );
+      const bad = { ...compact[2], k: 'synthetic_bad', ids: 'AAA ZZZ' };
+      const out = await tx.q(`select public.research_load($1) r`, [JSON.stringify([compact[0], bad, compact[1]])]);
+      const r = out[0].r as { k: string; id?: string; error?: string }[];
+      expect(r[1].error).toMatch(/unknown_country_ids/);
+      expect(r[0].id && r[2].id).toBeTruthy();
+      // Economy has one question per part: the two loaded questions land in parts 1 and 2.
+      const b = await tx.q(`select batch_id from public.questions where id = any($1) order by created_at`, [[r[0].id, r[2].id]]);
+      expect(b.map((x) => x.batch_id)).toEqual([parts[0], parts[1]]);
+      // Sources start unchecked; only the database's own check can mark them.
+      const ev = await tx.q(`select distinct check_result from public.question_evidence where question_id = any($1)`, [[r[0].id, r[2].id]]);
+      expect(ev.map((x) => x.check_result)).toEqual(['not_checked']);
+    });
+  });
 });
