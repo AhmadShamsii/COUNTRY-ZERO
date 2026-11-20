@@ -196,8 +196,8 @@ export function QuestionEditor() {
               ))}
             </select>
           </Labeled>
-          <Labeled label="Difficulty (1–5)">
-            <input type="number" min={1} max={5} className={inputCls} value={f.difficulty ?? 1} onChange={(e) => set('difficulty', Number(e.target.value))} disabled={readOnly} />
+          <Labeled label="Difficulty (1–4)">
+            <input type="number" min={1} max={4} className={inputCls} value={f.difficulty ?? 1} onChange={(e) => set('difficulty', Number(e.target.value))} disabled={readOnly} />
           </Labeled>
           <Labeled label="Leakage risk">
             <select className={inputCls} value={f.leakage_risk} onChange={(e) => set('leakage_risk', e.target.value as QuestionRow['leakage_risk'])} disabled={readOnly}>

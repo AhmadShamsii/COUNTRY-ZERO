@@ -15,6 +15,8 @@ import { AddQuestionPage, ResearchReviewPage } from './AddQuestionPage';
 import { AlgorithmPage } from './AlgorithmPage';
 import { SourcesPage } from './SourcesPage';
 import { SettingsPage } from './SettingsPage';
+import { BatchesPage, LibraryOverviewPage, NewlyAddedPage } from './LibraryPages';
+import { LibraryQuestionPage } from './LibraryQuestionPage';
 import { SectionIntro, type FeatureState } from './common';
 
 interface Section {
@@ -45,12 +47,19 @@ export const SECTIONS: Section[] = [
     state: 'live',
   },
   {
-    to: 'questions',
+    to: 'library',
     label: 'Question Library',
-    what: 'Every question, from draft to published, with its answer set, sources and evidence.',
-    how: 'A question only reaches players after verification and your approval, so this is where fairness is protected.',
-    can: 'Search by text or country, filter, open details, edit, add evidence, verify, approve and publish, reject or archive.',
+    pages: [
+      ['library', 'Overview'],
+      ['batches', 'Batches'],
+      ['library/questions', 'Newly added'],
+      ['questions', 'All questions (classic)'],
+    ],
+    what: 'The question library: 16 categories, built in batches of 100, every question checked against its sources.',
+    how: 'The first 600 publish automatically once all of them pass every check. After that, each new batch starts and goes live only when you approve it.',
+    can: 'See category, difficulty, mode and final-round coverage; generate, cancel, resume and approve batches; inspect, edit, discard, suspend and restore questions.',
     state: 'live',
+    note: 'Questions are researched outside this page and checked by the database itself. AI confidence never counts as evidence.',
   },
   {
     to: 'discovery',
@@ -140,7 +149,7 @@ export const SECTIONS: Section[] = [
 
 function activeSection(path: string): Section {
   const seg = path.replace(/^\/admin\/?/, '').split('/')[0] ?? '';
-  return SECTIONS.find((s) => s.to === seg || s.pages?.some(([p]) => p === seg)) ?? SECTIONS[0];
+  return SECTIONS.find((s) => s.to === seg || s.pages?.some(([p]) => p.split('/')[0] === seg)) ?? SECTIONS[0];
 }
 
 const linkCls = ({ isActive }: { isActive: boolean }) =>
@@ -170,6 +179,7 @@ export default function AdminApp() {
               <NavLink
                 key={p}
                 to={`/admin/${p}`}
+                end={sec.pages!.some(([o]) => o !== p && o.startsWith(`${p}/`))}
                 className={({ isActive }) => clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', isActive ? 'bg-[var(--panel-solid)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]')}
               >
                 {label}
@@ -179,6 +189,10 @@ export default function AdminApp() {
         )}
         <Routes>
           <Route index element={<DashboardPage />} />
+          <Route path="library" element={<LibraryOverviewPage />} />
+          <Route path="library/questions" element={<NewlyAddedPage />} />
+          <Route path="library/questions/:id" element={<LibraryQuestionPage />} />
+          <Route path="batches" element={<BatchesPage />} />
           <Route path="questions" element={<QuestionsPage />} />
           <Route path="questions/new" element={<AddQuestionPage />} />
           <Route path="questions/new/manual" element={<QuestionEditor />} />

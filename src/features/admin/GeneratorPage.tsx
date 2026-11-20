@@ -17,7 +17,7 @@ export function GeneratorPage() {
   const [seed, setSeed] = useState(() => `admin-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 7)}`);
   const [hidden, setHidden] = useState('');
   const [dMin, setDMin] = useState(1);
-  const [dMax, setDMax] = useState(5);
+  const [dMax, setDMax] = useState(4);
   const [rounds, setRounds] = useState(0);
   const [busy, setBusy] = useState(false);
   const [out, setOut] = useState<{ result: GenerateResult; ms: number } | null>(null);
@@ -120,12 +120,12 @@ export function GeneratorPage() {
         <div className="grid gap-3 sm:grid-cols-4">
           <Labeled label="Lowest difficulty">
             <select className={inputCls} value={dMin} onChange={(e) => setDMin(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+              {[1, 2, 3, 4].map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </Labeled>
           <Labeled label="Highest difficulty">
             <select className={inputCls} value={dMax} onChange={(e) => setDMax(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((d) => <option key={d} value={d}>{d}</option>)}
+              {[1, 2, 3, 4].map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </Labeled>
           <Labeled label="Rounds" hint={mode === 'world' ? 'World: 8 to 10' : 'Continent: 5 to 7'}>

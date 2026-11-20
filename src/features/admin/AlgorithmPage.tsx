@@ -28,7 +28,7 @@ export function AlgorithmPage() {
   const [seed, setSeed] = useState(() => `explore-${Math.random().toString(36).slice(2, 8)}`);
   const [rounds, setRounds] = useState(0);
   const [dMin, setDMin] = useState(1);
-  const [dMax, setDMax] = useState(5);
+  const [dMax, setDMax] = useState(4);
   const [minPct, setMinPct] = useState('');
   const [maxPct, setMaxPct] = useState('');
   const [variety, setVariety] = useState(1);
@@ -130,14 +130,14 @@ export function AlgorithmPage() {
           </Labeled>
           <Labeled label="Difficulty from">
             <select className={inputCls} value={dMin} onChange={(e) => setDMin(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((d) => (
+              {[1, 2, 3, 4].map((d) => (
                 <option key={d}>{d}</option>
               ))}
             </select>
           </Labeled>
           <Labeled label="Difficulty to">
             <select className={inputCls} value={dMax} onChange={(e) => setDMax(Number(e.target.value))}>
-              {[1, 2, 3, 4, 5].map((d) => (
+              {[1, 2, 3, 4].map((d) => (
                 <option key={d}>{d}</option>
               ))}
             </select>

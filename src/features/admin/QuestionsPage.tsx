@@ -199,7 +199,7 @@ export function QuestionsPage() {
         </select>
         <select className={inputCls} value={diff} onChange={(e) => setP('difficulty', e.target.value)} aria-label="Difficulty">
           <option value="">Any difficulty</option>
-          {[1, 2, 3, 4, 5].map((d) => (
+          {[1, 2, 3, 4].map((d) => (
             <option key={d} value={d}>
               Difficulty {d}
             </option>
