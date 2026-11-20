@@ -28,7 +28,7 @@ test('E2E-22 admin: create a question, preview its answer set, and generate a ch
   await login(page, u.email);
   await page.goto('/admin');
   await expect(page.getByTestId('admin')).toContainText('Published questions');
-  await page.goto('/admin/questions/new');
+  await page.goto('/admin/questions/new/manual');
   await page.getByTestId('q-statement').fill('Eliminate countries with a population greater than 50 million.');
   await page.getByLabel('Value', { exact: true }).fill('50000000');
   await page.getByRole('button', { name: 'Preview answer set' }).click();

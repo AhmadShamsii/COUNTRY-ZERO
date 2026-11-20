@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ErrorBox, PageSpinner, Card } from '@/components/ui';
 import { adminApi } from './adminApi';
 import { H1, Stat } from './common';
+import { LibraryStats } from './LibraryStats';
 
 export function DashboardPage() {
   const q = useQuery({ queryKey: ['admin', 'dashboard'], queryFn: adminApi.dashboard });
@@ -20,7 +21,7 @@ export function DashboardPage() {
   };
   return (
     <div className="space-y-6">
-      <H1>Dashboard</H1>
+      <H1>Overview</H1>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label="Published questions" value={d.published_questions} />
         <Stat label="Challenges" value={Object.values(d.challenges ?? {}).reduce((a, b) => a + b, 0)} />
@@ -29,18 +30,8 @@ export function DashboardPage() {
         <Stat label="Attempts" value={d.attempts} />
         <Stat label="Generation failures" value={d.generation_failures} />
       </div>
+      <LibraryStats />
       <div className="grid gap-4 md:grid-cols-2">
-        <Card>
-          <h2 className="mb-2 font-bold">Questions by status</h2>
-          <ul className="space-y-1 text-sm">
-            {Object.entries(d.questions ?? {}).map(([k, v]) => (
-              <li key={k} className="flex justify-between">
-                <span>{k}</span>
-                <span className="tabular-nums">{v}</span>
-              </li>
-            ))}
-          </ul>
-        </Card>
         <Card>
           <h2 className="mb-2 font-bold">Upcoming schedule</h2>
           <ul className="space-y-1 text-sm">

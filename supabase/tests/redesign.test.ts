@@ -27,14 +27,14 @@ async function toFinalRound(uid: string, attemptId: string, challengeId: string)
 }
 
 describe('DB-RULE scoring, final round and progression', () => {
-  it('DB-RULE-01 World challenges start with 50 points and Continents challenges with 25 (server decides)', async () => {
+  it('DB-RULE-01 World challenges start with 50 points and Continents with a quarter of the continent\'s playable countries (server decides)', async () => {
     const u = await createUser();
     const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
     expect([w.mode, w.starting_points, w.mistakes_remaining]).toEqual(['world', 50, 50]);
     const c = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
-    expect([c.mode, c.kind, c.continent, c.starting_points, c.mistakes_remaining]).toEqual(['continent', 'continent', 'europe', 25, 25]);
+    expect([c.mode, c.kind, c.continent, c.starting_points, c.mistakes_remaining]).toEqual(['continent', 'continent', 'europe', 11, 11]);
     const home = await rpc(u, 'get_home');
-    expect(home.budgets).toEqual({ world: 50, continent: 25 });
+    expect(home.budgets).toMatchObject({ world: 50, continent_divisor: 4, continents: { europe: 11, asia_oceania: 16 } });
   });
 
   it('DB-RULE-02 a final round that leaves zero or several countries is rejected without recording or deducting anything', async () => {
@@ -165,7 +165,8 @@ describe('DB-GUEST guests, reminders and account claims', () => {
     const w = await rpc(g, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
     expect(w.starting_points).toBe(50);
     const c = await rpc(g, 'start_continent_attempt', { p_continent: 'africa' });
-    expect(c.starting_points).toBe(25);
+    const [{ n }] = await sql(`select count(*)::int n from public.countries where playable and continent = 'africa'`);
+    expect(c.starting_points).toBe(Math.ceil(n / 4));
     const [p] = await sql(`select display_name from public.profiles where user_id = $1`, [g]);
     expect(p.display_name).toMatch(/^Guest [0-9A-F]{4}$/);
     await expectError(rpc(g, 'admin_dashboard'), 'forbidden');
@@ -294,7 +295,7 @@ describe('DB-REP question reports, feedback and sources', () => {
   it('DB-REP-03 feedback is stored for admins only and validated', async () => {
     const g = await createGuest();
     await rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'Love the map!', p_contact: null });
-    await expectError(rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'no', p_contact: null }), 'feedback_invalid');
+    await expectError(rpc(g, 'submit_feedback', { p_kind: 'feedback', p_message: 'no', p_contact: null }), 'feedback_too_short' /* more precise code since migration 11 */);
     await expectError(rpc(g, 'admin_list_feedback'), 'forbidden');
     const admin = await createUser();
     await makeAdmin(admin);

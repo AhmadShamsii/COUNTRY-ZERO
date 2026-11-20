@@ -19,6 +19,10 @@
       "world": "three daily challenges ({{world}} points each), with a cooldown after a loss or after the third win.",
       "continentsT": "Continents:",
       "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+    },
+    "v3": {
+      "world": "three daily challenges, 50 points each, with a cooldown after a loss or after the third win.",
+      "continents": "unlimited continent challenges, no cooldown. Starting points depend on the continent (one per four countries)."
     }
   },
   "lobby": {
@@ -61,6 +65,48 @@
     "legend": "Labels",
     "legendCorrect": "Correct: matched and selected (no cost)",
     "legendMissed": "Missed: matched but not selected (−1 each)",
-    "legendWrong": "Wrong: selected but did not match (−1 each)"
+    "legendWrong": "Wrong: selected but did not match (−1 each)",
+    "lostBody": "Your points reached zero."
+  },
+  "scoring": {
+    "title": "How scoring works",
+    "startT": "Your starting points",
+    "world": "World Mode",
+    "continents": "One point for every four playable countries in the continent, rounded up.",
+    "pointsShort": "points",
+    "roundT": "During each round",
+    "correct": "Correct selection: no deduction",
+    "missed": "Missing a country that should be eliminated",
+    "wrong": "Selecting a country that should not be eliminated",
+    "goalT": "Your objective",
+    "goal1": "Keep your points above zero.",
+    "goal2": "Eliminate countries until only one remains.",
+    "goal3": "Reach zero points and your game ends.",
+    "noTime": "No time penalties.",
+    "help": "Scoring help",
+    "low": "Low points",
+    "startedWith": "You start with {{count}} points",
+    "lost": "−{{count}}"
+  },
+  "continents": {
+    "body2": "Pick a continent. Each one starts with one point for every four of its playable countries, rounded up. Play as often as you like, with no cooldown."
+  },
+  "feedback": {
+    "thanks": "Thank you. Your message has been sent.",
+    "thanksPending": "Thank you. We received your message and saved it. Email delivery to our team is pending, so there is nothing more you need to do.",
+    "failed": "Your message could not be saved. Please try again.",
+    "tooLong": "Please keep your message under 2,000 characters.",
+    "emailInvalid": "That email address does not look right. Fix it or leave the field empty.",
+    "email": "Your email (optional)",
+    "emailHint": "Only add it if you would like a reply. We use it for nothing else.",
+    "category": "What is it about?",
+    "categories": {
+      "bug": "Something is broken",
+      "idea": "An idea or suggestion",
+      "question": "A question",
+      "content": "A question or answer in the game",
+      "account": "My account",
+      "other": "Something else"
+    }
   }
 }

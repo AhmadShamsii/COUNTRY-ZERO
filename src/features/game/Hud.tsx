@@ -1,7 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
-import { Badge } from '@/components/ui';
+import { Badge, Dialog } from '@/components/ui';
+import { ScoringGuide } from '@/components/ScoringGuide';
 import { modeLabel } from '@/features/challenges/shared';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration } from '@/utils/format';
@@ -22,6 +23,8 @@ export function Hud() {
   const pts = a.mistakes_remaining;
   const ratio = a.starting_points ? pts / a.starting_points : 1;
   const ptsTone = ratio <= 0.2 ? 'text-[var(--danger)]' : ratio <= 0.5 ? 'text-[var(--gold)]' : 'text-[var(--teal)]';
+  // "Low points": a fifth of the start or less, or 3 points or fewer (whichever is reached first).
+  const low = pts > 0 && (ratio <= 0.2 || pts <= 3);
   return (
     <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-fg/10 bg-[var(--panel-solid)] px-3 py-1.5 text-xs text-[var(--muted)] sm:px-4" data-testid="hud">
       <Badge tone="accent" className="uppercase">
@@ -29,6 +32,11 @@ export function Hud() {
       </Badge>
       {a.kind === 'daily' && a.slot != null && <span className="hidden sm:inline">{t('home.challengeN', { n: a.slot })}</span>}
       {a.is_recovery && <Badge tone="warn">{t('game.recovery')}</Badge>}
+      {a.history.length === 0 && a.status === 'in_progress' && (
+        <span className="rounded-full bg-[var(--primary)]/15 px-2.5 py-0.5 font-semibold text-[var(--primary)]" data-testid="start-points">
+          {t('scoring.startedWith', { count: a.starting_points })}
+        </span>
+      )}
       <Stat label={t('hud.round')} testId="round-label">
         {roundNo}/{a.round_count}
       </Stat>
@@ -39,10 +47,18 @@ export function Hud() {
         <Stat label={t('game.remaining')} testId="remaining">
           {remaining}
         </Stat>
-        <Stat label={t('game.pointsLeft')} testId="points" valueClass={ptsTone}>
-          {pts}
-          <span className="text-xs font-bold text-[var(--muted)]">/{a.starting_points}</span>
-        </Stat>
+        <span className="relative flex items-center gap-1.5">
+          <Stat label={t('game.pointsLeft')} testId="points" valueClass={ptsTone}>
+            <Points value={pts} />
+            <span className="text-xs font-bold text-[var(--muted)]">/{a.starting_points}</span>
+          </Stat>
+          {low && (
+            <span className="rounded-full bg-[var(--danger)]/15 px-2 py-0.5 text-[10px] font-bold uppercase text-[var(--danger)]" role="status" data-testid="low-points">
+              {t('scoring.low')}
+            </span>
+          )}
+          <ScoringHelp continent={a.kind === 'continent' ? a.continent : null} starting={a.starting_points} />
+        </span>
       </div>
     </div>
   );
@@ -66,4 +82,59 @@ function Timer({ startedAt, serverNow, finishedMs }: { startedAt: string; server
   const now = useNow(1000) + offset;
   const ms = finishedMs ?? Math.max(0, now - new Date(startedAt).getTime());
   return <>{formatDuration(ms, i18n.language)}</>;
+}
+
+/**
+ * The authoritative points value from the server, with a short "−N" cue when it drops.
+ * It only animates what the server returned; it never computes points itself.
+ */
+function Points({ value }: { value: number }) {
+  const prev = useRef(value);
+  const [loss, setLoss] = useState<{ n: number; key: number } | null>(null);
+  useEffect(() => {
+    if (value < prev.current) setLoss({ n: prev.current - value, key: Date.now() });
+    prev.current = value;
+  }, [value]);
+  useEffect(() => {
+    if (!loss) return;
+    const id = window.setTimeout(() => setLoss(null), 1700);
+    return () => window.clearTimeout(id);
+  }, [loss]);
+  return (
+    <span className="relative">
+      <span key={loss?.key ?? 'steady'} className={loss ? 'cz-score-bump' : undefined}>
+        {value}
+      </span>
+      {loss && (
+        <span key={loss.key} className="cz-score-loss pointer-events-none absolute -top-3 start-full ms-1 text-sm text-[var(--danger)]" aria-hidden data-testid="points-loss">
+          −{loss.n}
+        </span>
+      )}
+    </span>
+  );
+}
+
+function ScoringHelp({ continent, starting }: { continent: string | null; starting: number }) {
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="grid h-7 w-7 place-items-center rounded-full bg-fg/10 font-game text-sm font-extrabold text-[var(--text)] hover:bg-fg/20"
+        aria-label={t('scoring.help')}
+        title={t('scoring.help')}
+        data-testid="scoring-help"
+      >
+        ?
+      </button>
+      <Dialog open={open} onOpenChange={setOpen} title={t('scoring.title')} wide testId="scoring-dialog">
+        <p className="-mt-2 mb-3 text-sm font-semibold" data-testid="scoring-started">
+          {t('scoring.startedWith', { count: starting })}
+        </p>
+        <ScoringGuide compact highlight={continent ?? undefined} />
+      </Dialog>
+    </>
+  );
 }

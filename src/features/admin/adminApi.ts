@@ -30,7 +30,7 @@ export type QuestionStatus = (typeof QUESTION_STATUSES)[number];
 export const STATUS_LABEL: Record<QuestionStatus, string> = {
   draft: 'Draft',
   ai_discovered: 'AI discovered',
-  pending_review: 'Needs verification',
+  pending_review: 'Ready for review',
   needs_investigation: 'Needs investigation',
   manually_verified: 'Evidence verified',
   automatically_verified: 'Dataset verified',
@@ -41,7 +41,7 @@ export const STATUS_LABEL: Record<QuestionStatus, string> = {
 export const STATUS_HELP: Record<QuestionStatus, string> = {
   draft: 'Being created or edited.',
   ai_discovered: 'Suggested by discovery. Nothing about it is verified.',
-  pending_review: 'Waiting for evidence checks.',
+  pending_review: 'Waiting for an administrator to check and approve it.',
   needs_investigation: 'Wording or evidence needs more work.',
   manually_verified: 'Verification requirements met. Waiting for an admin to approve and publish.',
   automatically_verified: 'Computed from a cited dataset (seed questions). Still needs an admin to publish.',
@@ -77,6 +77,50 @@ export interface LibraryRow {
   evidence_count: number;
   uncertain_count: number;
   country_ids: string[];
+  stage?: Stage;
+  reference_period?: string;
+  freshness_class?: string;
+  freshness_status?: FreshnessStatus;
+  freshness_note?: string;
+  last_reviewed_at?: string | null;
+  next_review_at?: string | null;
+}
+
+/** Workflow stages (derived in the database by question_stage). */
+export type Stage =
+  | 'discovered'
+  | 'research_in_progress'
+  | 'needs_evidence'
+  | 'needs_clarification'
+  | 'verification_failed'
+  | 'ready_for_review'
+  | 'approved'
+  | 'published'
+  | 'rejected'
+  | 'archived'
+  | 'draft';
+export const STAGE_LABEL: Record<Stage, string> = {
+  discovered: 'Discovered',
+  research_in_progress: 'Research in progress',
+  needs_evidence: 'Needs evidence',
+  needs_clarification: 'Needs clarification',
+  verification_failed: 'Verification failed',
+  ready_for_review: 'Ready for review',
+  approved: 'Approved',
+  published: 'Published',
+  rejected: 'Rejected',
+  archived: 'Archived',
+  draft: 'Draft',
+};
+export type FreshnessStatus = 'current' | 'review_due' | 'outdated';
+export const FRESHNESS_LABEL: Record<FreshnessStatus, string> = { current: 'Up to date', review_due: 'Review due', outdated: 'Outdated (out of play)' };
+export type BulkAction = 'approve' | 'republish' | 'reject' | 'archive';
+export interface AuditReport {
+  refreshed: { changed: number };
+  freshness: Record<string, number>;
+  attention: { id: string; statement: string; status: string; freshness_status: FreshnessStatus; note: string; reference_period: string; next_review_at: string | null }[];
+  duplicates: { a: string; a_statement: string; b: string; b_statement: string }[];
+  unavailable_sources: { id?: string; name: string; note?: string; question_id?: string; url?: string }[];
 }
 
 export interface Evidence {
@@ -190,6 +234,10 @@ export const adminApi = {
   saveCategory: (id: string, data: Omit<Category, 'id'>) => adminRpc('admin_save_category_v2', { p_id: id, p_data: data }),
   saveGroup: (id: string, data: Omit<CategoryGroup, 'id'>) => adminRpc('admin_save_category_group', { p_id: id, p_data: data }),
   library: () => adminRpc<LibraryRow[]>('admin_question_library'),
+  audit: () => adminRpc<AuditReport>('admin_audit_library'),
+  bulkReview: (ids: string[], action: BulkAction, confirm: string) =>
+    adminRpc<{ done: number; skipped: { id: string; reason: string }[] }>('admin_bulk_review', { p_ids: ids, p_action: action, p_confirm: confirm }),
+  markReviewed: (id: string, nextReview: string | null, note: string | null) => adminRpc('admin_mark_reviewed', { p_id: id, p_next_review: nextReview, p_note: note }),
   evidence: (questionId: string) =>
     select<Evidence[]>(supabase.from('question_evidence').select('*').eq('question_id', questionId).is('deleted_at', null).order('created_at', { ascending: false })),
   allEvidenceSources: () =>

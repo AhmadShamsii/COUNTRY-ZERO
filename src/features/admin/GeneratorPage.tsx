@@ -32,10 +32,23 @@ export function GeneratorPage() {
     setOut(null);
     try {
       const preferences = { difficultyMin: dMin, difficultyMax: dMax, ...(rounds ? { rounds } : {}) };
-      const res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), ...params, preferences });
+      // A seed can lead to no valid sequence (the pool is small and the rules are strict). Without a fixed hidden
+      // country, try two derived seeds before reporting a failure; the seed actually used is shown and kept.
+      const seeds = hidden ? [seed] : [seed, `${seed}-2`, `${seed}-3`];
+      let res = null;
+      let used = seed;
+      for (const s of seeds) {
+        used = s;
+        res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), ...params, seed: s, preferences });
+        if (res.result.ok) break;
+      }
       setOut(res);
-      if (!res.result.ok) {
-        await adminApi.logGenerationFailure(params, res.result.reasons, res.result.report);
+      if (res && used !== seed && res.result.ok) {
+        setSeed(used);
+        setMsg({ ok: true, text: `Seed ${seed} found no valid sequence, so seed ${used} was used.` });
+      }
+      if (res && !res.result.ok) {
+        await adminApi.logGenerationFailure({ ...params, seed: used }, res.result.reasons, res.result.report);
         void runs.refetch();
       }
     } catch (e) {

@@ -21,6 +21,7 @@ import {
   DISPUTED_OVERLAYS,
   CONTINENT_FROM_M49,
 } from '../data/registry/source';
+import { buildExtraFacts, EXTRA_REPORT } from './lib/extra-facts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const RAW = resolve(ROOT, 'data/raw');
@@ -352,9 +353,18 @@ function wbSeries(file: string) {
   }
   return byCountry;
 }
-const POP_YEAR = 2023;
-const POP_BASE_YEAR = 2013;
 const pop = wbSeries('population.csv');
+// Latest year that the World Bank series covers for (almost) every country; the 2013–2023 change attribute is kept for history.
+const latestFullYear = (s: Map<string, Map<number, number>>, min: number) => {
+  const n = new Map<number, number>();
+  for (const id of PLAYABLE) for (const y of s.get(WB_CODE_ANY[id] ?? id)?.keys() ?? []) n.set(y, (n.get(y) ?? 0) + 1);
+  return Math.max(...[...n].filter(([, c]) => c >= min).map(([y]) => y));
+};
+const WB_CODE_ANY: Record<string, string> = {};
+const POP_YEAR = latestFullYear(pop, 190);
+const POP_HIST_YEAR = 2023;
+const POP_BASE_YEAR = 2013;
+const POP_CHANGE_FROM = POP_YEAR - 10;
 const gdp = wbSeries('gdp.csv');
 const GDP_YEAR = 2023;
 const WB_CODE: Record<string, string> = { PSE: 'PSE' };
@@ -365,8 +375,11 @@ for (const id of PLAYABLE) {
   const n = neByA3.get(GEOMETRY_ID_OVERRIDES[id] ?? id)!;
   if (p != null) set(id, 'population', { v: p, src: 'wb_population', year: POP_YEAR });
   else if (n.POP_EST > 0) set(id, 'population', { v: n.POP_EST, src: 'ne_admin0', year: n.POP_YEAR });
+  const pH = pop.get(code)?.get(POP_HIST_YEAR);
   const p0 = pop.get(code)?.get(POP_BASE_YEAR);
-  if (p != null && p0 != null) set(id, 'population_change_pct_2013_2023', { v: round(((p - p0) / p0) * 100), src: 'derived', year: POP_YEAR });
+  if (pH != null && p0 != null) set(id, 'population_change_pct_2013_2023', { v: round(((pH - p0) / p0) * 100), src: 'derived', year: POP_HIST_YEAR });
+  const pFrom = pop.get(code)?.get(POP_CHANGE_FROM);
+  if (p != null && pFrom != null) set(id, 'population_change_pct_10y', { v: round(((p - pFrom) / pFrom) * 100), src: 'derived', year: POP_YEAR });
   // GDP: World Bank 2023, else the most recent World Bank year since 2018, else Natural Earth.
   let gYear: number | null = null;
   let g: number | undefined;
@@ -432,9 +445,12 @@ owid(
 );
 owid('owid-co2-data.csv', { co2_per_capita: 'co2_per_capita_t' }, ENERGY_YEAR, 'owid_co2');
 
+const extraAttributes = buildExtraFacts({ PLAYABLE, set, readCsv, readJson, round, ringArea, geometryOf: (id: string) => geomByCode.get(entries.find((e) => e.id === id)!.geometryId)!, m49, mByA3, playableIds: new Set(PLAYABLE) });
+
 const attributes = [
   { id: 'population', label: 'Population', valueType: 'number', unit: 'people', referencePeriod: `${POP_YEAR}`, sourceId: 'wb_population', description: `Total population (World Bank SP.POP.TOTL, ${POP_YEAR}). Entities without World Bank data use the Natural Earth POP_EST estimate and its own year.` },
-  { id: 'population_change_pct_2013_2023', label: 'Population change 2013–2023', valueType: 'number', unit: '%', referencePeriod: '2013–2023', sourceId: 'derived', description: 'Percentage change in World Bank total population between 2013 and 2023.' },
+  { id: 'population_change_pct_2013_2023', label: 'Population change 2013–2023', valueType: 'number', unit: '%', referencePeriod: '2013–2023', sourceId: 'derived', description: 'Percentage change in World Bank total population between 2013 and 2023 (historical; superseded by the latest ten-year change).' },
+  { id: 'population_change_pct_10y', label: `Population change ${POP_CHANGE_FROM}–${POP_YEAR}`, valueType: 'number', unit: '%', referencePeriod: `${POP_CHANGE_FROM}–${POP_YEAR}`, sourceId: 'derived', description: `Percentage change in World Bank total population between ${POP_CHANGE_FROM} and ${POP_YEAR}.` },
   { id: 'gdp_usd', label: 'GDP (current US$)', valueType: 'number', unit: 'USD', referencePeriod: `${GDP_YEAR}`, sourceId: 'wb_gdp', description: `Gross domestic product in current US dollars (World Bank NY.GDP.MKTP.CD, ${GDP_YEAR}; most recent World Bank year since 2018 where ${GDP_YEAR} is missing; Natural Earth GDP_MD otherwise).` },
   { id: 'gdp_per_capita_usd', label: 'GDP per person (current US$)', valueType: 'number', unit: 'USD', referencePeriod: `${GDP_YEAR}`, sourceId: 'derived', description: `GDP (current US$) divided by population for the same year (${GDP_YEAR} where available).` },
   { id: 'area_km2', label: 'Total area', valueType: 'number', unit: 'km²', referencePeriod: 'dataset snapshot', sourceId: 'mledoze', description: 'Total area in square kilometres as listed in mledoze/countries.' },
@@ -455,9 +471,10 @@ const attributes = [
   { id: 'fossil_share_elec_pct', label: 'Fossil share of electricity', valueType: 'number', unit: '%', referencePeriod: `${ENERGY_YEAR}`, sourceId: 'owid_energy', description: `Share of electricity from fossil fuels (OWID, ${ENERGY_YEAR}).` },
   { id: 'hydro_share_elec_pct', label: 'Hydropower share of electricity', valueType: 'number', unit: '%', referencePeriod: `${ENERGY_YEAR}`, sourceId: 'owid_energy', description: `Share of electricity from hydropower (OWID, ${ENERGY_YEAR}).` },
   { id: 'co2_per_capita_t', label: 'CO₂ emissions per person', valueType: 'number', unit: 'tonnes', referencePeriod: `${ENERGY_YEAR}`, sourceId: 'owid_co2', description: `Annual territorial CO₂ emissions per person (OWID / Global Carbon Project, ${ENERGY_YEAR}).` },
+  ...extraAttributes,
 ];
 
 mkdirSync(resolve(ROOT, 'data/generated'), { recursive: true });
-writeFileSync(resolve(ROOT, 'data/generated/facts.json'), JSON.stringify({ retrievedAt: RETRIEVED, sources, attributes, facts }, null, 1));
+writeFileSync(resolve(ROOT, 'data/generated/facts.json'), JSON.stringify({ retrievedAt: RETRIEVED, sources, attributes, facts, report: EXTRA_REPORT }, null, 1));
 const coverage = attributes.map((a) => `${a.id}:${PLAYABLE.filter((id) => facts[id][a.id]).length}`);
 console.log('fact coverage', coverage.join(' '));

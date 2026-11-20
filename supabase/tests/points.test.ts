@@ -1,0 +1,89 @@
+/**
+ * Finalized points system (migration 10): World 50; Continents ceil(playable countries / 4) from the
+ * registry, computed once when a game starts; -1 per miss and per wrong pick; never below 0; no time penalty.
+ */
+import { afterAll, describe, expect, it } from 'vitest';
+import { createGuest, createUser, expectError, pool, randomUUID, roundTruth, rpc, slotChallenge, sql, utcToday } from './helpers';
+
+afterAll(() => pool.end());
+
+const playable = async (c: string) => (await sql<{ n: number }>(`select count(*)::int n from public.countries where playable and continent = $1`, [c]))[0].n;
+
+describe('DB-PTS points system', () => {
+  it('DB-PTS-01 World starts at 50; each continent starts at ceil(playable / 4), counted from the registry', async () => {
+    const u = await createUser();
+    const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
+    expect(w.starting_points).toBe(50);
+    expect(await playable('europe')).toBe(44);
+    expect(await playable('asia_oceania')).toBe(62);
+    const info = await rpc(null, 'starting_points_info');
+    expect(info.world).toBe(50);
+    expect(info.continents.europe).toBe(11);
+    expect(info.continents.asia_oceania).toBe(16);
+    for (const c of ['africa', 'americas']) expect(info.continents[c]).toBe(Math.ceil((await playable(c)) / 4));
+    // Disabled entities are in the countries table but never counted.
+    const [{ n: disabled }] = await sql(`select count(*)::int n from public.countries where not playable`);
+    expect(disabled).toBeGreaterThan(0);
+    for (const c of ['africa', 'americas', 'asia_oceania', 'europe']) {
+      const g = await createGuest();
+      const a = await rpc(g, 'start_continent_attempt', { p_continent: c });
+      expect([a.starting_points, a.mistakes_remaining]).toEqual([info.continents[c], info.continents[c]]);
+    }
+  });
+
+  it('DB-PTS-02 starting points are fixed for the game: eliminations and reopening the game do not alter them', async () => {
+    const u = await createUser();
+    const a = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
+    const t = await roundTruth(a.challenge_id, 1);
+    const after = await rpc(u, 'submit_round', { p_attempt_id: a.id, p_round_no: 1, p_selected: t.eliminated, p_request_id: randomUUID() });
+    expect(after.attempt.starting_points).toBe(11);
+    expect(after.attempt.mistakes_remaining).toBe(11);
+    // Reopening the game reads the stored values back; nothing is recomputed.
+    const reopened = await rpc(u, 'get_attempt', { p_attempt_id: a.id });
+    expect([reopened.starting_points, reopened.mistakes_remaining, reopened.current_round]).toEqual([11, 11, 2]);
+  });
+
+  it('DB-PTS-03 each miss and each wrong pick cost exactly one point; correct picks cost nothing; same rule in both modes', async () => {
+    for (const mode of ['world', 'continent'] as const) {
+      const u = await createUser();
+      const a = mode === 'world'
+        ? await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) })
+        : await rpc(u, 'start_continent_attempt', { p_continent: 'asia_oceania' });
+      const t = await roundTruth(a.challenge_id, 1);
+      const wrong = t.active.filter((c: string) => !t.eliminated.includes(c)).slice(0, 2);
+      // keep all matches but one, add two wrong picks: 1 miss + 2 wrong = 3 points
+      const sel = [...t.eliminated.slice(1), ...wrong];
+      const r = await rpc(u, 'submit_round', { p_attempt_id: a.id, p_round_no: 1, p_selected: sel, p_request_id: randomUUID() });
+      expect([r.outcome.missed.length, r.outcome.incorrect.length, r.outcome.points_lost]).toEqual([1, 2, 3]);
+      expect(r.attempt.mistakes_remaining).toBe(a.starting_points - 3);
+    }
+  });
+
+  it('DB-PTS-04 time never affects points', async () => {
+    const u = await createUser();
+    const a = await rpc(u, 'start_continent_attempt', { p_continent: 'africa' });
+    // Pretend the game started two hours ago.
+    await sql(`update public.attempts set started_at = now() - interval '2 hours' where id = $1`, [a.id]);
+    const t = await roundTruth(a.challenge_id, 1);
+    const r = await rpc(u, 'submit_round', { p_attempt_id: a.id, p_round_no: 1, p_selected: t.eliminated, p_request_id: randomUUID() });
+    expect(r.outcome.points_lost).toBe(0);
+    expect(r.attempt.mistakes_remaining).toBe(a.starting_points);
+  });
+
+  it('DB-PTS-05 points never go below zero, and reaching zero ends the game as a loss', async () => {
+    const u = await createUser();
+    const a = await rpc(u, 'start_continent_attempt', { p_continent: 'americas' });
+    await sql(`update public.attempts set mistakes_remaining = 1 where id = $1`, [a.id]);
+    const t = await roundTruth(a.challenge_id, 1);
+    const r = await rpc(u, 'submit_round', { p_attempt_id: a.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() });
+    expect(t.eliminated.length).toBeGreaterThan(1);
+    expect(r.attempt.mistakes_remaining).toBe(0);
+    expect(r.attempt.status).toBe('lost');
+    await expectError(rpc(u, 'submit_round', { p_attempt_id: a.id, p_round_no: 2, p_selected: [], p_request_id: randomUUID() }), /./);
+  });
+
+  it('DB-PTS-06 the internal starting-points helper is not callable by players', async () => {
+    const u = await createUser();
+    await expectError(rpc(u, 'continent_starting_points', { p_continent: 'europe' }), /permission denied|Could not find|not exist/);
+  });
+});

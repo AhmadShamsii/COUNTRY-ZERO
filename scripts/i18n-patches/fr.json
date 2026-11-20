@@ -19,6 +19,10 @@
       "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
       "continentsT": "Continents :",
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+    },
+    "v3": {
+      "world": "trois défis quotidiens, 50 points chacun, avec une pause après une défaite ou après la troisième victoire.",
+      "continents": "défis continentaux illimités, sans pause. Les points de départ dépendent du continent (un pour quatre pays)."
     }
   },
   "lobby": {
@@ -61,6 +65,48 @@
     "legend": "Légende",
     "legendCorrect": "Correct : concerné et sélectionné (sans coût)",
     "legendMissed": "Oublié : concerné mais non sélectionné (−1 chacun)",
-    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)"
+    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)",
+    "lostBody": "Vos points sont tombés à zéro."
+  },
+  "scoring": {
+    "title": "Comment fonctionne le score",
+    "startT": "Vos points de départ",
+    "world": "Mode Monde",
+    "continents": "Un point pour quatre pays jouables du continent, arrondi au supérieur.",
+    "pointsShort": "points",
+    "roundT": "À chaque manche",
+    "correct": "Bonne sélection : aucune pénalité",
+    "missed": "Oublier un pays qui devait être éliminé",
+    "wrong": "Sélectionner un pays qui ne devait pas l’être",
+    "goalT": "Votre objectif",
+    "goal1": "Gardez vos points au-dessus de zéro.",
+    "goal2": "Éliminez des pays jusqu’à ce qu’il n’en reste qu’un.",
+    "goal3": "À zéro point, la partie s’arrête.",
+    "noTime": "Aucune pénalité de temps.",
+    "help": "Aide sur le score",
+    "low": "Peu de points",
+    "startedWith": "Vous commencez avec {{count}} points",
+    "lost": "−{{count}}"
+  },
+  "continents": {
+    "body2": "Choisissez un continent. Chacun commence avec un point pour quatre de ses pays jouables, arrondi au supérieur. Jouez autant que vous voulez, sans pause."
+  },
+  "feedback": {
+    "thanks": "Merci. Votre message a été envoyé.",
+    "thanksPending": "Merci. Nous avons bien reçu et enregistré votre message. L’envoi par e-mail à notre équipe est en attente ; vous n’avez rien d’autre à faire.",
+    "failed": "Votre message n’a pas pu être enregistré. Réessayez.",
+    "tooLong": "Votre message doit faire moins de 2 000 caractères.",
+    "emailInvalid": "Cette adresse e-mail semble incorrecte. Corrigez-la ou laissez le champ vide.",
+    "email": "Votre e-mail (facultatif)",
+    "emailHint": "Ajoutez-le seulement si vous souhaitez une réponse. Il ne sert à rien d’autre.",
+    "category": "De quoi s’agit-il ?",
+    "categories": {
+      "bug": "Quelque chose ne fonctionne pas",
+      "idea": "Une idée ou suggestion",
+      "question": "Une question",
+      "content": "Une question ou réponse du jeu",
+      "account": "Mon compte",
+      "other": "Autre chose"
+    }
   }
 }

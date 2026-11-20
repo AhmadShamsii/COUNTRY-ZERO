@@ -19,6 +19,10 @@
       "world": "três desafios diários ({{world}} pontos cada), com uma pausa após uma derrota ou após a terceira vitória.",
       "continentsT": "Continentes:",
       "continents": "desafios continentais ilimitados ({{continent}} pontos cada), sem pausa."
+    },
+    "v3": {
+      "world": "três desafios diários, 50 pontos cada, com pausa após uma derrota ou após a terceira vitória.",
+      "continents": "desafios de continente ilimitados, sem pausa. Os pontos iniciais dependem do continente (um para cada quatro países)."
     }
   },
   "lobby": {
@@ -61,6 +65,48 @@
     "legend": "Legenda",
     "legendCorrect": "Correto: correspondia e foi selecionado (sem custo)",
     "legendMissed": "Esquecido: correspondia mas não foi selecionado (−1 cada)",
-    "legendWrong": "Errado: selecionado mas não correspondia (−1 cada)"
+    "legendWrong": "Errado: selecionado mas não correspondia (−1 cada)",
+    "lostBody": "Seus pontos chegaram a zero."
+  },
+  "scoring": {
+    "title": "Como funciona a pontuação",
+    "startT": "Seus pontos iniciais",
+    "world": "Modo Mundo",
+    "continents": "Um ponto para cada quatro países jogáveis do continente, arredondado para cima.",
+    "pointsShort": "pontos",
+    "roundT": "Em cada rodada",
+    "correct": "Seleção correta: sem desconto",
+    "missed": "Deixar de marcar um país que devia ser eliminado",
+    "wrong": "Marcar um país que não devia ser eliminado",
+    "goalT": "Seu objetivo",
+    "goal1": "Mantenha seus pontos acima de zero.",
+    "goal2": "Elimine países até restar apenas um.",
+    "goal3": "Se chegar a zero pontos, o jogo acaba.",
+    "noTime": "Sem penalidades de tempo.",
+    "help": "Ajuda de pontuação",
+    "low": "Poucos pontos",
+    "startedWith": "Você começa com {{count}} pontos",
+    "lost": "−{{count}}"
+  },
+  "continents": {
+    "body2": "Escolha um continente. Cada um começa com um ponto para cada quatro dos seus países jogáveis, arredondado para cima. Jogue quanto quiser, sem pausa."
+  },
+  "feedback": {
+    "thanks": "Obrigado. Sua mensagem foi enviada.",
+    "thanksPending": "Obrigado. Recebemos e guardamos sua mensagem. O envio por e-mail para nossa equipe está pendente; você não precisa fazer mais nada.",
+    "failed": "Não foi possível guardar sua mensagem. Tente novamente.",
+    "tooLong": "Escreva menos de 2.000 caracteres.",
+    "emailInvalid": "Esse endereço de e-mail não parece correto. Corrija-o ou deixe o campo vazio.",
+    "email": "Seu e-mail (opcional)",
+    "emailHint": "Adicione apenas se quiser uma resposta. Não o usamos para mais nada.",
+    "category": "Sobre o que é?",
+    "categories": {
+      "bug": "Algo não funciona",
+      "idea": "Uma ideia ou sugestão",
+      "question": "Uma pergunta",
+      "content": "Uma pergunta ou resposta do jogo",
+      "account": "Minha conta",
+      "other": "Outra coisa"
+    }
   }
 }

@@ -112,7 +112,7 @@ export const homeSchema = z.object({
   recovery_days: z.number(),
   is_guest: z.boolean().catch(false),
   signin_prompt_due: z.boolean().catch(false),
-  budgets: z.object({ world: z.number(), continent: z.number() }).catch({ world: 50, continent: 25 }),
+  budgets: z.object({ world: z.number(), continent_divisor: z.number(), continents: z.record(z.string(), z.number()) }).nullable().catch(null),
 });
 export type HomeData = z.infer<typeof homeSchema>;
 
@@ -177,7 +177,25 @@ export const reportSchema = z.object({
   reporter_is_guest: z.boolean(),
 });
 export type QuestionReport = z.infer<typeof reportSchema>;
-export const feedbackSchema = z.object({ id: z.number(), kind: z.string(), message: z.string(), contact: z.string().nullable() }).passthrough();
+export const feedbackSchema = z
+  .object({
+    id: z.number(),
+    kind: z.string(),
+    category: z.string().catch('other'),
+    message: z.string(),
+    contact: z.string().nullable(),
+    context: z.record(z.string(), z.unknown()).catch({}),
+    created_at: z.string(),
+    display_name: z.string().catch('—'),
+    delivery_status: z.string().catch('pending'),
+    delivery_attempts: z.number().catch(0),
+    delivered_at: z.string().nullable().catch(null),
+    next_attempt_at: z.string().nullable().catch(null),
+    last_error: z.string().nullable().catch(null),
+    review_status: z.string().catch('new'),
+    admin_note: z.string().nullable().catch(null),
+  })
+  .passthrough();
 export type FeedbackRow = z.infer<typeof feedbackSchema>;
 export type ReportStatus = 'pending_review' | 'accepted' | 'rejected' | 'needs_investigation';
 

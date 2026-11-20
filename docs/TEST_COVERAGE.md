@@ -3,24 +3,24 @@
 Every automated test has an ID at the start of its title. This file lists them all, with the latest results.
 No line-coverage percentage is measured or claimed.
 
-## Latest results (2026-11-19, local stack, branch `identity-upgrade`)
+## Latest results (2026-11-20, local stack, branch `batch3`)
 
 | Suite | Command | Runs against | Result |
 |---|---|---|---|
-| Unit: engine | `pnpm test` | Pure TypeScript (`src/lib/engine`) | 44/44 passed |
-| Unit: translations | `pnpm test` | The six locale files | 10/10 passed (key and placeholder parity, 5 languages × 2 checks) |
-| Database | `pnpm test:db` | Local Postgres 16 + Supabase Auth + PostgREST | 71/71 passed (twice in a row, then again after applying the hosted migration-9 file to a migration-8 database) |
-| End-to-end, desktop | `pnpm exec playwright test --project desktop --trace off` | Production build (`vite preview`, `VITE_E2E_HOOKS=1`) + local stack, freshly reset database | 39 passed, 0 failed, 4 skipped |
-| End-to-end, mobile | `pnpm exec playwright test --project mobile --trace off` | Pixel 7 emulation | 2/2 passed |
+| Unit | `pnpm test` | Engine, point budget and simulations, scoring, translations, emails, research checks | 75/75 passed |
+| Database | `pnpm test:db` | Local Postgres 16 + Supabase Auth + PostgREST, freshly reset | 99/99 passed |
+| End-to-end, desktop and mobile | `pnpm exec playwright test --trace off` | Production build (`vite preview`, `VITE_E2E_HOOKS=1`) + local stack, freshly reset database | 47 passed, 0 failed, 4 skipped |
 | Lint, types | `pnpm lint`, `npx tsc -b` | | clean |
+| Hosted update file | `batch3-update.sql` | A local database at the migration-9 state with the previous seed and challenges | applied in one transaction; a second run changed nothing |
 
 Notes on this run, stated exactly:
 
-- The first full end-to-end run had 28 passes and 11 failures. All 11 came from intended design changes that the tests had not caught up with: the new lobby headline and How to Play text, flag-sprite tooltips (no `<img>`), the dedicated WIN/LOSS screen (no round dialog after the last round, new button ids), sound on by default, the hidden country revealed after a loss, and Greenland now sitting under the floating question card (the test pans the map first). The tests were updated to the new behaviour; no assertion about game rules was loosened.
-- Two failures were test-environment problems, fixed in the tests: DB-CHAL-04 left a seed question as a draft on every run (it now restores it), and E2E-44 counted every attempt in the database while other tests ran in parallel (it now counts only its own admin's rows). E2E-14's leaderboard check failed on a long-used database with more than 50 tied players; it passes on a freshly reset database.
-- Resetting the database found one real bug, fixed in migration 9: on a fresh database the seed inserts categories after the migrations, so they were not mapped into groups. A default-group trigger now maps them whenever they are inserted.
-- The 4 skipped tests are screenshot helpers (`e2e/screens.spec.ts`, `e2e/dev/visual.spec.ts`, `e2e/dev/admin-tour.spec.ts`) that run only when `SHOTS_DIR` is set. They have no assertions. No test is skipped, disabled or quarantined to make the suite pass.
-- The production build was run with `VITE_E2E_HOOKS=1` for the end-to-end tests; `pnpm audit` was not re-run for this upgrade (only font packages were added).
+- New in this batch: ENG-BUD-01..05 and ENG-SIM-01 (`tests/unit/engine-budget.test.ts`), RES-01..04 (research checks), MAIL-01..05 (email rendering and webhook signatures), DB-MAIL (real local Supabase Auth links), DB-LIB-01..06 (library, freshness, bulk review), DB-DISC-01..04 (discovery jobs and candidates), points and feedback tests, and E2E-50..53 (Add Question, research review, discovery jobs, overview stats).
+- E2E-22 (Challenge Preview) failed in the full run while the point budget was strict: with the local question pool about 30% of World seeds had no valid sequence. That was a real usability problem, fixed in the engine settings (World limit 75 matching countries per round) and by trying two derived seeds in Challenge Preview. It then passed in the full run.
+- DB-QST-01/02 counted every seeded question, so they failed when the library and discovery tests (which run first) approved some library questions on purpose. They now count the original seed questions and the library questions separately; no expectation was loosened.
+- Two test timeouts (ENG-GEN-01, ENG-GEN-08) were raised from 5 to 20 seconds, like the other World generation tests: World generation takes 3 to 5 seconds with the point-budget checks.
+- The Edge Functions (`send-feedback`, `auth-email`, `discovery-worker`) were not run in Deno here (Deno is not installed in this environment). Their logic lives in shared TypeScript modules that the unit tests cover, and no function was called with real Resend or Anthropic keys.
+- The 4 skipped tests are screenshot helpers that run only when `SHOTS_DIR` is set. No test is skipped, disabled or quarantined to make the suite pass.
 
 ## Unit tests (Vitest, `pnpm test`)
 

@@ -5,6 +5,8 @@ import { api, type QuestionReport, type ReportStatus } from '@/services/api';
 import { Badge, Button, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
 import { H1, Msg, errText, inputCls } from './common';
+import { adminRpc } from './adminApi';
+import { supabase } from '@/lib/supabase';
 
 const STATUSES: ReportStatus[] = ['pending_review', 'needs_investigation', 'accepted', 'rejected'];
 const TONE: Record<string, 'warn' | 'accent' | 'good' | 'neutral'> = { pending_review: 'warn', needs_investigation: 'accent', accepted: 'good', rejected: 'neutral' };
@@ -102,24 +104,134 @@ function ReportCard({ r }: { r: QuestionReport }) {
   );
 }
 
+const DELIVERY: Record<string, { label: string; tone: 'good' | 'warn' | 'bad' | undefined; help: string }> = {
+  sent: { label: 'Emailed', tone: 'good', help: 'Delivered to the admin inbox.' },
+  pending: { label: 'Waiting to send', tone: 'warn', help: 'Stored; the next delivery run will email it.' },
+  sending: { label: 'Sending', tone: 'warn', help: 'A delivery run is sending it now.' },
+  retrying: { label: 'Will retry', tone: 'warn', help: 'The email service had a temporary problem. It retries automatically with growing gaps.' },
+  not_configured: { label: 'Email not set up', tone: 'warn', help: 'The email service is not configured yet. The message is safe and will be sent once it is.' },
+  failed: { label: 'Not delivered', tone: 'bad', help: 'Delivery failed permanently (for example a rejected sender). Fix the setting, then retry.' },
+};
+
+/** Feedback and contact inbox: every message is stored first; email delivery is tracked per message. */
 export function FeedbackPage() {
+  const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'feedback'], queryFn: api.adminFeedback });
+  const [filter, setFilter] = useState<'open' | 'all'>('open');
+  const [busy, setBusy] = useState<string | null>(null);
+  const [note, setNote] = useState<string | null>(null);
+  const refresh = () => qc.invalidateQueries({ queryKey: ['admin', 'feedback'] });
+  const run = async (key: string, fn: () => Promise<unknown>) => {
+    setBusy(key);
+    setNote(null);
+    try {
+      await fn();
+      await refresh();
+    } catch (e) {
+      setNote(errText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+  const sendPending = () =>
+    run('process', async () => {
+      const { data, error } = await supabase.functions.invoke('send-feedback', { body: { action: 'process' } });
+      if (error) {
+        const ctx = (error as { context?: Response }).context;
+        throw new Error(ctx?.status === 404 ? 'The send-feedback function is not deployed yet, so nothing can be emailed. Messages are stored safely.' : 'The delivery function could not be reached. Messages are stored safely; try again later.');
+      }
+      const d = data as { processed: number; sent: number };
+      setNote(`Delivery run: ${d.sent} of ${d.processed} due message(s) emailed.`);
+    });
+  const rows = (q.data ?? []).filter((f) => filter === 'all' || f.review_status !== 'resolved');
+  const waiting = (q.data ?? []).filter((f) => f.delivery_status !== 'sent').length;
+  const notConfigured = (q.data ?? []).some((f) => f.delivery_status === 'not_configured');
   return (
-    <div className="space-y-4">
-      <H1>Feedback and contact</H1>
-      {q.isLoading ? <PageSpinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : q.data!.length === 0 ? <p className="text-sm text-[var(--muted)]">No messages yet.</p> : (
+    <div className="space-y-4" data-testid="feedback-admin">
+      <H1
+        actions={
+          <Button size="sm" variant="secondary" onClick={sendPending} disabled={busy === 'process'} data-testid="feedback-process">
+            Send waiting emails{waiting ? ` (${waiting})` : ''}
+          </Button>
+        }
+      >
+        Feedback and contact
+      </H1>
+      {notConfigured && (
+        <p className="rounded-xl bg-[var(--gold)]/15 p-3 text-sm" data-testid="feedback-not-configured">
+          Email delivery is not set up yet (the server has no email key or recipient). Messages are stored and listed here, and they are emailed automatically once it is configured.
+        </p>
+      )}
+      {note && (
+        <p role="status" className="rounded-xl bg-[var(--chip)] p-3 text-sm">
+          {note}
+        </p>
+      )}
+      <div className="flex gap-2 text-xs">
+        {(['open', 'all'] as const).map((f) => (
+          <button key={f} type="button" onClick={() => setFilter(f)} className={`rounded-full px-3 py-1 ring-1 ring-fg/15 ${filter === f ? 'bg-[var(--primary)] text-[var(--primary-ink)]' : 'bg-[var(--chip)]'}`}>
+            {f === 'open' ? 'Not resolved' : 'All'}
+          </button>
+        ))}
+      </div>
+      {q.isLoading ? (
+        <PageSpinner />
+      ) : q.error ? (
+        <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+      ) : rows.length === 0 ? (
+        <p className="rounded-xl bg-[var(--chip)] p-6 text-center text-sm text-[var(--muted)]">{filter === 'open' ? 'Nothing waiting for review.' : 'No messages yet.'}</p>
+      ) : (
         <ul className="space-y-3">
-          {q.data!.map((f) => (
-            <li key={f.id} className="rounded-xl border border-fg/10 bg-[var(--chip)] p-4 text-sm">
-              <div className="mb-1 flex flex-wrap gap-2 text-xs text-[var(--muted)]">
-                <Badge>{f.kind}</Badge>
-                {typeof f.created_at === 'string' && <span>{new Date(f.created_at).toLocaleString()}</span>}
-                {typeof f.display_name === 'string' && <span>{f.display_name}</span>}
-                {f.contact && <span>· contact: {f.contact}</span>}
-              </div>
-              <p className="whitespace-pre-wrap">{f.message}</p>
-            </li>
-          ))}
+          {rows.map((f) => {
+            const d = DELIVERY[f.delivery_status] ?? DELIVERY.pending;
+            return (
+              <li key={f.id} className="rounded-xl border border-fg/10 bg-[var(--chip)] p-4 text-sm" data-testid="feedback-row" data-delivery={f.delivery_status} data-review={f.review_status}>
+                <div className="mb-2 flex flex-wrap items-center gap-2 text-xs text-[var(--muted)]">
+                  <Badge>{f.kind}</Badge>
+                  <Badge>{f.category}</Badge>
+                  <span>{new Date(f.created_at).toLocaleString()}</span>
+                  <span>· {f.display_name}</span>
+                  {f.contact && <span>· reply to {f.contact}</span>}
+                  <span className="ms-auto" title={d.help}>
+                    <Badge tone={d.tone}>{d.label}</Badge>
+                  </span>
+                  <Badge tone={f.review_status === 'resolved' ? 'good' : undefined}>{f.review_status}</Badge>
+                </div>
+                <p className="whitespace-pre-wrap">{f.message}</p>
+                {Object.keys(f.context).length > 0 && (
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    {Object.entries(f.context)
+                      .map(([k, v]) => `${k}: ${String(v)}`)
+                      .join(' · ')}
+                  </p>
+                )}
+                {f.delivery_status !== 'sent' && (
+                  <p className="mt-2 text-xs text-[var(--muted)]">
+                    {d.help} Attempts: {f.delivery_attempts}
+                    {f.last_error ? ` · last error: ${f.last_error}` : ''}
+                    {f.next_attempt_at && f.delivery_status !== 'failed' ? ` · next try after ${new Date(f.next_attempt_at).toLocaleString()}` : ''}
+                  </p>
+                )}
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {f.review_status !== 'reviewed' && (
+                    <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`r${f.id}`, () => adminRpc('admin_update_feedback', { p_id: f.id, p_review_status: 'reviewed', p_note: null }))} data-testid="feedback-reviewed">
+                      Mark reviewed
+                    </Button>
+                  )}
+                  {f.review_status !== 'resolved' && (
+                    <Button size="sm" variant="secondary" disabled={!!busy} onClick={() => run(`s${f.id}`, () => adminRpc('admin_update_feedback', { p_id: f.id, p_review_status: 'resolved', p_note: null }))} data-testid="feedback-resolved">
+                      Mark resolved
+                    </Button>
+                  )}
+                  {(f.delivery_status === 'failed' || f.delivery_status === 'not_configured') && (
+                    <Button size="sm" variant="ghost" disabled={!!busy} onClick={() => run(`t${f.id}`, () => adminRpc('admin_retry_feedback', { p_id: f.id }))} data-testid="feedback-retry">
+                      Queue email again
+                    </Button>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </div>

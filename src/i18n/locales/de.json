@@ -180,7 +180,7 @@
     "won": "Gefunden!",
     "lost": "Keine Punkte mehr",
     "wonBody": "Nur das versteckte Land ist übrig.",
-    "lostBody": "Deine Punkte sind aufgebraucht. Das versteckte Land bleibt geheim.",
+    "lostBody": "Deine Punkte sind auf null gefallen.",
     "hiddenWas": "Das versteckte Land",
     "pointsLeft": "Verbleibende Punkte",
     "mistakes": "Fehler",
@@ -341,6 +341,10 @@
       "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+    },
+    "v3": {
+      "world": "drei tägliche Challenges mit je 50 Punkten, mit Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "continents": "unbegrenzte Kontinent-Challenges ohne Pause. Die Startpunkte hängen vom Kontinent ab (einer pro vier Länder)."
     }
   },
   "errors": {
@@ -403,7 +407,7 @@
   "about": {
     "title": "Über Country Zero",
     "p1": "Country Zero ist ein Geografie-Ausscheidungsspiel. Jede Challenge versteckt ein Land, und in jeder Runde eliminierst du die Länder, auf die eine Aussage zutrifft, bis nur noch das versteckte übrig ist.",
-    "p2": "Die Antworten werden auf dem Server aus zitierten öffentlichen Datensätzen berechnet (Weltbank, UN-Statistikabteilung, Natural Earth und Our World in Data), nie von Hand eingetragen, und das versteckte Land wird nur bei einem Sieg gezeigt.",
+    "p2": "Jede Antwort stammt aus einer zitierten Quelle: öffentlichen Datensätzen (Weltbank, UN-Statistikabteilung, Natural Earth und Our World in Data) oder offiziellen Seiten, die ein Administrator geprüft hat. Die Antworten werden auf dem Server geprüft, und das versteckte Land wird erst am Ende des Spiels gezeigt.",
     "p3": "Das Spiel umfasst die 193 UN-Mitgliedstaaten und die beiden UN-Beobachterstaaten. Andere Gebiete sind zur Orientierung auf der Karte zu sehen, können aber nicht ausgewählt werden."
   },
   "feedback": {
@@ -415,13 +419,29 @@
     "contactHint": "Gib Kontaktdaten nur an, wenn du eine Antwort möchtest. Admins lesen diese Nachrichten.",
     "send": "Senden",
     "thanks": "Danke. Deine Nachricht wurde gesendet.",
-    "tooShort": "Bitte schreib etwas mehr (mindestens 5 Zeichen)."
+    "tooShort": "Bitte schreib etwas mehr (mindestens 5 Zeichen).",
+    "thanksPending": "Danke. Wir haben deine Nachricht erhalten und gespeichert. Die E-Mail an unser Team wird noch zugestellt; du musst nichts weiter tun.",
+    "failed": "Deine Nachricht konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "tooLong": "Bitte bleib unter 2.000 Zeichen.",
+    "emailInvalid": "Diese E-Mail-Adresse sieht nicht richtig aus. Korrigiere sie oder lass das Feld leer.",
+    "email": "Deine E-Mail (optional)",
+    "emailHint": "Nur angeben, wenn du eine Antwort möchtest. Wir nutzen sie für nichts anderes.",
+    "category": "Worum geht es?",
+    "categories": {
+      "bug": "Etwas funktioniert nicht",
+      "idea": "Eine Idee oder ein Vorschlag",
+      "question": "Eine Frage",
+      "content": "Eine Frage oder Antwort im Spiel",
+      "account": "Mein Konto",
+      "other": "Etwas anderes"
+    }
   },
   "continents": {
     "title": "Kontinente spielen",
     "body": "Wähle einen Kontinent. Kontinente-Spiele beginnen mit {{points}} Punkten, können beliebig oft gespielt werden und haben keine Pause.",
     "resume": "Runde {{current}} von {{total}} fortsetzen",
-    "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste."
+    "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste.",
+    "body2": "Wähle einen Kontinent. Jeder startet mit einem Punkt pro vier spielbaren Ländern, aufgerundet. Spiele so oft du willst, ohne Pause."
   },
   "guest": {
     "guest": "Gast",
@@ -498,5 +518,25 @@
       "wrongFinal": "Du hast {{country}} übrig gelassen, aber das war nicht das versteckte Land.",
       "lost": "Das Spiel ist vorbei."
     }
+  },
+  "scoring": {
+    "title": "So funktioniert die Wertung",
+    "startT": "Deine Startpunkte",
+    "world": "Weltmodus",
+    "continents": "Ein Punkt pro vier spielbaren Ländern des Kontinents, aufgerundet.",
+    "pointsShort": "Punkte",
+    "roundT": "In jeder Runde",
+    "correct": "Richtige Auswahl: kein Abzug",
+    "missed": "Ein Land übersehen, das eliminiert werden sollte",
+    "wrong": "Ein Land auswählen, das nicht eliminiert werden sollte",
+    "goalT": "Dein Ziel",
+    "goal1": "Halte deine Punkte über null.",
+    "goal2": "Eliminiere Länder, bis nur noch eines übrig ist.",
+    "goal3": "Bei null Punkten endet das Spiel.",
+    "noTime": "Keine Zeitstrafen.",
+    "help": "Hilfe zur Wertung",
+    "low": "Wenige Punkte",
+    "startedWith": "Du startest mit {{count}} Punkten",
+    "lost": "−{{count}}"
   }
 }

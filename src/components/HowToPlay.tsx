@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { useTranslation } from 'react-i18next';
 import { Button, Dialog } from './ui';
 import { track } from '@/lib/analytics';
-import { STARTING_POINTS } from '@/lib/engine/scoring';
+import { ScoringGuide } from './ScoringGuide';
 
 type Section = 'rules' | 'scoring';
 const Ctx = createContext<{ open: (section?: Section) => void }>({ open: () => undefined });
@@ -37,10 +37,9 @@ export function HowToPlayProvider({ children }: { children: ReactNode }) {
   }, []);
   useEffect(() => {
     if (!isOpen || section === 'rules') return;
-    const id = window.setTimeout(() => listRef.current?.querySelector(`[data-section="${section}"]`)?.scrollIntoView({ block: 'center' }), 60);
+    const id = window.setTimeout(() => (section === 'scoring' ? document.querySelector('[data-section="scoring-guide"]') : listRef.current?.querySelector(`[data-section="${section}"]`))?.scrollIntoView({ block: 'center' }), 60);
     return () => window.clearTimeout(id);
   }, [isOpen, section]);
-  const vars = { world: STARTING_POINTS.world, continent: STARTING_POINTS.continent };
   return (
     <Ctx.Provider value={{ open }}>
       {children}
@@ -65,12 +64,15 @@ export function HowToPlayProvider({ children }: { children: ReactNode }) {
         </ol>
         <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2" data-testid="howto-notes">
           <li className="rounded-2xl bg-[var(--chip)] p-3">
-            <span className="font-game font-extrabold">{t('howto.v2.worldT')}</span> <span className="text-[var(--muted)]">{t('howto.v2.world', vars)}</span>
+            <span className="font-game font-extrabold">{t('howto.v2.worldT')}</span> <span className="text-[var(--muted)]">{t('howto.v3.world')}</span>
           </li>
           <li className="rounded-2xl bg-[var(--chip)] p-3">
-            <span className="font-game font-extrabold">{t('howto.v2.continentsT')}</span> <span className="text-[var(--muted)]">{t('howto.v2.continents', vars)}</span>
+            <span className="font-game font-extrabold">{t('howto.v2.continentsT')}</span> <span className="text-[var(--muted)]">{t('howto.v3.continents')}</span>
           </li>
         </ul>
+        <div className={`mt-4 rounded-3xl p-1 ${section === 'scoring' ? 'ring-2 ring-[var(--primary)]/50' : ''}`} data-section="scoring-guide">
+          <ScoringGuide />
+        </div>
         <div className="mt-5 flex justify-end">
           <Button size="lg" onClick={() => setOpen(false)} data-testid="howto-close">
             {t('howto.gotIt')}

@@ -1,6 +1,8 @@
 import { BitSet } from './bitset';
 import { DEFAULT_CONFIG, stageFor, type GeneratorConfig, type ModeConfig } from './config';
 import { createRng, shuffle } from './prng';
+import { continentStartingPoints, WORLD_STARTING_POINTS } from './scoring';
+import { expectedRoundLoss, PLAYER_MODELS } from './simulation';
 import type {
   ChallengeRound,
   ChallengeSnapshot,
@@ -25,6 +27,18 @@ export interface GenerateInput {
   preferences?: GeneratorPreferences;
   /** Also return an explanation of every round (eligible and rejected questions, with reasons). Read-only. */
   trace?: boolean;
+  /**
+   * Starting points of the challenge, for point-budget checks. Defaults to the value computed from the registry the same
+   * way the server does (World: 50; Continents: one per four playable countries, rounded up).
+   */
+  startingPoints?: number;
+}
+
+const TYPICAL = PLAYER_MODELS.find((m) => m.id === 'typical')!;
+
+/** Starting points for a pool, computed from the registry like public.continent_starting_points (never hardcoded per continent). */
+export function startingPointsFor(mode: GameMode, poolSize: number): number {
+  return mode === 'world' ? WORLD_STARTING_POINTS : continentStartingPoints(poolSize);
 }
 
 export interface GeneratorPreferences {
@@ -48,6 +62,7 @@ export interface GeneratorPreferences {
 export type RejectReason =
   | 'leakage_high'
   | 'leakage_medium_not_allowed'
+  | 'round_penalty_too_high'
   | 'difficulty_invalid'
   | 'outside_difficulty_range'
   | 'group_excluded'
@@ -72,6 +87,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   leakage_high: 'High leakage risk: never used.',
   leakage_medium_not_allowed: 'Medium leakage risk is not allowed in this mode.',
   difficulty_invalid: 'Difficulty is not a whole number from 1 to 5.',
+  round_penalty_too_high: 'Too many matching countries for this round: missing them all would cost more points than the round budget allows.',
   outside_difficulty_range: 'Outside the chosen difficulty range.',
   group_excluded: 'Its category group is switched off for this simulation.',
   no_match_in_pool: 'No country in this mode’s pool matches it.',
@@ -130,6 +146,9 @@ export interface GenerateTrace {
   categoryDistribution: Record<string, number>;
   groupDistribution: Record<string, number>;
   difficulty: number[];
+  /** Starting points used for the point-budget checks, and the typical simulated player's expected loss over the sequence. */
+  startingPoints?: number;
+  typicalExpectedLoss?: number;
 }
 
 export interface GenerateReport {
@@ -137,6 +156,8 @@ export interface GenerateReport {
   nodesExplored: number;
   solutionsFound: number;
   failures: { hidden: CountryId; reason: string }[];
+  /** Complete sequences rejected by the whole-sequence point-budget check. */
+  sequencesRejected?: number;
 }
 
 export type GenerateResult =
@@ -226,6 +247,8 @@ interface CheckCtx {
   minPct: number;
   maxPct: number;
   minCount: number;
+  /** Most matching countries a non-final round may have (point budget). */
+  maxRoundPenalty: number;
 }
 
 /** Hard eligibility for a non-final round. Returns the reason it fails, or null with the elimination set. */
@@ -243,6 +266,7 @@ function checkRound(pq: PreparedQuestion, x: CheckCtx): { reason: RejectReason |
   if (pct < x.minPct) return { reason: 'eliminates_too_few_pct', elim };
   if (pct > x.maxPct) return { reason: 'eliminates_too_many_pct', elim };
   if (c < x.minCount) return { reason: 'eliminates_too_few_countries', elim };
+  if (c > x.maxRoundPenalty) return { reason: 'round_penalty_too_high', elim };
   const rem = n - c;
   if (rem < x.cfg.finalPoolMin) return { reason: 'leaves_too_few_for_final', elim };
   if (rem > x.cfg.finalPoolMax && x.round + 2 >= x.cfg.maxRounds) return { reason: 'leaves_too_many_for_remaining_rounds', elim };
@@ -287,6 +311,12 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   const size = ids.length;
   if (size < cfg.finalPoolMin + 1) return { ok: false, reasons: ['pool_too_small'], report };
   const full = BitSet.from(size, ids.map((_, i) => i));
+  const points = Math.max(1, Math.round(input.startingPoints ?? startingPointsFor(input.mode, size)));
+  const budget = cfg.pointBudget;
+  const maxRoundPenalty = Math.floor(points * budget.maxRoundShare);
+  const softRoundPenalty = points * budget.softRoundShare;
+  /** Ranking penalty for matching sets above the soft budget (in starting-point shares). */
+  const budgetPenalty = (elimCount: number) => (elimCount > softRoundPenalty ? ((elimCount - softRoundPenalty) / points) * 2 : 0);
 
   const excluded: { q: EngineQuestion; reason: RejectReason }[] = [];
   const prefilter = (q: EngineQuestion): RejectReason | null => {
@@ -354,6 +384,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
           : 0),
       leakage: pq.q.leakageRisk === 'medium' ? -0.3 : 0,
       preference: (weight(pq.q) - 1) * 0.5,
+      pointBudget: -budgetPenalty(elimCount),
       feedback: ((pq.q.interest ?? 3) - 3) * 0.08 - Math.min(3, pq.q.reports ?? 0) * 0.15,
     };
     return { parts, total: Object.values(parts).reduce((a, b) => a + b, 0) };
@@ -362,7 +393,12 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   // Same sum as rankParts, without allocations (hot path of the search).
   const rankTotal = (pq: PreparedQuestion, elimCount: number, n: number, r: number, path: Step[]) => {
     const q = pq.q;
-    let t = -Math.abs((elimCount / n) * 100 - ideal) / 20 - Math.abs(q.difficulty - targetDifficulty(r, planned)) * 0.5 - usagePenalty(q.questionId) + q.sourceQuality * 0.1;
+    let t =
+      -Math.abs((elimCount / n) * 100 - ideal) / 20 -
+      Math.abs(q.difficulty - targetDifficulty(r, planned)) * 0.5 -
+      usagePenalty(q.questionId) +
+      q.sourceQuality * 0.1 -
+      budgetPenalty(elimCount);
     if (r) {
       const prev = path[r - 1].pq.q;
       if (q.category === prev.category) t -= 0.6 * variety;
@@ -400,6 +436,14 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
     const evaluate = (steps: Step[]) => {
       const diffs = steps.map((s) => s.pq.q.difficulty);
       if (!difficultyProgressionOk(diffs, cfg)) return;
+      // Whole-sequence point budget: a sequence a typical player is expected to lose is not acceptable,
+      // even when every round passes on its own.
+      let typicalLoss = 0;
+      for (const st of steps) typicalLoss += expectedRoundLoss(st.eliminated.count(), st.activeBefore.count(), TYPICAL);
+      if (typicalLoss > points * budget.maxTypicalLossShare) {
+        report.sequencesRejected = (report.sequencesRejected ?? 0) + 1;
+        return;
+      }
       const score = scoreSequence(
         steps.map((s) => ({
           difficulty: s.pq.q.difficulty,
@@ -413,7 +457,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
         size,
         steps[steps.length - 1].activeBefore.count(),
         variety,
-      );
+      ) - Math.round((typicalLoss / points) * 1000) / 1000;
       found++;
       report.solutionsFound++;
       if (!localBest || score > localBest.score) localBest = { steps: [...steps], hidden, score };
@@ -425,7 +469,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
       const r = path.length;
       const n = active.count();
       const prevD = r ? path[r - 1].pq.q.difficulty : null;
-      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: prevD, families, cats, ...stageBounds(cfg, r, planned, prefs) };
+      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: prevD, families, cats, maxRoundPenalty, ...stageBounds(cfg, r, planned, prefs) };
 
       // Final round attempt
       if (n >= cfg.finalPoolMin && n <= cfg.finalPoolMax && r + 1 >= cfg.minRounds && r + 1 <= cfg.maxRounds) {
@@ -518,12 +562,15 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
     const h = index.get(b.hidden)!;
     const families = new Set<string>();
     const cats = new Map<string, number>();
+    trace.startingPoints = points;
+    trace.typicalExpectedLoss =
+      Math.round(b.steps.reduce((a, st) => a + expectedRoundLoss(st.eliminated.count(), st.activeBefore.count(), TYPICAL), 0) * 10) / 10;
     b.steps.forEach((step, r) => {
       const path = b.steps.slice(0, r);
       const active = step.activeBefore;
       const n = active.count();
       const isFinal = r === b.steps.length - 1;
-      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: r ? b.steps[r - 1].pq.q.difficulty : null, families, cats, ...stageBounds(cfg, r, planned, prefs) };
+      const ctx: CheckCtx = { size, cfg, active, round: r, planned, prevDifficulty: r ? b.steps[r - 1].pq.q.difficulty : null, families, cats, maxRoundPenalty, ...stageBounds(cfg, r, planned, prefs) };
       const target = active.andNot(BitSet.from(size, [h]));
       const eligible: TraceCandidate[] = [];
       const rejected: TraceCandidate[] = [];
@@ -546,6 +593,11 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
       else why.push(`Eliminates ${elimCount} of ${n} (${pct}%), target about ${Math.round(ideal)}% for an even shrink.`);
       why.push(`Difficulty ${q.difficulty} against a target of ${targetDifficulty(r, planned).toFixed(1)} for round ${r + 1}.`);
       if (r && groupOf(q) !== groupOf(b.steps[r - 1].pq.q)) why.push(`Changes topic (${groupOf(b.steps[r - 1].pq.q)} → ${groupOf(q)}).`);
+      if (!isFinal) {
+        why.push(
+          `Point budget: missing every match would cost ${elimCount} of ${points} starting points (limit ${maxRoundPenalty}${parts.pointBudget < 0 ? '; above the preferred ' + Math.floor(softRoundPenalty) + ', so it was ranked lower' : ''}).`,
+        );
+      }
       if (parts.novelty < -0.05) why.push('Used before in other challenges, but still the best fit here.');
       else why.push('Not used much before (novelty).');
       if (q.sourceQuality >= 3) why.push('Official statistics source (highest source quality).');
@@ -577,7 +629,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
     });
   }
 
-  const errors = validateSnapshot(snapshot, input.questions, input.registry, config);
+  const errors = validateSnapshot(snapshot, input.questions, input.registry, config, points);
   if (errors.length) return { ok: false, reasons: errors, report, ...(trace ? { trace } : {}) };
   return { ok: true, snapshot, report, ...(trace ? { trace } : {}) };
 }
@@ -591,6 +643,8 @@ export function validateSnapshot(
   questions: readonly EngineQuestion[],
   registry: readonly RegistryCountry[],
   config: GeneratorConfig = DEFAULT_CONFIG,
+  /** When given, the point-budget checks also run (per-round limit and the whole-sequence typical-player check). */
+  startingPoints?: number,
 ): string[] {
   const errors: string[] = [];
   const cfg = config.modes[s.mode];
@@ -606,6 +660,7 @@ export function validateSnapshot(
   let active = new Set(pool);
   const families = new Set<string>();
   const diffs: number[] = [];
+  let typicalLoss = 0;
   s.rounds.forEach((r, i) => {
     const q = byVersion.get(r.versionId);
     if (!q) {
@@ -623,6 +678,10 @@ export function validateSnapshot(
     if (elim.join() !== [...r.eliminated].sort().join()) errors.push(`round_${i + 1}_elimination_mismatch`);
     if (!elim.length) errors.push(`round_${i + 1}_eliminates_zero`);
     if (elim.includes(s.hiddenCountryId)) errors.push(`round_${i + 1}_eliminates_hidden`);
+    if (startingPoints !== undefined) {
+      if (i < s.rounds.length - 1 && elim.length > Math.floor(startingPoints * cfg.pointBudget.maxRoundShare)) errors.push(`round_${i + 1}_penalty_too_high`);
+      typicalLoss += expectedRoundLoss(elim.length, before.length, TYPICAL);
+    }
     if (i === s.rounds.length - 1) {
       if (before.length < cfg.finalPoolMin) errors.push('final_pool_too_small');
       if (before.length > cfg.finalPoolMax) errors.push('final_pool_too_large');
@@ -632,5 +691,6 @@ export function validateSnapshot(
   if (!(active.size === 1 && active.has(s.hiddenCountryId))) errors.push('final_not_single_hidden');
   for (const id of config.neverHidden) if (poolSet.has(id) && active.has(id)) errors.push(`${id.toLowerCase()}_not_eliminated`);
   if (diffs.length === s.rounds.length && !difficultyProgressionOk(diffs, cfg)) errors.push('difficulty_progression_invalid');
+  if (startingPoints !== undefined && typicalLoss > startingPoints * cfg.pointBudget.maxTypicalLossShare) errors.push('sequence_point_budget_exceeded');
   return [...new Set(errors)];
 }

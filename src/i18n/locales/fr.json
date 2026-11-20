@@ -180,7 +180,7 @@
     "won": "Vous l’avez trouvé !",
     "lost": "Plus de points",
     "wonBody": "Seul le pays caché reste.",
-    "lostBody": "Vous n’avez plus de points. Le pays caché reste secret.",
+    "lostBody": "Vos points sont tombés à zéro.",
     "hiddenWas": "Le pays caché",
     "pointsLeft": "Points restants",
     "mistakes": "Erreurs",
@@ -341,6 +341,10 @@
       "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
       "continentsT": "Continents :",
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+    },
+    "v3": {
+      "world": "trois défis quotidiens, 50 points chacun, avec une pause après une défaite ou après la troisième victoire.",
+      "continents": "défis continentaux illimités, sans pause. Les points de départ dépendent du continent (un pour quatre pays)."
     }
   },
   "errors": {
@@ -403,7 +407,7 @@
   "about": {
     "title": "À propos de Country Zero",
     "p1": "Country Zero est un jeu d’élimination géographique. Chaque défi cache un pays, et chaque manche vous demande d’éliminer les pays qui correspondent à une affirmation jusqu’à ce qu’il ne reste que le pays caché.",
-    "p2": "Les réponses sont calculées sur le serveur à partir de données publiques citées (Banque mondiale, Division de statistique de l’ONU, Natural Earth et Our World in Data), jamais saisies à la main, et le pays caché n’est révélé qu’en cas de victoire.",
+    "p2": "Chaque réponse provient d’une source citée : des données publiques (Banque mondiale, Division de statistique de l’ONU, Natural Earth et Our World in Data) ou des pages officielles vérifiées par un administrateur. Les réponses sont vérifiées sur le serveur, et le pays caché n’est révélé qu’à la fin de la partie.",
     "p3": "Le jeu comprend les 193 États membres de l’ONU et les deux États observateurs. Les autres territoires figurent sur la carte à titre indicatif mais ne peuvent pas être sélectionnés."
   },
   "feedback": {
@@ -415,13 +419,29 @@
     "contactHint": "N’ajoutez vos coordonnées que si vous souhaitez une réponse. Les administrateurs lisent ces messages.",
     "send": "Envoyer",
     "thanks": "Merci. Votre message a été envoyé.",
-    "tooShort": "Écrivez un peu plus (au moins 5 caractères)."
+    "tooShort": "Écrivez un peu plus (au moins 5 caractères).",
+    "thanksPending": "Merci. Nous avons bien reçu et enregistré votre message. L’envoi par e-mail à notre équipe est en attente ; vous n’avez rien d’autre à faire.",
+    "failed": "Votre message n’a pas pu être enregistré. Réessayez.",
+    "tooLong": "Votre message doit faire moins de 2 000 caractères.",
+    "emailInvalid": "Cette adresse e-mail semble incorrecte. Corrigez-la ou laissez le champ vide.",
+    "email": "Votre e-mail (facultatif)",
+    "emailHint": "Ajoutez-le seulement si vous souhaitez une réponse. Il ne sert à rien d’autre.",
+    "category": "De quoi s’agit-il ?",
+    "categories": {
+      "bug": "Quelque chose ne fonctionne pas",
+      "idea": "Une idée ou suggestion",
+      "question": "Une question",
+      "content": "Une question ou réponse du jeu",
+      "account": "Mon compte",
+      "other": "Autre chose"
+    }
   },
   "continents": {
     "title": "Jouer Continents",
     "body": "Choisissez un continent. Les parties Continents commencent avec {{points}} points, se jouent autant de fois que vous voulez et n’ont pas de pause.",
     "resume": "Reprendre la manche {{current}} sur {{total}}",
-    "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour."
+    "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour.",
+    "body2": "Choisissez un continent. Chacun commence avec un point pour quatre de ses pays jouables, arrondi au supérieur. Jouez autant que vous voulez, sans pause."
   },
   "guest": {
     "guest": "Invité",
@@ -498,5 +518,25 @@
       "wrongFinal": "Vous avez laissé {{country}} en jeu, mais ce n’était pas le pays caché.",
       "lost": "La partie est terminée."
     }
+  },
+  "scoring": {
+    "title": "Comment fonctionne le score",
+    "startT": "Vos points de départ",
+    "world": "Mode Monde",
+    "continents": "Un point pour quatre pays jouables du continent, arrondi au supérieur.",
+    "pointsShort": "points",
+    "roundT": "À chaque manche",
+    "correct": "Bonne sélection : aucune pénalité",
+    "missed": "Oublier un pays qui devait être éliminé",
+    "wrong": "Sélectionner un pays qui ne devait pas l’être",
+    "goalT": "Votre objectif",
+    "goal1": "Gardez vos points au-dessus de zéro.",
+    "goal2": "Éliminez des pays jusqu’à ce qu’il n’en reste qu’un.",
+    "goal3": "À zéro point, la partie s’arrête.",
+    "noTime": "Aucune pénalité de temps.",
+    "help": "Aide sur le score",
+    "low": "Peu de points",
+    "startedWith": "Vous commencez avec {{count}} points",
+    "lost": "−{{count}}"
   }
 }

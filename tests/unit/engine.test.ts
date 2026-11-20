@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   BitSet,
   DEFAULT_CONFIG,
@@ -9,6 +10,7 @@ import {
   competitiveScore,
   finalRoundSurvivors,
   STARTING_POINTS,
+  continentStartingPoints,
   cooldownActive,
   cooldownUntil,
   createRng,
@@ -150,7 +152,7 @@ describe('ENG-GEN challenge generator', () => {
       expect(round.eliminated).not.toContain(s.hiddenCountryId);
     }
     expect(validateSnapshot(s, seed.questions, seed.registry)).toEqual([]);
-  });
+  }, 20000);
   it('ENG-GEN-02 generates valid Continent challenges (5–7 rounds) for every continent', () => {
     for (const c of ['europe', 'africa', 'asia_oceania', 'americas']) {
       const r = run('continent', c, `unit-${c}`);
@@ -208,7 +210,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(new Set(fams).size).toBe(fams.length);
     const cats = r.snapshot.rounds.map((x) => x.category);
     for (const c of new Set(cats)) expect(cats.filter((x) => x === c).length).toBeLessThanOrEqual(DEFAULT_CONFIG.modes.world.maxPerCategory);
-  });
+  }, 20000);
   it('ENG-GEN-09 search is bounded (finishes within budget)', () => {
     const t0 = performance.now();
     run('world', null, 'perf');
@@ -294,10 +296,42 @@ describe('ENG-SCORE scoring', () => {
     expect(competitiveScore(true, 40)).toBe(40);
     expect(competitiveScore(true, 90, 25)).toBe(25);
   });
-  it('UNIT-SCORE-10 starting points are 50 for World and 25 for Continents; band floors scale', () => {
-    expect(STARTING_POINTS).toEqual({ world: 50, continent: 25 });
+  it('UNIT-SCORE-10 World starts at 50; band floors scale with the starting points', () => {
+    expect(STARTING_POINTS).toEqual({ world: 50 });
     expect(bandFloors(50)).toEqual({ cartographer: 48, navigator: 43, explorer: 35, voyager: 25, wanderer: 1 });
     expect(bandFloors(25).cartographer).toBe(24);
+  });
+  it('UNIT-SCORE-12 Continents start with one point per four playable countries, rounded up, from the registry', () => {
+    expect(continentStartingPoints(44)).toBe(11);
+    expect(continentStartingPoints(62)).toBe(16);
+    expect(continentStartingPoints(41)).toBe(11);
+    expect(continentStartingPoints(40)).toBe(10);
+    expect(continentStartingPoints(1)).toBe(1);
+    expect(continentStartingPoints(0)).toBe(1);
+    const reg = JSON.parse(readFileSync('src/data/countries.json', 'utf8')) as { continent: string; playable: boolean }[];
+    const count = (c: string, onlyPlayable = true) => reg.filter((x) => x.continent === c && (!onlyPlayable || x.playable)).length;
+    expect(count('europe')).toBe(44);
+    expect(count('asia_oceania')).toBe(62);
+    expect(continentStartingPoints(count('europe'))).toBe(11);
+    expect(continentStartingPoints(count('asia_oceania'))).toBe(16);
+    // Africa and Americas are computed, not hard-coded, and disabled entities never count.
+    for (const c of ['africa', 'americas']) expect(continentStartingPoints(count(c))).toBe(Math.ceil(count(c) / 4));
+    // The registry also holds disabled entities (territories, disputed areas); only playable ones are counted.
+    expect(reg.filter((x) => !x.playable).length).toBeGreaterThan(0);
+    const total = ['africa', 'americas', 'asia_oceania', 'europe'].reduce((n, c) => n + count(c), 0);
+    expect(total).toBe(reg.filter((x) => x.playable).length);
+    expect(count('europe', false)).toBeGreaterThanOrEqual(count('europe'));
+  });
+  it('UNIT-SCORE-13 every miss and every wrong pick cost exactly one point; correct picks and time cost nothing; never below zero', () => {
+    const active = ['A', 'B', 'C', 'D', 'E', 'F'];
+    expect(scoreRound(active, ['A', 'B'], ['A', 'B']).pointsLost).toBe(0);
+    expect(scoreRound(active, ['A', 'B', 'C'], ['A']).pointsLost).toBe(2);
+    expect(scoreRound(active, ['A'], ['A', 'D', 'E']).pointsLost).toBe(2);
+    expect(scoreRound(active, ['A', 'B'], ['C']).pointsLost).toBe(3);
+    expect(applyPoints(2, 3)).toBe(0);
+    expect(applyPoints(11, 0)).toBe(11);
+    // Scoring takes no time input at all, and World and Continents use the same function.
+    expect(scoreRound.length).toBe(3);
   });
   it('UNIT-SCORE-11 the final round must leave exactly one country', () => {
     const active = ['AAA', 'BBB', 'CCC'];
@@ -370,14 +404,17 @@ describe('ENG-TRACE explainable selection (admin explorer)', () => {
     expect(b.snapshot).toEqual(a.snapshot);
   });
   it('ENG-PREF-01 difficulty range, fixed rounds and an excluded group are respected; hard rules still hold', () => {
-    const groups = Object.fromEntries(seed.questions.map((q) => [q.category, 1]));
+    // The larger pool (library included as if approved): with the seed pool alone, switching off Demographics leaves no
+    // Europe sequence that also fits the point budget (one round may not cost more than the 11 starting points).
+    const lib = engineQuestionsFromSeed({ includeLibrary: true });
+    const groups = Object.fromEntries(lib.questions.map((q) => [q.category, 1]));
     const off = seed.questions[0].category;
-    const r = generateChallenge({ ...base, preferences: { rounds: 6, groupWeights: { ...groups, [off]: 0 } }, trace: true });
+    const r = generateChallenge({ ...base, questions: lib.questions, preferences: { rounds: 6, groupWeights: { ...groups, [off]: 0 } }, trace: true });
     if (!r.ok) throw new Error(`generation failed: ${r.reasons}`);
     expect(r.snapshot.rounds).toHaveLength(6);
     expect(r.snapshot.rounds.some((x) => x.category === off)).toBe(false);
     expect(r.trace!.excluded.filter((e) => e.category === off).every((e) => e.reason === 'group_excluded')).toBe(true);
-    expect(validateSnapshot(r.snapshot, seed.questions, seed.registry)).toEqual([]);
+    expect(validateSnapshot(r.snapshot, lib.questions, seed.registry)).toEqual([]);
     const narrow = generateChallenge({ ...base, preferences: { difficultyMin: 5, difficultyMax: 5 } });
     expect(narrow.ok).toBe(false);
   });

@@ -1,10 +1,17 @@
 import type { CountryId, GameMode } from './types';
 
 /**
- * Starting points per mode. The server (public.app_config world_mistake_budget /
- * continent_mistake_budget) is authoritative; these defaults only label UI before data loads.
+ * Starting points. World Mode always starts with 50. Continents Mode starts with one point per
+ * four playable countries in the chosen continent, rounded up. The server (game_config
+ * world_mistake_budget and continent_points_divisor, public.continent_starting_points) is
+ * authoritative and stores the value on the attempt when it starts; these helpers only label the UI.
  */
-export const STARTING_POINTS: Record<GameMode, number> = { world: 50, continent: 25 };
+export const WORLD_STARTING_POINTS = 50;
+export const CONTINENT_POINTS_DIVISOR = 4;
+export function continentStartingPoints(playableCount: number, divisor: number = CONTINENT_POINTS_DIVISOR): number {
+  return Math.max(1, Math.ceil(playableCount / Math.max(1, divisor)));
+}
+export const STARTING_POINTS: Pick<Record<GameMode, number>, 'world'> = { world: WORLD_STARTING_POINTS };
 /** @deprecated kept for older callers; use STARTING_POINTS. */
 export const MISTAKE_BUDGET = STARTING_POINTS.world;
 
@@ -44,7 +51,7 @@ export function accuracy(correct: number, missed: number, incorrect: number): nu
 
 /**
  * Performance band from completion status and the share of starting points kept
- * (time never affects it). Ratio based, so World (50) and Continents (25) read the same.
+ * (time never affects it). Ratio based, so World and Continents read the same.
  */
 export function performanceBand(won: boolean, remaining: number, startingPoints: number = MISTAKE_BUDGET): PerformanceBand {
   if (!won) return 'stranded';

@@ -8,6 +8,7 @@ import { adminApi, type Topic } from './adminApi';
 import { CountrySelector } from './CountrySelector';
 import { errText, FeatureTag, H1, inputCls, Labeled, Msg } from './common';
 import { StatusBadge } from './QuestionDetails';
+import { DiscoveryJobs } from './DiscoveryJobs';
 
 /** One AI suggestion as returned by the discover-questions function (always unverified). */
 export interface AiCandidate {
@@ -97,7 +98,7 @@ export function DiscoveryPage() {
       ),
     [topics.data, groupF, statusF, text],
   );
-  const candidates = (lib.data ?? []).filter((r) => r.origin === 'ai_discovery' || r.status === 'ai_discovered');
+  const candidates = (lib.data ?? []).filter((r) => r.origin === 'ai_discovery' || r.origin === 'research' || r.status === 'ai_discovered');
   const groupName = (id: string | null) => groups.data?.find((g) => g.id === id)?.name ?? id ?? '—';
 
   if (topics.isLoading) return <PageSpinner />;
@@ -125,6 +126,7 @@ export function DiscoveryPage() {
         ))}
       </ol>
       <Msg m={msg} />
+      <DiscoveryJobs groups={groups.data ?? []} />
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
         <section>
           <H1>Topics</H1>
@@ -192,7 +194,7 @@ export function DiscoveryPage() {
                 <span className="min-w-0 flex-1">{c.statement}</span>
                 <span className="flex items-center gap-2">
                   <StatusBadge s={c.status} />
-                  <Link className="text-sm font-semibold underline" to={`/admin/questions?open=${c.id}`}>
+                  <Link className="text-sm font-semibold underline" to={c.status === 'published' ? `/admin/questions?open=${c.id}` : `/admin/questions/review/${c.id}`}>
                     review
                   </Link>
                 </span>

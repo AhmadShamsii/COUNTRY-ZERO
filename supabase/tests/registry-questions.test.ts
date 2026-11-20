@@ -1,3 +1,5 @@
+import { LIBRARY_QUESTIONS } from '../../data/questions/library-questions';
+import { SEED_QUESTIONS } from '../../data/questions/seed-questions';
 import { afterAll, describe, expect, it } from 'vitest';
 import { as, createUser, expectError, makeAdmin, pool, rpc, sql } from './helpers';
 import { engineQuestionsFromSeed } from '../../scripts/lib/load';
@@ -40,13 +42,18 @@ describe('DB-REG country registry', () => {
 
 describe('DB-QST question pool, publishing and versioning', () => {
   it('DB-QST-01 seed publishes every automatically verified question; fixture and pending stay unpublished', async () => {
-    const rows = await sql(`select count(*) filter (where current_version >= 1)::int published, count(*) filter (where current_version = 0)::int unpublished from public.questions where seed_key is not null`);
-    expect(rows[0]).toEqual({ published: 43, unpublished: 2 });
+    const count = (keys: string[]) =>
+      sql(`select count(*) filter (where current_version >= 1)::int published, count(*) filter (where current_version = 0)::int unpublished from public.questions where seed_key = any($1)`, [keys]);
+    // 2 seed questions stay unpublished.
+    expect((await count(SEED_QUESTIONS.map((q) => q.key)))[0]).toEqual({ published: 43, unpublished: 2 });
+    // The library expansion waits for an administrator's approval (other test files approve a few of them on purpose).
+    const lib = (await count(LIBRARY_QUESTIONS.map((q) => q.key)))[0];
+    expect(lib.published + lib.unpublished).toBe(LIBRARY_QUESTIONS.length);
     const never = await sql(`select seed_key, status::text from public.questions where seed_key in ('fixture_test_only', 'antarctic_claims') order by 1`);
     expect(never).toEqual([{ seed_key: 'antarctic_claims', status: 'pending_review' }, { seed_key: 'fixture_test_only', status: 'draft' }]);
   });
   it('DB-QST-02 SQL rule resolution equals the TypeScript engine for every seed question', async () => {
-    const rows = await sql(`select q.seed_key, v.matching_country_ids m, v.unknown_country_ids u from public.question_versions v join public.questions q on q.id = v.question_id where v.version = 1 and q.seed_key is not null`);
+    const rows = await sql(`select q.seed_key, v.matching_country_ids m, v.unknown_country_ids u from public.question_versions v join public.questions q on q.id = v.question_id where v.version = 1 and q.seed_key = any($1)`, [SEED_QUESTIONS.map((q) => q.key)]);
     const { questions } = engineQuestionsFromSeed();
     for (const r of rows) {
       const tq = questions.find((x) => x.questionId === r.seed_key)!;
