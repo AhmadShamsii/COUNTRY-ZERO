@@ -379,4 +379,26 @@ describe('DB-LIB2 question library v2', { timeout: 180_000 }, () => {
       await tx.fails(() => tx.as(player, () => tx.q(`select public.admin_library_questions('{}'::jsonb, 10, 0)`)), 'forbidden');
     });
   });
+
+  it('DB-LIB2-09 queued research starts unchecked, whatever it claims, and the background check verifies it', async () => {
+    await inTx(async (tx) => {
+      const [b] = await initialParts(tx);
+      const { data, evidence } = synthetic('transport');
+      await cachePages(tx, evidence);
+      // The research claims its own pages were checked: ignored.
+      const forged = evidence.map((e) => ({ ...e, check_result: 'found' }));
+      const id = (await tx.q(`select public.research_queue_question($1, $2, $3) id`, [b, JSON.stringify(data), JSON.stringify(forged)]))[0].id;
+      const ev = await tx.q(`select check_result from public.question_evidence where question_id = $1`, [id]);
+      expect(ev.map((e) => e.check_result)).toEqual(['not_checked', 'not_checked']);
+      expect((await tx.q(`select status::text s from public.questions where id = $1`, [id]))[0].s).not.toBe('ready');
+      expect((await tx.q(`select public.research_queue_status() s`))[0].s.waiting).toBeGreaterThanOrEqual(1);
+      for (let i = 0; i < 20; i++) if ((await tx.q(`select public.verify_pending_sources(20) n`))[0].n === 0) break;
+      const after = await tx.q(`select check_result from public.question_evidence where question_id = $1`, [id]);
+      expect(after.map((e) => e.check_result)).toEqual(['found', 'found']);
+      expect((await tx.q(`select status::text s from public.questions where id = $1`, [id]))[0].s).toBe('ready');
+      // Players and signed-in users cannot call the queue.
+      const player = await createUser();
+      await tx.fails(() => tx.as(player, () => tx.q(`select public.verify_pending_sources(1)`)), 'permission denied');
+    });
+  });
 });
