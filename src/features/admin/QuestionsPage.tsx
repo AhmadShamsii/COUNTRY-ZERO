@@ -104,7 +104,7 @@ export function QuestionsPage() {
         actions={
           <Link to="/admin/questions/new">
             <Button size="sm" data-testid="new-question">
-              New question
+              Add question
             </Button>
           </Link>
         }

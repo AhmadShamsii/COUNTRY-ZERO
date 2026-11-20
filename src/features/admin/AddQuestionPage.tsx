@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { Badge, Button, Card, PageSpinner } from '@/components/ui';
@@ -265,5 +265,18 @@ export function ResearchReview({ id, onRetry, retrying }: { id: string; onRetry?
         )}
       </div>
     </Card>
+  );
+}
+
+/** Review screen for one researched candidate, opened from a discovery job or the candidate list. */
+export function ResearchReviewPage() {
+  const { id } = useParams();
+  return (
+    <div className="space-y-4" data-testid="research-review-page">
+      <Link className="text-sm underline" to="/admin/discovery">
+        ← Back to Question Discovery
+      </Link>
+      {id && <ResearchReview id={id} />}
+    </div>
   );
 }

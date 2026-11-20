@@ -114,7 +114,7 @@ begin
   return jsonb_build_object(
     'limits', jsonb_build_object('daily', public.cfg_int('discovery_daily_item_limit', 30), 'max_batch', public.cfg_int('discovery_max_batch_size', 20),
       'max_active', public.cfg_int('discovery_max_active_jobs', 3),
-      'used_today', (select count(*) from public.discovery_job_items where attempts > 0 and created_at >= current_date or finished_at >= current_date)),
+      'used_today', (select count(*) from public.discovery_job_items where status in ('done', 'failed') and finished_at >= current_date)),
     'jobs', coalesce((select jsonb_agg(jsonb_build_object(
       'id', j.id, 'kind', j.kind, 'status', j.status, 'prompt', j.prompt, 'category_group', j.category_group, 'batch_size', j.batch_size,
       'items_total', j.items_total, 'items_done', j.items_done, 'items_failed', j.items_failed, 'last_error', j.last_error,
