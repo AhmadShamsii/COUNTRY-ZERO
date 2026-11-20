@@ -89,7 +89,7 @@ begin
   end if;
   begin
     execute $q$select extensions.http_set_curlopt('CURLOPT_TIMEOUT', '15')$q$;
-    execute $q$select extensions.http_set_curlopt('CURLOPT_USERAGENT', 'CountryZeroSourceCheck/1.0')$q$;
+    execute $q$select extensions.http_set_curlopt('CURLOPT_USERAGENT', 'CountryZeroSourceCheck/1.0 (+https://country-zero.pages.dev; checks that cited pages name the listed countries)')$q$;
     execute $q$select status, content from extensions.http_get($1)$q$ into v_status, v_content using p_url;
   exception when others then
     insert into public.source_page_cache (url, fetched_at, http_status, content_text, error) values (p_url, now(), null, '', left(sqlerrm, 300))
