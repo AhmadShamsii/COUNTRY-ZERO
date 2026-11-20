@@ -11,8 +11,14 @@ test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Pla
   await page.getByTestId('open-howto').click();
   const dlg = page.getByTestId('how-to-play');
   await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('three daily challenges (50 points each)');
-  await expect(dlg).toContainText('unlimited continent challenges (25 points each)');
+  await expect(dlg).toContainText('three daily challenges, 50 points each');
+  // How scoring works: starting points per mode, -1 per miss and per wrong pick, no time penalty.
+  const guide = dlg.getByTestId('scoring-guide');
+  await expect(guide).toContainText('How scoring works');
+  await expect(guide.getByTestId('scoring-world')).toHaveText('50');
+  await expect(guide.locator('[data-continent="europe"]')).toContainText('11');
+  await expect(guide.locator('[data-continent="asia_oceania"]')).toContainText('16');
+  await expect(guide).toContainText('No time penalties.');
   await expect(dlg).toContainText('Leave exactly one country remaining to win');
   await page.keyboard.press('Escape');
   await expect(dlg).toBeHidden();

@@ -180,7 +180,7 @@
     "won": "¡Lo encontraste!",
     "lost": "Sin puntos",
     "wonBody": "Solo queda el país oculto.",
-    "lostBody": "Te quedaste sin puntos. El país oculto sigue en secreto.",
+    "lostBody": "Tus puntos llegaron a cero.",
     "hiddenWas": "El país oculto",
     "pointsLeft": "Puntos restantes",
     "mistakes": "Errores",
@@ -341,6 +341,10 @@
       "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras una derrota o tras la tercera victoria.",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
+    },
+    "v3": {
+      "world": "tres desafíos diarios, 50 puntos cada uno, con espera tras una derrota o tras la tercera victoria.",
+      "continents": "desafíos de continente ilimitados, sin espera. Los puntos iniciales dependen del continente (uno por cada cuatro países)."
     }
   },
   "errors": {
@@ -421,7 +425,8 @@
     "title": "Jugar Continentes",
     "body": "Elige un continente. Las partidas de Continentes empiezan con {{points}} puntos, se pueden jugar tantas veces como quieras y no tienen pausa.",
     "resume": "Reanudar ronda {{current}} de {{total}}",
-    "note": "Los resultados de Continentes cuentan en tu historial, pero no en la clasificación diaria."
+    "note": "Los resultados de Continentes cuentan en tu historial, pero no en la clasificación diaria.",
+    "body2": "Elige un continente. Cada uno empieza con un punto por cada cuatro de sus países jugables, redondeado hacia arriba. Juega tanto como quieras, sin tiempo de espera."
   },
   "guest": {
     "guest": "Invitado",
@@ -498,5 +503,25 @@
       "wrongFinal": "Dejaste en pie a {{country}}, pero no era el país oculto.",
       "lost": "La partida ha terminado."
     }
+  },
+  "scoring": {
+    "title": "Cómo funciona la puntuación",
+    "startT": "Tus puntos iniciales",
+    "world": "Modo Mundo",
+    "continents": "Un punto por cada cuatro países jugables del continente, redondeado hacia arriba.",
+    "pointsShort": "puntos",
+    "roundT": "En cada ronda",
+    "correct": "Selección correcta: sin descuento",
+    "missed": "No marcar un país que debía eliminarse",
+    "wrong": "Marcar un país que no debía eliminarse",
+    "goalT": "Tu objetivo",
+    "goal1": "Mantén tus puntos por encima de cero.",
+    "goal2": "Elimina países hasta que solo quede uno.",
+    "goal3": "Si llegas a cero puntos, la partida termina.",
+    "noTime": "El tiempo no resta puntos.",
+    "help": "Ayuda de puntuación",
+    "low": "Pocos puntos",
+    "startedWith": "Empiezas con {{count}} puntos",
+    "lost": "−{{count}}"
   }
 }

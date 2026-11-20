@@ -10,7 +10,7 @@ import { usePlayGate } from '@/features/challenges/shared';
 import { Button, Dialog, PageSpinner } from '@/components/ui';
 import { toAppError } from '@/lib/errors';
 import { track } from '@/lib/analytics';
-import { STARTING_POINTS } from '@/lib/engine/scoring';
+import { continentPointsFromRegistry, ScoringGuide } from '@/components/ScoringGuide';
 import { CONTINENT_ORDER, PLAYABLE } from '@/features/countries/registry';
 
 /** The archive as a centered modal. It keeps every calendar function: month navigation, statuses, day details, start, resume and results. */
@@ -56,13 +56,15 @@ export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenC
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open]);
   const counts = Object.fromEntries(CONTINENT_ORDER.map((c) => [c, PLAYABLE.filter((x) => x.continent === c).length]));
+  // Starting points: the server's values when loaded (authoritative), else the same formula over the registry.
+  const points = home.data?.budgets?.continents ?? continentPointsFromRegistry();
   const pick = (c: string) => {
     track('continent_selected', { continent: c });
     void startContinent(c);
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange} title={t('continents.title')} wide testId="continent-dialog">
-      <p className="-mt-2 mb-4 text-sm text-[var(--muted)]">{t('continents.body', { points: home.data?.budgets.continent ?? STARTING_POINTS.continent })}</p>
+      <p className="-mt-2 mb-4 text-sm text-[var(--muted)]">{t('continents.body2')}</p>
       <ul className="grid gap-3 sm:grid-cols-2">
         {CONTINENT_ORDER.map((c) => {
           const resuming = active?.continent === c;
@@ -84,6 +86,10 @@ export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenC
                     {resuming ? t('continents.resume', { current: active!.current_round, total: active!.round_count }) : t('common.countries', { count: counts[c] })}
                   </span>
                 </span>
+                <span className="shrink-0 text-end" data-testid={`continent-points-${c}`}>
+                  <span className="cz-num block text-2xl leading-none text-[var(--primary)]">{points[c]}</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">{t('scoring.pointsShort')}</span>
+                </span>
                 {busy === c && <span className="cz-spinner" aria-hidden />}
               </button>
             </li>
@@ -96,6 +102,12 @@ export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenC
         </p>
       )}
       <p className="mt-4 text-xs text-[var(--muted)]">{t('continents.note')}</p>
+      <details className="mt-3 rounded-2xl bg-[var(--chip)] p-3 text-sm" data-testid="continent-scoring">
+        <summary className="cursor-pointer font-semibold">{t('scoring.title')}</summary>
+        <div className="mt-3">
+          <ScoringGuide compact />
+        </div>
+      </details>
     </Dialog>
   );
 }

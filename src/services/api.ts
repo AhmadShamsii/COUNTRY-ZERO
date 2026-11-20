@@ -112,7 +112,7 @@ export const homeSchema = z.object({
   recovery_days: z.number(),
   is_guest: z.boolean().catch(false),
   signin_prompt_due: z.boolean().catch(false),
-  budgets: z.object({ world: z.number(), continent: z.number() }).catch({ world: 50, continent: 25 }),
+  budgets: z.object({ world: z.number(), continent_divisor: z.number(), continents: z.record(z.string(), z.number()) }).nullable().catch(null),
 });
 export type HomeData = z.infer<typeof homeSchema>;
 

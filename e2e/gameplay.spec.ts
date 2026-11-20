@@ -168,6 +168,23 @@ test.describe('gameplay', () => {
     await expect.poll(async () => page.getByTestId('timer').textContent(), { timeout: 5000 }).not.toBe(first);
   });
 
+  test('E2E-46 scoring help during a game, and a lost point is shown as it happens', async ({ page }) => {
+    const id = await startDaily(page);
+    await page.getByTestId('scoring-help').click();
+    const dlg = page.getByTestId('scoring-dialog');
+    await expect(dlg).toContainText('You start with 50 points');
+    await expect(dlg).toContainText('Missing a country that should be eliminated');
+    await expect(dlg).toContainText('No time penalties.');
+    await page.keyboard.press('Escape');
+    const t = await truthFor(id);
+    // One match left out: the server deducts exactly one point and the HUD shows it.
+    await selectViaHook(page, t.eliminated.slice(1));
+    await page.getByTestId('submit-btn').click();
+    await expect(page.getByTestId('points-lost')).toHaveText('−1');
+    await page.getByTestId('review-continue').click();
+    await expect(page.getByTestId('points')).toContainText('49/50');
+  });
+
   test('E2E-26 the final round must leave exactly one country; an invalid selection is not recorded or penalised', async ({ page }) => {
     const id = await startDaily(page);
     for (;;) {

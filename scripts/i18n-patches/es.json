@@ -19,6 +19,10 @@
       "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras una derrota o tras la tercera victoria.",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
+    },
+    "v3": {
+      "world": "tres desafíos diarios, 50 puntos cada uno, con espera tras una derrota o tras la tercera victoria.",
+      "continents": "desafíos de continente ilimitados, sin espera. Los puntos iniciales dependen del continente (uno por cada cuatro países)."
     }
   },
   "lobby": {
@@ -61,6 +65,30 @@
     "legend": "Etiquetas",
     "legendCorrect": "Correcto: coincidía y lo seleccionaste (sin coste)",
     "legendMissed": "Omitido: coincidía pero no lo seleccionaste (−1 cada uno)",
-    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)"
+    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)",
+    "lostBody": "Tus puntos llegaron a cero."
+  },
+  "scoring": {
+    "title": "Cómo funciona la puntuación",
+    "startT": "Tus puntos iniciales",
+    "world": "Modo Mundo",
+    "continents": "Un punto por cada cuatro países jugables del continente, redondeado hacia arriba.",
+    "pointsShort": "puntos",
+    "roundT": "En cada ronda",
+    "correct": "Selección correcta: sin descuento",
+    "missed": "No marcar un país que debía eliminarse",
+    "wrong": "Marcar un país que no debía eliminarse",
+    "goalT": "Tu objetivo",
+    "goal1": "Mantén tus puntos por encima de cero.",
+    "goal2": "Elimina países hasta que solo quede uno.",
+    "goal3": "Si llegas a cero puntos, la partida termina.",
+    "noTime": "El tiempo no resta puntos.",
+    "help": "Ayuda de puntuación",
+    "low": "Pocos puntos",
+    "startedWith": "Empiezas con {{count}} puntos",
+    "lost": "−{{count}}"
+  },
+  "continents": {
+    "body2": "Elige un continente. Cada uno empieza con un punto por cada cuatro de sus países jugables, redondeado hacia arriba. Juega tanto como quieras, sin tiempo de espera."
   }
 }

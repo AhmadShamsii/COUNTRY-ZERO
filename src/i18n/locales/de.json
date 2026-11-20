@@ -180,7 +180,7 @@
     "won": "Gefunden!",
     "lost": "Keine Punkte mehr",
     "wonBody": "Nur das versteckte Land ist übrig.",
-    "lostBody": "Deine Punkte sind aufgebraucht. Das versteckte Land bleibt geheim.",
+    "lostBody": "Deine Punkte sind auf null gefallen.",
     "hiddenWas": "Das versteckte Land",
     "pointsLeft": "Verbleibende Punkte",
     "mistakes": "Fehler",
@@ -341,6 +341,10 @@
       "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+    },
+    "v3": {
+      "world": "drei tägliche Challenges mit je 50 Punkten, mit Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "continents": "unbegrenzte Kontinent-Challenges ohne Pause. Die Startpunkte hängen vom Kontinent ab (einer pro vier Länder)."
     }
   },
   "errors": {
@@ -421,7 +425,8 @@
     "title": "Kontinente spielen",
     "body": "Wähle einen Kontinent. Kontinente-Spiele beginnen mit {{points}} Punkten, können beliebig oft gespielt werden und haben keine Pause.",
     "resume": "Runde {{current}} von {{total}} fortsetzen",
-    "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste."
+    "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste.",
+    "body2": "Wähle einen Kontinent. Jeder startet mit einem Punkt pro vier spielbaren Ländern, aufgerundet. Spiele so oft du willst, ohne Pause."
   },
   "guest": {
     "guest": "Gast",
@@ -498,5 +503,25 @@
       "wrongFinal": "Du hast {{country}} übrig gelassen, aber das war nicht das versteckte Land.",
       "lost": "Das Spiel ist vorbei."
     }
+  },
+  "scoring": {
+    "title": "So funktioniert die Wertung",
+    "startT": "Deine Startpunkte",
+    "world": "Weltmodus",
+    "continents": "Ein Punkt pro vier spielbaren Ländern des Kontinents, aufgerundet.",
+    "pointsShort": "Punkte",
+    "roundT": "In jeder Runde",
+    "correct": "Richtige Auswahl: kein Abzug",
+    "missed": "Ein Land übersehen, das eliminiert werden sollte",
+    "wrong": "Ein Land auswählen, das nicht eliminiert werden sollte",
+    "goalT": "Dein Ziel",
+    "goal1": "Halte deine Punkte über null.",
+    "goal2": "Eliminiere Länder, bis nur noch eines übrig ist.",
+    "goal3": "Bei null Punkten endet das Spiel.",
+    "noTime": "Keine Zeitstrafen.",
+    "help": "Hilfe zur Wertung",
+    "low": "Wenige Punkte",
+    "startedWith": "Du startest mit {{count}} Punkten",
+    "lost": "−{{count}}"
   }
 }

@@ -19,6 +19,10 @@
       "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+    },
+    "v3": {
+      "world": "drei tägliche Challenges mit je 50 Punkten, mit Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "continents": "unbegrenzte Kontinent-Challenges ohne Pause. Die Startpunkte hängen vom Kontinent ab (einer pro vier Länder)."
     }
   },
   "lobby": {
@@ -61,6 +65,30 @@
     "legend": "Legende",
     "legendCorrect": "Richtig: passend und ausgewählt (keine Kosten)",
     "legendMissed": "Übersehen: passend, aber nicht ausgewählt (je −1)",
-    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)"
+    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)",
+    "lostBody": "Deine Punkte sind auf null gefallen."
+  },
+  "scoring": {
+    "title": "So funktioniert die Wertung",
+    "startT": "Deine Startpunkte",
+    "world": "Weltmodus",
+    "continents": "Ein Punkt pro vier spielbaren Ländern des Kontinents, aufgerundet.",
+    "pointsShort": "Punkte",
+    "roundT": "In jeder Runde",
+    "correct": "Richtige Auswahl: kein Abzug",
+    "missed": "Ein Land übersehen, das eliminiert werden sollte",
+    "wrong": "Ein Land auswählen, das nicht eliminiert werden sollte",
+    "goalT": "Dein Ziel",
+    "goal1": "Halte deine Punkte über null.",
+    "goal2": "Eliminiere Länder, bis nur noch eines übrig ist.",
+    "goal3": "Bei null Punkten endet das Spiel.",
+    "noTime": "Keine Zeitstrafen.",
+    "help": "Hilfe zur Wertung",
+    "low": "Wenige Punkte",
+    "startedWith": "Du startest mit {{count}} Punkten",
+    "lost": "−{{count}}"
+  },
+  "continents": {
+    "body2": "Wähle einen Kontinent. Jeder startet mit einem Punkt pro vier spielbaren Ländern, aufgerundet. Spiele so oft du willst, ohne Pause."
   }
 }

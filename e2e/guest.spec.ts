@@ -65,20 +65,24 @@ test('E2E-30 signing up after playing as a guest keeps the guest’s games', asy
   await expect(page.getByTestId('signin-prompt')).toHaveCount(0);
 });
 
-test('E2E-31 Continents: pick a continent, 25 points, unlimited and no cooldown', async ({ page }) => {
+test('E2E-31 Continents: pick a continent, starting points from the registry, unlimited and no cooldown', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('play-continents').click();
-  await expect(page.getByTestId('continent-dialog')).toContainText('25 points');
+  await expect(page.getByTestId('continent-dialog')).toContainText('one point for every four');
+  await expect(page.getByTestId('continent-points-africa')).toContainText('14');
+  await expect(page.getByTestId('continent-points-europe')).toContainText('11');
   await page.getByTestId('continent-africa').click();
   await page.waitForURL(/\/play\//);
   await expect(page.getByTestId('hud')).toBeVisible();
   const id = page.url().split('/play/')[1];
   await expect(page.getByTestId('hud')).toContainText('Africa');
-  await expect(page.getByTestId('points')).toContainText('25/25');
+  await expect(page.getByTestId('points')).toContainText('14/14');
+  await expect(page.getByTestId('start-points')).toContainText('You start with 14 points');
   // Lose quickly, then play again at once: no cooldown.
   await q(`update public.attempts set mistakes_remaining = 1 where id = $1`, [id]);
   await page.reload();
-  await expect(page.getByTestId('points')).toContainText('1/25');
+  await expect(page.getByTestId('points')).toContainText('1/14');
+  await expect(page.getByTestId('low-points')).toBeVisible();
   const t = await truthFor(id);
   await selectViaHook(page, [t.active.find((c) => !t.eliminated.includes(c) && c !== t.hidden)!]);
   await page.getByTestId('submit-btn').click();

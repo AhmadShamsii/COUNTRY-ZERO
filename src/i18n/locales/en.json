@@ -180,7 +180,7 @@
     "won": "You found it!",
     "lost": "Out of points",
     "wonBody": "Only the hidden country remains.",
-    "lostBody": "Your points reached zero. The hidden country stays secret.",
+    "lostBody": "Your points reached zero.",
     "hiddenWas": "The hidden country",
     "pointsLeft": "Points left",
     "mistakes": "Mistakes",
@@ -341,6 +341,10 @@
       "world": "three daily challenges ({{world}} points each), with a cooldown after a loss or after the third win.",
       "continentsT": "Continents:",
       "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+    },
+    "v3": {
+      "world": "three daily challenges, 50 points each, with a cooldown after a loss or after the third win.",
+      "continents": "unlimited continent challenges, no cooldown. Starting points depend on the continent (one per four countries)."
     }
   },
   "errors": {
@@ -421,7 +425,8 @@
     "title": "Play Continents",
     "body": "Pick a continent. Continents games start with {{points}} points, can be played as often as you like, and have no cooldown.",
     "resume": "Resume round {{current}} of {{total}}",
-    "note": "Continents results count toward your history but not the daily leaderboard."
+    "note": "Continents results count toward your history but not the daily leaderboard.",
+    "body2": "Pick a continent. Each one starts with one point for every four of its playable countries, rounded up. Play as often as you like, with no cooldown."
   },
   "guest": {
     "guest": "Guest",
@@ -498,5 +503,25 @@
       "wrongFinal": "You left {{country}} standing, but it was not the hidden country.",
       "lost": "The game is over."
     }
+  },
+  "scoring": {
+    "title": "How scoring works",
+    "startT": "Your starting points",
+    "world": "World Mode",
+    "continents": "One point for every four playable countries in the continent, rounded up.",
+    "pointsShort": "points",
+    "roundT": "During each round",
+    "correct": "Correct selection: no deduction",
+    "missed": "Missing a country that should be eliminated",
+    "wrong": "Selecting a country that should not be eliminated",
+    "goalT": "Your objective",
+    "goal1": "Keep your points above zero.",
+    "goal2": "Eliminate countries until only one remains.",
+    "goal3": "Reach zero points and your game ends.",
+    "noTime": "No time penalties.",
+    "help": "Scoring help",
+    "low": "Low points",
+    "startedWith": "You start with {{count}} points",
+    "lost": "−{{count}}"
   }
 }

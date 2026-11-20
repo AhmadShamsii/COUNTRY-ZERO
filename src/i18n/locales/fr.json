@@ -180,7 +180,7 @@
     "won": "Vous l’avez trouvé !",
     "lost": "Plus de points",
     "wonBody": "Seul le pays caché reste.",
-    "lostBody": "Vous n’avez plus de points. Le pays caché reste secret.",
+    "lostBody": "Vos points sont tombés à zéro.",
     "hiddenWas": "Le pays caché",
     "pointsLeft": "Points restants",
     "mistakes": "Erreurs",
@@ -341,6 +341,10 @@
       "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
       "continentsT": "Continents :",
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+    },
+    "v3": {
+      "world": "trois défis quotidiens, 50 points chacun, avec une pause après une défaite ou après la troisième victoire.",
+      "continents": "défis continentaux illimités, sans pause. Les points de départ dépendent du continent (un pour quatre pays)."
     }
   },
   "errors": {
@@ -421,7 +425,8 @@
     "title": "Jouer Continents",
     "body": "Choisissez un continent. Les parties Continents commencent avec {{points}} points, se jouent autant de fois que vous voulez et n’ont pas de pause.",
     "resume": "Reprendre la manche {{current}} sur {{total}}",
-    "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour."
+    "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour.",
+    "body2": "Choisissez un continent. Chacun commence avec un point pour quatre de ses pays jouables, arrondi au supérieur. Jouez autant que vous voulez, sans pause."
   },
   "guest": {
     "guest": "Invité",
@@ -498,5 +503,25 @@
       "wrongFinal": "Vous avez laissé {{country}} en jeu, mais ce n’était pas le pays caché.",
       "lost": "La partie est terminée."
     }
+  },
+  "scoring": {
+    "title": "Comment fonctionne le score",
+    "startT": "Vos points de départ",
+    "world": "Mode Monde",
+    "continents": "Un point pour quatre pays jouables du continent, arrondi au supérieur.",
+    "pointsShort": "points",
+    "roundT": "À chaque manche",
+    "correct": "Bonne sélection : aucune pénalité",
+    "missed": "Oublier un pays qui devait être éliminé",
+    "wrong": "Sélectionner un pays qui ne devait pas l’être",
+    "goalT": "Votre objectif",
+    "goal1": "Gardez vos points au-dessus de zéro.",
+    "goal2": "Éliminez des pays jusqu’à ce qu’il n’en reste qu’un.",
+    "goal3": "À zéro point, la partie s’arrête.",
+    "noTime": "Aucune pénalité de temps.",
+    "help": "Aide sur le score",
+    "low": "Peu de points",
+    "startedWith": "Vous commencez avec {{count}} points",
+    "lost": "−{{count}}"
   }
 }
