@@ -89,3 +89,31 @@ test('ADM-LIB-02 a source that does not name every country fails, and the questi
   const [row] = await q<{ status: string }>(`select status::text from public.questions where id = $1`, [bad.id]);
   expect(row.status).toBe('discarded');
 });
+
+test('ADM-LIB-03 bulk status change and permanent delete', async ({ page }) => {
+  const a = await research('food_agriculture');
+  await asAdmin(page);
+  const tag = a.statement.match(/question (\w+):/)![1];
+
+  await page.goto(`/admin/library/questions?search=${tag}`);
+  await expect(page.getByRole('link', { name: a.statement })).toBeVisible();
+  await page.getByLabel('Select all on this page').check();
+  await page.getByTestId('bulk-target').selectOption('rejected');
+  await page.getByTestId('bulk-apply').click();
+  await page.getByRole('dialog').getByLabel('Reason (required)').fill('E2E: too niche');
+  await page.getByTestId('confirm-bulk-apply').click();
+  await expect(page.getByText('1 question moved to reject.')).toBeVisible();
+  let [row] = await q<{ status: string }>(`select status::text from public.questions where id = $1`, [a.id]);
+  expect(row.status).toBe('rejected');
+
+  await page.getByLabel('Select all on this page').check();
+  await page.getByTestId('bulk-delete').click();
+  await expect(page.getByTestId('confirm-bulk-delete')).toBeDisabled();
+  await page.getByTestId('delete-confirm-word').fill('DELETE');
+  await page.getByTestId('confirm-bulk-delete').click();
+  await expect(page.getByText('1 question deleted permanently.')).toBeVisible();
+  const left = await q(`select 1 from public.questions where id = $1`, [a.id]);
+  expect(left).toHaveLength(0);
+  [row] = await q<{ status: string }>(`select count(*)::text status from public.question_evidence where question_id = $1`, [a.id]);
+  expect(row.status).toBe('0');
+});

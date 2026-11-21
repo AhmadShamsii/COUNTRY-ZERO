@@ -18,6 +18,16 @@ export type LibraryStatus =
   | 'rejected'
   | 'draft';
 
+/** Statuses the admin can move questions to in bulk. */
+export type BulkTarget = 'published' | 'suspended' | 'archived' | 'rejected' | 'researching';
+export const BULK_TARGETS: { value: BulkTarget; label: string; from: LibraryStatus[]; needsReason: boolean; help: string }[] = [
+  { value: 'suspended', label: 'Unpublish (Suspended)', from: ['published'], needsReason: true, help: 'Leaves new challenges straight away. You can restore it later.' },
+  { value: 'archived', label: 'Archive', from: ['published', 'suspended'], needsReason: true, help: 'Removed from play and kept as history.' },
+  { value: 'published', label: 'Restore to play (Published)', from: ['suspended', 'archived'], needsReason: false, help: 'Only questions that were live before and still pass every check.' },
+  { value: 'rejected', label: 'Reject', from: ['discovered', 'researching', 'needs_evidence', 'needs_clarification', 'verification_failed', 'duplicate', 'ready', 'discarded', 'draft'], needsReason: true, help: 'Never-published questions only. They leave their batch.' },
+  { value: 'researching', label: 'Send back for checking', from: ['rejected', 'discarded', 'duplicate', 'verification_failed', 'needs_evidence', 'needs_clarification', 'draft'], needsReason: false, help: 'Runs the checks again; questions that pass become Verified.' },
+];
+
 export const LIBRARY_STATUS_LABEL: Record<LibraryStatus, string> = {
   discovered: 'Discovered',
   researching: 'Researching',
@@ -267,6 +277,12 @@ export const libraryApi = {
     }),
   bulkSuspend: (ids: string[], reason: string) => adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_bulk_suspend', { p_ids: ids, p_reason: reason }),
   bulkRestore: (ids: string[]) => adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_bulk_restore', { p_ids: ids }),
+  /** Every question matching the filters (up to 2,000), for "select all". */
+  questionIds: (filters: LibraryFilters) => adminRpc<{ id: string; status: LibraryStatus }[]>('admin_library_question_ids', { p_filters: filters }),
+  bulkSetStatus: (ids: string[], target: BulkTarget, reason: string) =>
+    adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_bulk_set_status', { p_ids: ids, p_target: target, p_reason: reason }),
+  /** Permanently removes questions from the database. Cannot be undone. */
+  deleteQuestions: (ids: string[]) => adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_delete_questions', { p_ids: ids }),
   setGlossary: (id: string, glossary: GlossaryEntry[]) => adminRpc<GlossaryEntry[]>('admin_set_question_glossary', { p_id: id, p_glossary: glossary }),
   startBatch: (requestKey: string) => adminRpc<{ id: string; batch_no: number; created: boolean }>('admin_start_batch', { p_request_key: requestKey }),
   cancelBatch: (id: string, reason: string) => adminRpc('admin_cancel_batch', { p_batch: id, p_reason: reason }),
@@ -304,5 +320,7 @@ export const LIBRARY_ERROR_TEXT: Record<string, string> = {
   category_invalid: 'Choose one of the 16 library categories.',
   country_unknown: 'One of the country codes is not in the registry.',
   batch_size_invalid: 'A batch must have between 10 and 400 questions.',
-  too_many: 'Select at most 700 questions at a time.',
+  too_many: 'Select at most 2,000 questions at a time.',
+  used_in_challenges: 'It was used in a challenge, so it cannot be deleted. Unpublish it instead.',
+  status_not_allowed: 'Questions cannot be moved to that status.',
 };

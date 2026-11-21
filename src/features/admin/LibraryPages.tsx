@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
@@ -6,7 +6,7 @@ import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { select } from './adminApi';
 import { supabase } from '@/lib/supabase';
 import { fmtDate, H1, inputCls, Labeled, Msg, Stat, Table } from './common';
-import { BATCH_STATUS_LABEL, DIFFICULTY_LABEL, LIBRARY_STATUS_LABEL, libraryApi, type Batch, type BatchSettings, type LedgerRow, type LibraryFilters } from './libraryApi';
+import { BATCH_STATUS_LABEL, BULK_TARGETS, DIFFICULTY_LABEL, LIBRARY_STATUS_LABEL, libraryApi, type Batch, type BatchSettings, type BulkTarget, type LedgerRow, type LibraryFilters, type LibraryStatus } from './libraryApi';
 import { splitByWeights } from './splitByWeights';
 import { categoryColorVar, CategoryChip, CONTINENT_SHORT, DifficultyBadge, libraryErr, LibraryStatusBadge, ModeTags, Progress } from './libraryUi';
 
@@ -615,30 +615,59 @@ export function NewlyAddedPage() {
   const q = useQuery({ queryKey: ['admin', 'library-questions', filters, page], queryFn: () => libraryApi.questions(filters, PAGE, page * PAGE) });
   const total = q.data?.total ?? 0;
   const qc = useQueryClient();
-  const [picked, setPicked] = useState<Set<string>>(new Set());
+  // Selected questions and their status, so actions can be checked against each status.
+  const [picked, setPicked] = useState<Map<string, LibraryStatus>>(new Map());
   const [unpublishing, setUnpublishing] = useState(false);
   const [bulkReason, setBulkReason] = useState('');
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkMsg, setBulkMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const [target, setTarget] = useState<BulkTarget | ''>('');
+  const [changing, setChanging] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteWord, setDeleteWord] = useState('');
+  const filterKey = JSON.stringify(filters);
+  useEffect(() => setPicked(new Map()), [filterKey]);
   const rows = q.data?.rows ?? [];
   const pageIds = rows.map((r) => r.id);
   const allPicked = pageIds.length > 0 && pageIds.every((id) => picked.has(id));
-  const toggle = (id: string) =>
+  const allMatchingPicked = total > 0 && picked.size >= total;
+  const toggle = (id: string, status: LibraryStatus) =>
     setPicked((cur) => {
-      const n = new Set(cur);
+      const n = new Map(cur);
       if (n.has(id)) n.delete(id);
-      else n.add(id);
+      else n.set(id, status);
       return n;
     });
-  const pickedRows = rows.filter((r) => picked.has(r.id));
-  const canUnpublish = pickedRows.filter((r) => r.status === 'published').length;
-  const canRestore = pickedRows.filter((r) => r.status === 'suspended' || r.status === 'archived').length;
+  const togglePage = () =>
+    setPicked((cur) => {
+      const n = new Map(cur);
+      if (allPicked) pageIds.forEach((id) => n.delete(id));
+      else rows.forEach((r) => n.set(r.id, r.status));
+      return n;
+    });
+  const selectAllMatching = async () => {
+    setBulkBusy(true);
+    try {
+      const all = await libraryApi.questionIds(filters);
+      setPicked(new Map(all.map((r) => [r.id, r.status])));
+      setBulkMsg(null);
+    } catch (e) {
+      setBulkMsg({ ok: false, text: libraryErr(e) });
+    } finally {
+      setBulkBusy(false);
+    }
+  };
+  const pickedWith = (statuses: LibraryStatus[]) => [...picked].filter(([, st]) => statuses.includes(st)).map(([id]) => id);
+  const canUnpublish = pickedWith(['published']).length;
+  const canRestore = pickedWith(['suspended', 'archived']).length;
+  const targetDef = BULK_TARGETS.find((t) => t.value === target);
+  const targetIds = targetDef ? pickedWith(targetDef.from) : [];
   const bulk = async (fn: () => Promise<{ done: number; errors: { id: string; error: string }[] }>, verb: string) => {
     setBulkBusy(true);
     try {
       const r = await fn();
       setBulkMsg({ ok: r.errors.length === 0, text: `${r.done} question${r.done === 1 ? '' : 's'} ${verb}.${r.errors.length ? ` ${r.errors.length} could not be changed (${libraryErr(r.errors[0].error)}).` : ''}` });
-      setPicked(new Set());
+      setPicked(new Map());
       void qc.invalidateQueries({ queryKey: ['admin'] });
       return true;
     } catch (e) {
@@ -719,10 +748,23 @@ export function NewlyAddedPage() {
           </p>
           <div className="flex flex-wrap items-center gap-2" data-testid="bulk-bar">
             <label className="flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pageIds))} aria-label="Select all on this page" />
+              <input type="checkbox" checked={allPicked} onChange={togglePage} aria-label="Select all on this page" />
               Select all on this page
             </label>
-            {picked.size > 0 && <span className="text-sm font-semibold">{picked.size} selected</span>}
+            {total > pageIds.length && !allMatchingPicked && (
+              <Button size="sm" variant="secondary" disabled={bulkBusy} onClick={() => void selectAllMatching()} data-testid="select-all-matching">
+                Select all {Math.min(total, 2000)}
+                {filters.status ? ` ${LIBRARY_STATUS_LABEL[filters.status as LibraryStatus]?.toLowerCase() ?? ''}` : ''} questions
+              </Button>
+            )}
+            {picked.size > 0 && (
+              <>
+                <span className="text-sm font-semibold">{picked.size} selected</span>
+                <button type="button" className="text-sm underline" onClick={() => setPicked(new Map())}>
+                  Clear
+                </button>
+              </>
+            )}
             <Button size="sm" variant="secondary" disabled={bulkBusy || canUnpublish === 0} onClick={() => setUnpublishing(true)} data-testid="bulk-unpublish">
               Unpublish selected{canUnpublish ? ` (${canUnpublish})` : ''}
             </Button>
@@ -730,10 +772,24 @@ export function NewlyAddedPage() {
               size="sm"
               variant="secondary"
               disabled={bulkBusy || canRestore === 0}
-              onClick={() => bulk(() => libraryApi.bulkRestore(pickedRows.filter((r) => r.status === 'suspended' || r.status === 'archived').map((r) => r.id)), 'restored to play')}
+              onClick={() => bulk(() => libraryApi.bulkSetStatus(pickedWith(['suspended', 'archived']), 'published', ''), 'restored to play')}
               data-testid="bulk-restore"
             >
               Restore selected{canRestore ? ` (${canRestore})` : ''}
+            </Button>
+            <select className={`${inputCls} w-auto`} value={target} onChange={(e) => setTarget(e.target.value as BulkTarget | '')} aria-label="Change status to" data-testid="bulk-target">
+              <option value="">Change status to…</option>
+              {BULK_TARGETS.map((t) => (
+                <option key={t.value} value={t.value}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+            <Button size="sm" variant="secondary" disabled={bulkBusy || !targetDef || targetIds.length === 0} onClick={() => setChanging(true)} data-testid="bulk-apply">
+              Apply{targetDef && picked.size ? ` (${targetIds.length})` : ''}
+            </Button>
+            <Button size="sm" variant="danger" disabled={bulkBusy || picked.size === 0} onClick={() => setDeleting(true)} data-testid="bulk-delete">
+              Delete permanently{picked.size ? ` (${picked.size})` : ''}
             </Button>
           </div>
           <Msg m={bulkMsg} />
@@ -743,7 +799,7 @@ export function NewlyAddedPage() {
               return (
                 <tr key={r.id} className="align-top">
                   <td className="py-1.5 pr-2">
-                    <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label="Select question" />
+                    <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id, r.status)} aria-label="Select question" />
                   </td>
                   <td className="min-w-[260px] max-w-md py-1.5 pr-3">
                     <Link className="hover:underline" to={`/admin/library/questions/${r.id}`}>
@@ -797,14 +853,77 @@ export function NewlyAddedPage() {
               disabled={bulkBusy || !bulkReason.trim()}
               data-testid="confirm-bulk-unpublish"
               onClick={async () => {
-                const ids = pickedRows.filter((r) => r.status === 'published').map((r) => r.id);
-                if (await bulk(() => libraryApi.bulkSuspend(ids, bulkReason.trim()), 'unpublished')) {
+                const ids = pickedWith(['published']);
+                if (await bulk(() => libraryApi.bulkSetStatus(ids, 'suspended', bulkReason.trim()), 'unpublished')) {
                   setUnpublishing(false);
                   setBulkReason('');
                 }
               }}
             >
               Unpublish
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+      <Dialog open={changing} onOpenChange={(o) => !o && setChanging(false)} title={`${targetDef?.label ?? 'Change status'}: ${targetIds.length} question${targetIds.length === 1 ? '' : 's'}`}>
+        <div className="space-y-3 text-sm">
+          <p>{targetDef?.help}</p>
+          {picked.size > targetIds.length && (
+            <p className="text-[var(--muted)]">
+              {picked.size - targetIds.length} selected question{picked.size - targetIds.length === 1 ? ' is' : 's are'} in a status that cannot move there and will be left as they are.
+            </p>
+          )}
+          {targetDef?.needsReason && (
+            <Labeled label="Reason (required)">
+              <input className={inputCls} value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} maxLength={500} />
+            </Labeled>
+          )}
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setChanging(false)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={bulkBusy || !targetDef || (targetDef.needsReason && !bulkReason.trim())}
+              data-testid="confirm-bulk-apply"
+              onClick={async () => {
+                if (!targetDef) return;
+                if (await bulk(() => libraryApi.bulkSetStatus(targetIds, targetDef.value, bulkReason.trim()), `moved to ${targetDef.label.toLowerCase()}`)) {
+                  setChanging(false);
+                  setBulkReason('');
+                  setTarget('');
+                }
+              }}
+            >
+              Apply
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+      <Dialog open={deleting} onOpenChange={(o) => !o && setDeleting(false)} title={`Delete ${picked.size} question${picked.size === 1 ? '' : 's'} permanently?`}>
+        <div className="space-y-3 text-sm">
+          <p>
+            They are removed from the database for good, with their sources, checks and history. <b>This cannot be undone.</b> Questions that were used in a
+            challenge cannot be deleted; unpublish those instead.
+          </p>
+          <Labeled label="Type DELETE to confirm">
+            <input className={inputCls} value={deleteWord} onChange={(e) => setDeleteWord(e.target.value)} data-testid="delete-confirm-word" />
+          </Labeled>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setDeleting(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={bulkBusy || deleteWord.trim() !== 'DELETE'}
+              data-testid="confirm-bulk-delete"
+              onClick={async () => {
+                if (await bulk(() => libraryApi.deleteQuestions([...picked.keys()]), 'deleted permanently')) {
+                  setDeleting(false);
+                  setDeleteWord('');
+                }
+              }}
+            >
+              Delete permanently
             </Button>
           </div>
         </div>
