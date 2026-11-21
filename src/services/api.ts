@@ -8,6 +8,8 @@ import { toAppError } from '@/lib/errors';
 
 const i18nMap = z.record(z.string(), z.string()).catch({});
 const ids = z.array(z.string());
+export const glossarySchema = z.array(z.object({ term: z.string(), meaning: z.string() })).catch([]);
+export type Glossary = z.infer<typeof glossarySchema>;
 
 export const currentRoundSchema = z.object({
   round_no: z.number(),
@@ -17,6 +19,7 @@ export const currentRoundSchema = z.object({
   difficulty: z.number(),
   active_ids: ids,
   is_final: z.boolean().catch(false),
+  glossary: glossarySchema.optional(),
 });
 export const historyRoundSchema = z.object({
   round_no: z.number(),
@@ -38,6 +41,7 @@ export const historyRoundSchema = z.object({
   active_before_count: z.number().optional(),
   remaining_count: z.number().optional(),
   points_lost: z.number(),
+  glossary: glossarySchema.optional(),
   remaining_after: z.number(),
 });
 export const attemptSchema = z.object({

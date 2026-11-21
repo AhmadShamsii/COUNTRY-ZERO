@@ -6,7 +6,7 @@ import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { select } from './adminApi';
 import { supabase } from '@/lib/supabase';
 import { fmtDate, H1, inputCls, Labeled, Msg, Stat, Table } from './common';
-import { BATCH_STATUS_LABEL, DIFFICULTY_LABEL, LIBRARY_STATUS_LABEL, libraryApi, type Batch, type LedgerRow, type LibraryFilters } from './libraryApi';
+import { BATCH_STATUS_LABEL, DIFFICULTY_LABEL, LIBRARY_STATUS_LABEL, libraryApi, type Batch, type BatchSettings, type LedgerRow, type LibraryFilters } from './libraryApi';
 import { categoryColorVar, CategoryChip, CONTINENT_SHORT, DifficultyBadge, libraryErr, LibraryStatusBadge, ModeTags, Progress } from './libraryUi';
 
 export interface LibraryCategory {
@@ -250,32 +250,19 @@ export function BatchesPage() {
         <BatchCard key={b.id} b={b} busy={busy} collapsed onCancel={() => {}} onPublish={() => {}} onResume={() => run(() => libraryApi.resumeBatch(b.id), `${batchName(b)} resumed.`)} />
       ))}
 
-      <Dialog open={!!startKey} onOpenChange={(o) => !o && setStartKey(null)} title="Generate a new batch?" testId="generate-batch-dialog">
-        <div className="space-y-3 text-sm">
-          <p>This starts research for exactly 100 new questions, split across the 16 categories by their fixed targets.</p>
-          <p>Nothing reaches players until every category is complete, every question passes all 16 checks, and you press Approve &amp; Publish.</p>
-          <p className="text-[var(--muted)]">Research runs in the research workflow and fills this batch over time. You can cancel it at any point.</p>
-          <div className="flex justify-end gap-2">
-            <Button variant="secondary" onClick={() => setStartKey(null)}>
-              Not now
-            </Button>
-            <Button
-              disabled={busy}
-              data-testid="confirm-generate-batch"
-              onClick={async () => {
-                const key = startKey!;
-                if (await run(() => libraryApi.startBatch(key), 'New batch started.')) setStartKey(null);
-              }}
-            >
-              Start batch
-            </Button>
-          </div>
-        </div>
-      </Dialog>
+      <NewBatchDialog
+        open={!!startKey}
+        busy={busy}
+        onClose={() => setStartKey(null)}
+        onStart={async (settings) => {
+          const key = startKey!;
+          if (await run(() => libraryApi.startBatchWithSettings(key, settings), `New batch of ${settings.count} questions started.`)) setStartKey(null);
+        }}
+      />
 
       <Dialog open={!!publishing} onOpenChange={(o) => !o && setPublishing(null)} title={`Approve & publish ${publishing ? batchName(publishing) : ''}?`} testId="publish-batch-dialog">
         <div className="space-y-3 text-sm">
-          <p>All 100 verified questions go live together. Challenges generated from now on can use them. Existing challenges never change.</p>
+          <p>All {publishing?.target_count ?? 100} verified questions go live together. Challenges generated from now on can use them. Existing challenges never change.</p>
           <p className="text-[var(--muted)]">If any question no longer passes its checks, nothing is published and you will see why.</p>
           <div className="flex justify-end gap-2">
             <Button variant="secondary" onClick={() => setPublishing(null)}>
@@ -323,6 +310,176 @@ export function BatchesPage() {
       </Dialog>
     </div>
   );
+}
+
+function BatchSettingsSummary({ s }: { s: BatchSettings }) {
+  const diff = s.difficulty ?? {};
+  const dTotal = Object.values(diff).reduce((n, v) => n + (Number(v) || 0), 0);
+  return (
+    <p className="text-xs text-[var(--muted)]">
+      Settings: {s.count} questions
+      {dTotal > 0 &&
+        ` · difficulty ${[1, 2, 3, 4]
+          .filter((d) => Number(diff[d]) > 0)
+          .map((d) => `${DIFFICULTY_LABEL[d]} ${Math.round((Number(diff[d]) / dTotal) * 100)}%`)
+          .join(', ')}`}
+      {s.final_round_pct != null && ` · final-round share ${s.final_round_pct}%`}
+      {s.notes && ` · notes: ${s.notes}`}
+    </p>
+  );
+}
+
+const SIZE_PRESETS = [50, 100, 200, 300];
+
+/** Settings for the next batch: size, category mix (percent), difficulty mix, final-round share and notes. */
+function NewBatchDialog({ open, busy, onClose, onStart }: { open: boolean; busy: boolean; onClose: () => void; onStart: (s: BatchSettings) => void }) {
+  const cats = useLibraryCategories();
+  const [count, setCount] = useState(100);
+  const [weights, setWeights] = useState<Record<string, number> | null>(null);
+  const [diff, setDiff] = useState<Record<string, number>>({ 1: 15, 2: 35, 3: 35, 4: 15 });
+  const [finalPct, setFinalPct] = useState(50);
+  const [notes, setNotes] = useState('');
+  const list = cats.data ?? [];
+  // Default mix = each category's fixed target share.
+  const w = weights ?? Object.fromEntries(list.map((c) => [c.id, c.target_share ?? c.batch_target ?? 0]));
+  const total = Object.values(w).reduce((n, v) => n + (Number(v) || 0), 0);
+  const preview = useMemo(() => splitByWeights(count, w), [count, w]);
+  const dTotal = Object.values(diff).reduce((n, v) => n + (Number(v) || 0), 0);
+  const valid = count >= 10 && count <= 400 && total > 0 && dTotal > 0;
+  const setW = (id: string, v: number) => setWeights({ ...w, [id]: Math.max(0, v) });
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} title="Generate the next batch" wide testId="generate-batch-dialog">
+      <div className="space-y-4 text-sm">
+        <p>
+          Choose how many questions to make and how they are spread. Research runs in the background and the Batches page shows the count as it grows. Nothing reaches
+          players until every question passes all 16 checks and you press Approve &amp; Publish.
+        </p>
+        <Labeled label="Number of questions (10 to 400)">
+          <div className="flex flex-wrap items-center gap-2">
+            <input
+              className={`${inputCls} w-28`}
+              type="number"
+              min={10}
+              max={400}
+              value={count}
+              onChange={(e) => setCount(Math.round(Number(e.target.value) || 0))}
+              data-testid="batch-count"
+            />
+            {SIZE_PRESETS.map((n) => (
+              <Button key={n} size="sm" variant={n === count ? 'primary' : 'secondary'} onClick={() => setCount(n)}>
+                {n}
+              </Button>
+            ))}
+          </div>
+        </Labeled>
+        <div>
+          <div className="mb-1 flex items-center justify-between">
+            <span className="font-semibold">Categories (% of the batch)</span>
+            <span className="flex gap-2">
+              <button type="button" className="text-xs underline" onClick={() => setWeights(null)}>
+                Default mix
+              </button>
+              <button type="button" className="text-xs underline" onClick={() => setWeights(Object.fromEntries(list.map((c) => [c.id, 1])))}>
+                Equal
+              </button>
+            </span>
+          </div>
+          <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+            {list.map((c) => (
+              <label key={c.id} className="flex items-center justify-between gap-2">
+                <CategoryChip name={c.name} color={c.color} />
+                <span className="flex items-center gap-2">
+                  <input
+                    className={`${inputCls} w-20 py-1`}
+                    type="number"
+                    min={0}
+                    step={1}
+                    value={w[c.id] ?? 0}
+                    onChange={(e) => setW(c.id, Number(e.target.value) || 0)}
+                    aria-label={`${c.name} percent`}
+                  />
+                  <span className="w-16 text-right text-xs text-[var(--muted)]">{preview[c.id] ?? 0} q.</span>
+                </span>
+              </label>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-[var(--muted)]">
+            Weights add up to {Math.round(total * 10) / 10}
+            {Math.round(total) !== 100 ? ' (they are scaled to 100%)' : '%'}. Question counts are rounded so they add up to exactly {count}.
+          </p>
+        </div>
+        <div>
+          <span className="font-semibold">Difficulty (% of the batch)</span>
+          <div className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {[1, 2, 3, 4].map((d) => (
+              <Labeled key={d} label={DIFFICULTY_LABEL[d]}>
+                <input
+                  className={inputCls}
+                  type="number"
+                  min={0}
+                  value={diff[d] ?? 0}
+                  onChange={(e) => setDiff({ ...diff, [d]: Math.max(0, Number(e.target.value) || 0) })}
+                />
+              </Labeled>
+            ))}
+          </div>
+        </div>
+        <Labeled label={`Share that can be used as a final round: ${finalPct}%`}>
+          <input type="range" min={0} max={100} step={5} value={finalPct} onChange={(e) => setFinalPct(Number(e.target.value))} className="w-full" />
+        </Labeled>
+        <Labeled label="Notes for research (optional)">
+          <textarea
+            className={inputCls}
+            rows={3}
+            maxLength={1000}
+            value={notes}
+            placeholder="For example: more questions about Africa, avoid sports medals"
+            onChange={(e) => setNotes(e.target.value)}
+          />
+        </Labeled>
+        <p className="text-xs text-[var(--muted)]">
+          Research never uses UNESCO listings, World Heritage sites, migratory-species range lists or submarine cables, and adds a short meaning for hard words.
+        </p>
+        <div className="flex justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            Not now
+          </Button>
+          <Button
+            disabled={busy || !valid}
+            data-testid="confirm-generate-batch"
+            onClick={() =>
+              onStart({
+                count,
+                categories: Object.fromEntries(Object.entries(w).filter(([, v]) => Number(v) > 0)),
+                difficulty: diff,
+                final_round_pct: finalPct,
+                notes: notes.trim() || undefined,
+              })
+            }
+          >
+            Start generating
+          </Button>
+        </div>
+      </div>
+    </Dialog>
+  );
+}
+
+/** Same rounding as the server (largest remainder), so the preview matches the batch targets. */
+export function splitByWeights(count: number, weights: Record<string, number>): Record<string, number> {
+  const entries = Object.entries(weights).map(([k, v]) => [k, Math.max(0, Number(v) || 0)] as const);
+  const total = entries.reduce((n, [, v]) => n + v, 0);
+  if (total <= 0) return {};
+  const raw = entries.map(([k, v]) => ({ k, raw: (count * v) / total }));
+  const out: Record<string, number> = Object.fromEntries(raw.map((r) => [r.k, Math.floor(r.raw)]));
+  let left = count - Object.values(out).reduce((n, v) => n + v, 0);
+  const order = [...raw].sort((a, b) => b.raw - Math.floor(b.raw) - (a.raw - Math.floor(a.raw)) || (a.k < b.k ? -1 : 1));
+  for (const r of order) {
+    if (left <= 0) break;
+    out[r.k] += 1;
+    left -= 1;
+  }
+  return out;
 }
 
 const sum = (rows: LedgerRow[], k: keyof LedgerRow) => rows.reduce((n, r) => n + (Number(r[k]) || 0), 0);
@@ -383,6 +540,14 @@ function BatchCard({ b, busy, collapsed, onCancel, onPublish, onResume }: { b: B
       </div>
       {b.cancel_reason && <p className="text-xs text-[var(--muted)]">Cancelled: {b.cancel_reason}</p>}
       <Progress value={verified} target={b.target_count} />
+      {b.status === 'researching' && (
+        <p className="text-sm" data-testid="batch-live-count">
+          <b>{verified}</b> of {b.target_count} questions generated and verified so far
+          {sum(b.ledger, 'in_research') > 0 ? `, ${sum(b.ledger, 'in_research')} more being checked` : ''}. Last activity {fmtDate(b.last_activity_at)}. This page refreshes
+          itself.
+        </p>
+      )}
+      {b.settings && b.kind === 'future' && <BatchSettingsSummary s={b.settings} />}
       {open && (
         <>
           <Table head={['Category', 'Target', 'Found', 'Researching', 'Verified', 'Rejected', 'Discarded', 'Remaining', 'Published']}>
@@ -465,6 +630,40 @@ export function NewlyAddedPage() {
   };
   const q = useQuery({ queryKey: ['admin', 'library-questions', filters, page], queryFn: () => libraryApi.questions(filters, PAGE, page * PAGE) });
   const total = q.data?.total ?? 0;
+  const qc = useQueryClient();
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [unpublishing, setUnpublishing] = useState(false);
+  const [bulkReason, setBulkReason] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [bulkMsg, setBulkMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const rows = q.data?.rows ?? [];
+  const pageIds = rows.map((r) => r.id);
+  const allPicked = pageIds.length > 0 && pageIds.every((id) => picked.has(id));
+  const toggle = (id: string) =>
+    setPicked((cur) => {
+      const n = new Set(cur);
+      if (n.has(id)) n.delete(id);
+      else n.add(id);
+      return n;
+    });
+  const pickedRows = rows.filter((r) => picked.has(r.id));
+  const canUnpublish = pickedRows.filter((r) => r.status === 'published').length;
+  const canRestore = pickedRows.filter((r) => r.status === 'suspended' || r.status === 'archived').length;
+  const bulk = async (fn: () => Promise<{ done: number; errors: { id: string; error: string }[] }>, verb: string) => {
+    setBulkBusy(true);
+    try {
+      const r = await fn();
+      setBulkMsg({ ok: r.errors.length === 0, text: `${r.done} question${r.done === 1 ? '' : 's'} ${verb}.${r.errors.length ? ` ${r.errors.length} could not be changed (${libraryErr(r.errors[0].error)}).` : ''}` });
+      setPicked(new Set());
+      void qc.invalidateQueries({ queryKey: ['admin'] });
+      return true;
+    } catch (e) {
+      setBulkMsg({ ok: false, text: libraryErr(e) });
+      return false;
+    } finally {
+      setBulkBusy(false);
+    }
+  };
   return (
     <div className="space-y-4" data-testid="library-questions">
       <H1>Newly Added Questions</H1>
@@ -534,11 +733,34 @@ export function NewlyAddedPage() {
             {total} question{total === 1 ? '' : 's'}
             {total > PAGE ? ` · page ${page + 1} of ${Math.ceil(total / PAGE)}` : ''}
           </p>
-          <Table head={['Question', 'Category', 'Difficulty', 'Status', 'Matches', 'Modes', 'Batch', 'Added']}>
-            {(q.data?.rows ?? []).map((r) => {
+          <div className="flex flex-wrap items-center gap-2" data-testid="bulk-bar">
+            <label className="flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={allPicked} onChange={() => setPicked(allPicked ? new Set() : new Set(pageIds))} aria-label="Select all on this page" />
+              Select all on this page
+            </label>
+            {picked.size > 0 && <span className="text-sm font-semibold">{picked.size} selected</span>}
+            <Button size="sm" variant="secondary" disabled={bulkBusy || canUnpublish === 0} onClick={() => setUnpublishing(true)} data-testid="bulk-unpublish">
+              Unpublish selected{canUnpublish ? ` (${canUnpublish})` : ''}
+            </Button>
+            <Button
+              size="sm"
+              variant="secondary"
+              disabled={bulkBusy || canRestore === 0}
+              onClick={() => bulk(() => libraryApi.bulkRestore(pickedRows.filter((r) => r.status === 'suspended' || r.status === 'archived').map((r) => r.id)), 'restored to play')}
+              data-testid="bulk-restore"
+            >
+              Restore selected{canRestore ? ` (${canRestore})` : ''}
+            </Button>
+          </div>
+          <Msg m={bulkMsg} />
+          <Table head={['', 'Question', 'Category', 'Difficulty', 'Status', 'Matches', 'Modes', 'Batch', 'Added']}>
+            {rows.map((r) => {
               const c = catMap.get(r.category_id);
               return (
                 <tr key={r.id} className="align-top">
+                  <td className="py-1.5 pr-2">
+                    <input type="checkbox" checked={picked.has(r.id)} onChange={() => toggle(r.id)} aria-label="Select question" />
+                  </td>
                   <td className="min-w-[260px] max-w-md py-1.5 pr-3">
                     <Link className="hover:underline" to={`/admin/library/questions/${r.id}`}>
                       {r.statement}
@@ -576,6 +798,33 @@ export function NewlyAddedPage() {
           )}
         </>
       )}
+      <Dialog open={unpublishing} onOpenChange={(o) => !o && setUnpublishing(false)} title={`Unpublish ${canUnpublish} question${canUnpublish === 1 ? '' : 's'}?`}>
+        <div className="space-y-3 text-sm">
+          <p>They leave new challenges straight away. Challenges that already use them keep their frozen copy. You can restore them later.</p>
+          <Labeled label="Reason (required)">
+            <input className={inputCls} value={bulkReason} onChange={(e) => setBulkReason(e.target.value)} maxLength={500} />
+          </Labeled>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setUnpublishing(false)}>
+              Cancel
+            </Button>
+            <Button
+              variant="danger"
+              disabled={bulkBusy || !bulkReason.trim()}
+              data-testid="confirm-bulk-unpublish"
+              onClick={async () => {
+                const ids = pickedRows.filter((r) => r.status === 'published').map((r) => r.id);
+                if (await bulk(() => libraryApi.bulkSuspend(ids, bulkReason.trim()), 'unpublished')) {
+                  setUnpublishing(false);
+                  setBulkReason('');
+                }
+              }}
+            >
+              Unpublish
+            </Button>
+          </div>
+        </div>
+      </Dialog>
     </div>
   );
 }

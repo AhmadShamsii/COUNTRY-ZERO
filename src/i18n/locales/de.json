@@ -154,7 +154,8 @@
     "remainingTitle": "Verbleibende Länder",
     "roundN": "Runde {{n}}",
     "finalRound": "Letzte Runde",
-    "finalHint": "Lass genau ein Land übrig: das versteckte."
+    "finalHint": "Lass genau ein Land übrig: das versteckte.",
+    "glossaryHint": "Tippe auf ein unterstrichenes Wort, um seine Bedeutung zu sehen."
   },
   "map": {
     "disabledTitle": "Nicht spielbar",

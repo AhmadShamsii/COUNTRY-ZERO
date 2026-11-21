@@ -154,7 +154,8 @@
     "remainingTitle": "Remaining Countries",
     "roundN": "Round {{n}}",
     "finalRound": "Final round",
-    "finalHint": "Leave exactly one country: the hidden one."
+    "finalHint": "Leave exactly one country: the hidden one.",
+    "glossaryHint": "Tap an underlined word to see what it means."
   },
   "map": {
     "disabledTitle": "Not playable",

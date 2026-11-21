@@ -6,7 +6,7 @@ import { countryName } from '@/features/countries/registry';
 import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { fmtDate, inputCls, Labeled, Msg } from './common';
 import { CountrySelector } from './CountrySelector';
-import { CHECK_LABEL, DIFFICULTY_LABEL, libraryApi, type LibraryEdit, type LibraryQuestion } from './libraryApi';
+import { CHECK_LABEL, DIFFICULTY_LABEL, libraryApi, type GlossaryEntry, type LibraryEdit, type LibraryQuestion } from './libraryApi';
 import { CategoryChip, CONTINENT_SHORT, DifficultyBadge, libraryErr, LibraryStatusBadge, ModeTags } from './libraryUi';
 import { useCategoryLookup, useLibraryCategories } from './LibraryPages';
 
@@ -100,8 +100,8 @@ export function LibraryQuestionPage() {
         )}
         {s === 'published' && (
           <>
-            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setPending({ kind: 'suspend' })}>
-              Suspend
+            <Button size="sm" variant="secondary" disabled={busy} onClick={() => setPending({ kind: 'suspend' })} data-testid="unpublish">
+              Unpublish
             </Button>
             <Button size="sm" variant="danger" disabled={busy} onClick={() => setPending({ kind: 'archive' })}>
               Archive
@@ -120,6 +120,8 @@ export function LibraryQuestionPage() {
         )}
       </div>
       <Msg m={msg} />
+
+      <GlossaryCard q={x} />
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card className="space-y-2 p-4">
@@ -212,7 +214,7 @@ export function LibraryQuestionPage() {
       <Dialog
         open={!!pending}
         onOpenChange={(o) => !o && setPending(null)}
-        title={pending?.kind === 'discard' ? 'Discard this question?' : pending?.kind === 'archive' ? 'Archive this question?' : 'Suspend this question?'}
+        title={pending?.kind === 'discard' ? 'Discard this question?' : pending?.kind === 'archive' ? 'Archive this question?' : 'Unpublish this question?'}
       >
         <div className="space-y-3 text-sm">
           <p>
@@ -234,7 +236,7 @@ export function LibraryQuestionPage() {
                 const k = pending!.kind;
                 const ok = await run(
                   () => (k === 'discard' ? libraryApi.discard(x.id, reason) : libraryApi.suspend(x.id, reason, k === 'archive')),
-                  k === 'discard' ? 'Discarded. A replacement will be researched.' : k === 'archive' ? 'Archived.' : 'Suspended.',
+                  k === 'discard' ? 'Discarded. A replacement will be researched.' : k === 'archive' ? 'Archived.' : 'Unpublished. Restore brings it back.',
                 );
                 if (ok) {
                   setPending(null);
@@ -242,7 +244,7 @@ export function LibraryQuestionPage() {
                 }
               }}
             >
-              {pending?.kind === 'discard' ? 'Discard' : pending?.kind === 'archive' ? 'Archive' : 'Suspend'}
+              {pending?.kind === 'discard' ? 'Discard' : pending?.kind === 'archive' ? 'Archive' : 'Unpublish'}
             </Button>
           </div>
         </div>
@@ -362,5 +364,62 @@ function EditDialog({ q, busy, onClose, onSave }: { q: LibraryQuestion; busy: bo
         </div>
       </div>
     </Dialog>
+  );
+}
+
+/** Hard words or phrases in the statement, each with a one-sentence meaning. Players see them underlined. */
+function GlossaryCard({ q }: { q: LibraryQuestion }) {
+  const qc = useQueryClient();
+  const [rows, setRows] = useState<GlossaryEntry[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const list = rows ?? q.glossary ?? [];
+  const missing = list.filter((g) => g.term.trim() && !q.statement.toLowerCase().includes(g.term.trim().toLowerCase()));
+  const save = async () => {
+    setBusy(true);
+    try {
+      const saved = await libraryApi.setGlossary(q.id, list.filter((g) => g.term.trim() && g.meaning.trim()));
+      setMsg({ ok: true, text: `Saved ${saved.length} term${saved.length === 1 ? '' : 's'}. Players see the change straight away.` });
+      setRows(null);
+      void qc.invalidateQueries({ queryKey: ['admin', 'library-question', q.id] });
+    } catch (e) {
+      setMsg({ ok: false, text: libraryErr(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const edit = (i: number, k: keyof GlossaryEntry, v: string) => setRows(list.map((g, j) => (j === i ? { ...g, [k]: v } : g)));
+  return (
+    <Card className="space-y-2 p-4" data-testid="glossary-card">
+      <div className="flex items-center justify-between gap-2">
+        <h3 className="font-semibold">Hard words ({list.length})</h3>
+        <Button size="sm" variant="secondary" disabled={list.length >= 5} onClick={() => setRows([...list, { term: '', meaning: '' }])}>
+          Add word
+        </Button>
+      </div>
+      <p className="text-xs text-[var(--muted)]">Underlined in the question for players. Tapping one shows its meaning. Changing these does not need republishing.</p>
+      {list.length === 0 && <p className="text-sm text-[var(--muted)]">No hard words.</p>}
+      {list.map((g, i) => (
+        <div key={i} className="grid gap-2 sm:grid-cols-[180px_1fr_auto]">
+          <input className={inputCls} value={g.term} maxLength={60} placeholder="Word or phrase" onChange={(e) => edit(i, 'term', e.target.value)} aria-label="Word or phrase" />
+          <input className={inputCls} value={g.meaning} maxLength={240} placeholder="One-sentence meaning" onChange={(e) => edit(i, 'meaning', e.target.value)} aria-label="Meaning" />
+          <Button size="sm" variant="ghost" onClick={() => setRows(list.filter((_, j) => j !== i))}>
+            Remove
+          </Button>
+        </div>
+      ))}
+      {missing.length > 0 && <p className="text-xs text-[var(--danger)]">Not found in the question text, so players will not see it: {missing.map((g) => `"${g.term}"`).join(', ')}</p>}
+      {rows && (
+        <div className="flex gap-2">
+          <Button size="sm" disabled={busy} onClick={save}>
+            Save words
+          </Button>
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => setRows(null)}>
+            Undo changes
+          </Button>
+        </div>
+      )}
+      <Msg m={msg} />
+    </Card>
   );
 }

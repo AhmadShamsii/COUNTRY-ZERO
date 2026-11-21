@@ -113,6 +113,23 @@ export interface Batch {
   created_by_email: string | null;
   approved_by_email: string | null;
   events: { action: string; at: string; details: Record<string, unknown> }[];
+  settings?: BatchSettings;
+}
+
+/** Settings chosen when a batch is started (see admin_start_batch_v2). */
+export interface BatchSettings {
+  count: number;
+  /** Category id → weight (percent or any relative number). */
+  categories: Record<string, number>;
+  /** Difficulty "1".."4" → weight. */
+  difficulty?: Record<string, number>;
+  final_round_pct?: number;
+  notes?: string;
+}
+
+export interface GlossaryEntry {
+  term: string;
+  meaning: string;
 }
 
 export interface LibraryOverview {
@@ -206,6 +223,7 @@ export interface LibraryQuestion {
   removed_reason: string | null;
   removed_at: string | null;
   topic_key: string | null;
+  glossary?: GlossaryEntry[];
   duplicate_of: string | null;
   replaces_question_id: string | null;
   research: Record<string, unknown> | null;
@@ -242,6 +260,14 @@ export const libraryApi = {
   questions: (filters: LibraryFilters, limit: number, offset: number) =>
     adminRpc<{ total: number; rows: LibraryListRow[] }>('admin_library_questions', { p_filters: filters, p_limit: limit, p_offset: offset }),
   question: (id: string) => adminRpc<LibraryQuestion>('admin_library_question', { p_id: id }),
+  startBatchWithSettings: (requestKey: string, settings: BatchSettings) =>
+    adminRpc<{ id: string; batch_no: number; created: boolean; targets: Record<string, number> }>('admin_start_batch_v2', {
+      p_request_key: requestKey,
+      p_settings: settings,
+    }),
+  bulkSuspend: (ids: string[], reason: string) => adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_bulk_suspend', { p_ids: ids, p_reason: reason }),
+  bulkRestore: (ids: string[]) => adminRpc<{ done: number; errors: { id: string; error: string }[] }>('admin_bulk_restore', { p_ids: ids }),
+  setGlossary: (id: string, glossary: GlossaryEntry[]) => adminRpc<GlossaryEntry[]>('admin_set_question_glossary', { p_id: id, p_glossary: glossary }),
   startBatch: (requestKey: string) => adminRpc<{ id: string; batch_no: number; created: boolean }>('admin_start_batch', { p_request_key: requestKey }),
   cancelBatch: (id: string, reason: string) => adminRpc('admin_cancel_batch', { p_batch: id, p_reason: reason }),
   resumeBatch: (id: string) => adminRpc('admin_resume_batch', { p_batch: id }),
@@ -277,4 +303,6 @@ export const LIBRARY_ERROR_TEXT: Record<string, string> = {
   difficulty_invalid: 'Difficulty must be between 1 and 4.',
   category_invalid: 'Choose one of the 16 library categories.',
   country_unknown: 'One of the country codes is not in the registry.',
+  batch_size_invalid: 'A batch must have between 10 and 400 questions.',
+  too_many: 'Select at most 700 questions at a time.',
 };
