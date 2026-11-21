@@ -5,6 +5,7 @@ import { useMapStatus } from '@/features/map/mapStatus';
 import { localized } from '@/utils/format';
 import { sfx } from '@/lib/audio';
 import { Badge } from '@/components/ui';
+import { GlossaryText } from './GlossaryText';
 
 const prefersReducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const CHAR_MS = 24;
@@ -78,14 +79,20 @@ export function QuestionPanel() {
             <span className="sr-only" aria-live="polite">
               {t('game.statementLabel')}: {text}
             </span>
-            <span aria-hidden>
-              {text.slice(0, shown)}
-              {typing && <span className="cz-caret">▍</span>}
-              {/* Reserve the full sentence's space so the panel does not grow while typing. */}
-              <span className="invisible">{text.slice(shown)}</span>
-            </span>
+            {typing ? (
+              <span aria-hidden>
+                {text.slice(0, shown)}
+                <span className="cz-caret">▍</span>
+                {/* Reserve the full sentence's space so the panel does not grow while typing. */}
+                <span className="invisible">{text.slice(shown)}</span>
+              </span>
+            ) : (
+              // Hard words are underlined once the sentence has finished typing; tapping one shows its meaning.
+              <GlossaryText text={text} glossary={round.glossary} />
+            )}
           </p>
           {isFinal && <p className="mt-1 text-xs text-[var(--gold)]">{t('game.finalHint')}</p>}
+          {!typing && (round.glossary?.length ?? 0) > 0 && <p className="mt-1 text-[11px] text-[var(--muted)]">{t('game.glossaryHint')}</p>}
         </section>
       )}
     </div>

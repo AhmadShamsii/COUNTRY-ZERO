@@ -10,7 +10,7 @@ async function asAdmin(page: import('@playwright/test').Page) {
 
 test('E2E-40 admin: ten sections, each opens with What / How / What can I do, and honest status labels', async ({ page }) => {
   await asAdmin(page);
-  const sections = ['overview', 'questions', 'discovery', 'algorithm', 'generator', 'challenges', 'sources', 'reports', 'analytics', 'settings'];
+  const sections = ['overview', 'library', 'discovery', 'algorithm', 'generator', 'challenges', 'sources', 'reports', 'analytics', 'settings'];
   await page.goto('/admin');
   for (const s of sections) {
     await page.getByTestId(`admin-nav-${s}`).click();
@@ -23,8 +23,8 @@ test('E2E-40 admin: ten sections, each opens with What / How / What can I do, an
   await expect(page.getByTestId('section-intro').getByTestId('feature-tag')).toHaveAttribute('data-state', 'partial');
 });
 
-test('E2E-41 admin: author an explicit-set question; saving never publishes; verification needs evidence; approval publishes', async ({ page }) => {
-  const u = await asAdmin(page);
+test('E2E-41 admin: author an explicit-set question; saving never publishes; verification needs evidence; publishing only through a batch', async ({ page }) => {
+  await asAdmin(page);
   await page.goto('/admin/questions/new/manual');
   const statement = `Eliminate countries that are E2E test members ${Date.now() % 100000}.`;
   await page.getByTestId('q-statement').fill(statement);
@@ -70,16 +70,15 @@ test('E2E-41 admin: author an explicit-set question; saving never publishes; ver
   await drawer.getByTestId('drawer-verify').click();
   await expect(drawer.getByTestId('drawer-approve')).toBeVisible();
   expect((await q(`select 1 from public.question_versions where question_id = $1`, [id])).length).toBe(0);
+  // Questions now go live only with their batch: approving a single question outside a batch publishes nothing.
   await drawer.getByTestId('drawer-approve').click();
-  await expect(drawer.getByRole('status').filter({ hasText: 'Approved and published' })).toBeVisible();
-  const [pub] = await q<{ status: string; approved_by: string; n: number }>(
-    `select q.status, q.approved_by::text, (select count(*)::int from public.question_versions v where v.question_id = q.id) n from public.questions q where q.id = $1`,
+  await expect(drawer.getByRole('alert')).toContainText('publish_with_batch');
+  const [pub] = await q<{ status: string; n: number }>(
+    `select q.status::text, (select count(*)::int from public.question_versions v where v.question_id = q.id) n from public.questions q where q.id = $1`,
     [id],
   );
-  expect(pub).toEqual({ status: 'published', approved_by: u.id, n: 1 });
-  const events = await q<{ action: string }>(`select action from public.question_events where question_id = $1 order by id`, [id]);
-  expect(events.map((e) => e.action)).toEqual(expect.arrayContaining(['created', 'status:pending_review', 'evidence_added', 'status:manually_verified', 'published']));
-  // Clean up: keep the live pool free of test content.
+  expect(pub.n).toBe(0);
+  expect(pub.status).not.toBe('published');
   await q(`update public.questions set status = 'archived' where id = $1`, [id]);
 });
 
@@ -99,11 +98,15 @@ test('E2E-42 admin: library search by country and status filter', async ({ page 
 
 test('E2E-43 admin: discovery topics are ideas without answers; AI shows "not configured"; a hand-made candidate is a draft', async ({ page }) => {
   await asAdmin(page);
+  // The fresh-start library has no seeded topics, so this test adds its own idea.
+  const tag = Date.now() % 1000000;
+  const title = `Which countries are crossed by the Equator? (e2e ${tag})`;
+  await q(`insert into public.question_topics (title, seed_key, origin, status) values ($1, $2, 'manual', 'idea')`, [title, `equator_e2e_${tag}`]);
   await page.goto('/admin/discovery');
-  await expect(page.getByTestId('topic-list')).toContainText('Which countries are current members of OPEC?');
+  await expect(page.getByTestId('topic-list')).toContainText(title);
   const [{ cols }] = await q<{ cols: number }>(`select count(*)::int cols from information_schema.columns where table_name = 'question_topics' and column_name ilike '%country%'`);
   expect(cols).toBe(0);
-  await page.getByText('Which countries are crossed by the Equator?').click();
+  await page.getByText(title).click();
   await page.getByTestId('ai-suggest').click();
   await expect(page.getByTestId('ai-error')).toContainText(/not (configured|set up)|could not be reached/);
   const statement = `Eliminate countries crossed by the Equator (e2e ${Date.now() % 100000}).`;
@@ -114,7 +117,7 @@ test('E2E-43 admin: discovery topics are ideas without answers; AI shows "not co
     `select q.status, q.origin, t.seed_key topic from public.questions q join public.question_topics t on t.id = q.topic_id where q.statement = $1`,
     [statement],
   );
-  expect(row).toEqual({ status: 'draft', origin: 'manual', topic: 'equator' });
+  expect(row).toEqual({ status: 'draft', origin: 'manual', topic: `equator_e2e_${tag}` });
   await q(`update public.questions set status = 'archived' where statement = $1`, [statement]);
 });
 

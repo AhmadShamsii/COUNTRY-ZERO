@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { GlossaryText } from './GlossaryText';
 import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { countryName } from '@/features/countries/registry';
@@ -78,7 +79,11 @@ export function RoundResultDialog({ onContinue }: { onContinue: () => void }) {
       <Dialog open={open && !reporting} onOpenChange={(v) => !v && onContinue()} title={o ? t('game.review.title', { n: o.round_no }) : ''} wide testId="review">
         {o && a && (
           <div className="space-y-4">
-            {statement && <p className="text-sm text-[var(--muted)]">{statement}</p>}
+            {statement && (
+              <p className="text-sm text-[var(--muted)]">
+                <GlossaryText text={statement} glossary={h?.glossary} />
+              </p>
+            )}
             <div className="grid grid-cols-3 gap-2 text-center">
               <Summary label={t('game.review.pointsLostLabel')} value={perfect ? '0' : `−${o.points_lost}`} tone={perfect ? 'text-[var(--teal)]' : 'text-[var(--danger)]'} testId="points-lost" />
               <Summary label={t('game.pointsLeft')} value={`${a.mistakes_remaining}/${a.starting_points}`} tone="text-[var(--text)]" testId="review-points" />

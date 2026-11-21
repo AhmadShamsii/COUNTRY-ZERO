@@ -154,7 +154,8 @@
     "remainingTitle": "Países restantes",
     "roundN": "Ronda {{n}}",
     "finalRound": "Ronda final",
-    "finalHint": "Deja exactamente un país: el oculto."
+    "finalHint": "Deja exactamente un país: el oculto.",
+    "glossaryHint": "Toca una palabra subrayada para ver qué significa."
   },
   "map": {
     "disabledTitle": "No jugable",

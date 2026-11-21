@@ -259,7 +259,7 @@ function TopicWorkbench({ topic, groupIds, cats, onChanged }: { topic: Topic; gr
     setDraft({
       statement: (wording ?? c.statement).slice(0, 220),
       category_id: cat?.id ?? draft.category_id,
-      difficulty: Math.min(5, Math.max(1, Math.round(c.difficulty) || 3)),
+      difficulty: Math.min(4, Math.max(1, Math.round(c.difficulty) || 3)),
       definition: c.definition,
       inclusion_criteria: c.inclusion_criteria,
       exclusion_criteria: c.exclusion_criteria,
@@ -384,7 +384,7 @@ function TopicWorkbench({ topic, groupIds, cats, onChanged }: { topic: Topic; gr
             </select>
           </Labeled>
           <Labeled label="Difficulty">
-            <input type="number" min={1} max={5} className={inputCls} value={draft.difficulty} onChange={(e) => setDraft({ ...draft, difficulty: Number(e.target.value) })} />
+            <input type="number" min={1} max={4} className={inputCls} value={draft.difficulty} onChange={(e) => setDraft({ ...draft, difficulty: Number(e.target.value) })} />
           </Labeled>
           <Labeled label="Reference period">
             <input className={inputCls} value={draft.reference_period} onChange={(e) => setDraft({ ...draft, reference_period: e.target.value })} placeholder="e.g. as of 1 Nov 2026" />

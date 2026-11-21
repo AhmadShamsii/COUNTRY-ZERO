@@ -154,7 +154,8 @@
     "remainingTitle": "Pays restants",
     "roundN": "Manche {{n}}",
     "finalRound": "Dernière manche",
-    "finalHint": "Laissez exactement un pays : le pays caché."
+    "finalHint": "Laissez exactement un pays : le pays caché.",
+    "glossaryHint": "Touchez un mot souligné pour voir ce qu’il signifie."
   },
   "map": {
     "disabledTitle": "Non jouable",

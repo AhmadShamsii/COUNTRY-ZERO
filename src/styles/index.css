@@ -46,6 +46,23 @@
   --res-correct: #0e9a78;
   --res-missed: #c98a00;
   --res-incorrect: #d23f5c;
+  /* Question category colours (see src/features/admin/categoryColors.ts). */
+  --cat-green: #2f8a3b;
+  --cat-emerald: #0b8a68;
+  --cat-brown: #8a5a33;
+  --cat-blue: #2563c9;
+  --cat-purple: #7a3fc4;
+  --cat-orange: #d0610f;
+  --cat-red: #c83232;
+  --cat-pink: #c43c86;
+  --cat-cyan: #0b84a5;
+  --cat-gold: #a87a00;
+  --cat-indigo: #4747c2;
+  --cat-slate: #4f6275;
+  --cat-magenta: #b02ab0;
+  --cat-yellow: #9a8200;
+  --cat-teal: #0f7f86;
+  --cat-grey: #6b6b6b;
   color-scheme: light;
 }
 
@@ -76,6 +93,23 @@
   --res-correct: #2fd1a6;
   --res-missed: #f6c445;
   --res-incorrect: #ff5c7c;
+  /* Question category colours (see src/features/admin/categoryColors.ts). */
+  --cat-green: #6fd17b;
+  --cat-emerald: #3fd9a8;
+  --cat-brown: #d7a679;
+  --cat-blue: #79a8ff;
+  --cat-purple: #bb8cff;
+  --cat-orange: #ff9d52;
+  --cat-red: #ff7a7a;
+  --cat-pink: #ff8cc6;
+  --cat-cyan: #5fd3f0;
+  --cat-gold: #f2c94c;
+  --cat-indigo: #9a9cff;
+  --cat-slate: #a7b7c8;
+  --cat-magenta: #f080f0;
+  --cat-yellow: #e8d55a;
+  --cat-teal: #5ed6dc;
+  --cat-grey: #b8b8b8;
   color-scheme: dark;
 }
 
