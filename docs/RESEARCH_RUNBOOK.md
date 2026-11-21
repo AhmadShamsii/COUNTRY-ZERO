@@ -16,6 +16,12 @@ Everything happens on the hosted Supabase project `rpfjxndnedltqajxoweu`, throug
   - World Heritage sites, including site-name keyword questions
   - Convention on Migratory Species range states
   - submarine or undersea cables
+  - UN statistics standard (M49) regions
+  - Eurovision / Junior Eurovision and public-holiday calendars
+  - a range of values ("between 5% and 20%", "100 to 299 TWh") or of years ("joined between 1900 and 1960")
+  - a past cut-off date ("erupted since 2000", "joined before 1990")
+- **Prefer well-known facts** in each category: one simple threshold or a plain yes/no fact (famous landmarks, major rivers, big producers, well-known memberships and records). Avoid niche trivia even when it is not on the banned list.
+- **Follow the batch's difficulty mix.** `research_load` refuses a question whose difficulty the batch's settings set to 0 (`difficulty_not_in_batch_mix`).
 - **Add 1 to 3 glossary words** (`g`) for terms many players would not know, each with a one-sentence meaning. Use the exact spelling from the question text.
 
 ## 1. Find work
