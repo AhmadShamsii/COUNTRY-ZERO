@@ -585,7 +585,7 @@ function BatchCard({ b, busy, collapsed, onCancel, onPublish, onResume }: { b: B
 /* ------------------------------------------------------------------------------------------------ questions list */
 
 const PAGE = 50;
-const STATUS_FILTERS = ['published', 'ready', 'researching', 'needs_evidence', 'needs_clarification', 'verification_failed', 'duplicate', 'discovered', 'suspended', 'archived', 'discarded'] as const;
+const STATUS_FILTERS = ['published', 'ready', 'researching', 'needs_evidence', 'needs_clarification', 'verification_failed', 'duplicate', 'discovered', 'suspended', 'archived', 'discarded', 'rejected', 'draft'] as const;
 
 /** Newly Added Questions: every library question, newest batch first, with search, filters and paging. */
 export function NewlyAddedPage() {
