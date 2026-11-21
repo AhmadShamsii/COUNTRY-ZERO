@@ -95,3 +95,27 @@ When every category reaches its target, the batch moves to **Ready for review**.
 ## 4. Keep the repository in step (optional)
 
 If a git checkout is available, add the same items to `data/library/batches/<batch_no>/<category>.json` and push them to the working branch.
+
+## 5. Free sources that worked for batch 7
+
+These sources can be read from the hosted database and were used for batch 7:
+
+- **Holidays:** Nager.Date, plus officeholidays.com for the Asian and Gulf countries that Nager.Date lacks.
+- **Languages and weekends:** Unicode CLDR `supplementalData.xml`.
+- **Eurovision:** eurovisionworld.com. The official Eurovision and EBU sites refuse automated reading.
+- **Oscars:** oscars.org ceremony pages.
+- **Film festivals:** the FIAPF accredited-festivals page.
+- **CIA World Factbook:** the open JSON at github.com/factbook/factbook.json. It gives national symbols and colours, capital coordinates and time zones, elevation extremes and coastline length.
+- **Skyscrapers:** the CTBUH Skyscraper Center countries page (`skyscrapercenter.com/countries`).
+- **Volcanoes:** the Smithsonian Global Volcanism Program Holocene volcano list, from its WFS CSV feed. The volcano.si.edu web pages return 403.
+- **Daylight saving time:** timeanddate.com.
+- **Energy production and use:** Our World in Data grapher CSVs (Energy Institute data). Examples are `oil-production-by-country`, `gas-prod-per-capita` and `per-capita-energy-use`.
+
+Download a large raw file with `select public.research_fetch_raw('<url>');`. It is stored in `research_blob` and you parse it in SQL.
+
+### Pitfalls
+
+- **Factbook data needs checking.** Some Factbook time and elevation values are wrong or hard to parse, so check them by hand. Do not use its anthem adoption years.
+- **Banned words.** The `wording_clear` check rejects words such as "best", "popular" and "famous" in a statement. Write "Academy Award for International Feature Film", not "Best International Feature".
+- **Too many answers.** Questions with more than about 75 answers fail `engine_compatible`.
+- **Full categories.** When a category is full, `research_load` refuses new items for it. Raise `question_batches.category_targets` and `settings.categories` first.
