@@ -385,13 +385,16 @@ function NewBatchDialog({ open, busy, onClose, onStart }: { open: boolean; busy:
               </button>
             </span>
           </div>
-          <div className="grid gap-x-4 gap-y-1 sm:grid-cols-2">
+          <div className="grid gap-x-6 gap-y-1.5 md:grid-cols-2">
             {list.map((c) => (
-              <label key={c.id} className="flex items-center justify-between gap-2">
-                <CategoryChip name={c.name} color={c.color} />
-                <span className="flex items-center gap-2">
+              <label key={c.id} className="grid grid-cols-[minmax(0,1fr)_4.5rem_2.75rem] items-center gap-2" data-testid="batch-category-row">
+                <span className="flex min-w-0 items-center gap-2 text-xs font-semibold leading-tight">
+                  <span aria-hidden className="h-2 w-2 shrink-0 rounded-full" style={{ background: categoryColorVar(c.color) }} />
+                  <span className="min-w-0 break-words">{c.name}</span>
+                </span>
+                <span className="contents">
                   <input
-                    className={`${inputCls} w-20 py-1`}
+                    className={`${inputCls} py-1`}
                     type="number"
                     min={0}
                     step={1}
@@ -399,7 +402,7 @@ function NewBatchDialog({ open, busy, onClose, onStart }: { open: boolean; busy:
                     onChange={(e) => setW(c.id, Number(e.target.value) || 0)}
                     aria-label={`${c.name} percent`}
                   />
-                  <span className="w-16 text-right text-xs text-[var(--muted)]">{preview[c.id] ?? 0} q.</span>
+                  <span className="text-right text-xs text-[var(--muted)]">{preview[c.id] ?? 0} q.</span>
                 </span>
               </label>
             ))}
@@ -439,7 +442,7 @@ function NewBatchDialog({ open, busy, onClose, onStart }: { open: boolean; busy:
           />
         </Labeled>
         <p className="text-xs text-[var(--muted)]">
-          Research never uses UNESCO listings, World Heritage sites, migratory-species range lists or submarine cables, and adds a short meaning for hard words.
+          Research keeps to well-known topics and adds a short meaning for hard words. It never uses UNESCO listings, World Heritage sites, migratory-species range lists, submarine cables, UN M49 regions, Eurovision or public holidays, and never asks about a range of values or years or a "since/before a year" cut-off.
         </p>
         <div className="flex justify-end gap-2">
           <Button variant="secondary" onClick={onClose}>
