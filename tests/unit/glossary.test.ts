@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { splitGlossary } from '@/features/game/GlossaryText';
-import { splitByWeights } from '@/features/admin/LibraryPages';
+import { splitGlossary } from '@/features/game/glossary';
+import { splitByWeights } from '@/features/admin/splitByWeights';
 
 describe('splitGlossary', () => {
   it('marks the first occurrence of each term, case-insensitively', () => {
