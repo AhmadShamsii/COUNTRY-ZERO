@@ -1,0 +1,97 @@
+# Research runbook: filling a question batch
+
+This page tells a Claude session how to research the questions for an active batch. A scheduled task runs it every hour. It is also the procedure to follow by hand.
+
+Everything happens on the hosted Supabase project `rpfjxndnedltqajxoweu`, through the Supabase connector (`execute_sql`).
+
+## Rules
+
+- **Never `DELETE` or `DROP` on hosted.** Mark rows instead.
+- **Never schedule `pg_cron` jobs.**
+- **Research must be free.** Use web search and the database's own page fetcher (`research_probe`, `extensions.http_get`). Never use a paid API.
+- **Nothing is invented.** Every answer country must appear in a source the database checks. At least one source must be authoritative: type `dataset`, `international_organization` or `government`. Add a second, independent source (for example Wikipedia, type `reference`).
+- **Keep questions generic** and spread them over each category's sub-topics. Players should recognise the topic.
+- **Banned question types** (`research_load` rejects them):
+  - shared UNESCO intangible heritage listings
+  - World Heritage sites, including site-name keyword questions
+  - Convention on Migratory Species range states
+  - submarine or undersea cables
+- **Add 1 to 3 glossary words** (`g`) for terms many players would not know, each with a one-sentence meaning. Use the exact spelling from the question text.
+
+## 1. Find work
+
+```sql
+select id, batch_no, target_count, settings, last_activity_at, public.batch_ledger(id) ledger
+from public.question_batches where kind = 'future' and status = 'researching';
+```
+
+Stop if no row comes back. Also stop if `last_activity_at` is less than 90 minutes old, because another session is working on it. Otherwise claim the batch:
+
+```sql
+update public.question_batches set last_activity_at = now() where id = '<id>';
+```
+
+From the ledger, `remaining` per category is how many verified questions that category still needs. `settings` holds:
+- the difficulty mix (`difficulty`, weights for 1 to 4)
+- the share of final-round questions (`final_round_pct`, which maps to `fw`)
+- the admin's notes for research (`notes`)
+
+## 2. Research and load
+
+Write items in the compact form, then load them with `select public.research_load($j$[...]$j$::jsonb);`. Each item has these fields:
+
+| Field | Meaning |
+|---|---|
+| `c` | category id |
+| `k` | unique topic key, snake_case |
+| `s` | the statement: "Eliminate countries ..." |
+| `d` | difficulty, 1 to 4 |
+| `def` | the exact rule: "A country counts if ..." |
+| `inc` | the answer list in words |
+| `exc` | near-misses that do not count |
+| `x` | one fun fact |
+| `ids` | ISO3 codes separated by spaces |
+| `f` | `"stable"`, `"historical"`, `"static"` or `["periodic", nextYear, month]` |
+| `rp` | reference period |
+| `e` | evidence list (see below) |
+| `fw` | true only when `d` is at least 3 and there are 4 to 35 answers |
+| `fc` | continents for final rounds; needs at least 4 answers in that continent |
+| `g` | glossary: `[["term", "one-sentence meaning"], ...]` |
+
+Each evidence entry is `[name, url, type, "L" or "S", excerpt, "ISO3 ISO3 ..."]`:
+- `"L"` means the source lists every answer.
+- `"S"` means it supports only the listed codes.
+
+Sources that work through the database fetcher:
+- Our World in Data grapher CSVs (`https://ourworldindata.org/grapher/<slug>.csv`)
+- World Bank API (`https://api.worldbank.org/v2/country/all/indicator/<code>?format=json&per_page=400&mrnev=1`)
+- UN M49
+- Olympedia
+- official membership pages of international organizations
+- national statistics sites
+
+Check a page first with `select public.research_probe(array['<url>'], null);`.
+
+`research_load` puts each item into the active batch while its category has room. It returns an id, or an error for that item.
+
+## 3. Verify and advance
+
+```sql
+select public.verify_pending_sources(40);
+select status::text, count(*) from public.questions where batch_id = '<id>' group by 1;
+```
+
+To see why a question failed, look at its failing checks:
+
+```sql
+select k.code, k.detail from public.question_checks k join public.questions q on q.id = k.question_id and k.revision = q.revision
+where q.id = '<qid>' and not k.passed;
+```
+
+Fix a failing question, or replace it with a new one.
+
+When every category reaches its target, the batch moves to **Ready for review**. The admin then presses **Approve & Publish**. Never publish it yourself.
+
+## 4. Keep the repository in step (optional)
+
+If a git checkout is available, add the same items to `data/library/batches/<batch_no>/<category>.json` and push them to the working branch.
