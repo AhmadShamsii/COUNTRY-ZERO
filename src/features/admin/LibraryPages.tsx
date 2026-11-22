@@ -191,6 +191,7 @@ export function BatchesPage() {
   const [startKey, setStartKey] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [publishing, setPublishing] = useState<Batch | null>(null);
+  const [publishingNow, setPublishingNow] = useState<Batch | null>(null);
   const [cancelling, setCancelling] = useState<Batch | null>(null);
   const [reason, setReason] = useState('');
   if (q.isLoading || overview.isLoading) return <PageSpinner />;
@@ -231,7 +232,9 @@ export function BatchesPage() {
       {startBlocked && <p className="text-sm text-[var(--muted)]">{startBlocked} A new batch can start when no other batch is in progress.</p>}
       <Msg m={msg} />
 
-      {active && <BatchCard b={active} busy={busy} onCancel={() => setCancelling(active)} onPublish={() => setPublishing(active)} onResume={() => {}} />}
+      {active && (
+        <BatchCard b={active} busy={busy} onCancel={() => setCancelling(active)} onPublish={() => setPublishing(active)} onPublishNow={() => setPublishingNow(active)} onResume={() => {}} />
+      )}
 
       {initial.length > 0 && <InitialSummary parts={initial} />}
 
@@ -244,6 +247,7 @@ export function BatchesPage() {
             busy={busy}
             onCancel={() => setCancelling(b)}
             onPublish={() => setPublishing(b)}
+            onPublishNow={() => setPublishingNow(b)}
             onResume={() => run(() => libraryApi.resumeBatch(b.id), `${batchName(b)} resumed.`)}
           />
         ))}
@@ -278,6 +282,30 @@ export function BatchesPage() {
               }}
             >
               Approve &amp; Publish
+            </Button>
+          </div>
+        </div>
+      </Dialog>
+
+      <Dialog open={!!publishingNow} onOpenChange={(o) => !o && setPublishingNow(null)} title={`Publish ${publishingNow ? batchName(publishingNow) : ''} now?`} testId="publish-now-dialog">
+        <div className="space-y-3 text-sm">
+          <p>
+            The {publishingNow ? sum(publishingNow.ledger, 'verified') : 0} verified questions go live now. Questions still being researched, and any that no longer pass their checks,
+            are left out, and the batch shrinks to what is published.
+          </p>
+          <div className="flex justify-end gap-2">
+            <Button variant="secondary" onClick={() => setPublishingNow(null)}>
+              Cancel
+            </Button>
+            <Button
+              disabled={busy}
+              data-testid="confirm-publish-now"
+              onClick={async () => {
+                const b = publishingNow!;
+                if (await run(() => libraryApi.publishBatchNow(b.id), `${batchName(b)} published.`)) setPublishingNow(null);
+              }}
+            >
+              Publish now
             </Button>
           </div>
         </div>
@@ -487,7 +515,23 @@ function InitialSummary({ parts }: { parts: Batch[] }) {
   );
 }
 
-function BatchCard({ b, busy, collapsed, onCancel, onPublish, onResume }: { b: Batch; busy: boolean; collapsed?: boolean; onCancel: () => void; onPublish: () => void; onResume: () => void }) {
+function BatchCard({
+  b,
+  busy,
+  collapsed,
+  onCancel,
+  onPublish,
+  onPublishNow,
+  onResume,
+}: {
+  b: Batch;
+  busy: boolean;
+  collapsed?: boolean;
+  onCancel: () => void;
+  onPublish: () => void;
+  onPublishNow?: () => void;
+  onResume: () => void;
+}) {
   const [open, setOpen] = useState(!collapsed);
   const [showEvents, setShowEvents] = useState(false);
   const verified = sum(b.ledger, 'verified');
@@ -511,6 +555,11 @@ function BatchCard({ b, busy, collapsed, onCancel, onPublish, onResume }: { b: B
           {b.kind === 'future' && b.status === 'ready_for_review' && (
             <Button size="sm" disabled={busy || !b.complete} onClick={onPublish} data-testid="approve-publish">
               Approve &amp; Publish
+            </Button>
+          )}
+          {b.kind === 'future' && onPublishNow && verified >= 10 && b.status !== 'published' && !(b.status === 'ready_for_review' && b.complete) && (
+            <Button size="sm" disabled={busy} onClick={onPublishNow} data-testid="publish-now">
+              Publish now
             </Button>
           )}
           {b.kind === 'future' && isActive && (

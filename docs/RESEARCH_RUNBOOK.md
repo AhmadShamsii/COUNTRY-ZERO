@@ -21,6 +21,9 @@ Everything happens on the hosted Supabase project `rpfjxndnedltqajxoweu`, throug
   - a range of values ("between 5% and 20%", "100 to 299 TWh") or of years ("joined between 1900 and 1960")
   - a past cut-off date ("erupted since 2000", "joined before 1990")
 - **Prefer well-known facts** in each category: one simple threshold or a plain yes/no fact (famous landmarks, major rivers, big producers, well-known memberships and records). Avoid niche trivia even when it is not on the banned list.
+- **At least 5 answer countries.** `research_load` refuses a question whose answer has fewer than 5 countries (`too_few_answers`). Ahmad deleted most 2 to 4 country questions on 2026-11-22: a war between two countries, a two-country union, or a species found in three countries is too small for the game.
+- **The statement names the count.** `research_load` rewrites it with `statement_with_count`, for example "Eliminate all 12 countries in South America" or "Eliminate the 5 countries that founded ASEAN". Write statements that start "Eliminate countries ..." or "Eliminate the ..." so the count fits.
+- **Favour the best-known topics.** Before loading, ask whether a typical player has heard of it (major memberships, big rivers and seas, famous tournaments, well-known languages and currencies). Skip obscure wars, treaties, small unions and rarely seen animals.
 - **Follow the batch's difficulty mix.** `research_load` refuses a question whose difficulty the batch's settings set to 0 (`difficulty_not_in_batch_mix`).
 - **Add 1 to 3 glossary words** (`g`) for terms many players would not know, each with a one-sentence meaning. Use the exact spelling from the question text.
 

@@ -1,0 +1,621 @@
+[
+ {
+  "c": "geography",
+  "k": "prime_meridian_crosses",
+  "s": "Eliminate countries the prime meridian (0° longitude) passes through.",
+  "d": 2,
+  "def": "A country counts if the Greenwich prime meridian crosses its land territory.",
+  "inc": "The eight countries on land along 0° longitude.",
+  "exc": "Countries it crosses only at sea, and Antarctica.",
+  "x": "Going south from the UK, the prime meridian crosses France, Spain, Algeria, Mali, Burkina Faso, Togo and Ghana.",
+  "ids": "BFA DZA ESP FRA GBR GHA MLI TGO",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Greenwich prime meridian",
+    "https://www.wikidata.org/wiki/Q3401774",
+    "dataset",
+    "S",
+    "",
+    "BFA DZA ESP FRA GBR GHA MLI TGO"
+   ],
+   [
+    "Wikipedia: Prime meridian (Greenwich)",
+    "https://en.wikipedia.org/wiki/Prime_meridian_(Greenwich)",
+    "reference",
+    "L",
+    ""
+   ]
+  ],
+  "g": [
+   [
+    "prime meridian",
+    "The line of 0° longitude through Greenwich, London, from which east and west are measured."
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "sahara_countries",
+  "s": "Eliminate countries that the Sahara Desert covers.",
+  "d": 2,
+  "def": "A country counts if part of its territory lies in the Sahara Desert.",
+  "inc": "The ten sovereign countries with land in the Sahara.",
+  "exc": "Western Sahara (a disputed territory, not a playable country) and countries only in the Sahel to the south.",
+  "x": "The Sahara is about the size of the United States, the largest hot desert on Earth.",
+  "ids": "DZA EGY LBY MAR MLI MRT NER SDN TCD TUN",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Sahara",
+    "https://www.wikidata.org/wiki/Q6583",
+    "dataset",
+    "S",
+    "",
+    "DZA EGY LBY MAR MLI MRT NER SDN TCD TUN"
+   ],
+   [
+    "Wikipedia: Sahara",
+    "https://en.wikipedia.org/wiki/Sahara",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "pyrenees_countries",
+  "s": "Eliminate countries the Pyrenees mountains run through.",
+  "d": 1,
+  "def": "A country counts if part of the Pyrenees range lies in its territory.",
+  "inc": "France, Spain and Andorra.",
+  "exc": "Portugal, which lies west of the range.",
+  "x": "Andorra sits entirely inside the Pyrenees, high between France and Spain.",
+  "ids": "AND ESP FRA",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Pyrenees",
+    "https://www.wikidata.org/wiki/Q12431",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Pyrenees",
+    "https://en.wikipedia.org/wiki/Pyrenees",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "atlas_mountains_countries",
+  "s": "Eliminate countries the Atlas Mountains run through.",
+  "d": 2,
+  "def": "A country counts if part of the Atlas mountain range lies in its territory.",
+  "inc": "Morocco, Algeria and Tunisia.",
+  "exc": "Libya and Egypt, which have no part of the range.",
+  "x": "The highest peak of the Atlas, Toubkal (4,167 m), is in Morocco.",
+  "ids": "DZA MAR TUN",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Atlas Mountains",
+    "https://www.wikidata.org/wiki/Q130135",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Atlas Mountains",
+    "https://en.wikipedia.org/wiki/Atlas_Mountains",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "rocky_mountains_countries",
+  "s": "Eliminate countries the Rocky Mountains run through.",
+  "d": 1,
+  "def": "A country counts if part of the Rocky Mountains lies in its territory.",
+  "inc": "The United States and Canada.",
+  "exc": "Mexico, whose mountains belong to other ranges (the Sierra Madre).",
+  "x": "The Rockies stretch about 4,800 km from British Columbia in Canada to New Mexico in the US.",
+  "ids": "CAN USA",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Rocky Mountains",
+    "https://www.wikidata.org/wiki/Q5463",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Rocky Mountains",
+    "https://en.wikipedia.org/wiki/Rocky_Mountains",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "lake_victoria_shore",
+  "s": "Eliminate countries with a shore on Lake Victoria.",
+  "d": 2,
+  "def": "A country counts if Lake Victoria lies partly within its territory.",
+  "inc": "Uganda, Kenya and Tanzania.",
+  "exc": "Rwanda and Burundi, which lie in the lake basin but have no shore.",
+  "x": "Lake Victoria is Africa's largest lake and a main source of the White Nile.",
+  "ids": "KEN TZA UGA",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Lake Victoria",
+    "https://www.wikidata.org/wiki/Q5505",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Lake Victoria",
+    "https://en.wikipedia.org/wiki/Lake_Victoria",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "lake_titicaca_shore",
+  "s": "Eliminate countries with a shore on Lake Titicaca.",
+  "d": 2,
+  "def": "A country counts if Lake Titicaca lies partly within its territory.",
+  "inc": "Peru and Bolivia.",
+  "exc": "Chile, which lies further south and west.",
+  "x": "At about 3,800 m above sea level, Titicaca is often called the highest navigable lake in the world.",
+  "ids": "BOL PER",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Lake Titicaca",
+    "https://www.wikidata.org/wiki/Q35342",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Lake Titicaca",
+    "https://en.wikipedia.org/wiki/Lake_Titicaca",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "black_sea_coast",
+  "s": "Eliminate countries with a coastline on the Black Sea.",
+  "d": 2,
+  "def": "A country counts if its territory touches the Black Sea, including the Sea of Azov.",
+  "inc": "The six Black Sea coastal countries.",
+  "exc": "Moldova and Armenia, which are near the sea but have no coast on it.",
+  "x": "The Black Sea connects to the Mediterranean only through the narrow Bosporus in Istanbul.",
+  "ids": "BGR GEO ROU RUS TUR UKR",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Black Sea",
+    "https://www.wikidata.org/wiki/Q166",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Black Sea",
+    "https://en.wikipedia.org/wiki/Black_Sea",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "persian_gulf_coast",
+  "s": "Eliminate countries with a coastline on the Persian Gulf.",
+  "d": 2,
+  "def": "A country counts if its territory touches the Persian Gulf (including Oman's Musandam coast at the Strait of Hormuz).",
+  "inc": "The eight countries around the Gulf.",
+  "exc": "Jordan and Yemen, which have no Gulf coast.",
+  "x": "Bahrain is an island country in the Gulf, joined to Saudi Arabia by a 25 km causeway.",
+  "ids": "ARE BHR IRN IRQ KWT OMN QAT SAU",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Persian Gulf",
+    "https://www.wikidata.org/wiki/Q34675",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Persian Gulf",
+    "https://en.wikipedia.org/wiki/Persian_Gulf",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "north_sea_coast",
+  "s": "Eliminate countries with a coastline on the North Sea.",
+  "d": 2,
+  "def": "A country counts if its territory touches the North Sea.",
+  "inc": "The seven North Sea coastal countries.",
+  "exc": "Sweden, which faces the Kattegat and Skagerrak straits, and Ireland.",
+  "x": "France has only a short North Sea coast, around the port of Dunkirk.",
+  "ids": "BEL DEU DNK FRA GBR NLD NOR",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: North Sea",
+    "https://www.wikidata.org/wiki/Q1693",
+    "dataset",
+    "S",
+    "",
+    "BEL DEU DNK FRA GBR NOR"
+   ],
+   [
+    "Wikipedia: North Sea",
+    "https://en.wikipedia.org/wiki/North_Sea",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "ganges_countries",
+  "s": "Eliminate countries the Ganges River flows through.",
+  "d": 2,
+  "def": "A country counts if the main stem of the Ganges flows through its territory.",
+  "inc": "India and Bangladesh.",
+  "exc": "Nepal, whose rivers feed the Ganges but which the Ganges itself does not cross.",
+  "x": "In Bangladesh the Ganges is called the Padma.",
+  "ids": "BGD IND",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Ganges",
+    "https://www.wikidata.org/wiki/Q5089",
+    "dataset",
+    "S",
+    "",
+    "IND"
+   ],
+   [
+    "Wikipedia: Ganges",
+    "https://en.wikipedia.org/wiki/Ganges",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "indus_countries",
+  "s": "Eliminate countries the Indus River flows through.",
+  "d": 2,
+  "def": "A country counts if the main stem of the Indus flows through its territory.",
+  "inc": "China (Tibet), India and Pakistan.",
+  "exc": "Afghanistan, which lies in the basin but which the Indus itself does not cross.",
+  "x": "India takes its name from the Indus River.",
+  "ids": "CHN IND PAK",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Indus River",
+    "https://www.wikidata.org/wiki/Q7348",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Indus River",
+    "https://en.wikipedia.org/wiki/Indus_River",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "euphrates_countries",
+  "s": "Eliminate countries the Euphrates River flows through.",
+  "d": 2,
+  "def": "A country counts if the Euphrates flows through its territory.",
+  "inc": "Türkiye, Syria and Iraq.",
+  "exc": "Iran, which the river does not cross.",
+  "x": "The Euphrates and the Tigris framed ancient Mesopotamia, the \"land between the rivers\".",
+  "ids": "IRQ SYR TUR",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Euphrates",
+    "https://www.wikidata.org/wiki/Q34589",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Euphrates",
+    "https://en.wikipedia.org/wiki/Euphrates",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "everest_countries",
+  "s": "Eliminate the countries Mount Everest stands on.",
+  "d": 1,
+  "def": "A country counts if the summit ridge of Mount Everest lies on its territory.",
+  "inc": "Nepal and China, whose border runs over the summit.",
+  "exc": "India and Bhutan, which do not reach Everest.",
+  "x": "Everest, 8,849 m, is the highest point of both Nepal and China.",
+  "ids": "CHN NPL",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Mount Everest",
+    "https://www.wikidata.org/wiki/Q513",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Mount Everest",
+    "https://en.wikipedia.org/wiki/Mount_Everest",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "gobi_countries",
+  "s": "Eliminate countries that the Gobi Desert covers.",
+  "d": 2,
+  "def": "A country counts if part of its territory lies in the Gobi Desert.",
+  "inc": "Mongolia and China.",
+  "exc": "Kazakhstan and Russia, which the Gobi does not reach.",
+  "x": "The Gobi is a cold desert, where winter temperatures can fall below -40 °C.",
+  "ids": "CHN MNG",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Gobi Desert",
+    "https://www.wikidata.org/wiki/Q42070",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Gobi Desert",
+    "https://en.wikipedia.org/wiki/Gobi_Desert",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "aral_sea_shore",
+  "s": "Eliminate countries with a shore on the Aral Sea.",
+  "d": 2,
+  "def": "A country counts if the Aral Sea lies partly within its territory.",
+  "inc": "Kazakhstan and Uzbekistan.",
+  "exc": "Turkmenistan, which lies in the basin but has no shore.",
+  "x": "Once the world's fourth-largest lake, the Aral Sea has lost most of its water since the 1960s.",
+  "ids": "KAZ UZB",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Aral Sea",
+    "https://www.wikidata.org/wiki/Q35883",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Aral Sea",
+    "https://en.wikipedia.org/wiki/Aral_Sea",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "victoria_falls_countries",
+  "s": "Eliminate the countries Victoria Falls lies on.",
+  "d": 1,
+  "def": "A country counts if Victoria Falls lies on its territory or its border.",
+  "inc": "Zambia and Zimbabwe, whose border runs along the falls.",
+  "exc": "Botswana and Namibia, which are nearby but do not touch the falls.",
+  "x": "Its local name, Mosi-oa-Tunya, means \"the smoke that thunders\".",
+  "ids": "ZMB ZWE",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Victoria Falls",
+    "https://www.wikidata.org/wiki/Q43278",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Victoria Falls",
+    "https://en.wikipedia.org/wiki/Victoria_Falls",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "amazon_river_countries",
+  "s": "Eliminate countries the Amazon River flows through.",
+  "d": 2,
+  "def": "A country counts if the main stem of the Amazon (including its Peruvian headwaters) flows through its territory.",
+  "inc": "Peru, Colombia and Brazil.",
+  "exc": "Ecuador, Bolivia and Venezuela, which lie in the Amazon basin but which the main river does not cross.",
+  "x": "The Amazon carries more water than any other river, about a fifth of all river water reaching the oceans.",
+  "ids": "BRA COL PER",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Amazon River",
+    "https://www.wikidata.org/wiki/Q3783",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Amazon River",
+    "https://en.wikipedia.org/wiki/Amazon_River",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "adriatic_coast",
+  "s": "Eliminate countries with a coastline on the Adriatic Sea.",
+  "d": 2,
+  "def": "A country counts if its territory touches the Adriatic Sea.",
+  "inc": "The six Adriatic coastal countries.",
+  "exc": "Serbia and North Macedonia, which have no coast, and Greece, which faces the Ionian Sea.",
+  "x": "Bosnia and Herzegovina has about 20 km of Adriatic coast, around the town of Neum.",
+  "ids": "ALB BIH HRV ITA MNE SVN",
+  "f": "static",
+  "rp": "static",
+  "e": [
+   [
+    "Wikidata: Adriatic Sea",
+    "https://www.wikidata.org/wiki/Q13924",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: Adriatic Sea",
+    "https://en.wikipedia.org/wiki/Adriatic_Sea",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "border_south_africa",
+  "s": "Eliminate countries that share a land border with South Africa.",
+  "d": 2,
+  "def": "A country counts if GeoNames lists it as a land neighbour of South Africa.",
+  "inc": "Every country with a land border with South Africa.",
+  "exc": "Angola and Zambia, which are nearby but do not touch South Africa.",
+  "x": "Lesotho is completely surrounded by South Africa.",
+  "ids": "BWA LSO MOZ NAM SWZ ZWE",
+  "f": "stable",
+  "rp": "2026",
+  "e": [
+   [
+    "GeoNames: country information (neighbours)",
+    "https://download.geonames.org/export/dump/countryInfo.txt",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: List of countries and territories by number of land borders",
+    "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ },
+ {
+  "c": "geography",
+  "k": "border_mexico",
+  "s": "Eliminate countries that share a land border with Mexico.",
+  "d": 1,
+  "def": "A country counts if GeoNames lists it as a land neighbour of Mexico.",
+  "inc": "The United States, Guatemala and Belize.",
+  "exc": "Honduras and Cuba, which do not touch Mexico.",
+  "x": "The US-Mexico border is about 3,100 km long and one of the most crossed in the world.",
+  "ids": "BLZ GTM USA",
+  "f": "stable",
+  "rp": "2026",
+  "e": [
+   [
+    "GeoNames: country information (neighbours)",
+    "https://download.geonames.org/export/dump/countryInfo.txt",
+    "dataset",
+    "L",
+    ""
+   ],
+   [
+    "Wikipedia: List of countries and territories by number of land borders",
+    "https://en.wikipedia.org/wiki/List_of_countries_and_territories_by_number_of_land_borders",
+    "reference",
+    "L",
+    ""
+   ]
+  ]
+ }
+]

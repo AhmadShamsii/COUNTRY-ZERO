@@ -288,6 +288,7 @@ export const libraryApi = {
   cancelBatch: (id: string, reason: string) => adminRpc('admin_cancel_batch', { p_batch: id, p_reason: reason }),
   resumeBatch: (id: string) => adminRpc('admin_resume_batch', { p_batch: id }),
   approvePublishBatch: (id: string) => adminRpc<{ published: number }>('admin_approve_publish_batch', { p_batch: id }),
+  publishBatchNow: (id: string) => adminRpc<{ published: number; left_out: number }>('admin_publish_batch_now', { p_batch: id }),
   discard: (id: string, reason: string) => adminRpc('admin_discard_question', { p_id: id, p_reason: reason }),
   suspend: (id: string, reason: string, archive = false) => adminRpc('admin_suspend_question', { p_id: id, p_reason: reason, p_archive: archive }),
   restore: (id: string) => adminRpc<CheckRun>('admin_restore_question', { p_id: id }),
