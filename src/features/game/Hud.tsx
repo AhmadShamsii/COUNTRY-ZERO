@@ -94,9 +94,11 @@ export function Points({ value }: { value: number }) {
   const [loss, setLoss] = useState<{ n: number; id: number } | null>(null);
   useEffect(() => {
     if (value < prev.current) {
-      setLoss((l) => ({ n: prev.current - value, id: (l?.id ?? 0) + 1 }));
+      const n = prev.current - value;
+      setLoss((l) => ({ n, id: (l?.id ?? 0) + 1 }));
       // The bump plays on the same element: the number is never remounted, so only one copy can ever show.
-      valueRef.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
+      const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still) valueRef.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
     }
     prev.current = value;
   }, [value]);

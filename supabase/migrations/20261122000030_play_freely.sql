@@ -48,10 +48,11 @@ declare
 begin
   if p_continent is null then raise exception 'continent_invalid'; end if;
   perform public.hit_rate_limit('start:' || v_user, 20, 60);
+  -- Lock order matches submit_round (attempt first, then player_state), so the two never deadlock.
+  select a.* into v_existing from public.attempts a where a.user_id = v_user and a.kind = 'continent' and a.status = 'in_progress' for update;
   perform 1 from public.player_state where user_id = v_user for update;
   if not found then insert into public.player_state (user_id) values (v_user); end if;
 
-  select a.* into v_existing from public.attempts a where a.user_id = v_user and a.kind = 'continent' and a.status = 'in_progress' for update;
   if v_existing.id is not null then
     select continent into v_existing_cont from public.challenges where id = v_existing.challenge_id;
     if v_existing_cont = p_continent then return public.attempt_view(v_existing.id); end if;
