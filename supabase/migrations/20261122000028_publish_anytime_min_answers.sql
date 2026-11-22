@@ -2,14 +2,15 @@
 -- 1. Every statement names how many countries it eliminates ("Eliminate all 12 countries ...", "Eliminate the 2 countries ...").
 --    statement_with_count() writes that count; research_load applies it to new questions, and the live library was
 --    rewritten with it on 2026-11-22 (published questions got a new version).
--- 2. research_load refuses a question whose answer has fewer than 5 countries.
+-- 2. research_load refuses a question whose answer has fewer than 5 distinct countries.
 -- 3. admin_publish_batch_now publishes a future batch at any time, even cancelled or part-filled: it keeps the verified
 --    questions that still pass their checks, leaves the rest out, shrinks the batch targets to what is kept and publishes.
+--    It needs at least 10 kept questions (the batch target_count check).
 
 create or replace function public.statement_with_count(s text, n int)
 returns text language sql immutable as $fn$
   select case
-    when s ~ '^Eliminate (all \d+|the \d+) ' then s
+    when s ~ '^Eliminate (all|the) \d+ ' then regexp_replace(s, '^Eliminate (all|the) \d+ ', 'Eliminate \1 ' || n || ' ')
     when s = 'Eliminate the Five Eyes intelligence-sharing countries.' then 'Eliminate all 5 Five Eyes intelligence-sharing countries.'
     when s ~ '^Eliminate the ''' then 'Eliminate all ' || n || ' of the ' || substr(s, 15)
     when s ~ '^Eliminate countries ' then 'Eliminate ' || case when n = 2 then 'the 2' else 'all ' || n end || ' countries ' || substr(s, 21)
@@ -63,7 +64,7 @@ begin
       end if;
       select x.data, x.evidence into v_d, v_e from public.research_expand_item(v_cat, it) x;
       -- At least 5 countries in every answer (2026-11-22).
-      v_n := jsonb_array_length(coalesce(v_d -> 'explicit_country_ids', '[]'));
+      select count(distinct upper(btrim(x))) into v_n from jsonb_array_elements_text(coalesce(v_d -> 'explicit_country_ids', '[]')) x;
       if v_n < 5 then raise exception 'too_few_answers: % (at least 5 needed)', v_n; end if;
       -- The statement names the count.
       v_s := public.statement_with_count(v_d ->> 'statement', v_n);
@@ -118,7 +119,8 @@ begin
          (select count(*) from public.questions q where q.batch_id = b.id and q.status::text = 'ready')
     into v_targets, v_total
   from public.question_categories c where c.batch_target is not null;
-  if v_total = 0 then raise exception 'no_verified_questions'; end if;
+  -- question_batches.target_count must be 10 to 400.
+  if v_total < 10 then raise exception 'at_least_10_verified_needed: % verified', v_total; end if;
 
   update public.question_batches set category_targets = v_targets, target_count = v_total,
     settings = case when jsonb_typeof(settings) = 'object'

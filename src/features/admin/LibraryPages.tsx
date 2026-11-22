@@ -557,7 +557,7 @@ function BatchCard({
               Approve &amp; Publish
             </Button>
           )}
-          {b.kind === 'future' && onPublishNow && verified > 0 && b.status !== 'published' && !(b.status === 'ready_for_review' && b.complete) && (
+          {b.kind === 'future' && onPublishNow && verified >= 10 && b.status !== 'published' && !(b.status === 'ready_for_review' && b.complete) && (
             <Button size="sm" disabled={busy} onClick={onPublishNow} data-testid="publish-now">
               Publish now
             </Button>
