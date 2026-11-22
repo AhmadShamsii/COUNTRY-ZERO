@@ -263,8 +263,7 @@
       "cooldown_active": "Pausa activa",
       "other_attempt_in_progress": "Termina primero tu reto actual",
       "not_published": "No disponible",
-      "resume": "En curso",
-      "locked_after_loss": "Bloqueado tras una derrota este día"
+      "resume": "En curso"
     },
     "recoveryNote": "Los retos recuperados cuentan para tu historial y tus estadísticas."
   },
@@ -315,9 +314,9 @@
     "s7t": "Ganar y perder",
     "s7": "Ganas cuando el único país que queda es el oculto. Pierdes si tus puntos llegan a cero, o si el país que dejas en la ronda final no es el oculto.",
     "s8t": "Mundo diario",
-    "s8": "Cada día hay tres retos de Mundo. El reto 2 solo se desbloquea al ganar el reto 1, y el reto 3 al ganar el reto 2. Una derrota bloquea el resto de ese día.",
+    "s8": "Cada día hay tres retos de Mundo. El reto 2 se desbloquea al terminar el reto 1, y el reto 3 al terminar el reto 2. Ganes o pierdas, puedes jugar los tres.",
     "s9t": "Pausa",
-    "s9": "Perder un reto de Mundo, o ganar el reto 3, inicia una pausa de 12 horas para el modo Mundo, también en el archivo. Al terminar, empieza un nuevo ciclo en el reto 1 de la siguiente fecha disponible.",
+    "s9": "Terminar el reto 3, ganado o perdido, inicia una pausa de 12 horas para el modo Mundo, también en el archivo. Al terminar, empieza un nuevo ciclo en el reto 1 de la siguiente fecha disponible.",
     "s10t": "El archivo de siete días",
     "s10": "¿Te perdiste un día? Puedes jugar sus retos de Mundo durante siete días naturales (hoy y los seis anteriores), en orden. Cada reto se juega una sola vez.",
     "gotIt": "Entendido, a jugar",
@@ -339,12 +338,12 @@
       "s5t": "Encuentra el último país",
       "s5": "Deja exactamente un país en pie para ganar.",
       "worldT": "Mundo diario:",
-      "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras una derrota o tras la tercera victoria.",
+      "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras el tercero.",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
     },
     "v3": {
-      "world": "tres desafíos diarios, 50 puntos cada uno, con espera tras una derrota o tras la tercera victoria.",
+      "world": "tres desafíos diarios, 50 puntos cada uno, con espera tras el tercero.",
       "continents": "desafíos de continente ilimitados, sin espera. Los puntos iniciales dependen del continente (uno por cada cuatro países)."
     }
   },
@@ -368,9 +367,7 @@
     "display_name_invalid": "Los nombres visibles deben tener entre 2 y 32 caracteres.",
     "network": "Error de red. Comprueba tu conexión e inténtalo de nuevo.",
     "unknown": "Algo salió mal. Inténtalo de nuevo.",
-    "locked_after_loss": "Una derrota cerró los retos de Mundo de este día.",
     "final_must_leave_one": "La ronda final debe dejar exactamente un país.",
-    "continent_in_progress": "Ya tienes una partida de Continentes en curso. Termínala primero.",
     "continent_invalid": "Ese continente no está disponible.",
     "no_challenge_available": "Ahora no hay retos disponibles para este continente.",
     "claim_invalid": "No se pudo transferir tu progreso como invitado (el enlace caducó).",

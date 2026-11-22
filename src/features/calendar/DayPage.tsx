@@ -23,7 +23,6 @@ export function daySlotReason(d: DayData, i: number, activeId: string | undefine
   if (i > 0) {
     const prev = d.slots[i - 1].attempt;
     if (!prev || prev.status === 'in_progress') return 'locked';
-    if (prev.status === 'lost') return 'locked_after_loss';
   }
   if (activeId) return 'other_attempt_in_progress';
   return null;

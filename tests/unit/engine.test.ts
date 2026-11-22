@@ -377,7 +377,8 @@ describe('ENG-PROG calendar, recovery and cooldown', () => {
     expect(until.toISOString()).toBe('2026-11-19T00:00:00.000Z');
     expect(cooldownActive(until, new Date('2026-11-18T23:59:59Z'))).toBe(true);
     expect(cooldownActive(until, new Date('2026-11-19T00:00:00Z'))).toBe(false);
-    expect(startsCooldown(false, 1, 3)).toBe(true);
+    expect(startsCooldown(false, 1, 3)).toBe(false);
+    expect(startsCooldown(false, 3, 3)).toBe(true);
     expect(startsCooldown(true, 2, 3)).toBe(false);
     expect(startsCooldown(true, 3, 3)).toBe(true);
   });

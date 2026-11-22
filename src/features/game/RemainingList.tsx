@@ -53,7 +53,7 @@ export function RemainingList({ onSelected }: { onSelected?: () => void }) {
           {t('game.noResults', { query })}
         </p>
       ) : (
-        <ul className="cz-scroll grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-1 overflow-y-auto overscroll-contain p-2" style={{ touchAction: 'pan-y' }} aria-label={t('game.remainingTitle')}>
+        <ul className="cz-scroll relative grid min-h-0 flex-1 auto-rows-min grid-cols-2 gap-1 overflow-y-auto overscroll-contain p-2" style={{ touchAction: 'pan-y' }} aria-label={t('game.remainingTitle')}>
           {shown.map((id) => (
             <li key={id}>
               <Row id={id} lang={lang} focusOnSelect={!!q} onSelected={onSelected} />
@@ -86,7 +86,7 @@ const Row = memo(function Row({ id, lang, focusOnSelect, onSelected }: { id: str
       data-country={id}
       data-state={selected ? 'selected' : 'active'}
       className={clsx(
-        'flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-xs transition-colors sm:text-sm',
+        'relative flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-xs transition-colors sm:text-sm',
         selected ? 'bg-[var(--primary)]/20 text-[var(--text)] font-semibold ring-2 ring-[var(--primary)]' : 'text-[var(--text)] hover:bg-fg/10',
       )}
     >

@@ -229,3 +229,19 @@ test.describe('gameplay', () => {
     expect(rows).toEqual([{ status: 'pending_review', suggested_country_ids: ['MCO'], round_no: 1 }]);
   });
 });
+
+test.describe('game screen layout', () => {
+  test('E2E-40 selecting countries far down the list never makes the page itself scroll', async ({ page }) => {
+    const u = await newUser();
+    await login(page, u.email);
+    await page.setViewportSize({ width: 1600, height: 760 });
+    await startDaily(page);
+    const rows = page.locator('[data-testid="country-list"] [data-country]');
+    const n = await rows.count();
+    for (let i = n - 1; i >= n - 25; i--) await rows.nth(i).click();
+    await expect(page.getByTestId('selected-count')).toHaveText('25');
+    const size = await page.evaluate(() => ({ doc: document.scrollingElement!.scrollHeight, win: window.innerHeight, y: window.scrollY }));
+    expect(size.doc).toBeLessThanOrEqual(size.win);
+    expect(size.y).toBe(0);
+  });
+});

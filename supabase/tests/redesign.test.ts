@@ -76,13 +76,14 @@ describe('DB-RULE scoring, final round and progression', () => {
     expect(res.attempt.hidden_country_id).toBe(hidden);
   });
 
-  it('DB-RULE-04 World progression: Challenge 2 unlocks only after a win; a loss locks the rest of that day and starts the cooldown', async () => {
+  it('DB-RULE-04 World progression: Challenge 2 opens once Challenge 1 is finished, won or lost; finishing Challenge 3 starts the cooldown', async () => {
     const u = await createUser();
     const today = await utcToday();
     const c1 = await slotChallenge(today, 1);
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'locked');
     const v1 = await rpc(u, 'start_attempt', { p_challenge_id: c1 });
-    await playPerfect(u, v1.id, c1);
+    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), /locked|other_attempt_in_progress/);
+    await loseNow(u, v1.id, c1);
     let home = await rpc(u, 'get_home');
     expect(home.next.slot).toBe(2);
     expect(home.cooldown_until).toBeNull();
@@ -91,24 +92,28 @@ describe('DB-RULE scoring, final round and progression', () => {
     const lost = await loseNow(u, v2.id, c2);
     expect(lost.attempt.status).toBe('lost');
     home = await rpc(u, 'get_home');
+    expect(home.cooldown_until).toBeNull();
+    expect(home.today_slots[2].block_reason).toBeNull();
+    const c3 = await slotChallenge(today, 3);
+    const v3 = await rpc(u, 'start_attempt', { p_challenge_id: c3 });
+    await loseNow(u, v3.id, c3);
+    home = await rpc(u, 'get_home');
     expect(home.cooldown_until).not.toBeNull();
-    // While the cooldown runs it is the reason shown everywhere (it takes priority over the slot lock).
-    expect(home.today_slots[2].block_reason).toBe('cooldown_active');
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 3) }), 'cooldown_active');
+    const [st] = await sql(`select cooldown_reason from public.player_state where user_id = $1`, [u]);
+    expect(st.cooldown_reason).toBe('set_complete');
     // The archive cannot bypass the cooldown.
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(addDays(today, -3), 1) }), 'cooldown_active');
-    // After the cooldown, the rest of that day stays locked by the loss.
-    await sql(`update public.player_state set cooldown_until = now() - interval '1 second' where user_id = $1`, [u]);
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 3) }), 'locked_after_loss');
   });
 
   it('DB-RULE-05 Continents Mode is unlimited, has no cooldown, and is not blocked by the World cooldown', async () => {
     const u = await createUser();
-    // World loss -> cooldown
+    // Three World games played -> cooldown
     const today = await utcToday();
-    const c1 = await slotChallenge(today, 1);
-    const w = await rpc(u, 'start_attempt', { p_challenge_id: c1 });
-    await loseNow(u, w.id, c1);
+    for (const s of [1, 2, 3]) {
+      const c = await slotChallenge(today, s);
+      const w = await rpc(u, 'start_attempt', { p_challenge_id: c });
+      await loseNow(u, w.id, c);
+    }
     const seen = new Set<string>();
     for (let i = 0; i < 3; i++) {
       const v = await rpc(u, 'start_continent_attempt', { p_continent: 'americas' });
@@ -118,17 +123,21 @@ describe('DB-RULE scoring, final round and progression', () => {
       expect(['won', 'lost']).toContain(done.status);
     }
     const [st] = await sql(`select cooldown_reason from public.player_state where user_id = $1`, [u]);
-    expect(st.cooldown_reason).toBe('loss'); // still the World loss; continent results never set it
+    expect(st.cooldown_reason).toBe('set_complete'); // still the World one; continent results never set it
     const lb = await rpc(u, 'get_leaderboard', { p_kind: 'daily', p_date: today });
-    expect(lb.me.played).toBe(1); // continents do not count on the daily leaderboard
+    expect(lb.me.played).toBe(3); // continents do not count on the daily leaderboard
   });
 
-  it('DB-RULE-06 an unfinished continent game resumes for the same continent and blocks a different one', async () => {
+  it('DB-RULE-06 an unfinished continent game resumes for the same continent; another continent ends it as lost and starts fresh', async () => {
     const u = await createUser();
     const a = await rpc(u, 'start_continent_attempt', { p_continent: 'asia_oceania' });
     const again = await rpc(u, 'start_continent_attempt', { p_continent: 'asia_oceania' });
     expect(again.id).toBe(a.id);
-    await expectError(rpc(u, 'start_continent_attempt', { p_continent: 'europe' }), 'continent_in_progress');
+    const eu = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
+    expect(eu.continent).toBe('europe');
+    expect(eu.id).not.toBe(a.id);
+    const [old] = await sql(`select status, finished_at is not null as done from public.attempts where id = $1`, [a.id]);
+    expect(old).toEqual({ status: 'lost', done: true });
     // a daily World challenge can still be played alongside
     const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
     expect(w.kind).toBe('daily');
@@ -207,7 +216,8 @@ describe('DB-GUEST guests, reminders and account claims', () => {
     await playPerfect(g, w.id, c1);
     const c2 = await slotChallenge(today, 2);
     const w2 = await rpc(g, 'start_attempt', { p_challenge_id: c2 });
-    await loseNow(g, w2.id, c2); // guest cooldown
+    await loseNow(g, w2.id, c2);
+    await sql(`update public.player_state set cooldown_until = now() + interval '12 hours', cooldown_reason = 'set_complete' where user_id = $1`, [g]); // guest cooldown
     const cont = await rpc(g, 'start_continent_attempt', { p_continent: 'africa' });
     await playPerfect(g, cont.id, cont.challenge_id);
 
@@ -228,7 +238,7 @@ describe('DB-GUEST guests, reminders and account claims', () => {
     const home = await rpc(acct, 'get_home');
     expect(home.cooldown_until).not.toBeNull(); // linking never resets a cooldown
     expect(home.today_slots[1].attempt_status).toBe('lost');
-    await expectError(rpc(acct, 'start_attempt', { p_challenge_id: await slotChallenge(today, 3) }), /locked_after_loss|cooldown_active/);
+    await expectError(rpc(acct, 'start_attempt', { p_challenge_id: await slotChallenge(today, 3) }), 'cooldown_active');
   });
 
   it('DB-GUEST-04 claim tokens cannot be guessed, reused by others or used after expiry', async () => {
