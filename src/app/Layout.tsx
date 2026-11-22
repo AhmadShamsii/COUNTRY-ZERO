@@ -22,8 +22,9 @@ export function Layout() {
     setScene(p === '/' ? 'lobby' : p.startsWith('/play/') ? 'game' : p.startsWith('/results/') ? 'results' : p.startsWith('/admin') ? 'none' : 'lobby');
   }, [loc.pathname]);
 
+  // The game screen fits the window exactly: nothing inside it may make the page itself scroll.
   return (
-    <div className={clsx('flex min-h-full flex-col', (fullBleed || lobby) && 'h-full')}>
+    <div className={clsx('flex min-h-full flex-col', (fullBleed || lobby) && 'h-full', fullBleed && 'overflow-hidden')}>
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-[var(--primary)] focus:px-3 focus:py-2 focus:text-[var(--primary-ink)]">
         {t('common.skipToContent')}
       </a>

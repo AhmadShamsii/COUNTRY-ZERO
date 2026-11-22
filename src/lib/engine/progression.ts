@@ -46,9 +46,9 @@ export function cooldownActive(until: Date | null, now: Date): boolean {
   return !!until && until.getTime() > now.getTime();
 }
 
-/** Does finishing this attempt start the shared cooldown? */
-export function startsCooldown(won: boolean, slot: number, lastSlotOfDate: number): boolean {
-  return !won || slot >= lastSlotOfDate;
+/** Does finishing this attempt start the shared cooldown? Only finishing the day's last challenge does, won or lost. */
+export function startsCooldown(_won: boolean, slot: number, lastSlotOfDate: number): boolean {
+  return slot >= lastSlotOfDate;
 }
 
 export interface SlotAttempt {
@@ -57,7 +57,7 @@ export interface SlotAttempt {
 }
 /**
  * Slot order rule: slot N (>1) can be started only after slot N-1 of the same
- * date has been finished (won or lost). A lost slot is not replayable.
+ * date has been finished (won or lost). A finished slot is not replayable.
  */
 export function slotUnlocked(slot: number, attempts: SlotAttempt[]): boolean {
   if (slot <= 1) return true;

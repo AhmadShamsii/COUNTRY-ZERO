@@ -90,9 +90,16 @@ function Timer({ startedAt, serverNow, finishedMs }: { startedAt: string; server
  */
 export function Points({ value }: { value: number }) {
   const prev = useRef(value);
-  const [loss, setLoss] = useState<{ n: number; key: number } | null>(null);
+  const valueRef = useRef<HTMLSpanElement>(null);
+  const [loss, setLoss] = useState<{ n: number; id: number } | null>(null);
   useEffect(() => {
-    if (value < prev.current) setLoss({ n: prev.current - value, key: Date.now() });
+    if (value < prev.current) {
+      const n = prev.current - value;
+      setLoss((l) => ({ n, id: (l?.id ?? 0) + 1 }));
+      // The bump plays on the same element: the number is never remounted, so only one copy can ever show.
+      const still = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!still) valueRef.current?.animate?.([{ transform: 'scale(1)' }, { transform: 'scale(1.18)', offset: 0.3 }, { transform: 'scale(1)' }], { duration: 450, easing: 'ease-out' });
+    }
     prev.current = value;
   }, [value]);
   useEffect(() => {
@@ -101,13 +108,13 @@ export function Points({ value }: { value: number }) {
     return () => window.clearTimeout(id);
   }, [loss]);
   return (
-    <span className="relative">
-      {/* Distinct keys: the value and the "−N" cue are siblings, and a shared key made React leave a stale copy ("33" for 3). */}
-      <span key={loss ? `value-${loss.key}` : 'value'} className={loss ? 'cz-score-bump' : undefined}>
-        {value}
+    <span className="relative inline-block" data-testid="points-value-wrap">
+      <span ref={valueRef} className="inline-block" data-testid="points-value">
+        {String(value)}
       </span>
+      {/* The "−N" cue is a separate overlay; a new loss gets a new key so its animation restarts. */}
       {loss && (
-        <span key={`loss-${loss.key}`} className="cz-score-loss pointer-events-none absolute -top-3 start-full ms-1 text-sm text-[var(--danger)]" aria-hidden data-testid="points-loss">
+        <span key={`loss-${loss.id}`} className="cz-score-loss pointer-events-none absolute -top-3 start-full ms-1 text-sm text-[var(--danger)]" aria-hidden data-testid="points-loss">
           −{loss.n}
         </span>
       )}

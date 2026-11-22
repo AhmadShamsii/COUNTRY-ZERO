@@ -263,8 +263,7 @@
       "cooldown_active": "Pause en cours",
       "other_attempt_in_progress": "Terminez d’abord votre défi en cours",
       "not_published": "Indisponible",
-      "resume": "En cours",
-      "locked_after_loss": "Verrouillé après une défaite ce jour-là"
+      "resume": "En cours"
     },
     "recoveryNote": "Les défis rattrapés comptent dans votre historique et vos statistiques."
   },
@@ -315,9 +314,9 @@
     "s7t": "Gagner et perdre",
     "s7": "Vous gagnez quand le seul pays restant est le pays caché. Vous perdez si vos points tombent à zéro, ou si le pays laissé à la dernière manche n’est pas le pays caché.",
     "s8t": "Monde quotidien",
-    "s8": "Chaque jour propose trois défis Monde. Le défi 2 se débloque seulement après avoir gagné le défi 1, et le défi 3 après avoir gagné le défi 2. Une défaite verrouille le reste de la journée.",
+    "s8": "Chaque jour propose trois défis Monde. Le défi 2 se débloque une fois le défi 1 terminé, et le défi 3 une fois le défi 2 terminé. Victoire ou défaite, vous pouvez jouer les trois.",
     "s9t": "Pause",
-    "s9": "Perdre un défi Monde, ou gagner le défi 3, déclenche une pause de 12 heures pour le mode Monde, archives comprises. Ensuite, un nouveau cycle commence au défi 1 de la prochaine date jouable.",
+    "s9": "Terminer le défi 3, gagné ou perdu, déclenche une pause de 12 heures pour le mode Monde, archives comprises. Ensuite, un nouveau cycle commence au défi 1 de la prochaine date jouable.",
     "s10t": "Les archives sur sept jours",
     "s10": "Vous avez manqué un jour ? Vous pouvez jouer ses défis Monde pendant sept jours calendaires (aujourd’hui et les six jours précédents), dans l’ordre. Chaque défi ne se joue qu’une fois.",
     "gotIt": "Compris, on joue",
@@ -339,12 +338,12 @@
       "s5t": "Trouvez le dernier pays",
       "s5": "Laissez exactement un pays en jeu pour gagner.",
       "worldT": "Monde quotidien :",
-      "world": "trois défis par jour ({{world}} points chacun), avec une pause après une défaite ou après la troisième victoire.",
+      "world": "trois défis par jour ({{world}} points chacun), avec une pause après le troisième.",
       "continentsT": "Continents :",
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
     },
     "v3": {
-      "world": "trois défis quotidiens, 50 points chacun, avec une pause après une défaite ou après la troisième victoire.",
+      "world": "trois défis quotidiens, 50 points chacun, avec une pause après le troisième.",
       "continents": "défis continentaux illimités, sans pause. Les points de départ dépendent du continent (un pour quatre pays)."
     }
   },
@@ -368,9 +367,7 @@
     "display_name_invalid": "Le pseudo doit contenir entre 2 et 32 caractères.",
     "network": "Erreur réseau. Vérifiez votre connexion et réessayez.",
     "unknown": "Une erreur est survenue. Veuillez réessayer.",
-    "locked_after_loss": "Une défaite a clos les défis Monde de cette journée.",
     "final_must_leave_one": "La dernière manche doit laisser exactement un pays.",
-    "continent_in_progress": "Vous avez déjà une partie Continents en cours. Terminez-la d’abord.",
     "continent_invalid": "Ce continent n’est pas disponible.",
     "no_challenge_available": "Aucun défi n’est disponible pour ce continent pour le moment.",
     "claim_invalid": "Votre progression d’invité n’a pas pu être transférée (le lien a expiré).",

@@ -45,7 +45,7 @@ test('E2E-15 the hidden country never reaches the browser before a win', async (
   expect(joined).not.toContain(JSON.stringify(r2.eliminated_ids));
 });
 
-test('E2E-16 losing ends the game, reveals the country only after the end, and starts a cooldown', async ({ page }) => {
+test('E2E-16 losing ends the game and reveals the country only after the end; the next World challenge stays open', async ({ page }) => {
   const u = await newUser();
   await login(page, u.email);
   const id = await startDaily(page);
@@ -66,13 +66,13 @@ test('E2E-16 losing ends the game, reveals the country only after the end, and s
   // Once the attempt is over, the hidden country is revealed (it never reaches the browser before).
   const [{ name }] = await q(`select name from public.countries where id = $1`, [t.hidden]);
   await expect(page.getByTestId('hidden-country')).toContainText(name);
-  await expect(page.getByTestId('cooldown-note')).toBeVisible();
+  // A loss on Challenge 1 starts no cooldown: Challenge 2 is open (2026-11-22).
+  await expect(page.getByTestId('cooldown-note')).toHaveCount(0);
   await page.goto('/');
-  await expect(page.getByTestId('cooldown')).toBeVisible();
-  await expect(page.getByTestId('countdown')).toHaveText(/^1[01]:|^12:00/);
-  await expect(page.getByTestId('play-daily')).toBeDisabled();
-  // Challenge 2 stays locked after the loss; Continents stays playable.
-  await expect(page.getByTestId('slot-2')).toHaveAttribute('data-status', 'locked');
+  await expect(page.getByTestId('cooldown')).toHaveCount(0);
+  await expect(page.getByTestId('play-daily')).toBeEnabled();
+  await expect(page.getByTestId('slot-2')).toHaveAttribute('data-status', 'available');
+  // Continents stays playable.
   await page.getByTestId('play-continents').click();
   await page.getByTestId('continent-europe').click();
   await page.waitForURL(/\/play\//);

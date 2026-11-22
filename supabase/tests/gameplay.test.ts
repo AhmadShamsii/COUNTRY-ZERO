@@ -25,7 +25,7 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     const [h] = await sql(`select hidden_country_id from public.challenges where id = $1`, [cid]);
     // active list contains the hidden country (it is still in play) but nothing marks it
     expect(view.current.active_ids).toContain(h.hidden_country_id);
-    expect(Object.keys(view.current).sort()).toEqual(['active_ids', 'category_id', 'difficulty', 'is_final', 'round_no', 'statement', 'statement_i18n']);
+    expect(Object.keys(view.current).sort()).toEqual(['active_ids', 'category_id', 'difficulty', 'glossary', 'is_final', 'round_no', 'statement', 'statement_i18n']);
     expect(view.starting_points).toBe(50);
     expect(view.mistakes_remaining).toBe(50);
     expect(view.kind).toBe('daily');
@@ -67,7 +67,7 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     expect(res.attempt.current.active_ids.sort()).toEqual([...t2.active].sort());
   });
 
-  it('DB-GAME-04 a player loses when points reach exactly zero, and a 12-hour cooldown starts', async () => {
+  it('DB-GAME-04 a player loses when points reach exactly zero, and losing the last challenge starts a 12-hour cooldown', async () => {
     const u = await createUser();
     const today = await utcToday();
     const cid = await slotChallenge(today, 3); // world, 195 countries
@@ -88,25 +88,23 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     // The hidden country is revealed after the attempt ends (win or loss).
     expect(res.attempt.hidden_country_id).toBeTruthy();
     const [st] = await sql(`select cooldown_until > now() + interval '11 hours 59 minutes' as ok, cooldown_reason from public.player_state where user_id = $1`, [u]);
-    expect(st).toEqual({ ok: true, cooldown_reason: 'loss' });
+    expect(st).toEqual({ ok: true, cooldown_reason: 'set_complete' });
   });
 
-  it('DB-GAME-05 losing starts a cooldown that blocks every new official start, including archive dates', async () => {
+  it('DB-GAME-05 a loss does not start a cooldown or lock the day: the next challenge opens (2026-11-22)', async () => {
     const u = await createUser();
     const today = await utcToday();
     const c1 = await slotChallenge(today, 1);
     const v = await rpc(u, 'start_attempt', { p_challenge_id: c1 });
     await sql(`update public.attempts set mistakes_remaining = 1 where id = $1`, [v.id]);
-    await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() });
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'cooldown_active');
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(addDays(today, -2), 1) }), 'cooldown_active');
-    // cooldown expiry: the lost slot is not replayable and the day's later slots stay locked (a loss ends that cycle);
-    // a new cycle starts at Challenge 1 of another eligible date.
-    await sql(`update public.player_state set cooldown_until = now() - interval '1 second' where user_id = $1`, [u]);
+    const res = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: [], p_request_id: randomUUID() });
+    expect(res.attempt.status).toBe('lost');
+    const [st] = await sql(`select cooldown_until, cooldown_reason from public.player_state where user_id = $1`, [u]);
+    expect(st).toEqual({ cooldown_until: null, cooldown_reason: null });
+    // The lost challenge is not replayable, but Challenge 2 of the same day opens.
     await expectError(rpc(u, 'start_attempt', { p_challenge_id: c1 }), 'already_attempted');
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'locked_after_loss');
-    const v2 = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(addDays(today, -1), 1) });
-    expect(v2.slot).toBe(1);
+    const v2 = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) });
+    expect(v2.slot).toBe(2);
   });
 
   it('DB-GAME-06 winning the last challenge of the date starts the cooldown', async () => {

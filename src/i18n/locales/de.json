@@ -263,8 +263,7 @@
       "cooldown_active": "Pause aktiv",
       "other_attempt_in_progress": "Beende zuerst deine laufende Challenge",
       "not_published": "Nicht verfügbar",
-      "resume": "Läuft",
-      "locked_after_loss": "Nach einer Niederlage an diesem Tag gesperrt"
+      "resume": "Läuft"
     },
     "recoveryNote": "Nachgeholte Challenges zählen zu deinem Verlauf und deinen Statistiken."
   },
@@ -315,9 +314,9 @@
     "s7t": "Gewinnen und verlieren",
     "s7": "Du gewinnst, wenn das letzte Land das versteckte ist. Du verlierst, wenn deine Punkte null erreichen oder das Land, das du in der letzten Runde übrig lässt, nicht das versteckte ist.",
     "s8t": "Welt täglich",
-    "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird erst nach einem Sieg in Challenge 1 freigeschaltet, Challenge 3 erst nach einem Sieg in Challenge 2. Eine Niederlage sperrt den Rest des Tages.",
+    "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird freigeschaltet, sobald du Challenge 1 beendet hast, Challenge 3, sobald du Challenge 2 beendet hast. Ob Sieg oder Niederlage, du kannst alle drei spielen.",
     "s9t": "Pause",
-    "s9": "Eine verlorene Welt-Challenge oder ein Sieg in Challenge 3 startet eine 12-stündige Pause für Welt-Spiele, auch im Archiv. Danach beginnt ein neuer Zyklus mit Challenge 1 des nächsten spielbaren Datums.",
+    "s9": "Das Beenden von Challenge 3, ob gewonnen oder verloren, startet eine 12-stündige Pause für Welt-Spiele, auch im Archiv. Danach beginnt ein neuer Zyklus mit Challenge 1 des nächsten spielbaren Datums.",
     "s10t": "Das Sieben-Tage-Archiv",
     "s10": "Einen Tag verpasst? Du kannst seine Welt-Challenges innerhalb von sieben Kalendertagen (heute und die sechs Tage davor) der Reihe nach spielen. Jede Challenge kann einmal gespielt werden.",
     "gotIt": "Verstanden, los geht’s",
@@ -339,12 +338,12 @@
       "s5t": "Finde das letzte Land",
       "s5": "Lass genau ein Land übrig, um zu gewinnen.",
       "worldT": "Welt täglich:",
-      "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "world": "drei tägliche Herausforderungen (je {{world}} Punkte), mit einer Pause nach der dritten.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
     },
     "v3": {
-      "world": "drei tägliche Challenges mit je 50 Punkten, mit Pause nach einer Niederlage oder nach dem dritten Sieg.",
+      "world": "drei tägliche Challenges mit je 50 Punkten, mit Pause nach der dritten.",
       "continents": "unbegrenzte Kontinent-Challenges ohne Pause. Die Startpunkte hängen vom Kontinent ab (einer pro vier Länder)."
     }
   },
@@ -368,9 +367,7 @@
     "display_name_invalid": "Anzeigenamen müssen 2–32 Zeichen lang sein.",
     "network": "Netzwerkfehler. Prüfe deine Verbindung und versuche es erneut.",
     "unknown": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
-    "locked_after_loss": "Eine Niederlage hat die Welt-Challenges dieses Tages beendet.",
     "final_must_leave_one": "Die letzte Runde muss genau ein Land übrig lassen.",
-    "continent_in_progress": "Du hast bereits ein laufendes Kontinente-Spiel. Beende es zuerst.",
     "continent_invalid": "Dieser Kontinent ist nicht verfügbar.",
     "no_challenge_available": "Für diesen Kontinent ist gerade keine Challenge verfügbar.",
     "claim_invalid": "Dein Gastfortschritt konnte nicht übertragen werden (der Link ist abgelaufen).",
