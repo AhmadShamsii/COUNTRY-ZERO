@@ -33,6 +33,7 @@ export function ChallengesPage() {
         </select>
         <span className="self-center text-xs text-[var(--muted)]">{rows.length} challenges</span>
       </div>
+      <p className="text-xs text-[var(--muted)]">Continent challenges go live when you press Publish; players get a random published one for their continent. World challenges go live through the Schedule page: add them to a date, then press Publish day.</p>
       <Msg m={msg} />
       <Table head={['Created', 'Mode', 'Hidden', 'Pool', 'Rounds', 'Status', '']}>
         {rows.map((r) => (
@@ -45,6 +46,12 @@ export function ChallengesPage() {
             <td><Badge tone={r.status === 'published' ? 'good' : r.status === 'archived' ? 'bad' : 'neutral'}>{r.status}</Badge></td>
             <td className="whitespace-nowrap">
               <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Hide' : 'Rounds'}</Button>
+              {r.mode === 'continent' && (r.status === 'validated' || r.status === 'unpublished') && (
+                <Button size="sm" onClick={() => act(r.id, 'published')} data-testid="challenge-publish">Publish</Button>
+              )}
+              {r.mode === 'continent' && r.status === 'published' && (
+                <Button size="sm" variant="ghost" onClick={() => act(r.id, 'unpublished')} data-testid="challenge-unpublish">Unpublish</Button>
+              )}
               {r.status !== 'archived' && <Button size="sm" variant="ghost" onClick={() => act(r.id, 'archived')}>Archive</Button>}
             </td>
           </tr>
