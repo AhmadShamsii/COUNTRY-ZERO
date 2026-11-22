@@ -88,7 +88,7 @@ function Timer({ startedAt, serverNow, finishedMs }: { startedAt: string; server
  * The authoritative points value from the server, with a short "−N" cue when it drops.
  * It only animates what the server returned; it never computes points itself.
  */
-function Points({ value }: { value: number }) {
+export function Points({ value }: { value: number }) {
   const prev = useRef(value);
   const [loss, setLoss] = useState<{ n: number; key: number } | null>(null);
   useEffect(() => {
@@ -102,11 +102,12 @@ function Points({ value }: { value: number }) {
   }, [loss]);
   return (
     <span className="relative">
-      <span key={loss?.key ?? 'steady'} className={loss ? 'cz-score-bump' : undefined}>
+      {/* Distinct keys: the value and the "−N" cue are siblings, and a shared key made React leave a stale copy ("33" for 3). */}
+      <span key={loss ? `value-${loss.key}` : 'value'} className={loss ? 'cz-score-bump' : undefined}>
         {value}
       </span>
       {loss && (
-        <span key={loss.key} className="cz-score-loss pointer-events-none absolute -top-3 start-full ms-1 text-sm text-[var(--danger)]" aria-hidden data-testid="points-loss">
+        <span key={`loss-${loss.key}`} className="cz-score-loss pointer-events-none absolute -top-3 start-full ms-1 text-sm text-[var(--danger)]" aria-hidden data-testid="points-loss">
           −{loss.n}
         </span>
       )}
