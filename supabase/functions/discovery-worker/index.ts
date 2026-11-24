@@ -46,7 +46,7 @@ const Plan = z.object({
 });
 const Topics = z.object({ topics: z.array(z.string()) });
 
-const SYSTEM = `You research questions for Country Zero, a geography elimination game. Each question eliminates the
+const SYSTEM = `You research questions for Kliminate, a geography elimination game. Each question eliminates the
 countries that match a precise, verifiable definition. You PROPOSE; a server and a human verify.
 - If the request can be answered from one of the game's own dataset attributes (listed), return kind "dataset_rule" with
   that attribute, an operator and a value. Do not list countries for dataset rules: the database computes them.

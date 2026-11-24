@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Country Zero",
+    "appName": "Kliminate",
     "tagline": "Éliminez le monde. Trouvez le dernier pays debout.",
     "loading": "Chargement…",
     "retry": "Réessayer",
@@ -160,7 +160,7 @@
   "map": {
     "disabledTitle": "Non jouable",
     "reason": {
-      "contested_state": "{{name}} n’est ni un État membre ni un État observateur de l’ONU. Son statut est contesté : certains pays le reconnaissent, d’autres non. Country Zero utilise les 193 États membres de l’ONU et les deux États observateurs.",
+      "contested_state": "{{name}} n’est ni un État membre ni un État observateur de l’ONU. Son statut est contesté : certains pays le reconnaissent, d’autres non. Kliminate utilise les 193 États membres de l’ONU et les deux États observateurs.",
       "territory": "{{name}} est un territoire associé à {{sovereign}} ou administré par ce pays. Ce n’est ni un État membre ni un État observateur de l’ONU, il n’est donc pas jouable.",
       "antarctica": "L’Antarctique est régi par le Système du Traité sur l’Antarctique et n’est pas un pays.",
       "special_area": "{{name}} est une zone revendiquée par plusieurs pays. Elle est affichée mais pas jouable.",
@@ -209,12 +209,12 @@
     "viewDay": "Voir ce jour",
     "challengeLink": "Lien du défi",
     "roundBreakdown": "Manche par manche",
-    "shareText": "Country Zero {{date}} · Défi {{slot}} · {{result}} · {{score}}/{{max}}",
+    "shareText": "Kliminate {{date}} · Défi {{slot}} · {{result}} · {{score}}/{{max}}",
     "cooldownStarted": "Une pause de 12 heures a commencé. Revenez le {{time}}.",
     "score": "Score",
     "lostWrongSurvivor": "Le pays que vous avez laissé n’était pas le pays caché. Le pays caché reste secret.",
     "bandLost": "défaite",
-    "shareTextContinent": "Country Zero · {{mode}} · {{result}} · {{score}}/{{max}}",
+    "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Rejouer {{mode}}",
     "continentNote": "Les parties Continents n’ont pas de pause et ne figurent pas au classement.",
     "breakdownHint": "Sélectionnez une manche pour voir chaque pays, l’explication et la source.",
@@ -404,8 +404,8 @@
     "privacy": "Confidentialité"
   },
   "about": {
-    "title": "À propos de Country Zero",
-    "p1": "Country Zero est un jeu d’élimination géographique. Chaque défi cache un pays, et chaque manche vous demande d’éliminer les pays qui correspondent à une affirmation jusqu’à ce qu’il ne reste que le pays caché.",
+    "title": "À propos de Kliminate",
+    "p1": "Kliminate est un jeu d’élimination géographique. Chaque défi cache un pays, et chaque manche vous demande d’éliminer les pays qui correspondent à une affirmation jusqu’à ce qu’il ne reste que le pays caché.",
     "p2": "Chaque réponse provient d’une source citée : des données publiques (Banque mondiale, Division de statistique de l’ONU, Natural Earth et Our World in Data) ou des pages officielles vérifiées par un administrateur. Les réponses sont vérifiées sur le serveur, et le pays caché n’est révélé qu’à la fin de la partie.",
     "p3": "Le jeu comprend les 193 États membres de l’ONU et les deux États observateurs. Les autres territoires figurent sur la carte à titre indicatif mais ne peuvent pas être sélectionnés."
   },

@@ -2,9 +2,9 @@
 
 | Dashboard template | File | Subject |
 |---|---|---|
-| confirmation | confirmation.html | Confirm your Country Zero account |
-| recovery | recovery.html | Reset your Country Zero password |
-| magic link | magic_link.html | Your Country Zero sign-in link |
-| email change | email_change.html | Confirm your new Country Zero email |
-| invite | invite.html | You are invited to Country Zero |
-| reauthentication | reauthentication.html | Your Country Zero confirmation code |
+| confirmation | confirmation.html | Confirm your Kliminate account |
+| recovery | recovery.html | Reset your Kliminate password |
+| magic link | magic_link.html | Your Kliminate sign-in link |
+| email change | email_change.html | Confirm your new Kliminate email |
+| invite | invite.html | You are invited to Kliminate |
+| reauthentication | reauthentication.html | Your Kliminate confirmation code |

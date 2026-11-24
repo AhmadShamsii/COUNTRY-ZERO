@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "Country Zero",
+    "appName": "Kliminate",
     "tagline": "Eliminate the world. Find the last country standing.",
     "loading": "Loading…",
     "retry": "Try again",
@@ -160,7 +160,7 @@
   "map": {
     "disabledTitle": "Not playable",
     "reason": {
-      "contested_state": "{{name}} is not a UN member or observer state. Its status is disputed; some countries recognise it and others do not. Country Zero uses the 193 UN member states plus the two UN observer states.",
+      "contested_state": "{{name}} is not a UN member or observer state. Its status is disputed; some countries recognise it and others do not. Kliminate uses the 193 UN member states plus the two UN observer states.",
       "territory": "{{name}} is a territory associated with or administered by {{sovereign}}. It is not a UN member or observer state, so it is not playable.",
       "antarctica": "Antarctica is governed under the Antarctic Treaty System and is not a country.",
       "special_area": "{{name}} is an area claimed by more than one country. It is shown but not playable.",
@@ -209,12 +209,12 @@
     "viewDay": "View this day",
     "challengeLink": "Challenge link",
     "roundBreakdown": "Round by round",
-    "shareText": "Country Zero {{date}} · Challenge {{slot}} · {{result}} · {{score}}/{{max}}",
+    "shareText": "Kliminate {{date}} · Challenge {{slot}} · {{result}} · {{score}}/{{max}}",
     "cooldownStarted": "A 12-hour cooldown has started. Come back at {{time}}.",
     "score": "Score",
     "lostWrongSurvivor": "The country you left standing was not the hidden one. The hidden country stays secret.",
     "bandLost": "lost",
-    "shareTextContinent": "Country Zero · {{mode}} · {{result}} · {{score}}/{{max}}",
+    "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Play {{mode}} again",
     "continentNote": "Continents games have no cooldown and are not on the leaderboard.",
     "breakdownHint": "Select a round to see every country, the explanation and the source.",
@@ -404,8 +404,8 @@
     "privacy": "Privacy"
   },
   "about": {
-    "title": "About Country Zero",
-    "p1": "Country Zero is a geography elimination game. Every challenge hides one country, and each round asks you to eliminate the countries that match a statement until only the hidden one remains.",
+    "title": "About Kliminate",
+    "p1": "Kliminate is a geography elimination game. Every challenge hides one country, and each round asks you to eliminate the countries that match a statement until only the hidden one remains.",
     "p2": "Every answer comes from a cited source: public datasets (World Bank, the UN Statistics Division, Natural Earth and Our World in Data) or official pages that an administrator has checked. Answers are checked on the server, and the hidden country is only revealed when the game ends.",
     "p3": "The game includes the 193 UN member states plus the two UN observer states. Other territories are shown on the map for reference but cannot be selected."
   },

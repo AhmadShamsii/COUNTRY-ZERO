@@ -90,7 +90,7 @@ export default function ResultsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = daily ? `country-zero-${a.schedule_date}-${a.slot}.png` : `country-zero-${a.continent}.png`;
+    link.download = daily ? `kliminate-${a.schedule_date}-${a.slot}.png` : `kliminate-${a.continent}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     track('result_shared', { method: 'image', status: a.status });

@@ -32,7 +32,7 @@ const Candidate = z.object({
 });
 const Output = z.object({ candidates: z.array(Candidate) });
 
-const SYSTEM = `You help the editor of Country Zero, a geography elimination game, discover new questions.
+const SYSTEM = `You help the editor of Kliminate, a geography elimination game, discover new questions.
 Each question eliminates the countries that match a precise, verifiable definition, so wording must be unambiguous:
 state what counts, what does not count, whether it is current or historical, and the reference date.
 Never base a question on letters or spelling of names. Prefer topics beyond population and GDP.

@@ -1,4 +1,4 @@
-// Writes supabase/templates/*.html: Country Zero's branded account emails with Supabase's template
+// Writes supabase/templates/*.html: Kliminate's branded account emails with Supabase's template
 // placeholders, ready to paste into Authentication > Email Templates (or to reference from config.toml).
 // Source of truth: supabase/functions/_shared/auth-email.ts.  Run: pnpm emails:build
 import { mkdirSync, writeFileSync } from 'node:fs';

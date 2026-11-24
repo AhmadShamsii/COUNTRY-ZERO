@@ -117,7 +117,7 @@ export async function fetchSource(raw: string, fetchFn: typeof fetch, timeoutMs 
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), timeoutMs);
     try {
-      const res = await fetchFn(u.toString(), { signal: ctrl.signal, redirect: 'follow', headers: { Accept: 'text/html,text/plain;q=0.9,*/*;q=0.1', 'User-Agent': 'CountryZeroSourceCheck/1.0' } });
+      const res = await fetchFn(u.toString(), { signal: ctrl.signal, redirect: 'follow', headers: { Accept: 'text/html,text/plain;q=0.9,*/*;q=0.1', 'User-Agent': 'KliminateSourceCheck/1.0' } });
       if (res.status >= 500 && attempt === 0) continue;
       if (!res.ok) return { url: raw, status: 'unavailable', http: res.status };
       const type = res.headers.get('content-type') ?? '';

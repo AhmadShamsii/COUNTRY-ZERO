@@ -1,4 +1,4 @@
-// Country Zero account emails (confirm sign-up, reset password, magic link, change email, invite, reauthenticate).
+// Kliminate account emails (confirm sign-up, reset password, magic link, change email, invite, reauthenticate).
 //
 // One source for two uses:
 //   * scripts/build-email-templates.ts renders these with Supabase's template placeholders
@@ -29,56 +29,56 @@ interface Copy {
 
 const COPY: Record<AuthEmailKind, Copy> = {
   signup: {
-    subject: 'Confirm your Country Zero account',
+    subject: 'Confirm your Kliminate account',
     preheader: 'One last step before you enter the game.',
     kicker: 'Welcome, explorer',
     heading: 'Your next adventure starts here.',
-    body: 'One last step before you enter the game. Confirm your email address to activate your Country Zero account.',
+    body: 'One last step before you enter the game. Confirm your email address to activate your Kliminate account.',
     cta: 'CONFIRM MY EMAIL',
-    footer: "Think you didn't create a Country Zero account? You can safely ignore this email.",
+    footer: "Think you didn't create a Kliminate account? You can safely ignore this email.",
   },
   recovery: {
-    subject: 'Reset your Country Zero password',
+    subject: 'Reset your Kliminate password',
     preheader: 'Choose a new password and get back to the map.',
     kicker: 'Password reset',
     heading: 'Lost your way? Let’s get you back.',
-    body: 'Someone asked to reset the password for your Country Zero account. Use the button below to choose a new one.',
+    body: 'Someone asked to reset the password for your Kliminate account. Use the button below to choose a new one.',
     cta: 'RESET MY PASSWORD',
     footer: "Didn't ask for this? You can safely ignore this email; your password stays the same.",
   },
   magiclink: {
-    subject: 'Your Country Zero sign-in link',
+    subject: 'Your Kliminate sign-in link',
     preheader: 'Tap the button to sign in. No password needed.',
     kicker: 'Sign in',
     heading: 'Back to the map in one tap.',
-    body: 'Use the button below to sign in to Country Zero. The link works once.',
+    body: 'Use the button below to sign in to Kliminate. The link works once.',
     cta: 'SIGN ME IN',
     footer: "Didn't try to sign in? You can safely ignore this email.",
   },
   email_change: {
-    subject: 'Confirm your new Country Zero email',
+    subject: 'Confirm your new Kliminate email',
     preheader: 'Confirm the new address for your account.',
     kicker: 'New email address',
     heading: 'New address, same explorer.',
-    body: 'Confirm this email address to finish changing the address on your Country Zero account.',
+    body: 'Confirm this email address to finish changing the address on your Kliminate account.',
     cta: 'CONFIRM NEW EMAIL',
     footer: "Didn't ask to change your email? Ignore this email and your address stays the same.",
   },
   invite: {
-    subject: 'You are invited to Country Zero',
+    subject: 'You are invited to Kliminate',
     preheader: 'Accept your invitation and start playing.',
     kicker: 'Invitation',
     heading: 'Your next adventure starts here.',
-    body: 'You have been invited to create a Country Zero account. Accept the invitation to set it up.',
+    body: 'You have been invited to create a Kliminate account. Accept the invitation to set it up.',
     cta: 'ACCEPT INVITATION',
     footer: "Not expecting this? You can safely ignore this email.",
   },
   reauthentication: {
-    subject: 'Your Country Zero confirmation code',
+    subject: 'Your Kliminate confirmation code',
     preheader: 'Enter this code to confirm it is you.',
     kicker: 'Confirm it’s you',
     heading: 'Here is your code.',
-    body: 'Enter this code in Country Zero to confirm the change to your account.',
+    body: 'Enter this code in Kliminate to confirm the change to your account.',
     cta: '',
     footer: "Didn't request a code? You can safely ignore this email.",
   },
@@ -150,8 +150,8 @@ export function renderAuthEmail(kind: AuthEmailKind, input: AuthEmailInput): { s
   <table role="presentation" class="cz-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:600px;max-width:600px;background:${C.panel};border-radius:24px;overflow:hidden;border:1px solid ${C.line}">
     <tr><td bgcolor="${C.navy}" style="background:${C.navy};padding:26px 32px 22px" class="cz-pad">
       <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-        <td width="44" height="44" align="center" valign="middle" bgcolor="${C.navy}" style="width:44px;height:44px;border-radius:22px;border:3px solid #e8d9b5;font-family:${DISPLAY};font-size:24px;font-weight:900;color:${C.orange};line-height:40px">Z</td>
-        <td style="padding-left:12px;font-family:${DISPLAY};font-size:22px;font-weight:900;letter-spacing:1px;color:#f4ecda">COUNTRY<span style="color:#2fd1a6">ZERO</span></td>
+        <td width="44" height="44" align="center" valign="middle" bgcolor="${C.navy}" style="width:44px;height:44px;border-radius:22px;border:3px solid #e8d9b5;font-family:${DISPLAY};font-size:24px;font-weight:900;color:${C.orange};line-height:40px">K</td>
+        <td style="padding-left:12px;font-family:${DISPLAY};font-size:22px;font-weight:900;letter-spacing:1px;color:#f4ecda">KLI<span style="color:#2fd1a6">MINATE</span></td>
       </tr></table>
       <p style="margin:18px 0 0;font-family:${TEXT};font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:${C.gold}">${esc(c.kicker)}</p>
     </td></tr>
@@ -164,7 +164,7 @@ export function renderAuthEmail(kind: AuthEmailKind, input: AuthEmailInput): { s
     </td></tr>
     <tr><td class="cz-pad" style="padding:20px 40px 28px;border-top:1px solid ${C.line};font-family:${TEXT};font-size:13px;line-height:1.5;color:${C.muted}">
       <p style="margin:0">${esc(c.footer)}</p>
-      <p style="margin:10px 0 0;font-size:12px">Country Zero · the geography elimination game</p>
+      <p style="margin:10px 0 0;font-size:12px">Kliminate · the geography elimination game</p>
     </td></tr>
   </table>
 </td></tr>
@@ -174,7 +174,7 @@ export function renderAuthEmail(kind: AuthEmailKind, input: AuthEmailInput): { s
 `;
 
   const text = [
-    'COUNTRY ZERO',
+    'KLIMINATE',
     '',
     c.heading,
     '',

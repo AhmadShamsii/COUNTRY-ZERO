@@ -13,13 +13,13 @@ const row = (over: Partial<FeedbackRow> = {}): FeedbackRow => ({
   ...over,
 });
 const RECIPIENT = 'inbox@example.org';
-const cfg = { apiKey: 're_test', recipient: RECIPIENT, from: 'Country Zero <feedback@example.org>' };
+const cfg = { apiKey: 're_test', recipient: RECIPIENT, from: 'Kliminate <feedback@example.org>' };
 const respond = (status: number, body: unknown = {}) => async () => new Response(JSON.stringify(body), { status });
 
 describe('FB-MAIL feedback email delivery', () => {
   it('FB-MAIL-01 the email has a fixed subject, escaped HTML, a plain-text body and no header injection', () => {
     const m = composeEmail(row({ reply_email: 'x@example.com\r\nBcc: evil@example.com' }));
-    expect(m.subject).toBe('[Country Zero] Feedback #42 · Bug report');
+    expect(m.subject).toBe('[Kliminate] Feedback #42 · Bug report');
     expect(m.html).toContain('&lt;b&gt;froze&lt;/b&gt; &amp; stopped.');
     expect(m.html).not.toContain('<b>froze</b>');
     expect(m.text).toContain('The map <b>froze</b> & stopped.\nSecond line.');
