@@ -22,7 +22,7 @@ export default function PrivacyPage() {
       </header>
 
       <p>
-        Country Zero is a free daily geography game. We collect as little as we can: only what the game needs to work, to
+        Kliminate is a free daily geography game. We collect as little as we can: only what the game needs to work, to
         keep your progress and to make the game better. We do not sell your data, we do not show ads and we do not use
         third-party advertising or tracking cookies.
       </p>
@@ -73,7 +73,7 @@ export default function PrivacyPage() {
       </Section>
 
       <Section title="Who we share it with">
-        <p>We share data only with the services that run Country Zero for us:</p>
+        <p>We share data only with the services that run Kliminate for us:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>Supabase (database and sign-in), with servers in India.</li>
           <li>Cloudflare (website hosting and delivery).</li>
@@ -101,7 +101,7 @@ export default function PrivacyPage() {
 
       <Section title="Children">
         <p>
-          Country Zero is suitable for all ages but is not directed at children under 13, and we do not knowingly collect
+          Kliminate is suitable for all ages but is not directed at children under 13, and we do not knowingly collect
           personal data from them. If you believe a child has given us personal data, contact us and we will delete it.
         </p>
       </Section>

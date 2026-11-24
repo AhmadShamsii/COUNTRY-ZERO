@@ -6,7 +6,7 @@
 // Configuration comes only from server-side secrets:
 //   RESEND_API_KEY            provider key
 //   FEEDBACK_RECIPIENT_EMAIL  where messages go (never returned to callers, never logged)
-//   FEEDBACK_FROM_EMAIL       sender, e.g. "Country Zero <feedback@your-domain>" (default: Resend's test sender)
+//   FEEDBACK_FROM_EMAIL       sender, e.g. "Kliminate <feedback@your-domain>" (default: Resend's test sender)
 
 export interface FeedbackRow {
   id: number;
@@ -34,7 +34,7 @@ export interface DeliveryStore {
 
 export type SendResult = { ok: true; providerId?: string } | { ok: false; permanent: boolean; error: string; notConfigured?: boolean };
 
-const DEFAULT_FROM = 'Country Zero <onboarding@resend.dev>';
+const DEFAULT_FROM = 'Kliminate <onboarding@resend.dev>';
 const CATEGORY_LABEL: Record<string, string> = { bug: 'Bug report', idea: 'Idea', question: 'Question', content: 'Question content', account: 'Account', other: 'Other' };
 
 /** Removes CR, LF and other control characters so nothing user-supplied can add email headers. */
@@ -48,7 +48,7 @@ export function composeEmail(row: FeedbackRow) {
   const received = new Date(row.created_at as unknown as string).toISOString();
   const kind = row.kind === 'contact' ? 'Contact' : 'Feedback';
   const cat = CATEGORY_LABEL[row.category] ?? 'Other';
-  const subject = `[Country Zero] ${kind} #${row.id} · ${cat}`;
+  const subject = `[Kliminate] ${kind} #${row.id} · ${cat}`;
   const ctx = Object.entries(row.context ?? {}).map(([k, v]) => `${oneLine(k, 40)}: ${oneLine(String(v), 80)}`);
   const reply = isEmail(row.reply_email) ? row.reply_email : null;
   const lines = [
@@ -62,7 +62,7 @@ export function composeEmail(row: FeedbackRow) {
   const text = lines.join('\n');
   const html = `<!doctype html><html><body style="margin:0;padding:24px;background:#f6efe2;font-family:Arial,Helvetica,sans-serif;color:#13222b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:16px">
-<tr><td style="padding:20px 24px;background:#0e9a78;border-radius:16px 16px 0 0;color:#ffffff;font-weight:bold;font-size:18px">Country Zero · ${esc(kind)} #${row.id}</td></tr>
+<tr><td style="padding:20px 24px;background:#0e9a78;border-radius:16px 16px 0 0;color:#ffffff;font-weight:bold;font-size:18px">Kliminate · ${esc(kind)} #${row.id}</td></tr>
 <tr><td style="padding:20px 24px;font-size:14px;line-height:1.5">
 <p style="margin:0 0 8px"><strong>Category:</strong> ${esc(cat)}<br><strong>Received:</strong> ${esc(received)}<br>
 <strong>Reply to:</strong> ${reply ? esc(reply) : 'not given'}</p>

@@ -34,7 +34,7 @@ export async function renderCard(opts: { title: string; subtitle: string; score:
   g.globalAlpha = 1;
   g.fillStyle = '#f3ead6';
   g.font = '800 44px system-ui, sans-serif';
-  g.fillText('Country Zero', 70, 100);
+  g.fillText('Kliminate', 70, 100);
   g.fillStyle = '#9aa7bd';
   g.font = '500 28px system-ui, sans-serif';
   g.fillText(opts.subtitle, 70, 145);

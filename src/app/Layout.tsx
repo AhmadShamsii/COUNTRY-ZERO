@@ -33,7 +33,7 @@ export function Layout() {
           <Link to="/" className="pointer-events-auto flex items-center gap-2 font-display text-lg" aria-label={t('common.appName')} data-testid="logo">
             <img src="/favicon.svg" alt="" width={26} height={26} />
             <span className={clsx(fullBleed && 'hidden sm:inline')}>
-              Country<span className="text-[var(--primary)]">Zero</span>
+              Kli<span className="text-[var(--primary)]">minate</span>
             </span>
           </Link>
           <div className="ms-auto flex items-center gap-1.5 sm:gap-2" data-testid="top-controls">

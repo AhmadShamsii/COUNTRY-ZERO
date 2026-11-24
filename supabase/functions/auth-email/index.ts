@@ -1,4 +1,4 @@
-// Supabase Edge Function: the Auth "Send Email" hook. Sends Country Zero's branded account emails
+// Supabase Edge Function: the Auth "Send Email" hook. Sends Kliminate's branded account emails
 // (HTML plus a plain-text alternative) through Resend, using the verify link built from the token hash
 // that Supabase Auth generated. Token creation and verification stay entirely inside Supabase Auth.
 //
@@ -6,7 +6,7 @@
 // (see supabase/templates/ and docs/EMAIL.md); the hook is only needed for the plain-text part.
 //
 // Secrets: SEND_EMAIL_HOOK_SECRET (shown when the hook is created, "v1,whsec_..."), RESEND_API_KEY,
-// AUTH_FROM_EMAIL (e.g. "Country Zero <account@your-domain>", needs a verified Resend domain).
+// AUTH_FROM_EMAIL (e.g. "Kliminate <account@your-domain>", needs a verified Resend domain).
 // SUPABASE_URL is provided by Supabase.
 //
 // Deploy: supabase functions deploy auth-email --no-verify-jwt

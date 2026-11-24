@@ -9,12 +9,12 @@ const KINDS: AuthEmailKind[] = ['signup', 'recovery', 'magiclink', 'email_change
 describe('MAIL branded account emails', () => {
   it('MAIL-01 the confirmation email uses the requested copy and the real link in the button, the fallback and the text part', () => {
     const m = renderAuthEmail('signup', { url: URL_ });
-    expect(m.subject).toBe('Confirm your Country Zero account');
+    expect(m.subject).toBe('Confirm your Kliminate account');
     expect(m.html).toContain('Your next adventure starts here.');
-    expect(m.html).toContain('One last step before you enter the game. Confirm your email address to activate your Country Zero account.');
+    expect(m.html).toContain('One last step before you enter the game. Confirm your email address to activate your Kliminate account.');
     expect(m.html).toContain('CONFIRM MY EMAIL');
     expect(m.html).toContain("If the button doesn&#39;t work, copy and paste the confirmation link into your browser.");
-    expect(m.html).toContain('Think you didn&#39;t create a Country Zero account? You can safely ignore this email.');
+    expect(m.html).toContain('Think you didn&#39;t create a Kliminate account? You can safely ignore this email.');
     const href = URL_.replace(/&/g, '&amp;');
     expect(m.html.split(`href="${href}"`).length - 1).toBe(3); // Outlook button, normal button, fallback link
     expect(m.text).toContain(URL_);
