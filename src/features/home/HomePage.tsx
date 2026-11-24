@@ -121,6 +121,9 @@ export default function HomePage() {
             </Link>
             <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
             <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
+            <Link to="/privacy" className="hover:text-[var(--text)]">
+              {t('footer.privacy')}
+            </Link>
           </nav>
         </footer>
       </div>

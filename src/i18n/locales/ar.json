@@ -424,7 +424,8 @@
     "scoring": "النقاط",
     "feedback": "ملاحظات",
     "contact": "تواصل معنا",
-    "data": "بيانات الدول: البنك الدولي، الأمم المتحدة، Natural Earth، Our World in Data."
+    "data": "بيانات الدول: البنك الدولي، الأمم المتحدة، Natural Earth، Our World in Data.",
+    "privacy": "الخصوصية"
   },
   "about": {
     "title": "حول Country Zero",

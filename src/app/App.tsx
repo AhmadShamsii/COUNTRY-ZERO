@@ -22,6 +22,7 @@ const DayPage = lazy(() => import('@/features/calendar/DayPage'));
 const LeaderboardPage = lazy(() => import('@/features/leaderboard/LeaderboardPage'));
 const ProfilePage = lazy(() => import('@/features/settings/ProfilePage'));
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'));
+const PrivacyPage = lazy(() => import('@/features/legal/PrivacyPage'));
 const NotFound = lazy(() => import('./NotFound'));
 
 function makeClient() {
@@ -69,6 +70,7 @@ export function App() {
                     <Route path="archive/:date" element={<RequireSession><DayPage /></RequireSession>} />
                     <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
+                    <Route path="privacy" element={<PrivacyPage />} />
                     <Route path="home" element={<Navigate to="/" replace />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>

@@ -400,7 +400,8 @@
     "scoring": "Punkte",
     "feedback": "Feedback",
     "contact": "Kontakt",
-    "data": "Länderdaten: Weltbank, UN, Natural Earth, Our World in Data."
+    "data": "Länderdaten: Weltbank, UN, Natural Earth, Our World in Data.",
+    "privacy": "Datenschutz"
   },
   "about": {
     "title": "Über Country Zero",
