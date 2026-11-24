@@ -400,7 +400,8 @@
     "scoring": "Pontuação",
     "feedback": "Comentários",
     "contact": "Contato",
-    "data": "Dados dos países: Banco Mundial, ONU, Natural Earth, Our World in Data."
+    "data": "Dados dos países: Banco Mundial, ONU, Natural Earth, Our World in Data.",
+    "privacy": "Privacidade"
   },
   "about": {
     "title": "Sobre o Country Zero",
