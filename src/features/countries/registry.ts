@@ -23,7 +23,7 @@ export const COUNTRIES = data as unknown as Country[];
 export const BY_ID = new Map(COUNTRIES.map((c) => [c.id, c]));
 export const BY_FEATURE = new Map(COUNTRIES.map((c) => [c.featureId, c]));
 export const PLAYABLE = COUNTRIES.filter((c) => c.playable);
-export const CONTINENT_ORDER: ContinentGroup[] = ['africa', 'americas', 'asia_oceania', 'europe'];
+export const CONTINENT_ORDER: ContinentGroup[] = ['asia', 'europe', 'africa', 'americas_oceania'];
 
 export function countryName(id: string, lang: string): string {
   const c = BY_ID.get(id);

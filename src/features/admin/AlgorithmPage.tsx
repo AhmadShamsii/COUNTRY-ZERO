@@ -9,7 +9,7 @@ import { adminApi } from './adminApi';
 import { errText, H1, inputCls, Labeled, Msg, Table } from './common';
 import { engineText, runEngine, usageOf } from './engineClient';
 
-const CONT: Record<ContinentGroup, string> = { africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania', europe: 'Europe' };
+const CONT: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 const WEIGHTS: [number, string][] = [
   [0, 'off'],
   [0.5, 'less'],

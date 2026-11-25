@@ -90,7 +90,7 @@ for (const q of SEED_QUESTIONS.filter((q) => q.status === 'automatically_verifie
         lit(definition), lit(`Source: ${s.organization}.`), lit(s.name), lit(s.organization), lit(s.url ?? s.repository ?? ''), lit(s.dataset), lit(referencePeriod),
         lit(retrievedAt), lit(q.family), `${lit(q.leakage)}::public.leakage_risk`, String(SOURCE_QUALITY[q.sourceId] ?? 1),
         explicit.length ? 'true' : 'false', lit(explicit.length ? 'complete' : 'unchecked'), lit('seed'), lit('stable'),
-        d >= 3 ? 'true' : 'false', d >= 3 ? `array['asia_oceania','europe','africa','americas']::public.continent_group[]` : `'{}'::public.continent_group[]`,
+        d >= 3 ? 'true' : 'false', d >= 3 ? `array['asia','europe','africa','americas_oceania']::public.continent_group[]` : `'{}'::public.continent_group[]`,
         '1', 'now()',
       ].join(', ') +
       `) on conflict (seed_key) do nothing;`,

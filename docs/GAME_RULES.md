@@ -15,10 +15,10 @@ These are the rules as the server enforces them (`supabase/migrations/2026111900
 
 | Mode | Starting points | Rounds |
 |---|---|---|
-| World (Daily Challenge) | 50 | 8 to 10 |
-| Continents | 25 | 5 to 7 |
+| World (Daily Challenge) | 80 | 8 to 10 |
+| Continents (Asia, Europe, Africa, Americas & Oceania) | 25 each | 5 to 7 |
 
-The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it.
+The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it, and changing the values later never rescores games that already started (fixed values since 2026-11-25).
 
 ## The final round
 
@@ -50,10 +50,10 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 
 ## Continents mode
 
-- Pick one of four groups: Africa, Americas, Asia & Oceania, Europe.
+- Pick one of four regions: Asia, Europe, Africa, Americas & Oceania. Oceania plays with the Americas (since 2026-11-25). Every playable country is in exactly one region (`countries.continent`).
 - Games start with 25 points and draw from a pool of published continent challenges. The least-played challenge for that player comes first.
 - Play is unlimited. There is no cooldown, and the World cooldown does not block Continents.
-- Only one Continents game can be in progress at a time. Starting the same continent again resumes it; a different continent is refused until it is finished.
+- Only one Continents game can be in progress at a time. Starting the same region again resumes it; starting a different region ends the unfinished game as lost.
 - Continents games do not count toward the leaderboards.
 
 ## Results and bands

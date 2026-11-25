@@ -1,12 +1,10 @@
 import { useTranslation } from 'react-i18next';
-import { PLAYABLE } from '@/features/countries/registry';
+import { CONTINENT_ORDER } from '@/features/countries/registry';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from '@/lib/engine/scoring';
 
-export const CONTINENT_ORDER = ['africa', 'americas', 'asia_oceania', 'europe'] as const;
-
-/** Starting points per continent, from the same playable registry the server counts (server is authoritative). */
+/** Starting points per region (fixed: 25 each). Fallback label only; the server value is authoritative. */
 export function continentPointsFromRegistry(): Record<string, number> {
-  return Object.fromEntries(CONTINENT_ORDER.map((c) => [c, continentStartingPoints(PLAYABLE.filter((x) => x.continent === c).length)]));
+  return Object.fromEntries(CONTINENT_ORDER.map((c) => [c, continentStartingPoints()]));
 }
 
 /**

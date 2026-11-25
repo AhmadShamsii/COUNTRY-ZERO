@@ -9,7 +9,7 @@ interface ModeStats {
   games: number; games_today: number; players: number; players_today: number; repeat_players: number; won: number; lost: number; in_progress: number;
   win_rate: number | null; accuracy: number | null; median_minutes: number | null;
 }
-const CONTINENT: Record<string, string> = { europe: 'Europe', africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania' };
+const CONTINENT: Record<string, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 const mins = (n: number | null) => (n == null ? '—' : `${n} min`);
 
 export interface Insights {

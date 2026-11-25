@@ -9,7 +9,7 @@ import { adminApi, SOURCE_TYPES, STATUS_HELP, STATUS_LABEL, statusTone, type Evi
 import { CountrySelector } from './CountrySelector';
 import { errText, fmtDate, inputCls, Labeled, Msg } from './common';
 
-const CONTINENT_LABEL: Record<ContinentGroup, string> = { africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania', europe: 'Europe' };
+const CONTINENT_LABEL: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 
 /** Human text for server readiness / validation codes. */
 export const ISSUE_TEXT: Record<string, string> = {

@@ -29,16 +29,16 @@ export interface GenerateInput {
   trace?: boolean;
   /**
    * Starting points of the challenge, for point-budget checks. Defaults to the value computed from the registry the same
-   * way the server does (World: 50; Continents: one per four playable countries, rounded up).
+   * way the server does (World: 80; every Continents region: 25).
    */
   startingPoints?: number;
 }
 
 const TYPICAL = PLAYER_MODELS.find((m) => m.id === 'typical')!;
 
-/** Starting points for a pool, computed from the registry like public.continent_starting_points (never hardcoded per continent). */
-export function startingPointsFor(mode: GameMode, poolSize: number): number {
-  return mode === 'world' ? WORLD_STARTING_POINTS : continentStartingPoints(poolSize);
+/** Starting points for a mode, like public.mode_budget / public.continent_starting_points (fixed per mode). */
+export function startingPointsFor(mode: GameMode): number {
+  return mode === 'world' ? WORLD_STARTING_POINTS : continentStartingPoints();
 }
 
 export interface GeneratorPreferences {
@@ -325,7 +325,7 @@ export function generateChallenge(input: GenerateInput): GenerateResult {
   const size = ids.length;
   if (size < cfg.finalPoolMin + 1) return { ok: false, reasons: ['pool_too_small'], report };
   const full = BitSet.from(size, ids.map((_, i) => i));
-  const points = Math.max(1, Math.round(input.startingPoints ?? startingPointsFor(input.mode, size)));
+  const points = Math.max(1, Math.round(input.startingPoints ?? startingPointsFor(input.mode)));
   const budget = cfg.pointBudget;
   const maxRoundPenalty = Math.floor(points * budget.maxRoundShare);
   const softRoundPenalty = points * budget.softRoundShare;

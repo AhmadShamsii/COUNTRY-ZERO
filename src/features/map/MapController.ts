@@ -396,7 +396,7 @@ export class MapController {
   /**
    * Frames a set of countries (continent mode). Uses label points so antimeridian-spanning boxes
    * don't blow up the view, and wraps across the date line when that gives a tighter frame
-   * (Asia & Oceania: the Pacific islands sit next to Australia instead of on the far side).
+   * (Americas & Oceania: Australia and the Pacific sit west of the Americas, across the Pacific, not on the far side).
    */
   fitToIds(ids: Iterable<string>, animate = false) {
     if (!this.map) return;

@@ -12,13 +12,12 @@ const byVersion = new Map(questions.map((q) => [q.versionId, q]));
 const typical = PLAYER_MODELS.find((m) => m.id === 'typical')!;
 
 describe('ENG-BUD point-budget awareness', () => {
-  it('ENG-BUD-01 starting points come from the registry, never from per-continent constants', () => {
-    for (const c of ['europe', 'africa', 'asia_oceania', 'americas'] as ContinentGroup[]) {
-      const n = registry.filter((x) => x.playable && x.continent === c).length;
-      expect(startingPointsFor('continent', n)).toBe(Math.ceil(n / 4));
-      expect(startingPointsFor('continent', n)).toBe(continentStartingPoints(n));
-    }
-    expect(startingPointsFor('world', 195)).toBe(50);
+  it('ENG-BUD-01 starting points are fixed per mode: World 80, every Continents region 25', () => {
+    expect(startingPointsFor('continent')).toBe(25);
+    expect(startingPointsFor('continent')).toBe(continentStartingPoints());
+    expect(startingPointsFor('world')).toBe(80);
+    // World keeps its 75-match round cap with the higher starting points.
+    expect(Math.floor(80 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(75);
   });
 
   it('ENG-BUD-02 expected loss follows the scoring rule (one point per miss or wrong pick, no multipliers)', () => {
@@ -28,10 +27,9 @@ describe('ENG-BUD point-budget awareness', () => {
   });
 
   it('ENG-BUD-03 no generated non-final round can cost more than the round budget, in every mode', () => {
-    const setups: [('world' | 'continent'), ContinentGroup | null][] = [['world', null], ['continent', 'europe'], ['continent', 'africa'], ['continent', 'asia_oceania'], ['continent', 'americas']];
+    const setups: [('world' | 'continent'), ContinentGroup | null][] = [['world', null], ['continent', 'europe'], ['continent', 'africa'], ['continent', 'asia'], ['continent', 'americas_oceania']];
     for (const [mode, continent] of setups) {
-      const pool = registry.filter((c) => c.playable && (mode === 'world' || c.continent === continent)).length;
-      const points = startingPointsFor(mode, pool);
+      const points = startingPointsFor(mode);
       for (let i = 0; i < 3; i++) {
         const r = generateChallenge({ registry, questions, mode, continent, seed: `bud-${mode}-${continent}-${i}` });
         if (!r.ok) throw new Error(`${mode}/${continent}: ${r.reasons.join(',')}`);
@@ -53,9 +51,9 @@ describe('ENG-BUD point-budget awareness', () => {
   });
 
   it('ENG-BUD-05 the explorer explains the budget for every round', () => {
-    const r = generateChallenge({ registry, questions, mode: 'continent', continent: 'americas', seed: 'bud-trace', trace: true });
+    const r = generateChallenge({ registry, questions, mode: 'continent', continent: 'americas_oceania', seed: 'bud-trace', trace: true });
     if (!r.ok || !r.trace) throw new Error('generation failed');
-    expect(r.trace.startingPoints).toBe(continentStartingPoints(registry.filter((c) => c.playable && c.continent === 'americas').length));
+    expect(r.trace.startingPoints).toBe(continentStartingPoints());
     r.trace.rounds.filter((t) => !t.isFinal).forEach((t) => expect(t.why.join(' ')).toMatch(/Point budget: missing every match would cost \d+ of \d+/));
     for (const t of r.trace.rounds) for (const c of t.rejected.filter((x) => x.reason === 'round_penalty_too_high')) expect(c.eliminated).toBeGreaterThan(Math.floor(r.trace.startingPoints!));
     expect(r.trace.typicalExpectedLoss).toBeLessThanOrEqual(r.trace.startingPoints! * DEFAULT_CONFIG.modes.continent.pointBudget.maxTypicalLossShare);
@@ -70,7 +68,7 @@ describe('ENG-SIM simulations with the real registry and question pool', () => {
       const r = generateChallenge({ registry, questions, mode: 'world', seed: `sim-test-${i}`, usage });
       if (!r.ok) continue;
       for (const round of r.snapshot.rounds) usage[byVersion.get(round.versionId)!.questionId] = (usage[byVersion.get(round.versionId)!.questionId] ?? 0) + 1;
-      sims.push(simulateSequence(r.snapshot, byVersion, 50));
+      sims.push(simulateSequence(r.snapshot, byVersion, startingPointsFor('world')));
     }
     const sum = summarizeSimulations(sims, 12);
     expect(sum.successRate).toBeGreaterThanOrEqual(0.9);

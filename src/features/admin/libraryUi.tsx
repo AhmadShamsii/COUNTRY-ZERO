@@ -42,7 +42,7 @@ export function LibraryStatusBadge({ s }: { s: string }) {
   return <Badge tone={libraryStatusTone(s)}>{LIBRARY_STATUS_LABEL[s as LibraryStatus] ?? s}</Badge>;
 }
 
-export const CONTINENT_SHORT: Record<ContinentGroup, string> = { africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania', europe: 'Europe' };
+export const CONTINENT_SHORT: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 
 export function ModeTags({ world, continents, finalWorld, finalContinents }: { world: boolean; continents: ContinentGroup[]; finalWorld?: boolean; finalContinents?: ContinentGroup[] }) {
   const fc = new Set(finalContinents ?? []);

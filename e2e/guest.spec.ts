@@ -69,8 +69,8 @@ test('E2E-31 Continents: pick a continent, starting points from the registry, un
   await page.goto('/');
   await page.getByTestId('play-continents').click();
   await expect(page.getByTestId('continent-dialog')).toContainText('one point for every four');
-  await expect(page.getByTestId('continent-points-africa')).toContainText('14');
-  await expect(page.getByTestId('continent-points-europe')).toContainText('11');
+  await expect(page.getByTestId('continent-points-africa')).toContainText('25');
+  await expect(page.getByTestId('continent-points-europe')).toContainText('25');
   await page.getByTestId('continent-africa').click();
   await page.waitForURL(/\/play\//);
   await expect(page.getByTestId('hud')).toBeVisible();
