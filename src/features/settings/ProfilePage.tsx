@@ -56,7 +56,7 @@ export default function ProfilePage() {
         [t('profile.played'), s.played],
         [t('profile.won'), s.won],
         [t('profile.lost'), s.lost],
-        [t('profile.bestScore'), s.best_score ?? '—'],
+        [t('profile.bestAccuracy'), s.best_accuracy != null ? `${s.best_accuracy}%` : '—'],
         [t('profile.averageScore'), s.average_score != null ? Math.round(s.average_score * 10) / 10 : '—'],
         [t('profile.streak'), s.streak],
         [t('profile.perfect'), s.perfect_games],

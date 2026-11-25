@@ -292,7 +292,7 @@
     "played": "Jugados",
     "won": "Ganados",
     "lost": "Perdidos",
-    "bestScore": "Mejor puntuación",
+    "bestAccuracy": "Mejor precisión",
     "averageScore": "Puntuación media",
     "streak": "Racha de días ganados",
     "perfect": "Partidas perfectas"
