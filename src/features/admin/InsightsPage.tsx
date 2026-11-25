@@ -5,20 +5,27 @@ import { adminApi } from './adminApi';
 import { H1, inputCls, Stat } from './common';
 
 interface Day { day: string; active: number; games: number; won: number; new_players: number }
+interface ModeStats {
+  games: number; games_today: number; players: number; players_today: number; repeat_players: number; won: number; lost: number; in_progress: number;
+  win_rate: number | null; accuracy: number | null; median_minutes: number | null;
+}
+const CONTINENT: Record<string, string> = { europe: 'Europe', africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania' };
+const mins = (n: number | null) => (n == null ? '—' : `${n} min`);
+
 export interface Insights {
   tz: string; today: string; window_days: number;
-  players: { total: number; registered: number; guests: number; new_today: number; new_in_window: number; ever_played: number; never_played: number; repeat: number; repeat_rate: number | null };
+  players: { total: number; registered: number; guests: number; new_today: number; new_in_window: number; accounts: number; guest_accounts: number; never_played: number; never_played_registered: number; repeat: number; repeat_rate: number | null };
+  modes: Record<'world' | 'continent', ModeStats>;
   active: { today: number; yesterday: number; last_7: number; last_30: number; returning_today: number };
   games: {
     total: number; today: number; in_window: number; finished: number; won: number; lost: number; in_progress: number;
     win_rate: number | null; avg_accuracy: number | null; median_minutes: number | null;
-    by_kind: { kind: string; games: number; won: number; win_rate: number | null }[];
   };
   daily: Day[];
   loyalty: { bucket: string; players: number }[];
   hours: { hour: number; games: number }[];
   top_players: { display_name: string; user_ref: string; guest: boolean; games: number; days_played: number; wins: number; losses: number; accuracy: number | null; last_played: string }[];
-  challenges: { mode: string; continent: string | null; day: string; slot: number; plays: number; players: number; wins: number; win_rate: number | null; accuracy: number | null; rounds: number }[];
+  challenges: { mode: string; continent: string | null; day: string | null; slot: number | null; games: number; players: number; finished: number; wins: number; win_rate: number | null; accuracy: number | null }[];
 }
 
 const pct = (n: number | null | undefined) => (n == null ? '—' : `${Math.round(n * 1000) / 10}%`);
@@ -102,15 +109,15 @@ export function InsightsPage() {
           {[7, 30, 90].map((n) => <option key={n} value={n}>Last {n} days</option>)}
         </select>
       }>Dashboard</H1>
-      <p className="-mt-3 text-xs text-[var(--muted)]">Days are counted in {d.tz}. Admin accounts are left out.</p>
+      <p className="-mt-3 max-w-3xl text-xs text-[var(--muted)]">Days are counted in {d.tz}. Admin accounts are left out. A “player” is anyone who played at least one game. Guests have no login, so the same person on a new browser or after clearing data counts as a new guest.</p>
 
       <section>
         <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-[var(--muted)]">Players</h2>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          <Stat label="All players" value={p.total} />
-          <Stat label="Registered / guests" value={`${p.registered} / ${p.guests}`} />
-          <Stat label="New today" value={p.new_today} />
-          <Stat label={`New in ${d.window_days} days`} value={p.new_in_window} />
+          <Stat label="Players (played 1+ game)" value={p.total} />
+          <Stat label="Registered / guest players" value={`${p.registered} / ${p.guests}`} />
+          <Stat label="New players today" value={p.new_today} />
+          <Stat label={`New players in ${d.window_days} days`} value={p.new_in_window} />
           <Stat label="Active today" value={a.today} />
           <Stat label="Active yesterday" value={a.yesterday} />
           <Stat label="Active last 7 days" value={a.last_7} />
@@ -118,7 +125,7 @@ export function InsightsPage() {
           <Stat label="Repeat players (2+ days)" value={p.repeat} />
           <Stat label="Repeat rate" value={pct(p.repeat_rate)} />
           <Stat label="Returning today" value={a.returning_today} />
-          <Stat label="Signed up, never played" value={p.never_played} />
+          <Stat label="Visits that never played" value={p.never_played} />
         </div>
       </section>
 
@@ -132,7 +139,30 @@ export function InsightsPage() {
           <Stat label="Won / lost" value={`${g.won} / ${g.lost}`} />
           <Stat label="Win rate" value={pct(g.win_rate)} />
           <Stat label="Average accuracy" value={pct(g.avg_accuracy)} />
-          <Stat label="Typical game length (median)" value={g.median_minutes == null ? '—' : `${g.median_minutes} min`} />
+          <Stat label="Typical game length (median)" value={mins(g.median_minutes)} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className="mb-2 text-sm font-bold uppercase tracking-wide text-[var(--muted)]">By mode</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {([['world', 'World (daily)'], ['continent', 'Continents']] as const).map(([k, label]) => {
+            const m = d.modes[k];
+            return (
+              <Card key={k}>
+                <h3 className="mb-3 font-bold">{label}</h3>
+                <div className="grid grid-cols-2 gap-3">
+                  <Stat label="Games / today" value={`${m.games} / ${m.games_today}`} />
+                  <Stat label="Players / today" value={`${m.players} / ${m.players_today}`} />
+                  <Stat label="Repeat players" value={m.repeat_players} />
+                  <Stat label="Won / lost / unfinished" value={`${m.won} / ${m.lost} / ${m.in_progress}`} />
+                  <Stat label="Win rate" value={pct(m.win_rate)} />
+                  <Stat label="Accuracy" value={pct(m.accuracy)} />
+                  <Stat label="Typical length" value={mins(m.median_minutes)} />
+                </div>
+              </Card>
+            );
+          })}
         </div>
       </section>
 
@@ -165,8 +195,8 @@ export function InsightsPage() {
           <HBars rows={d.loyalty.map((l) => ({ label: l.bucket, value: l.players }))} />
         </Card>
         <Card>
-          <h2 className="mb-3 font-bold">Games by mode</h2>
-          <HBars rows={g.by_kind.map((k) => ({ label: k.kind === 'daily' ? 'Daily (World)' : k.kind === 'continent' ? 'Continents' : k.kind, value: k.games, note: `${pct(k.win_rate)} won` }))} />
+          <h2 className="mb-3 font-bold">Continent games by continent</h2>
+          <HBars rows={d.challenges.filter((c) => c.mode === 'continent').map((c) => ({ label: CONTINENT[c.continent ?? ''] ?? c.continent ?? '', value: c.games, note: `${pct(c.win_rate)} won` }))} />
         </Card>
       </div>
 
@@ -188,14 +218,14 @@ export function InsightsPage() {
       </Card>
 
       <Card className="overflow-x-auto">
-        <h2 className="mb-3 font-bold">Most played challenges (last {d.window_days} days)</h2>
+        <h2 className="mb-3 font-bold">Challenges played (last {d.window_days} days)</h2>
         <table className="w-full min-w-[640px] text-sm">
-          <thead><tr className="border-b border-fg/10"><th className={th}>Challenge</th><th className={th}>Plays</th><th className={th}>Players</th><th className={th}>Win rate</th><th className={th}>Accuracy</th><th className={th}>Rounds</th></tr></thead>
+          <thead><tr className="border-b border-fg/10"><th className={th}>Challenge</th><th className={th}>Games</th><th className={th}>Players</th><th className={th}>Finished</th><th className={th}>Win rate</th><th className={th}>Accuracy</th></tr></thead>
           <tbody>
             {d.challenges.map((c, i) => (
               <tr key={i} className="border-b border-fg/5">
-                <td className="px-2 py-1.5">{c.mode === 'world' ? `World · ${shortDay(c.day)} · #${c.slot}` : `Continent · ${c.continent ?? ''}`}</td>
-                <td className={td}>{c.plays}</td><td className={td}>{c.players}</td><td className={td}>{pct(c.win_rate)}</td><td className={td}>{pct(c.accuracy)}</td><td className={td}>{c.rounds}</td>
+                <td className="px-2 py-1.5">{c.mode === 'world' ? `World · ${c.day ? shortDay(c.day) : ''} · challenge ${c.slot}` : `Continents · ${CONTINENT[c.continent ?? ''] ?? c.continent}`}</td>
+                <td className={td}>{c.games}</td><td className={td}>{c.players}</td><td className={td}>{c.finished}</td><td className={td}>{pct(c.win_rate)}</td><td className={td}>{pct(c.accuracy)}</td>
               </tr>
             ))}
             {!d.challenges.length && <tr><td className="px-2 py-3 text-[var(--muted)]" colSpan={6}>No games in this range</td></tr>}
