@@ -54,18 +54,18 @@ export function QuestionPanel() {
   const isFinal = phase === 'playing' && !!cur?.is_final;
 
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center px-3 pt-3">
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-20 flex justify-center px-2 pt-2 sm:px-3 sm:pt-3">
       {mapLoading ? (
         <div className="h-16 w-full max-w-2xl animate-pulse rounded-2xl bg-[var(--panel)]" aria-label={t('game.mapLoading')} data-testid="statement-pending" />
       ) : (
         <section
           key={key}
-          className={`cz-drop pointer-events-auto w-full max-w-2xl rounded-3xl bg-[var(--panel-solid)]/95 px-4 py-3 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.5)] ring-1 backdrop-blur sm:px-5 ${isFinal ? 'ring-2 ring-[var(--gold)]' : 'ring-fg/10'}`}
+          className={`cz-drop pointer-events-auto w-full max-w-2xl rounded-2xl bg-[var(--panel-solid)]/95 px-3 py-2 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.5)] ring-1 backdrop-blur sm:rounded-3xl sm:px-5 sm:py-3 ${isFinal ? 'ring-2 ring-[var(--gold)]' : 'ring-fg/10'}`}
           aria-labelledby="statement-heading"
           onClick={() => typing && setShown(text.length)}
           data-testid="question-panel"
         >
-          <div className="mb-1 flex flex-wrap items-center gap-2 text-[11px] text-[var(--muted)]">
+          <div className="mb-0.5 flex flex-wrap items-center gap-2 text-[10px] sm:mb-1 sm:text-[11px] text-[var(--muted)]">
             <span id="statement-heading" className={isFinal ? 'rounded-full bg-[var(--gold)] px-2 py-0.5 font-extrabold uppercase tracking-wider text-[var(--gold-ink)]' : 'font-bold uppercase tracking-wider text-[var(--primary)]'}>
               {isFinal ? t('game.finalRound') : t('game.round', { current: round.round_no, total: a.round_count })}
             </span>
@@ -75,7 +75,7 @@ export function QuestionPanel() {
               <span className="opacity-30">{'●'.repeat(Math.max(0, 5 - round.difficulty))}</span>
             </span>
           </div>
-          <p className="font-game text-lg font-extrabold leading-snug text-[var(--text)] sm:text-2xl" data-testid="statement">
+          <p className="font-game text-[15px] font-extrabold leading-snug text-[var(--text)] sm:text-2xl" data-testid="statement">
             <span className="sr-only" aria-live="polite">
               {t('game.statementLabel')}: {text}
             </span>

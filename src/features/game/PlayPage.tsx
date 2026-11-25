@@ -144,10 +144,10 @@ export default function PlayPage() {
                 {submitError}
               </p>
             )}
-            <div className="pointer-events-auto flex items-center gap-2 rounded-3xl bg-[var(--panel-solid)]/95 p-2 pb-3 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.55)] ring-1 ring-fg/10 backdrop-blur">
+            <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-[var(--panel-solid)]/95 p-1.5 pb-2.5 sm:gap-2 sm:rounded-3xl sm:p-2 sm:pb-3 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.55)] ring-1 ring-fg/10 backdrop-blur">
               <button
                 type="button"
-                className="rounded-xl border border-fg/15 px-3 py-2.5 text-sm md:hidden"
+                className="rounded-xl border border-fg/15 px-2.5 py-1.5 text-sm md:hidden"
                 aria-expanded={drawer}
                 aria-controls="country-drawer"
                 onClick={() => setDrawer((d) => !d)}
@@ -155,10 +155,10 @@ export default function PlayPage() {
               >
                 <span aria-hidden>☰</span> <span className="sr-only">{drawer ? t('game.closeList') : t('game.openList')}</span>
               </button>
-              <Button size="lg" variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct} data-testid="clear-btn">
+              <Button size="sm" className="whitespace-nowrap sm:min-h-13 sm:px-7 sm:py-3 sm:text-lg" variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct} data-testid="clear-btn">
                 {t('game.clear')}
               </Button>
-              <Button size="lg" onClick={() => void submit()} disabled={!selectedCount || !canAct} data-testid="submit-btn">
+              <Button size="sm" className="whitespace-nowrap sm:min-h-13 sm:px-7 sm:py-3 sm:text-lg" onClick={() => void submit()} disabled={!selectedCount || !canAct} data-testid="submit-btn">
                 {busy ? t('game.submitting') : t('game.submit')}
                 {selectedCount > 0 && !busy && (
                   <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs tabular-nums" data-testid="selected-count">

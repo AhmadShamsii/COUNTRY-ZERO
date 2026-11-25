@@ -162,7 +162,7 @@ function WorldMapImpl({ onDisabled }: Props) {
         </div>
       )}
       {status === 'ready' && (
-        <div className="absolute bottom-24 end-3 z-10 flex flex-col gap-1">
+        <div className="absolute bottom-20 end-2 z-10 flex flex-col gap-1 sm:bottom-24 sm:end-3">
           <MapButton label={t('map.zoomIn')} onClick={() => mapController.zoomBy(1)}>+</MapButton>
           <MapButton label={t('map.zoomOut')} onClick={() => mapController.zoomBy(-1)}>−</MapButton>
           <MapButton label={t('map.resetView')} onClick={() => mapController.resetView()}>⟲</MapButton>
@@ -175,7 +175,7 @@ function WorldMapImpl({ onDisabled }: Props) {
 
 function MapButton({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-9 w-9 place-items-center rounded-lg border border-fg/10 bg-[var(--panel)] text-lg font-bold text-[var(--text)] shadow-lg hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
+    <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-8 w-8 place-items-center rounded-lg border border-fg/10 bg-[var(--panel)] text-base sm:h-9 sm:w-9 sm:text-lg font-bold text-[var(--text)] shadow-lg hover:bg-fg/10 focus-visible:outline-2 focus-visible:outline-[var(--primary)]">
       {children}
     </button>
   );

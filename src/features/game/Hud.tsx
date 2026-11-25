@@ -26,21 +26,22 @@ export function Hud() {
   // "Low points": a fifth of the start or less, or 3 points or fewer (whichever is reached first).
   const low = pts > 0 && (ratio <= 0.2 || pts <= 3);
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-1 border-b border-fg/10 bg-[var(--panel-solid)] px-3 py-1.5 text-xs text-[var(--muted)] sm:px-4" data-testid="hud">
-      <Badge tone="accent" className="uppercase">
-        {a.kind === 'continent' ? t('modes.continent') : t('hud.daily')} · {modeLabel(t, a.mode, a.continent)}
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-fg/10 bg-[var(--panel-solid)] px-3 py-1 sm:gap-x-5 sm:py-1.5 text-xs text-[var(--muted)] sm:px-4" data-testid="hud">
+      <Badge tone="accent" className="px-2 text-[10px] uppercase sm:px-2.5 sm:text-xs">
+        <span className="hidden sm:inline">{a.kind === 'continent' ? t('modes.continent') : t('hud.daily')} · </span>
+        {modeLabel(t, a.mode, a.continent)}
       </Badge>
       {a.kind === 'daily' && a.slot != null && <span className="hidden sm:inline">{t('home.challengeN', { n: a.slot })}</span>}
       {a.is_recovery && <Badge tone="warn">{t('game.recovery')}</Badge>}
       {a.history.length === 0 && a.status === 'in_progress' && (
-        <span className="rounded-full bg-[var(--primary)]/15 px-2.5 py-0.5 font-semibold text-[var(--primary)]" data-testid="start-points">
+        <span className="hidden rounded-full bg-[var(--primary)]/15 px-2.5 py-0.5 font-semibold text-[var(--primary)] sm:inline" data-testid="start-points">
           {t('scoring.startedWith', { count: a.starting_points })}
         </span>
       )}
       <Stat label={t('hud.round')} testId="round-label">
         {roundNo}/{a.round_count}
       </Stat>
-      <div className="ms-auto flex items-center gap-4">
+      <div className="ms-auto flex items-center gap-3 sm:gap-4">
         <Stat label={t('hud.time')} testId="timer">
           <Timer startedAt={a.started_at} serverNow={a.server_now} finishedMs={a.completion_ms} />
         </Stat>
@@ -69,7 +70,7 @@ function Stat({ label, children, testId, valueClass = 'text-[var(--text)]' }: { 
     <span className="flex flex-col items-start leading-none sm:items-center">
       <span className="hidden text-[10px] font-bold uppercase tracking-wider sm:inline">{label}</span>
       <span className="sr-only sm:hidden">{label}</span>
-      <strong className={`cz-num text-lg sm:text-2xl ${valueClass}`} data-testid={testId}>
+      <strong className={`cz-num text-base sm:text-2xl ${valueClass}`} data-testid={testId}>
         {children}
       </strong>
     </span>
@@ -130,7 +131,7 @@ function ScoringHelp({ continent, starting }: { continent: string | null; starti
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="grid h-7 w-7 place-items-center rounded-full bg-fg/10 font-game text-sm font-extrabold text-[var(--text)] hover:bg-fg/20"
+        className="grid h-6 w-6 place-items-center rounded-full bg-fg/10 font-game text-xs sm:h-7 sm:w-7 sm:text-sm font-extrabold text-[var(--text)] hover:bg-fg/20"
         aria-label={t('scoring.help')}
         title={t('scoring.help')}
         data-testid="scoring-help"

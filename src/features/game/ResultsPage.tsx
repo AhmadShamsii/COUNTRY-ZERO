@@ -249,14 +249,14 @@ function RoundDetails({ a, h, final }: { a: AttemptView; h: HistoryRound; final:
   return (
     <li className="rounded-xl border border-fg/10 bg-[var(--chip)]" data-testid={`round-${h.round_no}`}>
       <button type="button" className="flex w-full flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5 text-start text-sm" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)}>
-        <span className={clsx('w-16 shrink-0 text-xs font-bold uppercase tracking-wider', final ? 'text-[var(--gold)]' : 'text-[var(--muted)]')}>{final ? t('game.finalRound') : t('game.roundN', { n: h.round_no })}</span>
-        <span className="min-w-0 flex-1">{statement}</span>
-        <span className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+        <span className={clsx('shrink-0 text-xs font-bold uppercase tracking-wider sm:w-16', final ? 'text-[var(--gold)]' : 'text-[var(--muted)]')}>{final ? t('game.finalRound') : t('game.roundN', { n: h.round_no })}</span>
+        <span className="order-last w-full min-w-0 sm:order-none sm:w-auto sm:flex-1">{statement}</span>
+        <span className="order-last flex w-full flex-wrap gap-1.5 text-[11px] font-semibold sm:order-none sm:w-auto">
           <Chip tone="good">{t('results.chip.correct', { count: h.correct.length })}</Chip>
           <Chip tone="warn">{t('results.chip.missed', { count: h.missed.length })}</Chip>
           <Chip tone="bad">{t('results.chip.wrong', { count: h.incorrect.length })}</Chip>
         </span>
-        <span className={clsx('shrink-0 whitespace-nowrap text-end font-bold tabular-nums sm:w-28', h.points_lost ? 'text-[var(--danger)]' : 'text-[var(--teal)]')}>
+        <span className={clsx('ms-auto shrink-0 whitespace-nowrap text-end font-bold tabular-nums sm:ms-0 sm:w-28', h.points_lost ? 'text-[var(--danger)]' : 'text-[var(--teal)]')}>
           {t('results.pointsDelta', { count: h.points_lost })}
         </span>
         <span aria-hidden className={clsx('transition-transform', open ? 'rotate-90' : 'rtl:rotate-180')}>
