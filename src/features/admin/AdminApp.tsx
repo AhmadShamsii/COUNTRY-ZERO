@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { DashboardPage } from './DashboardPage';
@@ -17,7 +18,11 @@ import { SourcesPage } from './SourcesPage';
 import { SettingsPage } from './SettingsPage';
 import { BatchesPage, LibraryOverviewPage, NewlyAddedPage } from './LibraryPages';
 import { LibraryQuestionPage } from './LibraryQuestionPage';
+import { PageSpinner } from '@/components/ui';
 import { SectionIntro, type FeatureState } from './common';
+
+// Charts page loads on demand so the rest of admin stays light.
+const InsightsPage = lazy(() => import('./InsightsPage'));
 
 interface Section {
   /** Route segment of the section's main page ('' = overview). */
@@ -45,6 +50,15 @@ export const SECTIONS: Section[] = [
     how: 'Shows at a glance whether there are enough published questions and scheduled days, and whether anything failed.',
     can: 'Check counts, see the upcoming schedule, and jump to the section that needs attention.',
     state: 'live',
+  },
+  {
+    to: 'dashboard',
+    label: 'Dashboard',
+    what: 'Players, daily activity, games and challenges in one place, with charts.',
+    how: 'Shows who plays, how often they come back, and how hard each challenge is.',
+    can: 'Pick a time range, read player and game totals, see daily charts, and find the most active players and most played challenges.',
+    state: 'live',
+    note: 'Counted on the server; admin accounts are left out.',
   },
   {
     to: 'library',
@@ -189,6 +203,7 @@ export default function AdminApp() {
         )}
         <Routes>
           <Route index element={<DashboardPage />} />
+          <Route path="dashboard" element={<Suspense fallback={<PageSpinner />}><InsightsPage /></Suspense>} />
           <Route path="library" element={<LibraryOverviewPage />} />
           <Route path="library/questions" element={<NewlyAddedPage />} />
           <Route path="library/questions/:id" element={<LibraryQuestionPage />} />
