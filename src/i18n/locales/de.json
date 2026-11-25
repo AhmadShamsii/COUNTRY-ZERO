@@ -501,7 +501,7 @@
     "win": "Gewonnen!",
     "loss": "Spiel vorbei",
     "hiddenWas": "Das versteckte Land war",
-    "finalScore": "Endpunktzahl",
+    "score": "Punktzahl",
     "rounds": "Runden",
     "mistakes": "Fehler",
     "accuracy": "Genauigkeit",

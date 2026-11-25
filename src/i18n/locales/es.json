@@ -501,7 +501,7 @@
     "win": "¡Has ganado!",
     "loss": "Fin de la partida",
     "hiddenWas": "El país oculto era",
-    "finalScore": "Puntuación final",
+    "score": "Puntuación",
     "rounds": "Rondas",
     "mistakes": "Errores",
     "accuracy": "Precisión",
