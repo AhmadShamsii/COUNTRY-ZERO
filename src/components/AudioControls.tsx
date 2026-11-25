@@ -24,7 +24,7 @@ export function AudioControls() {
         aria-pressed={!muted}
         aria-label={label}
         title={label}
-        className="grid h-9 w-9 place-items-center rounded-s-xl text-[var(--text)] hover:bg-fg/10"
+        className="grid h-8 w-8 place-items-center rounded-s-xl sm:h-9 sm:w-9 text-[var(--text)] hover:bg-fg/10"
         data-testid="sound-toggle"
         data-muted={muted ? '1' : '0'}
       >
@@ -34,7 +34,7 @@ export function AudioControls() {
         </svg>
       </button>
       <DropdownMenu.Root>
-        <DropdownMenu.Trigger className="grid h-9 w-6 place-items-center rounded-e-xl border-s border-fg/15 text-[var(--muted)] hover:bg-fg/10" aria-label={t('audio.settings')} data-testid="audio-menu">
+        <DropdownMenu.Trigger className="grid h-8 w-5 place-items-center rounded-e-xl sm:h-9 sm:w-6 border-s border-fg/15 text-[var(--muted)] hover:bg-fg/10" aria-label={t('audio.settings')} data-testid="audio-menu">
           <svg aria-hidden width="10" height="10" viewBox="0 0 10 10" fill="currentColor">
             <path d="M1 3h8L5 8z" />
           </svg>

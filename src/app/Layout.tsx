@@ -29,14 +29,14 @@ export function Layout() {
         {t('common.skipToContent')}
       </a>
       <header className={clsx('z-30', fullBleed ? 'border-b border-fg/10 bg-[var(--panel-solid)]' : lobby ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-[var(--bg)]/85 backdrop-blur')}>
-        <div className={clsx('mx-auto flex items-center gap-3 px-3 sm:px-4', fullBleed ? 'h-12' : 'h-14', !fullBleed && (lobby ? 'max-w-7xl' : 'max-w-6xl'))}>
+        <div className={clsx('mx-auto flex items-center gap-3 px-3 sm:px-4', fullBleed ? 'h-11 sm:h-12' : 'h-14', !fullBleed && (lobby ? 'max-w-7xl' : 'max-w-6xl'))}>
           <Link to="/" className="pointer-events-auto flex items-center gap-2 font-display text-lg" aria-label={t('common.appName')} data-testid="logo">
             <img src="/favicon.svg" alt="" width={26} height={26} />
             <span className={clsx(fullBleed && 'hidden sm:inline')}>
               Kli<span className="text-[var(--primary)]">minate</span>
             </span>
           </Link>
-          <div className="ms-auto flex items-center gap-1.5 sm:gap-2" data-testid="top-controls">
+          <div className="ms-auto flex items-center gap-1 sm:gap-2" data-testid="top-controls">
             <AudioControls />
             <ThemeToggle />
             <LanguageSwitcher />
@@ -64,7 +64,7 @@ export function ThemeToggle() {
       aria-pressed={dark}
       aria-label={label}
       title={label}
-      className="grid h-9 w-9 place-items-center rounded-xl text-[var(--text)] ring-1 ring-fg/15 hover:bg-fg/10"
+      className="grid h-8 w-8 place-items-center rounded-xl text-[var(--text)] ring-1 sm:h-9 sm:w-9 ring-fg/15 hover:bg-fg/10"
       data-testid="theme-toggle"
       data-theme-state={theme}
     >
@@ -99,7 +99,7 @@ function AccountMenu() {
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
         className={clsx(
-          'flex h-8 items-center gap-1.5 rounded-lg px-2.5 text-sm font-semibold',
+          'flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 text-sm font-semibold',
           signedIn ? 'border border-fg/10 text-[var(--text)] hover:bg-fg/10' : 'bg-[var(--primary)] text-[var(--primary-ink)] hover:brightness-110',
         )}
         aria-label={t('nav.account')}

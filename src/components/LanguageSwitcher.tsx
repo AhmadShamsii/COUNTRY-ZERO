@@ -26,7 +26,7 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger
-        className="flex items-center gap-1.5 rounded-lg border border-fg/10 px-2.5 py-1.5 text-sm text-[var(--text)] hover:bg-fg/10"
+        className="flex items-center gap-1.5 rounded-lg border border-fg/10 px-2 py-1 text-sm sm:px-2.5 sm:py-1.5 text-[var(--text)] hover:bg-fg/10"
         aria-label={t('nav.language')}
         data-testid="language-switcher"
       >
