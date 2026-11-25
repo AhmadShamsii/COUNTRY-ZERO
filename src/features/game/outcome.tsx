@@ -97,7 +97,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
   const statItems: [string, string, string][] = [
     [t('outcome.rounds'), `${s.rounds}/${s.roundCount}`, 'outcome-rounds'],
     [t('outcome.mistakes'), String(s.mistakes), 'outcome-mistakes'],
-    [t('outcome.accuracy'), `${s.accuracy}%`, 'outcome-accuracy'],
+    [t('outcome.score'), `${s.score}/${s.max}`, 'outcome-score'],
     [t('outcome.time'), s.ms != null ? formatDuration(s.ms, lang) : '—', 'outcome-time'],
   ];
 
@@ -149,10 +149,10 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         )}
 
         <div className="relative mt-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('outcome.finalScore')}</p>
-          <p className={clsx('cz-num text-7xl leading-none sm:text-8xl', won ? 'text-[var(--primary)]' : 'text-[var(--text)]')} data-testid="outcome-score">
-            {s.score}
-            <span className="text-2xl text-[var(--muted)]">/{s.max}</span>
+          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('outcome.accuracy')}</p>
+          <p className={clsx('cz-num text-7xl leading-none sm:text-8xl', won ? 'text-[var(--primary)]' : 'text-[var(--text)]')} data-testid="outcome-accuracy">
+            {s.accuracy}
+            <span className="text-2xl text-[var(--muted)]">%</span>
           </p>
         </div>
 

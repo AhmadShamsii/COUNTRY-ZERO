@@ -501,7 +501,7 @@
     "win": "You win!",
     "loss": "Game over",
     "hiddenWas": "The hidden country was",
-    "finalScore": "Final score",
+    "score": "Score",
     "rounds": "Rounds",
     "mistakes": "Mistakes",
     "accuracy": "Accuracy",
