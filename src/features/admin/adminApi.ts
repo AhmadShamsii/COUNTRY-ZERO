@@ -218,7 +218,7 @@ export interface QuestionRow {
 export const adminApi = {
   dashboard: () => adminRpc<Record<string, unknown>>('admin_dashboard'),
   analytics: (days: number) => adminRpc<Record<string, unknown>>('admin_analytics', { p_days: days }),
-  insights: (days: number, tz: string) => adminRpc<Insights>('admin_insights', { p_days: days, p_tz: tz }),
+  insightsRange: (from: string, to: string, tz: string) => adminRpc<Insights>('admin_insights_range', { p_from: from, p_to: to, p_tz: tz }),
   players: (limit = 200) => adminRpc<Record<string, unknown>[]>('admin_player_stats', { p_limit: limit }),
   questions: () =>
     select<QuestionRow[]>(supabase.from('questions').select('*').order('updated_at', { ascending: false }).limit(1000)),
