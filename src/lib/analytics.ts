@@ -44,7 +44,16 @@ export function captureAcquisitionSource(search: string) {
   const p = new URLSearchParams(search);
   const src = (p.get('utm_source') ?? p.get('ref') ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
   if (src && !safeGet('cz.src')) safeSet('cz.src', src);
+  // First outside site that sent this visitor (host only), for the admin traffic-sources chart.
+  try {
+    const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
+    if (ref && ref !== window.location.hostname.replace(/^www\./, '') && !safeGet('cz.ref')) safeSet('cz.ref', ref.slice(0, 64));
+  } catch {
+    /* bad referrer */
+  }
 }
+/** Where this visitor came from: ?utm_source / ?ref first, else the referring site. */
+export const trafficSource = () => safeGet('cz.src') ?? safeGet('cz.ref') ?? '';
 export const acquisitionSource = () => safeGet('cz.src');
 
 export function track(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
