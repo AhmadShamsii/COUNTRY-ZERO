@@ -155,7 +155,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(validateSnapshot(s, seed.questions, seed.registry)).toEqual([]);
   }, 20000);
   it('ENG-GEN-02 generates valid Continent challenges (5–7 rounds) for every continent', () => {
-    for (const c of ['europe', 'africa', 'asia_oceania', 'americas']) {
+    for (const c of ['europe', 'africa', 'asia', 'americas_oceania']) {
       const r = run('continent', c, `unit-${c}`);
       expect(r.ok, c).toBe(true);
       if (r.ok) {
@@ -310,29 +310,22 @@ describe('ENG-SCORE scoring', () => {
     expect(competitiveScore(true, 40)).toBe(40);
     expect(competitiveScore(true, 90, 25)).toBe(25);
   });
-  it('UNIT-SCORE-10 World starts at 50; band floors scale with the starting points', () => {
-    expect(STARTING_POINTS).toEqual({ world: 50 });
+  it('UNIT-SCORE-10 World starts at 80; band floors scale with the starting points', () => {
+    expect(STARTING_POINTS).toEqual({ world: 80, continent: 25 });
     expect(bandFloors(50)).toEqual({ cartographer: 48, navigator: 43, explorer: 35, voyager: 25, wanderer: 1 });
     expect(bandFloors(25).cartographer).toBe(24);
   });
-  it('UNIT-SCORE-12 Continents start with one point per four playable countries, rounded up, from the registry', () => {
-    expect(continentStartingPoints(44)).toBe(11);
-    expect(continentStartingPoints(62)).toBe(16);
-    expect(continentStartingPoints(41)).toBe(11);
-    expect(continentStartingPoints(40)).toBe(10);
-    expect(continentStartingPoints(1)).toBe(1);
-    expect(continentStartingPoints(0)).toBe(1);
-    const reg = JSON.parse(readFileSync('src/data/countries.json', 'utf8')) as { continent: string; playable: boolean }[];
+  it('UNIT-SCORE-12 every Continents region starts with a fixed 25 points; regions come from the playable registry', () => {
+    expect(continentStartingPoints()).toBe(25);
+    const reg = JSON.parse(readFileSync('src/data/countries.json', 'utf8')) as { id: string; continent: string; playable: boolean }[];
     const count = (c: string, onlyPlayable = true) => reg.filter((x) => x.continent === c && (!onlyPlayable || x.playable)).length;
-    expect(count('europe')).toBe(44);
-    expect(count('asia_oceania')).toBe(62);
-    expect(continentStartingPoints(count('europe'))).toBe(11);
-    expect(continentStartingPoints(count('asia_oceania'))).toBe(16);
-    // Africa and Americas are computed, not hard-coded, and disabled entities never count.
-    for (const c of ['africa', 'americas']) expect(continentStartingPoints(count(c))).toBe(Math.ceil(count(c) / 4));
+    // Oceania plays with the Americas (2026-11-25).
+    for (const id of ['AUS', 'NZL', 'FJI', 'PNG']) expect(reg.find((x) => x.id === id)?.continent).toBe('americas_oceania');
+    for (const id of ['JPN', 'IDN', 'TLS']) expect(reg.find((x) => x.id === id)?.continent).toBe('asia');
+    for (const c of ['africa', 'americas_oceania', 'asia', 'europe']) expect(count(c)).toBeGreaterThan(25);
     // The registry also holds disabled entities (territories, disputed areas); only playable ones are counted.
     expect(reg.filter((x) => !x.playable).length).toBeGreaterThan(0);
-    const total = ['africa', 'americas', 'asia_oceania', 'europe'].reduce((n, c) => n + count(c), 0);
+    const total = ['africa', 'americas_oceania', 'asia', 'europe'].reduce((n, c) => n + count(c), 0);
     expect(total).toBe(reg.filter((x) => x.playable).length);
     expect(count('europe', false)).toBeGreaterThanOrEqual(count('europe'));
   });

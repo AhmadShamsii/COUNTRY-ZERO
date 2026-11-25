@@ -23,13 +23,13 @@ const byVersion = new Map(questions.map((q) => [q.versionId, q]));
 
 const setups: { mode: GameMode; continent: ContinentGroup | null }[] = [
   { mode: 'world', continent: null },
-  ...(['europe', 'africa', 'asia_oceania', 'americas'] as ContinentGroup[]).map((c) => ({ mode: 'continent' as const, continent: c })),
+  ...(['europe', 'africa', 'asia', 'americas_oceania'] as ContinentGroup[]).map((c) => ({ mode: 'continent' as const, continent: c })),
 ];
 
 const report: Record<string, unknown> = { questions: questions.length, runsPerSetup: RUNS };
 for (const s of setups) {
   const label = s.continent ?? 'world';
-  const points = s.mode === 'world' ? WORLD_STARTING_POINTS : continentStartingPoints(registry.filter((c) => c.playable && c.continent === s.continent).length);
+  const points = s.mode === 'world' ? WORLD_STARTING_POINTS : continentStartingPoints();
   const sims: SequenceSimulation[] = [];
   const failures: Record<string, number> = {};
   const usage: Record<string, number> = {};

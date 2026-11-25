@@ -43,7 +43,7 @@ export function ArchiveDialog({ open, onOpenChange }: { open: boolean; onOpenCha
   );
 }
 
-const CONTINENT_ICON: Record<string, string> = { africa: '🌍', americas: '🌎', asia_oceania: '🌏', europe: '🏰' };
+const CONTINENT_ICON: Record<string, string> = { africa: '🌍', americas_oceania: '🌎', asia: '🌏', europe: '🏰' };
 
 /** Pick one of the four continent groups. Unlimited play, no cooldown. */
 export function ContinentDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {

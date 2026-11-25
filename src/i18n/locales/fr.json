@@ -39,10 +39,10 @@
   "modes": {
     "world": "Monde",
     "continent": "Continent",
-    "asia_oceania": "Asie et Océanie",
+    "asia": "Asie",
     "europe": "Europe",
     "africa": "Afrique",
-    "americas": "Amériques"
+    "americas_oceania": "Amériques et Océanie"
   },
   "categories": {
     "geography": "Géographie",
@@ -343,8 +343,8 @@
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
     },
     "v3": {
-      "world": "trois défis quotidiens, 50 points chacun, avec une pause après le troisième.",
-      "continents": "défis continentaux illimités, sans pause. Les points de départ dépendent du continent (un pour quatre pays)."
+      "world": "trois défis quotidiens, 80 points chacun, avec une pause après le troisième.",
+      "continents": "défis continentaux illimités, 25 points chacun, sans pause."
     }
   },
   "errors": {
@@ -440,7 +440,7 @@
     "body": "Choisissez un continent. Les parties Continents commencent avec {{points}} points, se jouent autant de fois que vous voulez et n’ont pas de pause.",
     "resume": "Reprendre la manche {{current}} sur {{total}}",
     "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour.",
-    "body2": "Choisissez un continent. Chacun commence avec un point pour quatre de ses pays jouables, arrondi au supérieur. Jouez autant que vous voulez, sans pause."
+    "body2": "Choisissez une région. Chaque région commence avec 25 points. Jouez autant que vous voulez, sans pause."
   },
   "guest": {
     "guest": "Invité",
@@ -522,7 +522,7 @@
     "title": "Comment fonctionne le score",
     "startT": "Vos points de départ",
     "world": "Mode Monde",
-    "continents": "Un point pour quatre pays jouables du continent, arrondi au supérieur.",
+    "continents": "Chaque région commence avec 25 points.",
     "pointsShort": "points",
     "roundT": "À chaque manche",
     "correct": "Bonne sélection : aucune pénalité",

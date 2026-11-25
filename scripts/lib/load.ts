@@ -55,7 +55,7 @@ export function engineQuestionsFromSeed(opts: { includeLibrary?: boolean } = {})
       group: FIXTURE_CATEGORY[q.category] ?? 'unusual',
       difficulty: fixtureDifficulty(q.difficulty),
       finalWorld: fixtureDifficulty(q.difficulty) >= 3,
-      finalContinents: fixtureDifficulty(q.difficulty) >= 3 ? (['asia_oceania', 'europe', 'africa', 'americas'] as const).slice() : [],
+      finalContinents: fixtureDifficulty(q.difficulty) >= 3 ? (['asia', 'europe', 'africa', 'americas_oceania'] as const).slice() : [],
       family: q.family,
       leakageRisk: q.leakage,
       sourceQuality: SOURCE_QUALITY[q.sourceId] ?? 1,

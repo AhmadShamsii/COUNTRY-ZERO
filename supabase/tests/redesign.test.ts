@@ -27,14 +27,14 @@ async function toFinalRound(uid: string, attemptId: string, challengeId: string)
 }
 
 describe('DB-RULE scoring, final round and progression', () => {
-  it('DB-RULE-01 World challenges start with 50 points and Continents with a quarter of the continent\'s playable countries (server decides)', async () => {
+  it('DB-RULE-01 World challenges start with 80 points and every Continents region with 25 (server decides)', async () => {
     const u = await createUser();
     const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
-    expect([w.mode, w.starting_points, w.mistakes_remaining]).toEqual(['world', 50, 50]);
+    expect([w.mode, w.starting_points, w.mistakes_remaining]).toEqual(['world', 80, 80]);
     const c = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
-    expect([c.mode, c.kind, c.continent, c.starting_points, c.mistakes_remaining]).toEqual(['continent', 'continent', 'europe', 11, 11]);
+    expect([c.mode, c.kind, c.continent, c.starting_points, c.mistakes_remaining]).toEqual(['continent', 'continent', 'europe', 25, 25]);
     const home = await rpc(u, 'get_home');
-    expect(home.budgets).toMatchObject({ world: 50, continent_divisor: 4, continents: { europe: 11, asia_oceania: 16 } });
+    expect(home.budgets).toMatchObject({ world: 80, continents: { europe: 25, asia: 25, africa: 25, americas_oceania: 25 } });
   });
 
   it('DB-RULE-02 a final round that leaves zero or several countries is rejected without recording or deducting anything', async () => {
@@ -116,7 +116,7 @@ describe('DB-RULE scoring, final round and progression', () => {
     }
     const seen = new Set<string>();
     for (let i = 0; i < 3; i++) {
-      const v = await rpc(u, 'start_continent_attempt', { p_continent: 'americas' });
+      const v = await rpc(u, 'start_continent_attempt', { p_continent: 'americas_oceania' });
       expect(seen.has(v.challenge_id)).toBe(false); // a different challenge each time while unplayed ones exist
       seen.add(v.challenge_id);
       const done = i === 1 ? (await loseNow(u, v.id, v.challenge_id)).attempt : await playPerfect(u, v.id, v.challenge_id);
@@ -130,8 +130,8 @@ describe('DB-RULE scoring, final round and progression', () => {
 
   it('DB-RULE-06 an unfinished continent game resumes for the same continent; another continent ends it as lost and starts fresh', async () => {
     const u = await createUser();
-    const a = await rpc(u, 'start_continent_attempt', { p_continent: 'asia_oceania' });
-    const again = await rpc(u, 'start_continent_attempt', { p_continent: 'asia_oceania' });
+    const a = await rpc(u, 'start_continent_attempt', { p_continent: 'asia' });
+    const again = await rpc(u, 'start_continent_attempt', { p_continent: 'asia' });
     expect(again.id).toBe(a.id);
     const eu = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
     expect(eu.continent).toBe('europe');
@@ -172,10 +172,9 @@ describe('DB-GUEST guests, reminders and account claims', () => {
     expect(home.is_guest).toBe(true);
     expect(home.signin_prompt_due).toBe(false);
     const w = await rpc(g, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
-    expect(w.starting_points).toBe(50);
+    expect(w.starting_points).toBe(80);
     const c = await rpc(g, 'start_continent_attempt', { p_continent: 'africa' });
-    const [{ n }] = await sql(`select count(*)::int n from public.countries where playable and continent = 'africa'`);
-    expect(c.starting_points).toBe(Math.ceil(n / 4));
+    expect(c.starting_points).toBe(25);
     const [p] = await sql(`select display_name from public.profiles where user_id = $1`, [g]);
     expect(p.display_name).toMatch(/^Guest [0-9A-F]{4}$/);
     await expectError(rpc(g, 'admin_dashboard'), 'forbidden');
@@ -315,7 +314,7 @@ describe('DB-REP question reports, feedback and sources', () => {
 
   it('DB-SRC-01 player-facing source links never point at code repositories', async () => {
     const u = await createUser();
-    for (const cont of ['europe', 'africa', 'americas', 'asia_oceania']) {
+    for (const cont of ['europe', 'africa', 'americas_oceania', 'asia']) {
       const v = await rpc(u, 'start_continent_attempt', { p_continent: cont });
       const done = await playPerfect(u, v.id, v.challenge_id);
       for (const h of done.history) {

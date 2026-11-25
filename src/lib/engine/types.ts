@@ -1,6 +1,7 @@
 export type CountryId = string;
-export type ContinentGroup = 'asia_oceania' | 'europe' | 'africa' | 'americas';
-export const CONTINENT_GROUPS: ContinentGroup[] = ['asia_oceania', 'europe', 'africa', 'americas'];
+/** The four Continents Mode regions (2026-11-25): Oceania plays with the Americas. */
+export type ContinentGroup = 'asia' | 'europe' | 'africa' | 'americas_oceania';
+export const CONTINENT_GROUPS: ContinentGroup[] = ['asia', 'europe', 'africa', 'americas_oceania'];
 export type GameMode = 'world' | 'continent';
 export type LeakageRisk = 'low' | 'medium' | 'high';
 

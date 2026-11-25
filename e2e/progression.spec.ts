@@ -8,7 +8,7 @@ test('E2E-14 winning reveals the hidden country, unlocks the next challenge and 
   const t = await truthFor(id);
   await playToWin(page, id);
   await expect(page.getByTestId('result-title')).toHaveText('You found it!');
-  await expect(page.getByTestId('final-score')).toHaveText('50/50');
+  await expect(page.getByTestId('final-score')).toHaveText('80/80');
   const [{ name }] = await q(`select name from public.countries where id = $1`, [t.hidden]);
   await expect(page.getByTestId('hidden-country')).toContainText(name);
   await expect(page.getByTestId('play-another')).toContainText('Challenge 2');
@@ -52,7 +52,7 @@ test('E2E-16 losing ends the game and reveals the country only after the end; th
   // Test fixture: shrink the remaining budget so one bad round ends the game.
   await q(`update public.attempts set mistakes_remaining = 2 where id = $1`, [id]);
   await page.reload();
-  await expect(page.getByTestId('points')).toContainText('2/50');
+  await expect(page.getByTestId('points')).toContainText('2/80');
   const t = await truthFor(id);
   // One wrong pick and every match missed: far more than 2 points.
   await selectViaHook(page, [t.active.find((c) => !t.eliminated.includes(c) && c !== t.hidden)!]);

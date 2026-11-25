@@ -1,17 +1,17 @@
 import type { CountryId, GameMode } from './types';
 
 /**
- * Starting points. World Mode always starts with 50. Continents Mode starts with one point per
- * four playable countries in the chosen continent, rounded up. The server (game_config
- * world_mistake_budget and continent_points_divisor, public.continent_starting_points) is
- * authoritative and stores the value on the attempt when it starts; these helpers only label the UI.
+ * Starting points (fixed, 2026-11-25). World Mode starts with 80, every Continents Mode region with 25.
+ * The server (game_config world_mistake_budget and continent_mistake_budget, public.continent_starting_points)
+ * is authoritative and stores the value on the attempt when it starts, so finished and running games keep the
+ * points they started with. These constants only label the UI and drive the generator's point-budget checks.
  */
-export const WORLD_STARTING_POINTS = 50;
-export const CONTINENT_POINTS_DIVISOR = 4;
-export function continentStartingPoints(playableCount: number, divisor: number = CONTINENT_POINTS_DIVISOR): number {
-  return Math.max(1, Math.ceil(playableCount / Math.max(1, divisor)));
+export const WORLD_STARTING_POINTS = 80;
+export const CONTINENT_STARTING_POINTS = 25;
+export function continentStartingPoints(): number {
+  return CONTINENT_STARTING_POINTS;
 }
-export const STARTING_POINTS: Pick<Record<GameMode, number>, 'world'> = { world: WORLD_STARTING_POINTS };
+export const STARTING_POINTS: Record<GameMode, number> = { world: WORLD_STARTING_POINTS, continent: CONTINENT_STARTING_POINTS };
 /** @deprecated kept for older callers; use STARTING_POINTS. */
 export const MISTAKE_BUDGET = STARTING_POINTS.world;
 

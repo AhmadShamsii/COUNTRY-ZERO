@@ -66,13 +66,13 @@ export const DISPUTED_OVERLAYS = [
   'B29', // Kuril Islands
 ];
 
-/** Continent groups used by the game (fixed, not derived at runtime). */
-export const CONTINENT_FROM_M49: Record<string, 'asia_oceania' | 'europe' | 'africa' | 'americas'> = {
-  Asia: 'asia_oceania',
-  Oceania: 'asia_oceania',
+/** Continent groups used by the game (fixed, not derived at runtime). Oceania plays with the Americas (2026-11-25). */
+export const CONTINENT_FROM_M49: Record<string, 'asia' | 'europe' | 'africa' | 'americas_oceania'> = {
+  Asia: 'asia',
+  Oceania: 'americas_oceania',
   Europe: 'europe',
   Africa: 'africa',
-  Americas: 'americas',
+  Americas: 'americas_oceania',
 };
 
 /** Countries that must never be the hidden country. */

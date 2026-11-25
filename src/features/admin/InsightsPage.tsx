@@ -27,7 +27,7 @@ export interface Insights {
   challenges: { mode: string; continent: string | null; day: string | null; slot: number | null; games: number; players: number; finished: number; wins: number; win_rate: number | null; accuracy: number | null }[];
 }
 
-const CONTINENT: Record<string, string> = { europe: 'Europe', africa: 'Africa', americas: 'Americas', asia_oceania: 'Asia & Oceania' };
+const CONTINENT: Record<string, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 const EVENTS: [string, string][] = [
   ['landing_viewed', 'Home page views'], ['challenge_started', 'Games started'], ['how_to_play_opened', 'How to play opened'],
   ['result_shared', 'Results shared'], ['signin_prompt_shown', 'Sign-in prompt shown'], ['signin_prompt_later', 'Sign-in prompt skipped'],

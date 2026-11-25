@@ -24,7 +24,7 @@ describe('DB-REG country registry', () => {
   it('DB-REG-03 Holy See maps to Vatican geometry and Palestine to PSX', async () => {
     const rows = await sql(`select id, name, geometry_id, continent from public.countries where id in ('VAT','PSE') order by id`);
     expect(rows).toEqual([
-      { id: 'PSE', name: 'State of Palestine', geometry_id: 'PSX', continent: 'asia_oceania' },
+      { id: 'PSE', name: 'State of Palestine', geometry_id: 'PSX', continent: 'asia' },
       { id: 'VAT', name: 'Holy See', geometry_id: 'VAT', continent: 'europe' },
     ]);
   });
