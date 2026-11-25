@@ -1,5 +1,5 @@
 /**
- * Points system: fixed since migration 35 (World 80, every region 25); before that Continents used ceil(playable / 4) from the
+ * Points system: fixed since migration 36 (World 80, every region 25); before that Continents used ceil(playable / 4) from the
  * registry, computed once when a game starts; -1 per miss and per wrong pick; never below 0; no time penalty.
  */
 import { afterAll, describe, expect, it } from 'vitest';

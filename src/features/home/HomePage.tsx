@@ -7,7 +7,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { api, type HomeData } from '@/services/api';
 import { Button, buttonClass } from '@/components/ui';
 import { useHowToPlay } from '@/components/HowToPlay';
-import { track } from '@/lib/analytics';
+import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
 import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './LobbyDialogs';
 
@@ -33,7 +33,7 @@ export default function HomePage() {
   const h = homeQ.data;
 
   useEffect(() => {
-    track('landing_viewed', { signed_in: !!session && !isGuest });
+    track('landing_viewed', { signed_in: !!session && !isGuest, source: trafficSource() });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
