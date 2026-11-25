@@ -156,6 +156,7 @@ export const statsSchema = z.object({
   won: z.number(),
   lost: z.number(),
   best_score: z.number().nullable(),
+  best_accuracy: z.number().nullable().optional(),
   average_score: z.number().nullable(),
   streak: z.number(),
   perfect_games: z.number(),
