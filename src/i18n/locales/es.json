@@ -326,7 +326,7 @@
     "s8t": "Mundo diario",
     "s8": "Cada día hay tres retos de Mundo. El reto 2 se desbloquea al terminar el reto 1, y el reto 3 al terminar el reto 2. Ganes o pierdas, puedes jugar los tres.",
     "s9t": "Nuevos retos",
-    "s9": "Cada día llegan tres nuevos desafíos World para todos al mismo tiempo, a las 00:00 UTC. Juégalos en cualquier orden y vuelve por los siguientes.",
+    "s9": "Cada día a medianoche en tu hora local llegan tres nuevos desafíos World, los mismos para todos en esa fecha. Juégalos en cualquier orden y vuelve por los siguientes.",
     "s10t": "El archivo de siete días",
     "s10": "¿Te perdiste un día? Puedes jugar sus retos de Mundo durante siete días naturales (hoy y los seis anteriores), en orden. Cada reto se juega una sola vez.",
     "gotIt": "Entendido, a jugar",
@@ -348,12 +348,12 @@
       "s5t": "Encuentra el último país",
       "s5": "Deja exactamente un país en pie para ganar.",
       "worldT": "Mundo diario:",
-      "world": "tres desafíos diarios ({{world}} puntos cada uno), nuevos para todos a las 00:00 UTC.",
+      "world": "tres desafíos diarios ({{world}} puntos cada uno), nuevos cada día a medianoche en tu hora local.",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
     },
     "v3": {
-      "world": "tres desafíos diarios, 100 puntos cada uno, nuevos para todos a las 00:00 UTC.",
+      "world": "tres desafíos diarios, 100 puntos cada uno, nuevos cada día a medianoche en tu hora local.",
       "continents": "desafíos de continente ilimitados, 25 puntos cada uno, sin espera."
     }
   },

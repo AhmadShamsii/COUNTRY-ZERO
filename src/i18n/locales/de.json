@@ -326,7 +326,7 @@
     "s8t": "Welt täglich",
     "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird freigeschaltet, sobald du Challenge 1 beendet hast, Challenge 3, sobald du Challenge 2 beendet hast. Ob Sieg oder Niederlage, du kannst alle drei spielen.",
     "s9t": "Neue Rätsel",
-    "s9": "Jeden Tag kommen für alle gleichzeitig drei neue World-Challenges, um 00:00 UTC. Spiele sie in beliebiger Reihenfolge und komm dann für die nächsten wieder.",
+    "s9": "Jeden Tag um Mitternacht deiner Zeit kommen drei neue World-Challenges, für alle am selben Datum dieselben. Spiele sie in beliebiger Reihenfolge und komm dann für die nächsten wieder.",
     "s10t": "Das Sieben-Tage-Archiv",
     "s10": "Einen Tag verpasst? Du kannst seine Welt-Challenges innerhalb von sieben Kalendertagen (heute und die sechs Tage davor) der Reihe nach spielen. Jede Challenge kann einmal gespielt werden.",
     "gotIt": "Verstanden, los geht’s",
@@ -348,12 +348,12 @@
       "s5t": "Finde das letzte Land",
       "s5": "Lass genau ein Land übrig, um zu gewinnen.",
       "worldT": "Welt täglich:",
-      "world": "drei tägliche Challenges (je {{world}} Punkte), für alle neu um 00:00 UTC.",
+      "world": "drei tägliche Challenges (je {{world}} Punkte), jeden Tag neu um Mitternacht deiner Zeit.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
     },
     "v3": {
-      "world": "drei tägliche Challenges, je 100 Punkte, für alle neu um 00:00 UTC.",
+      "world": "drei tägliche Challenges, je 100 Punkte, jeden Tag neu um Mitternacht deiner Zeit.",
       "continents": "unbegrenzte Kontinent-Challenges mit je 25 Punkten, ohne Pause."
     }
   },
