@@ -36,8 +36,10 @@ begin
   if v_total >= 5 then -- v_total = other players (one best attempt each)
     select jsonb_object_agg(s.round_no::text, s.pct) into v_round_pct from (
       select r.round_no, round(100.0 * count(*) filter (where r.points_lost = 0) / count(*))::int as pct
-      from public.attempt_rounds r join public.attempts o on o.id = r.attempt_id
-      where o.challenge_id = v_a.challenge_id and o.status <> 'in_progress' and o.user_id <> v_user
+      from public.attempt_rounds r
+      join (select distinct on (o.user_id) o.id from public.attempts o  -- each other player's first finished try
+            where o.challenge_id = v_a.challenge_id and o.status <> 'in_progress' and o.user_id <> v_user
+            order by o.user_id, o.started_at) f on f.id = r.attempt_id
       group by r.round_no) s;
   end if;
   return jsonb_build_object('round_pct', v_round_pct, 'share_id', v_a.share_id, 'puzzle_no', public.puzzle_number(v_a.schedule_date),
