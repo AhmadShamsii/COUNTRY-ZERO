@@ -3,17 +3,20 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
+import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { adminApi } from './adminApi';
 import { errText, H1, inputCls, Msg, Table } from './common';
 
 export function ChallengesPage() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['admin', 'challenges'], queryFn: adminApi.challenges });
+  const plays = useQuery({ queryKey: ['admin', 'challenge-plays'], queryFn: adminApi.challengePlays });
   const [open, setOpen] = useState<string | null>(null);
   const [status, setStatus] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   if (q.isLoading) return <PageSpinner />;
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
+  const playsById = new Map((plays.data ?? []).map((p) => [p.challenge_id, p]));
   const rows = (q.data ?? []).filter((r) => !status || r.status === status);
   const act = async (id: string, s: string) => {
     try {
@@ -34,9 +37,10 @@ export function ChallengesPage() {
         </select>
         <span className="self-center text-xs text-[var(--muted)]">{rows.length} challenges</span>
       </div>
+      <ChallengeStats all={q.data ?? []} plays={plays.data ?? []} />
       <p className="text-xs text-[var(--muted)]">Continent challenges go live when you press Publish; players get a random published one for their continent. World challenges go live through the Schedule page: add them to a date, then press Publish day.</p>
       <Msg m={msg} />
-      <Table head={['Created', 'Mode', 'Hidden', 'Pool', 'Rounds', 'Status', '']}>
+      <Table head={['Created', 'Mode', 'Hidden', 'Pool', 'Rounds', 'Plays', 'Status', '']}>
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="text-xs">{new Date(r.created_at).toLocaleDateString()}</td>
@@ -44,6 +48,7 @@ export function ChallengesPage() {
             <td>{countryName(r.hidden_country_id, 'en')}</td>
             <td className="tabular-nums">{r.initial_country_ids.length}</td>
             <td className="tabular-nums">{r.round_count}</td>
+            <td className="tabular-nums">{playsById.get(r.id)?.plays ?? 0}</td>
             <td><Badge tone={r.status === 'published' ? 'good' : r.status === 'archived' ? 'bad' : 'neutral'}>{r.status}</Badge></td>
             <td className="whitespace-nowrap">
               <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Hide' : 'Rounds'}</Button>
@@ -76,6 +81,47 @@ function Rounds({ id }: { id: string }) {
           </li>
         ))}
       </ol>
+    </Card>
+  );
+}
+
+const REGION_LABEL: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
+
+type ChallengeRow = { id: string; mode: string; continent: string | null; hidden_country_id: string; status: string };
+type PlayRow = { challenge_id: string; plays: number; finished: number; players: number };
+
+function ChallengeStats({ all, plays }: { all: ChallengeRow[]; plays: PlayRow[] }) {
+  const pub = all.filter((c) => c.status === 'published');
+  const tiles: [string, number][] = [
+    ['World', pub.filter((c) => c.mode === 'world').length],
+    ...CONTINENT_GROUPS.map((g): [string, number] => [REGION_LABEL[g], pub.filter((c) => c.mode === 'continent' && c.continent === g).length]),
+  ];
+  const byId = new Map(all.map((c) => [c.id, c]));
+  const top = [...plays].filter((p) => p.plays > 0 && byId.has(p.challenge_id)).sort((a, b) => b.plays - a.plays || b.players - a.players).slice(0, 5);
+  const name = (c: ChallengeRow) => `${c.mode === 'world' ? 'World' : REGION_LABEL[c.continent as ContinentGroup] ?? c.continent} · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}`;
+  return (
+    <Card className="space-y-3">
+      <h2 className="font-bold">Published challenges</h2>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-5" data-testid="challenge-stats">
+        {tiles.map(([label, n]) => (
+          <div key={label} className="rounded-lg border border-fg/15 p-2">
+            <div className="text-xs text-[var(--muted)]">{label}</div>
+            <div className="text-xl font-bold tabular-nums">{n}</div>
+          </div>
+        ))}
+      </div>
+      <h2 className="font-bold">Most played</h2>
+      {top.length === 0 ? (
+        <p className="text-sm text-[var(--muted)]">No games played yet.</p>
+      ) : (
+        <ol className="space-y-1 text-sm">
+          {top.map((p, i) => (
+            <li key={p.challenge_id}>
+              <strong>{i + 1}.</strong> {name(byId.get(p.challenge_id)!)} <span className="text-xs text-[var(--muted)]">· {p.plays} games, {p.players} players, {p.finished} finished</span>
+            </li>
+          ))}
+        </ol>
+      )}
     </Card>
   );
 }

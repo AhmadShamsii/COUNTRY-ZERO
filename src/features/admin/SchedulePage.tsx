@@ -17,6 +17,7 @@ export function SchedulePage() {
   const to = addDays(todayUtc(), 30);
   const days = useQuery({ queryKey: ['admin', 'schedule', from, to], queryFn: () => adminApi.scheduleDays(from, to) });
   const chal = useQuery({ queryKey: ['admin', 'challenges'], queryFn: adminApi.challenges });
+  const placed = useQuery({ queryKey: ['admin', 'scheduled-slots'], queryFn: adminApi.scheduledSlots });
   const day = days.data?.find((d) => d.schedule_date === date);
   const [slots, setSlots] = useState<string[]>(['', '', '']);
   const [notes, setNotes] = useState('');
@@ -29,16 +30,28 @@ export function SchedulePage() {
     setNotes(day?.notes ?? '');
   }, [day, date]);
 
-  const scheduledElsewhere = useMemo(() => {
+  // Every date each challenge is on (a challenge can sit on one date at most; the DB enforces it).
+  const scheduledOn = useMemo(() => {
     const m = new Map<string, string>();
-    for (const d of days.data ?? []) for (const s of d.schedule_slots) if (d.schedule_date !== date) m.set(s.challenge_id, d.schedule_date);
+    for (const x of placed.data ?? []) m.set(x.challenge_id, x.schedule_date);
     return m;
-  }, [days.data, date]);
-  const options = (chal.data ?? []).filter((c) => c.status !== 'archived' && !scheduledElsewhere.has(c.id));
+  }, [placed.data]);
+  // Only World challenges go on the daily schedule.
+  const options = (chal.data ?? []).filter((c) => c.mode === 'world' && c.status !== 'archived');
   const label = (id: string) => {
     const c = chal.data?.find((x) => x.id === id);
-    return c ? `${c.mode === 'world' ? 'World' : c.continent} · ${c.round_count}r · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}` : id.slice(0, 8);
+    if (!c) return id.slice(0, 8);
+    const on = scheduledOn.get(id);
+    const tag = !on ? '🆕 NEW' : on === date ? `on this date` : `already on ${on}`;
+    return `${tag} · ${c.round_count}r · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}`;
   };
+  const usedHere = (id: string, i: number) => slots.some((x, j) => j !== i && x === id);
+  const takenElsewhere = (id: string) => {
+    const on = scheduledOn.get(id);
+    return !!on && on !== date;
+  };
+  const sorted = [...options].sort((a, b) => Number(scheduledOn.has(a.id)) - Number(scheduledOn.has(b.id)));
+  const newCount = options.filter((c) => !scheduledOn.has(c.id)).length;
 
   const run = async (text: string, fn: () => Promise<unknown>) => {
     try {
@@ -66,10 +79,19 @@ export function SchedulePage() {
             <select className={inputCls} value={slots[i]} disabled={published} onChange={(e) => setSlots((s) => s.map((x, j) => (j === i ? e.target.value : x)))}>
               <option value="">— empty —</option>
               {slots[i] && !options.some((o) => o.id === slots[i]) && <option value={slots[i]}>{label(slots[i])}</option>}
-              {options.map((c) => (
-                <option key={c.id} value={c.id}>{label(c.id)}</option>
+              {sorted.map((c) => (
+                <option key={c.id} value={c.id} disabled={c.id !== slots[i] && (takenElsewhere(c.id) || usedHere(c.id, i))}>{label(c.id)}</option>
               ))}
             </select>
+            {slots[i] && (
+              <span className="mt-1 flex gap-2 text-xs">
+                {scheduledOn.get(slots[i]) ? (
+                  <Badge tone="neutral">Scheduled {scheduledOn.get(slots[i]) === date ? 'on this date' : `on ${scheduledOn.get(slots[i])}`}</Badge>
+                ) : (
+                  <Badge tone="good">New</Badge>
+                )}
+              </span>
+            )}
           </Labeled>
         ))}
         <Labeled label="Notes">
@@ -80,6 +102,7 @@ export function SchedulePage() {
           <Button variant="secondary" disabled={published || !day} onClick={() => run('Schedule published', () => adminApi.publishSchedule(date))}>Publish day</Button>
           <Button variant="danger" disabled={!published} onClick={() => run('Schedule unpublished', () => adminApi.unpublishSchedule(date))}>Unpublish</Button>
         </div>
+        <p className="text-xs text-[var(--muted)]">Only World challenges are listed. {newCount} have never been scheduled (marked NEW, listed first). A challenge already on another date shows that date and can't be picked again.</p>
         <p className="text-xs text-[var(--muted)]">Up to three challenges per date. A published day cannot be edited; unpublishing is blocked once players have started it.</p>
         <Msg m={msg} />
       </Card>
