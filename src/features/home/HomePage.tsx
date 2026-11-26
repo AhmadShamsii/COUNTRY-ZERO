@@ -210,8 +210,8 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   const { t, i18n } = useTranslation();
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
   const now = useNow(1000);
-  const nextAt = h ? nextMidnight(h.today) : 0;
-  // At 00:00 UTC the server switches to the new set: reload Home so an open tab doesn't keep yesterday's.
+  const nextAt = h ? nextMidnight(h.today, h.timezone) : 0;
+  // At the player's midnight the server switches to the new set: reload Home so an open tab doesn't keep yesterday's.
   const resetPassed = !!h && now >= nextAt;
   useEffect(() => {
     if (resetPassed) onDone();
@@ -286,8 +286,16 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   );
 }
 
-/** The next daily reset (ms): 00:00 UTC after the date `today` (YYYY-MM-DD). The same moment for everyone. */
-function nextMidnight(today: string): number {
+/** The next daily reset (ms): the player's local midnight after the date `today` (YYYY-MM-DD), like Wordle. */
+function nextMidnight(today: string, tz: string): number {
   const [y, m, d] = today.split('-').map(Number);
-  return Date.UTC(y, m - 1, d + 1);
+  const guess = Date.UTC(y, m - 1, d + 1);
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
+    const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+    return guess - (asUtc - guess);
+  } catch {
+    return guess;
+  }
 }

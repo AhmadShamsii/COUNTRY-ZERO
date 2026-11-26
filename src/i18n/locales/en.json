@@ -326,7 +326,7 @@
     "s8t": "World Daily",
     "s8": "Each day has three World challenges. Challenge 2 unlocks once you finish Challenge 1, and Challenge 3 once you finish Challenge 2. Win or lose, you can play all three.",
     "s9t": "New puzzles",
-    "s9": "A new set of three World challenges arrives for everyone at the same moment every day, at 00:00 UTC. Play them in any order, then come back for the next set.",
+    "s9": "A new set of three World challenges arrives every day at midnight your time, the same puzzles for everyone on that date. Play them in any order, then come back for the next set.",
     "s10t": "The seven-day archive",
     "s10": "Missed a day? You can play its World challenges within seven calendar days (today and the six days before), in order. Each challenge can be played once.",
     "gotIt": "Got it, let’s play",
@@ -348,12 +348,12 @@
       "s5t": "Find the last country",
       "s5": "Leave exactly one country remaining to win.",
       "worldT": "World Daily:",
-      "world": "three daily challenges ({{world}} points each), new for everyone at 00:00 UTC.",
+      "world": "three daily challenges ({{world}} points each), new every day at midnight your time.",
       "continentsT": "Continents:",
       "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
     },
     "v3": {
-      "world": "three daily challenges, 100 points each, new for everyone at 00:00 UTC.",
+      "world": "three daily challenges, 100 points each, new every day at midnight your time.",
       "continents": "unlimited continent challenges, 25 points each, no cooldown."
     }
   },
