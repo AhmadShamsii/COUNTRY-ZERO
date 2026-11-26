@@ -12,12 +12,12 @@ const byVersion = new Map(questions.map((q) => [q.versionId, q]));
 const typical = PLAYER_MODELS.find((m) => m.id === 'typical')!;
 
 describe('ENG-BUD point-budget awareness', () => {
-  it('ENG-BUD-01 starting points are fixed per mode: World 80, every Continents region 25', () => {
+  it('ENG-BUD-01 starting points are fixed per mode: World 100, every Continents region 25', () => {
     expect(startingPointsFor('continent')).toBe(25);
     expect(startingPointsFor('continent')).toBe(continentStartingPoints());
-    expect(startingPointsFor('world')).toBe(80);
+    expect(startingPointsFor('world')).toBe(100);
     // World keeps its 75-match round cap with the higher starting points.
-    expect(Math.floor(80 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(75);
+    expect(Math.floor(100 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(75);
   });
 
   it('ENG-BUD-02 expected loss follows the scoring rule (one point per miss or wrong pick, no multipliers)', () => {

@@ -1,5 +1,5 @@
 /**
- * Points system: fixed since migration 36 (World 80, every region 25); before that Continents used ceil(playable / 4) from the
+ * Points system: fixed since migration 36 (World 100 since migration 39, 80 in 36; every region 25); before that Continents used ceil(playable / 4) from the
  * registry, computed once when a game starts; -1 per miss and per wrong pick; never below 0; no time penalty.
  */
 import { afterAll, describe, expect, it } from 'vitest';
@@ -10,12 +10,12 @@ afterAll(() => pool.end());
 const playable = async (c: string) => (await sql<{ n: number }>(`select count(*)::int n from public.countries where playable and continent = $1`, [c]))[0].n;
 
 describe('DB-PTS points system', () => {
-  it('DB-PTS-01 World starts at 80; every region starts at a fixed 25; every playable country is in exactly one region', async () => {
+  it('DB-PTS-01 World starts at 100; every region starts at a fixed 25; every playable country is in exactly one region', async () => {
     const u = await createUser();
     const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
-    expect(w.starting_points).toBe(80);
+    expect(w.starting_points).toBe(100);
     const info = await rpc(null, 'starting_points_info');
-    expect(info).toEqual({ world: 80, continents: { asia: 25, europe: 25, africa: 25, americas_oceania: 25 } });
+    expect(info).toEqual({ world: 100, continents: { asia: 25, europe: 25, africa: 25, americas_oceania: 25 } });
     const [{ n: total }] = await sql(`select count(*)::int n from public.countries where playable`);
     let sum = 0;
     for (const c of ['africa', 'americas_oceania', 'asia', 'europe']) sum += await playable(c);

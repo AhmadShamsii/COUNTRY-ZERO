@@ -343,7 +343,7 @@
       "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
     },
     "v3": {
-      "world": "trois défis quotidiens, 80 points chacun, avec une pause après le troisième.",
+      "world": "trois défis quotidiens, 100 points chacun, avec une pause après le troisième.",
       "continents": "défis continentaux illimités, 25 points chacun, sans pause."
     }
   },

@@ -27,14 +27,14 @@ async function toFinalRound(uid: string, attemptId: string, challengeId: string)
 }
 
 describe('DB-RULE scoring, final round and progression', () => {
-  it('DB-RULE-01 World challenges start with 80 points and every Continents region with 25 (server decides)', async () => {
+  it('DB-RULE-01 World challenges start with 100 points and every Continents region with 25 (server decides)', async () => {
     const u = await createUser();
     const w = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
-    expect([w.mode, w.starting_points, w.mistakes_remaining]).toEqual(['world', 80, 80]);
+    expect([w.mode, w.starting_points, w.mistakes_remaining]).toEqual(['world', 100, 100]);
     const c = await rpc(u, 'start_continent_attempt', { p_continent: 'europe' });
     expect([c.mode, c.kind, c.continent, c.starting_points, c.mistakes_remaining]).toEqual(['continent', 'continent', 'europe', 25, 25]);
     const home = await rpc(u, 'get_home');
-    expect(home.budgets).toMatchObject({ world: 80, continents: { europe: 25, asia: 25, africa: 25, americas_oceania: 25 } });
+    expect(home.budgets).toMatchObject({ world: 100, continents: { europe: 25, asia: 25, africa: 25, americas_oceania: 25 } });
   });
 
   it('DB-RULE-02 a final round that leaves zero or several countries is rejected without recording or deducting anything', async () => {
@@ -172,7 +172,7 @@ describe('DB-GUEST guests, reminders and account claims', () => {
     expect(home.is_guest).toBe(true);
     expect(home.signin_prompt_due).toBe(false);
     const w = await rpc(g, 'start_attempt', { p_challenge_id: await slotChallenge(await utcToday(), 1) });
-    expect(w.starting_points).toBe(80);
+    expect(w.starting_points).toBe(100);
     const c = await rpc(g, 'start_continent_attempt', { p_continent: 'africa' });
     expect(c.starting_points).toBe(25);
     const [p] = await sql(`select display_name from public.profiles where user_id = $1`, [g]);

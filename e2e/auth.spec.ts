@@ -11,7 +11,7 @@ test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Pla
   await page.getByTestId('open-howto').click();
   const dlg = page.getByTestId('how-to-play');
   await expect(dlg).toBeVisible();
-  await expect(dlg).toContainText('three daily challenges, 80 points each');
+  await expect(dlg).toContainText('three daily challenges, 100 points each');
   // How scoring works: starting points per mode, -1 per miss and per wrong pick, no time penalty.
   const guide = dlg.getByTestId('scoring-guide');
   await expect(guide).toContainText('How scoring works');

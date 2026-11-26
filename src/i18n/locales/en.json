@@ -343,7 +343,7 @@
       "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
     },
     "v3": {
-      "world": "three daily challenges, 80 points each, with a cooldown after the third one.",
+      "world": "three daily challenges, 100 points each, with a cooldown after the third one.",
       "continents": "unlimited continent challenges, 25 points each, no cooldown."
     }
   },
