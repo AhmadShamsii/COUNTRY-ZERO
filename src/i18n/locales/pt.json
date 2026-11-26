@@ -235,7 +235,8 @@
     "legend": "Legenda",
     "legendCorrect": "Correto: correspondia e foi selecionado (sem custo)",
     "legendMissed": "Esquecido: correspondia mas não foi selecionado (−1 cada)",
-    "legendWrong": "Errado: selecionado mas não correspondia (−1 cada)"
+    "legendWrong": "Errado: selecionado mas não correspondia (−1 cada)",
+    "copyFailed": "Não foi possível copiar."
   },
   "archive": {
     "title": "Arquivo",
@@ -538,5 +539,15 @@
     "low": "Poucos pontos",
     "startedWith": "Você começa com {{count}} pontos",
     "lost": "−{{count}}"
+  },
+  "link": {
+    "play": "Jogar este desafio",
+    "playToday": "Jogar o puzzle de hoje",
+    "friend": "Seu amigo",
+    "teaserScore": "{{who}} fez {{score}}/{{max}}. Consegue superar?",
+    "teaserRounds": "{{who}} chegou à rodada {{round}} de {{rounds}}. Consegue superar?",
+    "teaserNoScore": "Consegue sobreviver às {{rounds}} rodadas?",
+    "noLogin": "Grátis, sem cadastro.",
+    "gridLabel": "Resultado rodada a rodada"
   }
 }

@@ -1,17 +1,54 @@
 import type { AttemptView } from '@/services/api';
 
-/** Emoji strip summarising each round without revealing any answer. */
-export function roundStrip(a: AttemptView): string {
-  return a.history.map((h) => (h.points_lost === 0 ? '🟩' : h.points_lost <= 3 ? '🟨' : '🟥')).join('');
+/** One square per round: 🟩 no points lost, 🟨 1–3, 🟥 more (or the round that ended a lost game), ⬛ not reached. */
+export function squares(pointsLost: number[], roundCount: number, lost: boolean): string {
+  const total = Math.max(roundCount, pointsLost.length);
+  return Array.from({ length: total }, (_, i) => {
+    if (i >= pointsLost.length) return '⬛';
+    const p = pointsLost[i];
+    if (lost && i === pointsLost.length - 1) return '🟥';
+    return p === 0 ? '🟩' : p <= 3 ? '🟨' : '🟥';
+  }).join('');
 }
 
-export function shareText(a: AttemptView, t: (k: string, o?: Record<string, unknown>) => string, url: string | null, mode: string): string {
-  const result = a.status === 'won' ? t('results.won') : t('results.lost');
+/** Emoji strip summarising each round without revealing any answer. */
+export function roundStrip(a: AttemptView): string {
+  return squares(
+    a.history.map((h) => h.points_lost),
+    a.round_count,
+    a.status === 'lost',
+  );
+}
+
+/** Canonical site for share links: kliminate.com in production, the local origin in development. */
+export function shareOrigin(): string {
+  const h = window.location.hostname;
+  return h === 'localhost' || h === '127.0.0.1' ? window.location.origin : 'https://kliminate.com';
+}
+
+export interface ShareInfo {
+  share_id: string;
+  puzzle_no: number | null;
+  last_slot: number;
+  streak: number;
+}
+
+export const shareUrl = (shareId: string) => `${shareOrigin()}/c/${shareId}?ref=share`;
+
+/**
+ * Kliminate #42 · World 1/3
+ * 🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩 87/100 🔥5
+ * https://kliminate.com/c/<id>?ref=share
+ * Never names the hidden country.
+ */
+export function shareText(a: AttemptView, info: ShareInfo | null, mode: string): string {
   const head =
     a.kind === 'daily'
-      ? t('results.shareText', { date: a.schedule_date, slot: a.slot, result, score: a.score ?? 0, max: a.starting_points })
-      : t('results.shareTextContinent', { mode, result, score: a.score ?? 0, max: a.starting_points });
-  return [head, roundStrip(a), url].filter(Boolean).join('\n');
+      ? `Kliminate${info?.puzzle_no ? ` #${info.puzzle_no}` : ''} · ${mode} ${a.slot ?? 1}/${info?.last_slot || a.last_slot || 3}`
+      : `Kliminate · ${mode}`;
+  const streak = info && info.streak > 0 ? ` 🔥${info.streak}` : '';
+  const line = `${roundStrip(a)} ${a.score ?? 0}/${a.starting_points}${streak}`;
+  return [head, line, info ? shareUrl(info.share_id) : shareOrigin()].join('\n');
 }
 
 /** Renders a 1200×630 PNG result card on a canvas. Contains no hidden-country information on a loss. */

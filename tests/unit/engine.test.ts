@@ -26,7 +26,6 @@ import {
   resolveAttributeRule,
   resolveExplicitSet,
   scoreRound,
-  slotUnlocked,
   startsCooldown,
   statementSimilarity,
   validateQuestion,
@@ -374,12 +373,6 @@ describe('ENG-PROG calendar, recovery and cooldown', () => {
     expect(startsCooldown(false, 3, 3)).toBe(true);
     expect(startsCooldown(true, 2, 3)).toBe(false);
     expect(startsCooldown(true, 3, 3)).toBe(true);
-  });
-  it('ENG-PROG-04 slot unlock order', () => {
-    expect(slotUnlocked(1, [])).toBe(true);
-    expect(slotUnlocked(2, [])).toBe(false);
-    expect(slotUnlocked(2, [{ slot: 1, status: 'in_progress' }])).toBe(false);
-    expect(slotUnlocked(2, [{ slot: 1, status: 'lost' }])).toBe(true);
   });
   it('ENG-PRNG-01 seeded rng is deterministic', () => {
     const a = createRng('x');

@@ -204,6 +204,24 @@ export const feedbackSchema = z
 export type FeedbackRow = z.infer<typeof feedbackSchema>;
 export type ReportStatus = 'pending_review' | 'accepted' | 'rejected' | 'needs_investigation';
 
+export const sharePublicSchema = z.object({
+  share_id: z.string().nullable(),
+  challenge_id: z.string(),
+  kind: z.string(),
+  mode: z.string(),
+  continent: z.string().nullable(),
+  schedule_date: z.string().nullable(),
+  slot: z.number().nullable(),
+  last_slot: z.number(),
+  puzzle_no: z.number().nullable(),
+  round_count: z.number(),
+  initial_count: z.number(),
+  sharer: z
+    .object({ name: z.string().nullable(), status: z.string(), score: z.number(), starting_points: z.number(), rounds_played: z.number(), strip: z.array(z.number()) })
+    .nullable(),
+});
+export type SharePublic = z.infer<typeof sharePublicSchema>;
+
 export async function rpc<T>(fn: string, args: Record<string, unknown>, schema: z.ZodType<T>): Promise<T> {
   let data: unknown;
   try {
@@ -238,6 +256,10 @@ export const api = {
   myStats: () => rpc('get_my_stats', {}, statsSchema),
   challengePublic: (id: string) =>
     rpc('get_challenge_public', { p_id: id }, z.object({ challenge_id: z.string(), schedule_date: z.string(), slot: z.number(), mode: z.string(), continent: z.string().nullable(), round_count: z.number(), initial_count: z.number() }).nullable()),
+  shareAttempt: (attemptId: string) =>
+    rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number() })),
+  sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, sharePublicSchema.nullable()),
+  startLink: (id: string) => rpc('start_link_attempt', { p_id: id }, attemptSchema),
   updateProfile: (displayName: string, language: string, timezone: string) =>
     rpc('update_profile', { p_display_name: displayName, p_language: language, p_timezone: timezone }, z.object({ display_name: z.string(), language: z.string(), timezone: z.string() }).passthrough()),
 };

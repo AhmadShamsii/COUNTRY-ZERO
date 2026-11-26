@@ -80,9 +80,8 @@ describe('DB-RULE scoring, final round and progression', () => {
     const u = await createUser();
     const today = await utcToday();
     const c1 = await slotChallenge(today, 1);
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'locked');
     const v1 = await rpc(u, 'start_attempt', { p_challenge_id: c1 });
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), /locked|other_attempt_in_progress/);
+    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'other_attempt_in_progress');
     await loseNow(u, v1.id, c1);
     let home = await rpc(u, 'get_home');
     expect(home.next.slot).toBe(2);

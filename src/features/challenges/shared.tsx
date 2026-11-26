@@ -11,13 +11,15 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { SaveProgressDialog } from '@/features/auth/SaveProgressDialog';
 import { track } from '@/lib/analytics';
 
-type Action = { kind: 'daily'; challengeId: string } | { kind: 'continent'; continent: string };
+type Action = { kind: 'daily'; challengeId: string } | { kind: 'continent'; continent: string } | { kind: 'link'; id: string };
 
 interface PlayGate {
   /** Starts (or resumes) an official World challenge. */
   startDaily: (challengeId: string) => Promise<void>;
   /** Starts (or resumes) a Continents game. */
   startContinent: (continent: string) => Promise<void>;
+  /** Starts the challenge behind a shared link (share id or old challenge uuid). Never prompts. */
+  startLink: (id: string) => Promise<void>;
   busy: string | null;
   error: string | null;
   clearError: () => void;
@@ -44,12 +46,15 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
     async (a: Action) => {
       if (running.current) return;
       running.current = true;
-      setBusy(a.kind === 'daily' ? a.challengeId : a.continent);
+      setBusy(a.kind === 'daily' ? a.challengeId : a.kind === 'link' ? a.id : a.continent);
       setError(null);
       try {
         let v: AttemptView;
         if (a.kind === 'daily') v = await api.startAttempt(a.challengeId);
-        else v = await api.startContinent(a.continent);
+        else if (a.kind === 'link') {
+          v = await api.startLink(a.id);
+          rememberLinkPlay(v.id, a.id);
+        } else v = await api.startContinent(a.continent);
         qc.setQueryData(['attempt', v.id], v);
         void qc.invalidateQueries({ queryKey: ['home'] });
         sfx('start');
@@ -74,6 +79,8 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         setError(t('guest.unavailable'));
         return;
       }
+      // A shared link is one tap to play: no reminder in between.
+      if (a.kind === 'link') return run(a);
       let home: HomeData | undefined;
       try {
         home = await qc.fetchQuery({ queryKey: ['home'], queryFn: api.home, staleTime: 5_000 });
@@ -110,6 +117,7 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
   const value: PlayGate = {
     startDaily: (challengeId) => begin({ kind: 'daily', challengeId }),
     startContinent: (continent) => begin({ kind: 'continent', continent }),
+    startLink: (id) => begin({ kind: 'link', id }),
     busy,
     error,
     clearError: () => setError(null),
@@ -120,6 +128,24 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
       <SaveProgressDialog open={!!prompt} next={loc.pathname} onLater={() => void later()} onClose={() => setPrompt(null)} />
     </GateCtx.Provider>
   );
+}
+
+/** Remembers which shared link a game was started from (for the side-by-side comparison). */
+export function rememberLinkPlay(attemptId: string, shareId: string) {
+  try {
+    const m = JSON.parse(localStorage.getItem('cz.linkPlays') ?? '{}') as Record<string, string>;
+    m[attemptId] = shareId;
+    localStorage.setItem('cz.linkPlays', JSON.stringify(m));
+  } catch {
+    /* storage unavailable */
+  }
+}
+export function linkPlayOf(attemptId: string): string | null {
+  try {
+    return (JSON.parse(localStorage.getItem('cz.linkPlays') ?? '{}') as Record<string, string>)[attemptId] ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function usePlayGate(): PlayGate {

@@ -235,7 +235,8 @@
     "legend": "Labels",
     "legendCorrect": "Correct: matched and selected (no cost)",
     "legendMissed": "Missed: matched but not selected (−1 each)",
-    "legendWrong": "Wrong: selected but did not match (−1 each)"
+    "legendWrong": "Wrong: selected but did not match (−1 each)",
+    "copyFailed": "Couldn't copy. Long-press to copy the text instead."
   },
   "archive": {
     "title": "Archive",
@@ -538,5 +539,15 @@
     "low": "Low points",
     "startedWith": "You start with {{count}} points",
     "lost": "−{{count}}"
+  },
+  "link": {
+    "play": "Play this challenge",
+    "playToday": "Play today's puzzle",
+    "friend": "Your friend",
+    "teaserScore": "{{who}} scored {{score}}/{{max}}. Can you beat them?",
+    "teaserRounds": "{{who}} reached round {{round}} of {{rounds}}. Can you beat them?",
+    "teaserNoScore": "Can you survive all {{rounds}} rounds?",
+    "noLogin": "Free, no sign-up needed.",
+    "gridLabel": "Their round-by-round result"
   }
 }

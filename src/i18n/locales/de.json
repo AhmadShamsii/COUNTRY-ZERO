@@ -235,7 +235,8 @@
     "legend": "Legende",
     "legendCorrect": "Richtig: passend und ausgewählt (keine Kosten)",
     "legendMissed": "Übersehen: passend, aber nicht ausgewählt (je −1)",
-    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)"
+    "legendWrong": "Falsch: ausgewählt, aber nicht passend (je −1)",
+    "copyFailed": "Kopieren fehlgeschlagen."
   },
   "archive": {
     "title": "Archiv",
@@ -538,5 +539,15 @@
     "low": "Wenige Punkte",
     "startedWith": "Du startest mit {{count}} Punkten",
     "lost": "−{{count}}"
+  },
+  "link": {
+    "play": "Diese Challenge spielen",
+    "playToday": "Heutiges Rätsel spielen",
+    "friend": "Dein Freund",
+    "teaserScore": "{{who}} hat {{score}}/{{max}} erreicht. Schaffst du mehr?",
+    "teaserRounds": "{{who}} kam bis Runde {{round}} von {{rounds}}. Schaffst du mehr?",
+    "teaserNoScore": "Überstehst du alle {{rounds}} Runden?",
+    "noLogin": "Kostenlos, ohne Anmeldung.",
+    "gridLabel": "Ergebnis Runde für Runde"
   }
 }

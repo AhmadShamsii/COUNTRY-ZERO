@@ -92,6 +92,13 @@ with its secrets for feedback delivery.
 
 Each push to `main` redeploys automatically.
 
+Pages Functions (`functions/`, helpers in `pages-lib/`) are built by Pages automatically:
+- `_middleware.ts` sends `country-zero.pages.dev` and `www.kliminate.com` to `https://kliminate.com` with a 301.
+- `c/[id].ts` adds per-link Open Graph/Twitter tags to `/c/<share id>`; `og/[file].ts` draws the 1200×630 PNG card (built-in pixel font, no WASM, cached for a day).
+- `public/_routes.json` keeps static files (`/assets`, `/map`, `/flags`, …) off Functions, so it runs about once per page view.
+- They read `VITE_SUPABASE_URL` / `VITE_SUPABASE_ANON_KEY` from the Pages environment and fall back to the public project values.
+- Local check: `pnpm build && npx wrangler@3 pages dev dist`.
+
 ## Environment files
 
 `.env.local` (git-ignored) holds the local stack keys and is written by `pnpm local:setup`. `.env.example` lists the variables. Never commit `.env` files.
