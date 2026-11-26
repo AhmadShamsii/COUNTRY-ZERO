@@ -235,7 +235,8 @@
     "legend": "Etiquetas",
     "legendCorrect": "Correcto: coincidía y lo seleccionaste (sin coste)",
     "legendMissed": "Omitido: coincidía pero no lo seleccionaste (−1 cada uno)",
-    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)"
+    "legendWrong": "Incorrecto: lo seleccionaste pero no coincidía (−1 cada uno)",
+    "copyFailed": "No se pudo copiar."
   },
   "archive": {
     "title": "Archivo",
@@ -538,5 +539,15 @@
     "low": "Pocos puntos",
     "startedWith": "Empiezas con {{count}} puntos",
     "lost": "−{{count}}"
+  },
+  "link": {
+    "play": "Jugar este desafío",
+    "playToday": "Jugar el puzle de hoy",
+    "friend": "Tu amigo",
+    "teaserScore": "{{who}} sacó {{score}}/{{max}}. ¿Puedes superarlo?",
+    "teaserRounds": "{{who}} llegó a la ronda {{round}} de {{rounds}}. ¿Puedes superarlo?",
+    "teaserNoScore": "¿Sobrevivirás las {{rounds}} rondas?",
+    "noLogin": "Gratis, sin registro.",
+    "gridLabel": "Su resultado ronda a ronda"
   }
 }

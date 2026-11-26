@@ -1,0 +1,38 @@
+import { describe, expect, it } from 'vitest';
+import { shareText, squares } from '@/features/game/shareCard';
+import { emojiGrid, previewTitle, headLine } from '../../../pages-lib/share';
+import type { AttemptView } from '@/services/api';
+
+const round = (points_lost: number) => ({ points_lost }) as AttemptView['history'][number];
+
+describe('share text', () => {
+  it('always shows every round, with black squares for rounds not reached', () => {
+    expect(squares([0, 2, 9], 10, true)).toBe('🟩🟨🟥⬛⬛⬛⬛⬛⬛⬛');
+    expect(squares([0, 0, 1, 0, 5, 0, 0, 0, 0, 0], 10, false)).toBe('🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩');
+  });
+
+  it('matches the World format with puzzle number, slot, score, streak and short link', () => {
+    const a = {
+      kind: 'daily', slot: 1, last_slot: 3, status: 'won', score: 87, starting_points: 100, round_count: 10, hidden_country_id: 'FRA',
+      history: [0, 0, 1, 0, 5, 0, 0, 0, 0, 0].map(round),
+    } as unknown as AttemptView;
+    const text = shareText(a, { share_id: 'abc2345', puzzle_no: 42, last_slot: 3, streak: 5 }, 'World');
+    expect(text).toBe('Kliminate #42 · World 1/3\n🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩 87/100 🔥5\n' + window.location.origin + '/c/abc2345?ref=share');
+    expect(text).not.toContain('FRA');
+  });
+
+  it('uses the same layout for Continents', () => {
+    const a = { kind: 'continent', status: 'lost', score: 0, starting_points: 25, round_count: 7, history: [0, 30].map(round) } as unknown as AttemptView;
+    expect(shareText(a, { share_id: 'xyz2345', puzzle_no: null, last_slot: 0, streak: 0 }, 'Asia')).toBe(
+      'Kliminate · Asia\n🟩🟥⬛⬛⬛⬛⬛ 0/25\n' + window.location.origin + '/c/xyz2345?ref=share',
+    );
+  });
+
+  it('builds the link preview title and grid on the server the same way', () => {
+    const s = { share_id: 'abc2345', kind: 'daily', mode: 'world', continent: null, slot: 2, last_slot: 3, puzzle_no: 42, round_count: 10,
+      sharer: { name: null, status: 'won', score: 87, starting_points: 100, rounds_played: 10, strip: [0, 0, 1, 0, 5, 0, 0, 0, 0, 0] } };
+    expect(previewTitle(s)).toBe('Can you beat 87/100 on Kliminate #42?');
+    expect(headLine(s)).toBe('#42 · World 2/3');
+    expect(emojiGrid(s)).toBe('🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩');
+  });
+});

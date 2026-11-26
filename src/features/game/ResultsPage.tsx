@@ -12,7 +12,8 @@ import { formatDate, formatDuration, formatTime, localized } from '@/utils/forma
 import { track } from '@/lib/analytics';
 import { modeLabel } from '@/features/challenges/shared';
 import { endReasonKey, gameStats, usePlayAnother } from './outcome';
-import { renderCard, roundStrip, shareText } from './shareCard';
+import { renderCard, roundStrip } from './shareCard';
+import { ShareButton } from './ShareButton';
 import { CountryGroup, RoundFacts } from './ReviewPanel';
 import { ReportDialog } from './ReportDialog';
 
@@ -26,7 +27,6 @@ export default function ResultsPage() {
   const q = useQuery({ queryKey: ['attempt', attemptId], queryFn: () => api.attempt(attemptId) });
   const home = useQuery({ queryKey: ['home'], queryFn: api.home });
   const another = usePlayAnother(q.data ?? null);
-  const [note, setNote] = useState<string | null>(null);
   const [details, setDetails] = useState(params.get('details') === '1');
   const detailsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -52,30 +52,11 @@ export default function ResultsPage() {
   const floors = bandFloors(a.starting_points);
   const hidden = a.hidden_country_id ? BY_ID.get(a.hidden_country_id) : null;
   const mode = modeLabel(t, a.mode, a.continent);
-  const challengeUrl = daily ? `${window.location.origin}/c/${a.challenge_id}` : null;
   const cooldown = home.data?.cooldown_until;
   const subtitle = daily
     ? `${a.schedule_date ? formatDate(a.schedule_date, lang) : ''} · ${t('home.challengeN', { n: a.slot })} · ${mode}`
     : `${t('modes.continent')} · ${mode}`;
 
-  const share = async () => {
-    const text = shareText(a, (k, o) => String(t(k, o as never)), challengeUrl, mode);
-    track('result_shared', { method: 'navigator' in window && 'share' in navigator ? 'native' : 'clipboard', status: a.status });
-    try {
-      if (navigator.share) await navigator.share({ text });
-      else {
-        await navigator.clipboard.writeText(text);
-        setNote(t('results.copied'));
-      }
-    } catch {
-      try {
-        await navigator.clipboard.writeText(text);
-        setNote(t('results.copied'));
-      } catch {
-        /* user cancelled */
-      }
-    }
-  };
   const download = async () => {
     const blob = await renderCard({
       title: won ? t('results.won') : t('results.lost'),
@@ -164,12 +145,13 @@ export default function ResultsPage() {
         </dl>
 
         <div className="relative mx-auto mt-8 grid max-w-md gap-2">
-          <Button size="lg" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
+          <ShareButton a={a} />
+          <Button size="lg" variant="secondary" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
             {another.busy && <span className="cz-spinner" aria-hidden />}
             {another.label}
           </Button>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={openDetails} aria-expanded={details} aria-controls="round-details" data-testid="view-details">
+            <Button variant="outline" onClick={openDetails} aria-expanded={details} aria-controls="round-details" data-testid="view-details">
               {t('outcome.details')}
             </Button>
             <Link to="/" className={buttonClass('outline', 'md')} data-testid="back-home">
@@ -183,18 +165,10 @@ export default function ResultsPage() {
           )}
         </div>
         <div className="relative mt-5 flex flex-wrap justify-center gap-2">
-          <Button size="sm" variant="ghost" onClick={share} data-testid="share-btn">
-            {t('results.share')}
-          </Button>
           <Button size="sm" variant="ghost" onClick={download}>
             {t('results.downloadCard')}
           </Button>
         </div>
-        {note && (
-          <p role="status" className="relative mt-2 text-sm text-[var(--teal)]">
-            {note}
-          </p>
-        )}
         {daily && cooldown && home.data && (
           <p className="relative mt-3 text-sm font-semibold text-[var(--gold)]" data-testid="cooldown-note">
             {t('results.cooldownStarted', { time: formatTime(cooldown, lang) })} {t('lobby.cooldownContinents')}
@@ -217,11 +191,6 @@ export default function ResultsPage() {
               <RoundDetails key={h.round_no} a={a} h={h} final={h.round_no === a.round_count} />
             ))}
           </ol>
-          {challengeUrl && (
-            <p className="mt-4 text-xs text-[var(--muted)]">
-              {t('results.challengeLink')}: <a className="underline" href={challengeUrl}>{challengeUrl}</a>
-            </p>
-          )}
         </Card>
         <Card>
           <h2 className="mb-2 text-sm font-bold">{t('results.scale', { max: a.starting_points })}</h2>

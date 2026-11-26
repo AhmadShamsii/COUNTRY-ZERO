@@ -235,7 +235,8 @@
     "legend": "Légende",
     "legendCorrect": "Correct : concerné et sélectionné (sans coût)",
     "legendMissed": "Oublié : concerné mais non sélectionné (−1 chacun)",
-    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)"
+    "legendWrong": "Erreur : sélectionné mais non concerné (−1 chacun)",
+    "copyFailed": "Copie impossible."
   },
   "archive": {
     "title": "Archives",
@@ -538,5 +539,15 @@
     "low": "Peu de points",
     "startedWith": "Vous commencez avec {{count}} points",
     "lost": "−{{count}}"
+  },
+  "link": {
+    "play": "Jouer ce défi",
+    "playToday": "Jouer le puzzle du jour",
+    "friend": "Ton ami",
+    "teaserScore": "{{who}} a fait {{score}}/{{max}}. Peux-tu faire mieux ?",
+    "teaserRounds": "{{who}} a atteint la manche {{round}} sur {{rounds}}. Peux-tu faire mieux ?",
+    "teaserNoScore": "Survivras-tu aux {{rounds}} manches ?",
+    "noLogin": "Gratuit, sans inscription.",
+    "gridLabel": "Son résultat manche par manche"
   }
 }

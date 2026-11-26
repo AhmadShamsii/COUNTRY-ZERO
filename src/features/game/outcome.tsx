@@ -11,6 +11,7 @@ import { Button } from '@/components/ui';
 import { formatDuration } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { sfx } from '@/lib/audio';
+import { ShareButton } from './ShareButton';
 
 /**
  * Game statistics, derived only from the server's stored attempt (the same numbers on the outcome
@@ -168,12 +169,13 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         </dl>
 
         <div className="relative mt-6 grid gap-2">
-          <Button size="lg" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} autoFocus data-testid="outcome-play-another">
+          <ShareButton a={a} autoFocus />
+          <Button size="lg" variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
             {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
             {another.label || t('outcome.playContinents')}
           </Button>
           <div className="grid grid-cols-2 gap-2">
-            <Button variant="secondary" onClick={onDetails} data-testid="outcome-details">
+            <Button variant="outline" onClick={onDetails} data-testid="outcome-details">
               {t('outcome.details')}
             </Button>
             <Button variant="outline" onClick={onHome} data-testid="outcome-home">
