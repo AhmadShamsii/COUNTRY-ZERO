@@ -1,3 +1,4 @@
+import { statementForRound } from '@/lib/statementCount';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card } from '@/components/ui';
@@ -172,7 +173,7 @@ export function GeneratorPage() {
             {out.result.snapshot.rounds.map((r) => (
               <tr key={r.roundNo}>
                 <td>{r.roundNo}</td>
-                <td>{stmt.get(r.versionId)}</td>
+                <td>{statementForRound(stmt.get(r.versionId), r.eliminated.length)}</td>
                 <td className="text-xs">{r.category}</td>
                 <td>{r.difficulty}</td>
                 <td className="tabular-nums">{r.activeBefore.length}</td>
