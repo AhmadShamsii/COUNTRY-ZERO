@@ -106,6 +106,11 @@ export default function ResultsPage() {
         <p className="relative mt-1 text-[var(--muted)]" data-testid="result-reason">
           {t(endReasonKey(a), { country: a.final_country_id ? countryName(a.final_country_id, lang) : '' })}
         </p>
+        {daily && !!share.data?.streak && (
+          <p className="relative mt-1 font-bold text-[var(--gold)]" data-testid="result-streak">
+            🔥 {t('home.streak', { count: share.data.streak })}
+          </p>
+        )}
 
         <div className="relative mt-6 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-12">
           <div>

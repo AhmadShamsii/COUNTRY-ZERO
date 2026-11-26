@@ -88,6 +88,8 @@
     "featureFairBody": "Chaque énoncé repose sur des données citées et est vérifié sur le serveur.",
     "dailyRules": "Les 3 mêmes puzzles pour tous, dans l’ordre de ton choix",
     "nextPuzzle": "Nouveaux puzzles dans",
+    "freezeReady": "joker prêt",
+    "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
     "streak_other": "Série de {{count}} jours"
   },

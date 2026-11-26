@@ -88,6 +88,8 @@
     "featureFairBody": "Every statement is built from cited datasets and checked on the server.",
     "dailyRules": "Same 3 puzzles for everyone, play in any order",
     "nextPuzzle": "New puzzles in",
+    "freezeReady": "freeze ready",
+    "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak"
   },
