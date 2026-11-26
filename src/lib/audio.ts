@@ -191,6 +191,8 @@ class AudioEngine {
     try {
       if (!this.ctx) this.build();
       const ctx = this.ctx!;
+      // iOS Safari only unlocks output when a sound starts inside the gesture itself: play one silent sample.
+      this.primeOutput();
       if (ctx.state === 'running') {
         useAudio.setState({ status: 'running' });
         this.applyPrefs();
@@ -208,10 +210,43 @@ class AudioEngine {
     }
   }
 
+  private primed = false;
+  private primeOutput() {
+    const ctx = this.ctx;
+    if (!ctx || this.primed) return;
+    try {
+      const src = ctx.createBufferSource();
+      src.buffer = ctx.createBuffer(1, 1, ctx.sampleRate);
+      src.connect(ctx.destination);
+      src.start(0);
+      this.primed = true;
+    } catch {
+      /* retried on the next gesture */
+    }
+  }
+
+  /** Called when the tab becomes visible again: browsers (iOS especially) may have suspended the context. */
+  wake() {
+    const ctx = this.ctx;
+    if (ctx && ctx.state !== 'running' && ctx.state !== 'closed') void ctx.resume().catch(() => undefined);
+    this.applyPrefs();
+  }
+
+  /** True while the audio context exists and is actually producing sound. */
+  running() {
+    return this.ctx?.state === 'running';
+  }
+
   private build() {
     const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
     const ctx = new AC({ latencyHint: 'interactive' });
     this.ctx = ctx;
+    // Keep the status honest: the browser can suspend or interrupt the context at any time
+    // (phone calls, backgrounding, autoplay policy). When it stops, the next gesture resumes it.
+    ctx.onstatechange = () => {
+      useAudio.setState({ status: ctx.state === 'running' ? 'running' : 'blocked' });
+      this.applyPrefs();
+    };
     this.master = ctx.createGain();
     this.master.gain.value = 0;
     const comp = ctx.createDynamicsCompressor();
@@ -508,13 +543,18 @@ export function installAudio() {
   if (installed || typeof window === 'undefined') return;
   installed = true;
   const onGesture = () => {
-    const st = useAudio.getState().status;
-    if (st === 'running' || st === 'unsupported') return;
+    if (useAudio.getState().status === 'unsupported' || engine.running()) return;
     engine.unlock();
   };
-  window.addEventListener('pointerdown', onGesture, { capture: true, passive: true });
-  window.addEventListener('keydown', onGesture, { capture: true });
-  document.addEventListener('visibilitychange', () => engine.applyPrefs());
+  // Browsers only allow audio to start from certain events. A touch's pointerdown is not one of them on
+  // mobile Chrome, so listen for the end of a tap and clicks as well; whichever is allowed starts the music.
+  for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) {
+    window.addEventListener(ev, onGesture, { capture: true, passive: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') engine.wake();
+    else engine.applyPrefs();
+  });
   if (import.meta.env.VITE_E2E_HOOKS === '1') {
     (window as unknown as { __czAudio?: unknown }).__czAudio = {
       state: () => {

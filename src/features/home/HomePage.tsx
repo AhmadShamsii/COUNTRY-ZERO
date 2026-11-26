@@ -63,23 +63,26 @@ export default function HomePage() {
       </section>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
 
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-4 pt-[34vh] sm:px-6 lg:justify-center lg:pt-6">
+      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-3 pt-8 sm:px-6 sm:pb-4 sm:pt-[34vh] lg:justify-center lg:pt-6">
         <section className="pointer-events-auto w-full max-w-xl">
-          <h1 className="font-display text-[2.6rem] leading-[0.98] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
+          <h1 className="font-display text-[2.1rem] leading-[0.98] min-[400px]:text-[2.4rem] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
             {t('lobby.headline')}
           </h1>
+          <p className="mt-2 max-w-md text-sm font-semibold text-[var(--muted)] sm:mt-3 sm:text-base [@media(max-height:660px)]:hidden" data-testid="lobby-intro">
+            {t('lobby.intro')}
+          </p>
 
           <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} />
 
-          <div className="mt-6 grid gap-3 sm:grid-cols-2">
+          <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
             {h?.active_attempt ? (
-              <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'sm:col-span-2')} data-testid="resume-btn">
+              <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'col-span-2')} data-testid="resume-btn">
                 {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
               </Link>
             ) : (
               <Button
                 size="xl"
-                className="sm:col-span-2"
+                className="col-span-2"
                 onClick={() => void playDaily()}
                 disabled={!!gate.busy || !!h?.cooldown_until}
                 data-testid="play-daily"
@@ -89,14 +92,14 @@ export default function HomePage() {
                 {h?.next && !h.cooldown_until && <span className="text-base opacity-75">· {t('home.challengeN', { n: h.next.slot })}</span>}
               </Button>
             )}
-            <Button size="lg" variant="gold" onClick={() => setModal('continents')} data-testid="play-continents">
+            <Button size="lg" variant="gold" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('continents')} data-testid="play-continents">
               <CompassIcon /> {t('lobby.playContinents')}
             </Button>
-            <Button size="lg" variant="secondary" onClick={() => setModal('archive')} data-testid="open-archive">
+            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
               <CalendarIcon /> {t('home.viewArchive')}
             </Button>
           </div>
-          <Button variant="ghost" className="mt-2 w-full sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
+          <Button variant="ghost" className="mt-1 w-full sm:mt-2 sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
             <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
           </Button>
           {gate.error && !modal && (
@@ -111,8 +114,8 @@ export default function HomePage() {
           )}
         </section>
 
-        <footer className="pointer-events-auto mt-6 text-sm text-[var(--muted)] lg:absolute lg:bottom-4 lg:mt-0" data-testid="lobby-footer">
-          <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-4 gap-y-1">
+        <footer className="pointer-events-auto mt-3 text-xs text-[var(--muted)] sm:mt-6 sm:text-sm lg:absolute lg:bottom-4 lg:mt-0" data-testid="lobby-footer">
+          <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-4">
             <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
             <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
             <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>

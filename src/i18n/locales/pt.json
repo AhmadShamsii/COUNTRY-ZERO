@@ -385,6 +385,7 @@
   },
   "lobby": {
     "headline": "Você consegue encontrar o último país de pé?",
+    "intro": "Um jogo de geografia diário e gratuito: elimine países rodada a rodada no mapa-múndi.",
     "body": "Cada rodada indica um grupo de países para eliminar. Tire-os do mapa, proteja o país oculto e termine com exatamente um país restante. As partidas de Mundo começam com {{world}} pontos; cada omissão e cada erro custa um.",
     "playDaily": "Jogar o desafio diário",
     "playContinents": "Jogar Continentes",

@@ -172,7 +172,7 @@ export default function ResultsPage() {
             <Button variant="secondary" onClick={openDetails} aria-expanded={details} aria-controls="round-details" data-testid="view-details">
               {t('outcome.details')}
             </Button>
-            <Link to="/" className={buttonClass('ghost', 'md')} data-testid="back-home">
+            <Link to="/" className={buttonClass('outline', 'md')} data-testid="back-home">
               {t('results.backHome')}
             </Link>
           </div>

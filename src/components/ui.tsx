@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
 import { toAppError } from '@/lib/errors';
 
-export type ButtonVariant = 'primary' | 'gold' | 'secondary' | 'ghost' | 'danger';
+export type ButtonVariant = 'primary' | 'gold' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
 
 /**
@@ -25,6 +25,8 @@ export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize
       'bg-[var(--gold)] text-[var(--gold-ink)] shadow-[0_5px_0_0_color-mix(in_oklab,var(--gold)_55%,black)] hover:brightness-105 active:translate-y-[3px] active:shadow-[0_2px_0_0_color-mix(in_oklab,var(--gold)_55%,black)]',
     variant === 'secondary' &&
       'border-2 border-fg/15 bg-[var(--panel-solid)] text-[var(--text)] shadow-[0_4px_0_0_var(--line)] hover:border-fg/30 active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--line)]',
+    variant === 'outline' &&
+      'border-2 border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)] shadow-[0_4px_0_0_color-mix(in_oklab,var(--primary)_35%,transparent)] hover:bg-[var(--primary)]/15 hover:border-[var(--primary)] active:translate-y-[2px] active:shadow-[0_2px_0_0_color-mix(in_oklab,var(--primary)_35%,transparent)]',
     variant === 'ghost' && 'text-[var(--muted)] hover:bg-fg/5 hover:text-[var(--text)]',
     variant === 'danger' && 'bg-[var(--danger)] text-white shadow-[0_5px_0_0_color-mix(in_oklab,var(--danger)_60%,black)] hover:brightness-110 active:translate-y-[3px]',
     className,

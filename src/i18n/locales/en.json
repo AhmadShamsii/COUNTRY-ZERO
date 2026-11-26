@@ -385,6 +385,7 @@
   },
   "lobby": {
     "headline": "Can you find the last country standing?",
+    "intro": "A free daily geography game and brain teaser: eliminate countries round by round on the world map.",
     "body": "Each round names a group of countries to eliminate. Clear them from the map, protect the hidden country, and finish with exactly one country left. World games start with {{world}} points; every miss and every wrong pick costs one.",
     "playDaily": "Play Daily Challenge",
     "playContinents": "Play Continents",
