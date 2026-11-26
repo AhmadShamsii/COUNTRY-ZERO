@@ -26,20 +26,20 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     // active list contains the hidden country (it is still in play) but nothing marks it
     expect(view.current.active_ids).toContain(h.hidden_country_id);
     expect(Object.keys(view.current).sort()).toEqual(['active_ids', 'category_id', 'difficulty', 'glossary', 'is_final', 'round_no', 'statement', 'statement_i18n']);
-    expect(view.starting_points).toBe(80);
-    expect(view.mistakes_remaining).toBe(80);
+    expect(view.starting_points).toBe(100);
+    expect(view.mistakes_remaining).toBe(100);
     expect(view.kind).toBe('daily');
   });
 
-  it('DB-GAME-02 perfect World play wins with all 80 points and reveals the hidden country; slot 2 unlocks immediately', async () => {
+  it('DB-GAME-02 perfect World play wins with all 100 points and reveals the hidden country; slot 2 unlocks immediately', async () => {
     const u = await createUser();
     const today = await utcToday();
     const cid = await slotChallenge(today, 1);
     const view = await rpc(u, 'start_attempt', { p_challenge_id: cid });
     const done = await playPerfect(u, view.id, cid);
     expect(done.status).toBe('won');
-    expect(done.score).toBe(80);
-    expect(done.mistakes_remaining).toBe(80);
+    expect(done.score).toBe(100);
+    expect(done.mistakes_remaining).toBe(100);
     const [h] = await sql(`select hidden_country_id from public.challenges where id = $1`, [cid]);
     expect(done.hidden_country_id).toBe(h.hidden_country_id);
     expect(done.remaining_ids).toEqual([h.hidden_country_id]);
@@ -132,7 +132,7 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     const cid = await slotChallenge(today, 1);
     const v = await rpc(u, 'start_attempt', { p_challenge_id: cid });
     const req = randomUUID();
-    const sel = (await roundTruth(cid, 1)).eliminated; // a correct round, so the 80-point budget survives it
+    const sel = (await roundTruth(cid, 1)).eliminated; // a correct round, so the 100-point budget survives it
     const a = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: req });
     const b = await rpc(u, 'submit_round', { p_attempt_id: v.id, p_round_no: 1, p_selected: sel, p_request_id: req });
     expect(b.replayed).toBe(true);
@@ -222,7 +222,7 @@ describe('DB-ARCH archive and seven-day recovery', () => {
     await playPerfect(u, v.id, c);
     const cal = await rpc(u, 'get_calendar', { p_from: addDays(today, -9), p_to: today });
     const day = cal.days.find((x: any) => x.date === d);
-    expect(day.attempts).toEqual([{ slot: 1, status: 'won', score: 80 }]);
+    expect(day.attempts).toEqual([{ slot: 1, status: 'won', score: 100 }]);
     const other = cal.days.find((x: any) => x.date === addDays(today, -1));
     expect(other.attempts).toEqual([]);
     const detail = await rpc(u, 'get_day', { p_date: d });
@@ -351,10 +351,10 @@ describe('DB-SEC security and RLS', () => {
     const v = await rpc(u, 'start_attempt', { p_challenge_id: c });
     await playPerfect(u, v.id, c);
     const lb = await rpc(u, 'get_leaderboard', { p_kind: 'daily', p_date: today });
-    expect(lb.me.total).toBe(80);
+    expect(lb.me.total).toBe(100);
     for (const row of lb.rows) expect(Object.keys(row).sort()).toEqual(['display_name', 'is_me', 'played', 'rank', 'total', 'wins']);
     const wk = await rpc(u, 'get_leaderboard', { p_kind: 'weekly', p_date: today });
-    expect(wk.me.total).toBeGreaterThanOrEqual(80);
+    expect(wk.me.total).toBeGreaterThanOrEqual(100);
   });
 });
 

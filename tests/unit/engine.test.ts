@@ -310,8 +310,8 @@ describe('ENG-SCORE scoring', () => {
     expect(competitiveScore(true, 40)).toBe(40);
     expect(competitiveScore(true, 90, 25)).toBe(25);
   });
-  it('UNIT-SCORE-10 World starts at 80; band floors scale with the starting points', () => {
-    expect(STARTING_POINTS).toEqual({ world: 80, continent: 25 });
+  it('UNIT-SCORE-10 World starts at 100; band floors scale with the starting points', () => {
+    expect(STARTING_POINTS).toEqual({ world: 100, continent: 25 });
     expect(bandFloors(50)).toEqual({ cartographer: 48, navigator: 43, explorer: 35, voyager: 25, wanderer: 1 });
     expect(bandFloors(25).cartographer).toBe(24);
   });

@@ -343,7 +343,7 @@
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
     },
     "v3": {
-      "world": "tres desafíos diarios, 80 puntos cada uno, con espera tras el tercero.",
+      "world": "tres desafíos diarios, 100 puntos cada uno, con espera tras el tercero.",
       "continents": "desafíos de continente ilimitados, 25 puntos cada uno, sin espera."
     }
   },

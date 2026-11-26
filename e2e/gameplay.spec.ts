@@ -74,9 +74,9 @@ test.describe('gameplay', () => {
 
   test('E2E-08 a perfect round costs no points; eliminated countries leave the list', async ({ page }) => {
     const id = await startDaily(page);
-    await expect(page.getByTestId('points')).toContainText('80');
+    await expect(page.getByTestId('points')).toContainText('100');
     const t = await playRoundPerfect(page, id);
-    await expect(page.getByTestId('points')).toContainText('80');
+    await expect(page.getByTestId('points')).toContainText('100');
     await expect(page.getByTestId('round-label')).toHaveText(`2/${t.rounds}`);
     await expect(page.locator(`[data-country="${t.eliminated[0]}"]`)).toHaveCount(0);
     await expect(page.getByTestId('remaining')).toHaveText(String(t.active.length - t.eliminated.length));
@@ -163,7 +163,7 @@ test.describe('gameplay', () => {
     const hud = page.getByTestId('hud');
     await expect(hud).toContainText('Daily');
     await expect(hud).toContainText('World');
-    await expect(page.getByTestId('points')).toContainText('/80');
+    await expect(page.getByTestId('points')).toContainText('/100');
     const first = await page.getByTestId('timer').textContent();
     await expect.poll(async () => page.getByTestId('timer').textContent(), { timeout: 5000 }).not.toBe(first);
   });
@@ -172,7 +172,7 @@ test.describe('gameplay', () => {
     const id = await startDaily(page);
     await page.getByTestId('scoring-help').click();
     const dlg = page.getByTestId('scoring-dialog');
-    await expect(dlg).toContainText('You start with 80 points');
+    await expect(dlg).toContainText('You start with 100 points');
     await expect(dlg).toContainText('Missing a country that should be eliminated');
     await expect(dlg).toContainText('No time penalties.');
     await page.keyboard.press('Escape');
@@ -182,7 +182,7 @@ test.describe('gameplay', () => {
     await page.getByTestId('submit-btn').click();
     await expect(page.getByTestId('points-lost')).toHaveText('−1');
     await page.getByTestId('review-continue').click();
-    await expect(page.getByTestId('points')).toContainText('79/80');
+    await expect(page.getByTestId('points')).toContainText('99/100');
   });
 
   test('E2E-26 the final round must leave exactly one country; an invalid selection is not recorded or penalised', async ({ page }) => {

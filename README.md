@@ -3,7 +3,7 @@
 A browser geography elimination game. Each round names a group of countries to eliminate ("Eliminate every country that is landlocked"). Select every country still in play that matches, protect the hidden country, and finish the final round with exactly one country left. Every missed match and every wrong pick costs one point.
 
 - **Play straight away.** First-time visitors play as guests (Supabase anonymous sign-in). After their first finished game, guests are reminded now and then to create an account, and signing up or signing in with email or Google keeps their games.
-- **Daily Challenge (World mode):** 3 World challenges a day, 80 starting points each. Each one unlocks only when the previous one is won. A loss, or winning Challenge 3, starts a 12-hour cooldown. A 7-day archive lets players recover missed days.
+- **Daily Challenge (World mode):** 3 World challenges a day, 100 starting points each. Each one unlocks only when the previous one is won. A loss, or winning Challenge 3, starts a 12-hour cooldown. A 7-day archive lets players recover missed days.
 - **Continents mode:** Asia, Europe, Africa or Americas & Oceania, 25 starting points each, unlimited games and no cooldown.
 - A lobby with an explorable world map, a typing question with optional sound, a two-column list of remaining countries with real flags, centered round results, and expandable round-by-round results.
 - "Should something else count?" reports from players, with an admin moderation queue.

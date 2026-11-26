@@ -15,7 +15,7 @@ These are the rules as the server enforces them (`supabase/migrations/2026111900
 
 | Mode | Starting points | Rounds |
 |---|---|---|
-| World (Daily Challenge) | 80 | 8 to 10 |
+| World (Daily Challenge) | 100 | 8 to 10 |
 | Continents (Asia, Europe, Africa, Americas & Oceania) | 25 each | 5 to 7 |
 
 The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it, and changing the values later never rescores games that already started (fixed values since 2026-11-25).

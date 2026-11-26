@@ -29,7 +29,7 @@ export interface GenerateInput {
   trace?: boolean;
   /**
    * Starting points of the challenge, for point-budget checks. Defaults to the value computed from the registry the same
-   * way the server does (World: 80; every Continents region: 25).
+   * way the server does (World: 100; every Continents region: 25).
    */
   startingPoints?: number;
 }
