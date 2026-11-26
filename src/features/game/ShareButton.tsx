@@ -34,7 +34,12 @@ export function ShareButton({ a, className, autoFocus }: { a: AttemptView; class
   }, [toast]);
 
   const share = async () => {
-    const text = shareText(a, info.data ?? null, modeLabel(t, a.mode, a.continent));
+    // Never share without the link: retry instead of falling back to the bare homepage.
+    if (!info.data) {
+      void info.refetch();
+      return;
+    }
+    const text = shareText(a, info.data, modeLabel(t, a.mode, a.continent));
     track('result_shared', { method: native ? 'native' : 'clipboard', status: a.status, kind: a.kind });
     if (native) {
       try {
@@ -54,8 +59,16 @@ export function ShareButton({ a, className, autoFocus }: { a: AttemptView; class
 
   return (
     <>
-      <Button size="xl" onClick={() => void share()} className={className} autoFocus={autoFocus} data-testid="share-result" data-share-ready={info.data ? 'yes' : 'no'}>
-        <span aria-hidden>↗</span> {t('results.share')}
+      <Button
+        size="xl"
+        onClick={() => void share()}
+        disabled={!info.data && info.isFetching}
+        className={className}
+        autoFocus={autoFocus}
+        data-testid="share-result"
+        data-share-ready={info.data ? 'yes' : 'no'}
+      >
+        {!info.data && info.isFetching ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>↗</span>} {info.isError && !info.data ? t('common.retry') : t('results.share')}
       </Button>
       {toast && (
         <div role="status" className="fixed inset-x-0 bottom-6 z-[80] mx-auto w-fit max-w-[90vw] rounded-full bg-[var(--text)] px-5 py-2.5 text-sm font-bold text-[var(--bg)] shadow-lg cz-pop" data-testid="share-toast">
