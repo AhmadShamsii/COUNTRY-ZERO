@@ -32,6 +32,18 @@ export interface ShareInfo {
   last_slot: number;
   streak: number;
   beat_pct?: number | null;
+  round_pct?: Record<string, number> | null;
+}
+
+/** The hardest round the player got without losing a point, if at most 25% of players did. */
+export function rareRound(a: AttemptView, pct: Record<string, number> | null | undefined): { round: number; pct: number } | null {
+  if (!pct) return null;
+  let best: { round: number; pct: number } | null = null;
+  for (const h of a.history) {
+    const p = pct[String(h.round_no)];
+    if (h.points_lost === 0 && p != null && p <= 25 && (!best || p < best.pct)) best = { round: h.round_no, pct: p };
+  }
+  return best;
 }
 
 export const shareUrl = (shareId: string) => `${shareOrigin()}/c/${shareId}?ref=share`;
@@ -49,7 +61,8 @@ export function shareText(a: AttemptView, info: ShareInfo | null, mode: string):
       : `Kliminate · ${mode}`;
   const streak = info && info.streak > 0 ? ` 🔥${info.streak}` : '';
   const line = `${roundStrip(a)} ${a.score ?? 0}/${a.starting_points}${streak}`;
-  return [head, line, info ? shareUrl(info.share_id) : shareOrigin()].join('\n');
+  const brag = rareRound(a, info?.round_pct);
+  return [head, line, ...(brag ? [`Aced round ${brag.round} (only ${brag.pct}% did)`] : []), info ? shareUrl(info.share_id) : shareOrigin()].join('\n');
 }
 
 /** Renders a 1200×630 PNG result card on a canvas. Contains no hidden-country information on a loss. */

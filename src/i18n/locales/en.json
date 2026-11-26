@@ -223,6 +223,8 @@
     "playAgain": "Play {{mode}} again",
     "continentNote": "Continents games have no cooldown and are not on the leaderboard.",
     "breakdownHint": "Select a round to see every country, the explanation and the source.",
+    "roundPct": "{{pct}}% of players got this round",
+    "roundPctLow": "Only {{pct}}% got this round",
     "roundCounts": "{{before}} countries were in play; {{after}} remained after this round. Points after the round: {{points}}.",
     "pointsDelta_one": "−{{count}} point",
     "pointsDelta_other": "−{{count}} points",

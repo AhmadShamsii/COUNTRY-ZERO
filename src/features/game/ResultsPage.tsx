@@ -27,6 +27,9 @@ export default function ResultsPage() {
   const q = useQuery({ queryKey: ['attempt', attemptId], queryFn: () => api.attempt(attemptId) });
   const home = useQuery({ queryKey: ['home'], queryFn: api.home });
   const another = usePlayAnother(q.data ?? null);
+  // Same query as the Share button, so it is fetched once; it also carries the per-round stats.
+  const share = useQuery({ queryKey: ['share', attemptId], queryFn: () => api.shareAttempt(attemptId), enabled: !!q.data && q.data.status !== 'in_progress', staleTime: 60_000, retry: 1 });
+  const roundPct = share.data?.round_pct;
   const [details, setDetails] = useState(params.get('details') === '1');
   const detailsRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -188,7 +191,7 @@ export default function ResultsPage() {
           </ul>
           <ol className="space-y-2" data-testid="round-breakdown">
             {a.history.map((h) => (
-              <RoundDetails key={h.round_no} a={a} h={h} final={h.round_no === a.round_count} />
+              <RoundDetails key={h.round_no} a={a} h={h} final={h.round_no === a.round_count} pct={roundPct?.[String(h.round_no)]} />
             ))}
           </ol>
         </Card>
@@ -209,7 +212,7 @@ export default function ResultsPage() {
 }
 
 /** One round, collapsed to a summary line with labelled counts; expands to every country, the explanation, the source and a report link. */
-function RoundDetails({ a, h, final }: { a: AttemptView; h: HistoryRound; final: boolean }) {
+function RoundDetails({ a, h, final, pct }: { a: AttemptView; h: HistoryRound; final: boolean; pct?: number }) {
   const { t, i18n } = useTranslation();
   const [open, setOpen] = useState(false);
   const [reporting, setReporting] = useState(false);
@@ -224,6 +227,11 @@ function RoundDetails({ a, h, final }: { a: AttemptView; h: HistoryRound; final:
           <Chip tone="good">{t('results.chip.correct', { count: h.correct.length })}</Chip>
           <Chip tone="warn">{t('results.chip.missed', { count: h.missed.length })}</Chip>
           <Chip tone="bad">{t('results.chip.wrong', { count: h.incorrect.length })}</Chip>
+          {pct != null && (
+            <span className="rounded-full px-2 py-0.5 text-[var(--muted)]" data-testid={`round-pct-${h.round_no}`}>
+              {pct <= 25 ? t('results.roundPctLow', { pct }) : t('results.roundPct', { pct })}
+            </span>
+          )}
         </span>
         <span className={clsx('ms-auto shrink-0 whitespace-nowrap text-end font-bold tabular-nums sm:ms-0 sm:w-28', h.points_lost ? 'text-[var(--danger)]' : 'text-[var(--teal)]')}>
           {t('results.pointsDelta', { count: h.points_lost })}

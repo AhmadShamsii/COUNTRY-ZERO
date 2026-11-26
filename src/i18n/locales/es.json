@@ -223,6 +223,8 @@
     "playAgain": "Jugar {{mode}} otra vez",
     "continentNote": "Las partidas de Continentes no tienen pausa y no aparecen en la clasificación.",
     "breakdownHint": "Selecciona una ronda para ver todos los países, la explicación y la fuente.",
+    "roundPct": "El {{pct}}% de los jugadores acertó esta ronda",
+    "roundPctLow": "Solo el {{pct}}% acertó esta ronda",
     "roundCounts": "Había {{before}} países en juego; quedaron {{after}} tras esta ronda. Puntos tras la ronda: {{points}}.",
     "pointsDelta_one": "−{{count}} punto",
     "pointsDelta_other": "−{{count}} puntos",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { shareText, squares } from '@/features/game/shareCard';
+import { rareRound, shareText, squares } from '@/features/game/shareCard';
 import { emojiGrid, previewTitle, headLine } from '../../../pages-lib/share';
 import type { AttemptView } from '@/services/api';
 
@@ -34,5 +34,14 @@ describe('share text', () => {
     expect(previewTitle(s)).toBe('Can you beat 87/100 on Kliminate #42?');
     expect(headLine(s)).toBe('#42 · World 2/3');
     expect(emojiGrid(s)).toBe('🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩');
+  });
+});
+
+describe('rareRound', () => {
+  const a = { history: [{ round_no: 1, points_lost: 0 }, { round_no: 2, points_lost: 0 }, { round_no: 3, points_lost: 2 }] } as unknown as AttemptView;
+  it('picks the rarest round aced, only at 25% or below', () => {
+    expect(rareRound(a, { '1': 60, '2': 20, '3': 5 })).toEqual({ round: 2, pct: 20 });
+    expect(rareRound(a, { '1': 60, '2': 40 })).toBeNull();
+    expect(rareRound(a, null)).toBeNull();
   });
 });

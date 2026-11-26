@@ -223,6 +223,8 @@
     "playAgain": "Rejouer {{mode}}",
     "continentNote": "Les parties Continents n’ont pas de pause et ne figurent pas au classement.",
     "breakdownHint": "Sélectionnez une manche pour voir chaque pays, l’explication et la source.",
+    "roundPct": "{{pct}} % des joueurs ont réussi cette manche",
+    "roundPctLow": "Seulement {{pct}} % ont réussi cette manche",
     "roundCounts": "{{before}} pays étaient en jeu ; {{after}} restaient après cette manche. Points après la manche : {{points}}.",
     "pointsDelta_one": "−{{count}} point",
     "pointsDelta_other": "−{{count}} points",
