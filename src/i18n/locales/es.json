@@ -325,8 +325,8 @@
     "s7": "Ganas cuando el único país que queda es el oculto. Pierdes si tus puntos llegan a cero, o si el país que dejas en la ronda final no es el oculto.",
     "s8t": "Mundo diario",
     "s8": "Cada día hay tres retos de Mundo. El reto 2 se desbloquea al terminar el reto 1, y el reto 3 al terminar el reto 2. Ganes o pierdas, puedes jugar los tres.",
-    "s9t": "Pausa",
-    "s9": "Terminar el reto 3, ganado o perdido, inicia una pausa de 12 horas para el modo Mundo, también en el archivo. Al terminar, empieza un nuevo ciclo en el reto 1 de la siguiente fecha disponible.",
+    "s9t": "Nuevos retos",
+    "s9": "Cada día llegan tres nuevos desafíos World para todos al mismo tiempo, a las 00:00 UTC. Juégalos en cualquier orden y vuelve por los siguientes.",
     "s10t": "El archivo de siete días",
     "s10": "¿Te perdiste un día? Puedes jugar sus retos de Mundo durante siete días naturales (hoy y los seis anteriores), en orden. Cada reto se juega una sola vez.",
     "gotIt": "Entendido, a jugar",
@@ -348,12 +348,12 @@
       "s5t": "Encuentra el último país",
       "s5": "Deja exactamente un país en pie para ganar.",
       "worldT": "Mundo diario:",
-      "world": "tres desafíos diarios ({{world}} puntos cada uno), con una espera tras el tercero.",
+      "world": "tres desafíos diarios ({{world}} puntos cada uno), nuevos para todos a las 00:00 UTC.",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
     },
     "v3": {
-      "world": "tres desafíos diarios, 100 puntos cada uno, con espera tras el tercero.",
+      "world": "tres desafíos diarios, 100 puntos cada uno, nuevos para todos a las 00:00 UTC.",
       "continents": "desafíos de continente ilimitados, 25 puntos cada uno, sin espera."
     }
   },
@@ -530,7 +530,7 @@
     },
     "reached": "Llegaste a la ronda {{round}} de {{rounds}}",
     "beat": "Llegaste más lejos que el {{pct}} % de los jugadores",
-    "tryContinents": "Prueba Continentes (sin espera)"
+    "tryContinents": "Prueba Continentes (juega cuando quieras)"
   },
   "scoring": {
     "title": "Cómo funciona la puntuación",

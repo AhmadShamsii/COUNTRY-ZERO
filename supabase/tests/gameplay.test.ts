@@ -247,12 +247,13 @@ describe('DB-ARCH archive and seven-day recovery', () => {
 });
 
 describe('DB-TZ timezones', () => {
-  it('DB-TZ-01 player_today follows the stored timezone (UTC+14 vs UTC-11 differ by a day)', async () => {
+  it('DB-TZ-01 player_today is the shared UTC date for everyone, whatever the stored timezone (migration 46)', async () => {
     const east = await createUser({ tz: 'Pacific/Kiritimati' });
     const west = await createUser({ tz: 'Pacific/Pago_Pago' });
     const a = await rpc(east, 'get_home');
     const b = await rpc(west, 'get_home');
-    expect(a.today > b.today).toBe(true);
+    expect(a.today).toBe(b.today);
+    expect(a.today).toBe(await utcToday());
     expect(a.timezone).toBe('Pacific/Kiritimati');
   });
   it('DB-TZ-02 invalid timezones are rejected and changes are limited to once per 24 hours', async () => {
