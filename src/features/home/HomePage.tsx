@@ -240,8 +240,14 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
         </ol>
       )}
       <p className="text-xs font-semibold text-[var(--muted)] sm:text-sm" data-testid="daily-rules">
-        {t('home.dailyRules')} · {t('home.nextPuzzle')}{' '}
-        <span className="cz-num text-[var(--text)]" data-testid="next-puzzle">{formatDuration(Math.max(0, nextAt - now), i18n.language)}</span>
+        {t('home.dailyRules')}
+        {/* While the cooldown runs, its own countdown below is the one that matters: show only that. */}
+        {!(h.cooldown_until && !h.active_attempt) && (
+          <>
+            {' '}· {t('home.nextPuzzle')}{' '}
+            <span className="cz-num text-[var(--text)]" data-testid="next-puzzle">{formatDuration(Math.max(0, nextAt - now), i18n.language)}</span>
+          </>
+        )}
         {streak > 0 && (
           <>
             {' '}· <span className="text-[var(--gold)]" data-testid="streak">🔥 {t('home.streak', { count: streak })}</span>
