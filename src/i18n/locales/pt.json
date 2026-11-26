@@ -88,6 +88,8 @@
     "featureFairBody": "Cada afirmação usa conjuntos de dados citados e é verificada no servidor.",
     "dailyRules": "Os mesmos 3 puzzles para todos, em qualquer ordem",
     "nextPuzzle": "Novos puzzles em",
+    "freezeReady": "proteção pronta",
+    "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
     "streak_other": "Sequência de {{count}} dias"
   },

@@ -245,6 +245,11 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
         {streak > 0 && (
           <>
             {' '}· <span className="text-[var(--gold)]" data-testid="streak">🔥 {t('home.streak', { count: streak })}</span>
+            {stats.data?.freeze_available && (
+              <span className="text-[var(--muted)]" title={t('home.freezeHint')} data-testid="streak-freeze">
+                {' '}❄️ {t('home.freezeReady')}
+              </span>
+            )}
           </>
         )}
       </p>

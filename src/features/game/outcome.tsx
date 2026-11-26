@@ -142,6 +142,11 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
             {t('outcome.beat', { pct: beat })}
           </p>
         )}
+        {a.kind === 'daily' && !!shareInfo.data?.streak && (
+          <p className="relative mt-0.5 text-sm font-bold text-[var(--gold)]" data-testid="outcome-streak">
+            🔥 {t('home.streak', { count: shareInfo.data.streak })}
+          </p>
+        )}
         <p className="relative mt-2 text-xl tracking-wider sm:text-2xl" aria-label={t('link.gridLabel')} data-testid="outcome-grid">
           {roundStrip(a)}
         </p>

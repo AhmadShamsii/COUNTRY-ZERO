@@ -88,6 +88,8 @@
     "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft.",
     "dailyRules": "Dieselben 3 Rätsel für alle, in beliebiger Reihenfolge",
     "nextPuzzle": "Neue Rätsel in",
+    "freezeReady": "Joker bereit",
+    "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
     "streak_other": "{{count}} Tage in Folge"
   },

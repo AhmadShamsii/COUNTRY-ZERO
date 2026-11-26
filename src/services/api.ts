@@ -159,6 +159,7 @@ export const statsSchema = z.object({
   best_accuracy: z.number().nullable().optional(),
   average_score: z.number().nullable(),
   streak: z.number(),
+  freeze_available: z.boolean().optional(),
   perfect_games: z.number(),
   continent_played: z.number().optional(),
 });
