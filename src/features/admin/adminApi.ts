@@ -285,6 +285,11 @@ export const adminApi = {
     select<{ round_no: number; active_before: string[]; eliminated_ids: string[]; question_versions: { statement: string; difficulty: number; category_id: string } }[]>(
       supabase.from('challenge_rounds').select('round_no, active_before, eliminated_ids, question_versions(statement, difficulty, category_id)').eq('challenge_id', id).order('round_no'),
     ),
+  challengePlays: () => adminRpc<{ challenge_id: string; plays: number; finished: number; players: number }[]>('admin_challenge_plays'),
+  scheduledSlots: () =>
+    select<{ challenge_id: string; slot: number; schedule_date: string; schedule_days: { status: string } }[]>(
+      supabase.from('schedule_slots').select('challenge_id, slot, schedule_date, schedule_days(status)').order('schedule_date'),
+    ),
   setChallengeStatus: (id: string, status: string) => adminRpc('admin_set_challenge_status', { p_id: id, p_status: status }),
   generationRuns: () =>
     select<{ id: number; ok: boolean; params: Record<string, unknown>; failure_reasons: string[]; created_at: string }[]>(
