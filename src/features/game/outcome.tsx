@@ -82,7 +82,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
   const another = usePlayAnother(a);
   const hidden = a.hidden_country_id;
   const shareInfo = useQuery({ queryKey: ['share', a.id], queryFn: () => api.shareAttempt(a.id), staleTime: 60_000, retry: 1 });
-  const beat = shareInfo.data?.beat_pct;
+  const beat = a.kind === 'daily' ? shareInfo.data?.beat_pct : undefined;
   const nav = useNavigate();
   const pieces = useMemo(
     () =>
