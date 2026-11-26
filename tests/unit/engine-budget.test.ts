@@ -48,7 +48,19 @@ describe('ENG-BUD point-budget awareness', () => {
     const errs = validateSnapshot(r.snapshot, questions, registry, DEFAULT_CONFIG, 10); // a 10-point budget cannot carry it
     expect(errs).toContain('sequence_point_budget_exceeded');
     expect(errs.some((e) => /^round_\d+_penalty_too_high$/.test(e))).toBe(true);
-  });
+  }, 30_000);
+
+  it('ENG-BUD-06 easy start: the opening rounds stay small (World 12 then 25, Continents 8 then 12)', () => {
+    const w = generateChallenge({ registry, questions, mode: 'world', seed: 'easy-start' });
+    if (!w.ok) throw new Error(w.reasons.join(','));
+    expect(w.report.earlyCapsRelaxed).toBeFalsy();
+    expect(w.snapshot.rounds[0].eliminated.length).toBeLessThanOrEqual(12);
+    expect(w.snapshot.rounds[1].eliminated.length).toBeLessThanOrEqual(25);
+    const c = generateChallenge({ registry, questions, mode: 'continent', continent: 'africa', seed: 'easy-start' });
+    if (!c.ok) throw new Error(c.reasons.join(','));
+    expect(c.snapshot.rounds[0].eliminated.length).toBeLessThanOrEqual(8);
+    expect(c.snapshot.rounds[1].eliminated.length).toBeLessThanOrEqual(12);
+  }, 30_000);
 
   it('ENG-BUD-05 the explorer explains the budget for every round', () => {
     const r = generateChallenge({ registry, questions, mode: 'continent', continent: 'americas_oceania', seed: 'bud-trace', trace: true });

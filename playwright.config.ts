@@ -16,6 +16,8 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'test-results/e2e.json' }]],
   use: {
     baseURL: 'http://127.0.0.1:4173',
+    // Specs start as returning players, so the first-visit tutorial prompt does not cover the lobby.
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'cz.tutorial', value: 'skipped' }] }] },
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },

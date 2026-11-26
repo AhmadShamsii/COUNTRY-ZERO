@@ -12,6 +12,7 @@ import { formatDuration } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { sfx } from '@/lib/audio';
 import { ShareButton } from './ShareButton';
+import { roundStrip } from './shareCard';
 
 /**
  * Game statistics, derived only from the server's stored attempt (the same numbers on the outcome
@@ -80,6 +81,9 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
   const s = gameStats(a);
   const another = usePlayAnother(a);
   const hidden = a.hidden_country_id;
+  const shareInfo = useQuery({ queryKey: ['share', a.id], queryFn: () => api.shareAttempt(a.id), staleTime: 60_000, retry: 1 });
+  const beat = shareInfo.data?.beat_pct;
+  const nav = useNavigate();
   const pieces = useMemo(
     () =>
       Array.from({ length: 70 }, (_, i) => ({
@@ -97,8 +101,8 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
 
   const statItems: [string, string, string][] = [
     [t('outcome.rounds'), `${s.rounds}/${s.roundCount}`, 'outcome-rounds'],
-    [t('outcome.mistakes'), String(s.mistakes), 'outcome-mistakes'],
     [t('outcome.score'), `${s.score}/${s.max}`, 'outcome-score'],
+    [t('outcome.accuracy'), `${s.accuracy}%`, 'outcome-accuracy'],
     [t('outcome.time'), s.ms != null ? formatDuration(s.ms, lang) : '—', 'outcome-time'],
   ];
 
@@ -124,53 +128,53 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
       )}
       <div
         className={clsx(
-          'cz-pop relative w-full max-w-lg overflow-hidden rounded-[2rem] bg-[var(--panel-solid)] px-5 pb-6 pt-7 text-center shadow-[0_40px_120px_-30px_rgba(5,15,25,0.7)] ring-4 sm:px-8',
-          won ? 'ring-[var(--gold)]' : 'ring-[var(--danger)]/60',
+          'cz-pop relative my-auto w-full max-w-md overflow-hidden rounded-[1.75rem] bg-[var(--panel-solid)] px-4 pb-4 pt-5 text-center sm:pb-5 sm:pt-6 shadow-[0_40px_120px_-30px_rgba(5,15,25,0.7)] ring-4 sm:px-8',
+          won ? 'ring-[var(--gold)]' : 'ring-fg/15',
         )}
       >
-        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 -top-24 mx-auto h-56 w-[120%] -translate-x-[8%] rounded-full blur-3xl', won ? 'bg-[var(--gold)]/35' : 'bg-[var(--danger)]/20')} />
+        <div aria-hidden className={clsx('pointer-events-none absolute inset-x-0 -top-24 mx-auto h-56 w-[120%] -translate-x-[8%] rounded-full blur-3xl', won ? 'bg-[var(--gold)]/35' : 'bg-[var(--primary)]/15')} />
         <p className="relative text-xs font-bold uppercase tracking-[0.2em] text-[var(--muted)]">{modeLabel(t, a.mode, a.continent)}</p>
-        <h2 id="outcome-title" className={clsx('cz-stamp relative mt-1 font-display text-6xl sm:text-7xl', won ? 'text-[var(--gold)]' : 'text-[var(--danger)]')} data-testid="outcome-title">
-          {won ? t('outcome.win') : t('outcome.loss')}
+        <h2 id="outcome-title" className={clsx('cz-stamp relative mt-1 font-display', won ? 'text-5xl text-[var(--gold)] sm:text-6xl' : 'text-3xl text-[var(--text)] sm:text-4xl')} data-testid="outcome-title">
+          {won ? t('outcome.win') : t('outcome.reached', { round: a.history.length, rounds: a.round_count })}
         </h2>
-        <p className="relative mt-2 text-sm text-[var(--muted)]" data-testid="outcome-reason">
+        {beat != null && (
+          <p className="relative mt-1 font-game text-base font-extrabold sm:text-lg text-[var(--primary)]" data-testid="outcome-beat">
+            {t('outcome.beat', { pct: beat })}
+          </p>
+        )}
+        <p className="relative mt-2 text-xl tracking-wider sm:text-2xl" aria-label={t('link.gridLabel')} data-testid="outcome-grid">
+          {roundStrip(a)}
+        </p>
+        <p className="relative mt-1 text-sm text-[var(--muted)]" data-testid="outcome-reason">
           {t(endReasonKey(a), { country: a.final_country_id ? countryName(a.final_country_id, lang) : '' })}
         </p>
 
         {hidden && (
-          <div className="relative mt-5" data-testid="outcome-hidden">
-            <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('outcome.hiddenWas')}</p>
-            <div className="mt-2 flex flex-col items-center gap-2">
-              <Flag id={hidden} size={112} className="rounded-md shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)]" eager />
-              <p className="font-game text-3xl font-black leading-tight" data-testid="outcome-country">
+          <div className="relative mt-3 flex items-center justify-center gap-3 rounded-2xl bg-[var(--chip)] px-3 py-2" data-testid="outcome-hidden">
+            <Flag id={hidden} size={56} className="rounded shadow-[0_6px_18px_-8px_rgba(0,0,0,0.5)]" eager />
+            <div className="text-start">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">{t('outcome.hiddenWas')}</p>
+              <p className="font-game text-xl font-black leading-tight sm:text-2xl" data-testid="outcome-country">
                 {countryName(hidden, lang)}
               </p>
             </div>
           </div>
         )}
 
-        <div className="relative mt-5">
-          <p className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('outcome.accuracy')}</p>
-          <p className={clsx('cz-num text-7xl leading-none sm:text-8xl', won ? 'text-[var(--primary)]' : 'text-[var(--text)]')} data-testid="outcome-accuracy">
-            {s.accuracy}
-            <span className="text-2xl text-[var(--muted)]">%</span>
-          </p>
-        </div>
-
-        <dl className="relative mt-5 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--chip)] p-3">
+        <dl className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--chip)] px-2 py-2">
           {statItems.map(([k, v, id]) => (
             <div key={id}>
               <dt className="text-[11px] font-semibold text-[var(--muted)]">{k}</dt>
-              <dd className="cz-num text-xl sm:text-2xl" data-testid={id}>
+              <dd className="cz-num text-lg sm:text-xl" data-testid={id}>
                 {v}
               </dd>
             </div>
           ))}
         </dl>
 
-        <div className="relative mt-6 grid gap-2">
-          <ShareButton a={a} autoFocus />
-          <Button size="lg" variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
+        <div className="relative mt-4 grid gap-2">
+          <ShareButton a={a} autoFocus size="lg" />
+          <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
             {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
             {another.label || t('outcome.playContinents')}
           </Button>
@@ -182,6 +186,11 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               {t('outcome.home')}
             </Button>
           </div>
+          {!won && a.kind === 'daily' && another.label !== t('outcome.playContinents') && (
+            <Button variant="gold" onClick={() => onPlayAnother(() => nav('/?play=continents'))} data-testid="outcome-try-continents">
+              {t('outcome.tryContinents')}
+            </Button>
+          )}
           {another.error && (
             <p role="alert" className="text-sm font-semibold text-[var(--danger)]">
               {another.error}

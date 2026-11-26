@@ -42,7 +42,8 @@
     "asia": "Asia",
     "europe": "Europa",
     "africa": "África",
-    "americas_oceania": "América y Oceanía"
+    "americas_oceania": "América y Oceanía",
+    "practice": "Práctica"
   },
   "categories": {
     "geography": "Geografía",
@@ -84,7 +85,11 @@
     "featureDaily": "Tres retos al día",
     "featureDailyBody": "Gana para desbloquear el siguiente. ¿Te perdiste un día? Recupéralo en un plazo de siete días.",
     "featureFair": "Justo y verificado",
-    "featureFairBody": "Cada afirmación se basa en datos citados y se comprueba en el servidor."
+    "featureFairBody": "Cada afirmación se basa en datos citados y se comprueba en el servidor.",
+    "dailyRules": "Los mismos 3 puzles para todos, en cualquier orden",
+    "nextPuzzle": "Nuevos puzles en",
+    "streak_one": "Racha de {{count}} día",
+    "streak_other": "Racha de {{count}} días"
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",
@@ -518,7 +523,10 @@
       "outOfPoints": "Te quedaste sin puntos.",
       "wrongFinal": "Dejaste en pie a {{country}}, pero no era el país oculto.",
       "lost": "La partida ha terminado."
-    }
+    },
+    "reached": "Llegaste a la ronda {{round}} de {{rounds}}",
+    "beat": "Llegaste más lejos que el {{pct}} % de los jugadores",
+    "tryContinents": "Prueba Continentes (sin espera)"
   },
   "scoring": {
     "title": "Cómo funciona la puntuación",
@@ -549,5 +557,20 @@
     "teaserNoScore": "¿Sobrevivirás las {{rounds}} rondas?",
     "noLogin": "Gratis, sin registro.",
     "gridLabel": "Su resultado ronda a ronda"
+  },
+  "tutorial": {
+    "welcomeTitle": "¿Eres nuevo? Aprende en 30 segundos",
+    "welcomeBody": "Juega una partida de práctica de 3 rondas en Sudamérica. No cuenta nada y luego pasas directo al puzle de hoy.",
+    "start": "Enséñame",
+    "skip": "Saltar, ya sé jugar",
+    "tapCountry": "Toca {{country}} en el mapa. Cumple la pista.",
+    "tapEliminate": "Ahora toca Eliminar abajo.",
+    "ownTurn": "Tu turno: toca cada país que cumpla. Vuelve a tocar para quitarlo.",
+    "whenDone": "¿Los tienes todos? Toca Eliminar.",
+    "final": "Ronda final: elimina todos menos uno. El que quede debe ser el país oculto.",
+    "wonTitle": "¡Lo tienes!",
+    "lostTitle": "¡Ya lo entiendes!",
+    "doneBody": "Ese es todo el juego. El puzle de hoy tiene 10 rondas con el mundo entero, y todos juegan el mismo.",
+    "playDaily": "Jugar el puzle de hoy"
   }
 }

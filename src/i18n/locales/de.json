@@ -42,7 +42,8 @@
     "asia": "Asien",
     "europe": "Europa",
     "africa": "Afrika",
-    "americas_oceania": "Amerika & Ozeanien"
+    "americas_oceania": "Amerika & Ozeanien",
+    "practice": "Übung"
   },
   "categories": {
     "geography": "Geografie",
@@ -84,7 +85,11 @@
     "featureDaily": "Drei Challenges pro Tag",
     "featureDailyBody": "Gewinne, um die nächste freizuschalten. Einen Tag verpasst? Hole ihn innerhalb von sieben Tagen nach.",
     "featureFair": "Fair und geprüft",
-    "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft."
+    "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft.",
+    "dailyRules": "Dieselben 3 Rätsel für alle, in beliebiger Reihenfolge",
+    "nextPuzzle": "Neue Rätsel in",
+    "streak_one": "{{count}} Tag in Folge",
+    "streak_other": "{{count}} Tage in Folge"
   },
   "auth": {
     "loginTitle": "Willkommen zurück",
@@ -518,7 +523,10 @@
       "outOfPoints": "Dir sind die Punkte ausgegangen.",
       "wrongFinal": "Du hast {{country}} übrig gelassen, aber das war nicht das versteckte Land.",
       "lost": "Das Spiel ist vorbei."
-    }
+    },
+    "reached": "Du hast Runde {{round}} von {{rounds}} erreicht",
+    "beat": "Du bist weiter gekommen als {{pct}} % der Spieler",
+    "tryContinents": "Kontinente spielen (ohne Wartezeit)"
   },
   "scoring": {
     "title": "So funktioniert die Wertung",
@@ -549,5 +557,20 @@
     "teaserNoScore": "Überstehst du alle {{rounds}} Runden?",
     "noLogin": "Kostenlos, ohne Anmeldung.",
     "gridLabel": "Ergebnis Runde für Runde"
+  },
+  "tutorial": {
+    "welcomeTitle": "Neu hier? In 30 Sekunden gelernt",
+    "welcomeBody": "Spiele eine Übungsrunde mit 3 Runden zu Südamerika. Nichts zählt, danach geht es direkt zum heutigen Rätsel.",
+    "start": "Zeig mir wie",
+    "skip": "Überspringen, ich kenne das Spiel",
+    "tapCountry": "Tippe auf {{country}}. Es passt zum Hinweis.",
+    "tapEliminate": "Tippe jetzt unten auf Eliminieren.",
+    "ownTurn": "Du bist dran: Tippe jedes passende Land an. Nochmal tippen hebt die Auswahl auf.",
+    "whenDone": "Alle gefunden? Tippe auf Eliminieren.",
+    "final": "Finale: Eliminiere alle bis auf eins. Das letzte Land muss das versteckte sein.",
+    "wonTitle": "Du hast es drauf!",
+    "lostTitle": "Du hast das Prinzip verstanden!",
+    "doneBody": "Das ist das ganze Spiel. Das heutige Rätsel hat 10 Runden mit der ganzen Welt, und alle spielen dasselbe.",
+    "playDaily": "Heutiges Rätsel spielen"
   }
 }

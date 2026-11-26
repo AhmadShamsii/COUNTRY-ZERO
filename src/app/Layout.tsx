@@ -14,12 +14,12 @@ import { useTheme } from '@/lib/theme';
 export function Layout() {
   const { t } = useTranslation();
   const loc = useLocation();
-  const fullBleed = loc.pathname.startsWith('/play/');
+  const fullBleed = loc.pathname.startsWith('/play/') || loc.pathname === '/tutorial';
   const lobby = loc.pathname === '/';
   // Background ambience follows the screen: lobby, gameplay, results. Admin and forms stay quiet.
   useEffect(() => {
     const p = loc.pathname;
-    setScene(p === '/' ? 'lobby' : p.startsWith('/play/') ? 'game' : p.startsWith('/results/') ? 'results' : p.startsWith('/admin') ? 'none' : 'lobby');
+    setScene(p === '/' ? 'lobby' : p.startsWith('/play/') || p === '/tutorial' ? 'game' : p.startsWith('/results/') ? 'results' : p.startsWith('/admin') ? 'none' : 'lobby');
   }, [loc.pathname]);
 
   // The game screen fits the window exactly: nothing inside it may make the page itself scroll.

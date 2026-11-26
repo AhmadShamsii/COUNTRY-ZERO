@@ -42,7 +42,8 @@
     "asia": "Ásia",
     "europe": "Europa",
     "africa": "África",
-    "americas_oceania": "Américas e Oceania"
+    "americas_oceania": "Américas e Oceania",
+    "practice": "Treino"
   },
   "categories": {
     "geography": "Geografia",
@@ -84,7 +85,11 @@
     "featureDaily": "Três desafios por dia",
     "featureDailyBody": "Vença para liberar o próximo. Perdeu um dia? Recupere-o em até sete dias.",
     "featureFair": "Justo e verificado",
-    "featureFairBody": "Cada afirmação usa conjuntos de dados citados e é verificada no servidor."
+    "featureFairBody": "Cada afirmação usa conjuntos de dados citados e é verificada no servidor.",
+    "dailyRules": "Os mesmos 3 puzzles para todos, em qualquer ordem",
+    "nextPuzzle": "Novos puzzles em",
+    "streak_one": "Sequência de {{count}} dia",
+    "streak_other": "Sequência de {{count}} dias"
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -518,7 +523,10 @@
       "outOfPoints": "Seus pontos acabaram.",
       "wrongFinal": "Você deixou {{country}} de pé, mas não era o país escondido.",
       "lost": "O jogo terminou."
-    }
+    },
+    "reached": "Você chegou à rodada {{round}} de {{rounds}}",
+    "beat": "Você foi mais longe que {{pct}}% dos jogadores",
+    "tryContinents": "Experimente Continentes (sem espera)"
   },
   "scoring": {
     "title": "Como funciona a pontuação",
@@ -549,5 +557,20 @@
     "teaserNoScore": "Consegue sobreviver às {{rounds}} rodadas?",
     "noLogin": "Grátis, sem cadastro.",
     "gridLabel": "Resultado rodada a rodada"
+  },
+  "tutorial": {
+    "welcomeTitle": "Novo por aqui? Aprenda em 30 segundos",
+    "welcomeBody": "Jogue uma partida de treino de 3 rodadas na América do Sul. Nada conta, e depois você vai direto ao puzzle de hoje.",
+    "start": "Me mostre",
+    "skip": "Pular, já sei jogar",
+    "tapCountry": "Toque em {{country}} no mapa. Ele combina com a dica.",
+    "tapEliminate": "Agora toque em Eliminar abaixo.",
+    "ownTurn": "Sua vez: toque em cada país que combina. Toque de novo para desmarcar.",
+    "whenDone": "Pegou todos? Toque em Eliminar.",
+    "final": "Rodada final: elimine todos menos um. O que sobrar deve ser o país escondido.",
+    "wonTitle": "Você pegou o jeito!",
+    "lostTitle": "Você entendeu a ideia!",
+    "doneBody": "Esse é o jogo todo. O puzzle de hoje tem 10 rodadas com o mundo inteiro, e todos jogam o mesmo.",
+    "playDaily": "Jogar o puzzle de hoje"
   }
 }
