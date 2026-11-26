@@ -15,7 +15,7 @@ test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Pla
   // How scoring works: starting points per mode, -1 per miss and per wrong pick, no time penalty.
   const guide = dlg.getByTestId('scoring-guide');
   await expect(guide).toContainText('How scoring works');
-  await expect(guide.getByTestId('scoring-world')).toHaveText('80');
+  await expect(guide.getByTestId('scoring-world')).toHaveText('100');
   await expect(guide.locator('[data-continent="europe"]')).toContainText('25');
   await expect(guide.locator('[data-continent="asia"]')).toContainText('25');
   await expect(guide).toContainText('No time penalties.');
