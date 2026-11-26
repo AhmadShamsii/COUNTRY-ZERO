@@ -210,8 +210,14 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   const { t, i18n } = useTranslation();
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
   const now = useNow(1000);
+  const nextAt = h ? nextMidnight(h.today) : 0;
+  // At 00:00 UTC the server switches to the new set: reload Home so an open tab doesn't keep yesterday's.
+  const resetPassed = !!h && now >= nextAt;
+  useEffect(() => {
+    if (resetPassed) onDone();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [resetPassed]);
   if (!h) return null;
-  const nextAt = nextMidnight(h.today);
   const streak = stats.data?.streak ?? 0;
   return (
     <div className="mt-5 space-y-3">
