@@ -176,6 +176,14 @@ body {
     transform: rotate(360deg);
   }
 }
+.cz-bounce {
+  animation: cz-bounce 0.9s ease-in-out infinite;
+}
+@keyframes cz-bounce {
+  50% {
+    transform: translateY(-10px);
+  }
+}
 .cz-fade {
   animation: cz-fade 0.25s ease-out both;
 }

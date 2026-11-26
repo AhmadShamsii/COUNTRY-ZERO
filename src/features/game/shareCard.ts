@@ -31,6 +31,7 @@ export interface ShareInfo {
   puzzle_no: number | null;
   last_slot: number;
   streak: number;
+  beat_pct?: number | null;
 }
 
 export const shareUrl = (shareId: string) => `${shareOrigin()}/c/${shareId}?ref=share`;

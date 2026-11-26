@@ -21,7 +21,7 @@ function useNativeShare(): boolean {
  * "Share result": the biggest button on the end-of-game screens. The share id is fetched as soon
  * as the game is over, so the tap itself calls navigator.share synchronously (Safari needs that).
  */
-export function ShareButton({ a, className, autoFocus }: { a: AttemptView; className?: string; autoFocus?: boolean }) {
+export function ShareButton({ a, className, autoFocus, size = 'xl' }: { a: AttemptView; className?: string; autoFocus?: boolean; size?: 'lg' | 'xl' }) {
   const { t } = useTranslation();
   const native = useNativeShare();
   const finished = a.status !== 'in_progress';
@@ -60,7 +60,7 @@ export function ShareButton({ a, className, autoFocus }: { a: AttemptView; class
   return (
     <>
       <Button
-        size="xl"
+        size={size}
         onClick={() => void share()}
         disabled={!info.data && info.isFetching}
         className={className}

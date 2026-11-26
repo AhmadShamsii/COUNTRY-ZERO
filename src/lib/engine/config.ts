@@ -16,6 +16,11 @@ export interface ModeConfig {
   finalPoolMax: number;
   finalMinDifficulty: number;
   firstRoundMaxDifficulty: number;
+  /**
+   * Easy start: the most countries a clue may match in each opening round (index 0 = round 1). New players
+   * should reach round 4+, so the first rounds stay small and the big clues come later (2026-11-26).
+   */
+  earlyRoundMaxCounts?: number[];
   maxPerCategory: number;
   allowMediumLeakage: boolean;
   stages: StageThreshold[];
@@ -59,6 +64,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       finalPoolMax: 8,
       finalMinDifficulty: 3,
       firstRoundMaxDifficulty: 2,
+      earlyRoundMaxCounts: [12, 25],
       maxPerCategory: 3,
       allowMediumLeakage: true,
       // World starts with 100 points: at most 75 matching countries per round (75 / 100), preferably at most 50 (50 / 100),
@@ -77,6 +83,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       finalPoolMax: 8,
       finalMinDifficulty: 3,
       firstRoundMaxDifficulty: 2,
+      earlyRoundMaxCounts: [8, 12],
       maxPerCategory: 2,
       allowMediumLeakage: true,
       pointBudget: { maxRoundShare: 1, softRoundShare: 0.6, maxTypicalLossShare: 0.85 },

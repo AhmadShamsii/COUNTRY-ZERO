@@ -18,13 +18,22 @@ import { RoundResultDialog } from './ReviewPanel';
 import { DisabledDialog } from './DisabledDialog';
 import { GameOutcome } from './outcome';
 import { sfx } from '@/lib/audio';
+import { TUTORIAL_ID, tutorialApi } from '@/features/tutorial/tutorial';
+import { TutorialCoach, TutorialDone } from '@/features/tutorial/TutorialOverlay';
 
-export default function PlayPage() {
-  const { attemptId = '' } = useParams();
+/** The game screen. With `tutorial`, it plays the local practice game instead of a server attempt. */
+export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
+  const params = useParams();
+  const attemptId = tutorial ? TUTORIAL_ID : (params.attemptId ?? '');
   const { t } = useTranslation();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const q = useQuery({ queryKey: ['attempt', attemptId], queryFn: () => api.attempt(attemptId), staleTime: Infinity });
+  const q = useQuery({
+    queryKey: tutorial ? ['tutorial-attempt'] : ['attempt', attemptId],
+    queryFn: tutorial ? async () => tutorialApi.start() : () => api.attempt(attemptId),
+    staleTime: Infinity,
+    gcTime: tutorial ? 0 : undefined,
+  });
   const loaded = useGameStore((s) => s.attempt?.id === attemptId);
   const phase = useGameStore((s) => s.phase);
   const mapLoading = useMapStatus((s) => s.status === 'loading');
@@ -38,12 +47,12 @@ export default function PlayPage() {
   useEffect(() => {
     if (!q.data) return;
     // Only redirect when opening an already-finished attempt; a game that just ended shows its review first.
-    if (q.data.status !== 'in_progress' && useGameStore.getState().attempt?.id !== q.data.id) {
+    if (!tutorial && q.data.status !== 'in_progress' && useGameStore.getState().attempt?.id !== q.data.id) {
       nav(`/results/${q.data.id}`, { replace: true });
       return;
     }
     if (useGameStore.getState().attempt?.id !== q.data.id) useGameStore.getState().load(q.data);
-  }, [q.data, nav]);
+  }, [q.data, nav, tutorial]);
 
   // Selection sounds: one cue per change (a bulk clear plays a single deselect).
   useEffect(
@@ -63,12 +72,13 @@ export default function PlayPage() {
   }, []);
 
   const reload = useCallback(async () => {
+    if (tutorial) return;
     const a = await api.attempt(attemptId);
     qc.setQueryData(['attempt', attemptId], a);
     useGameStore.getState().reset();
     if (a.status !== 'in_progress') nav(`/results/${a.id}`, { replace: true });
     else useGameStore.getState().load(a);
-  }, [attemptId, nav, qc]);
+  }, [attemptId, nav, qc, tutorial]);
 
   const submit = useCallback(async () => {
     const s = useGameStore.getState();
@@ -83,11 +93,11 @@ export default function PlayPage() {
     const requestId = s.beginSubmit();
     sfx('submit');
     try {
-      const res = await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
+      const res = tutorial ? tutorialApi.submit(cur.round_no, [...s.selected]) : await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
       useGameStore.getState().applyResult(res.outcome, res.attempt);
       // The end-of-game screen plays its own win/loss sound.
       if (res.attempt.status === 'in_progress') window.setTimeout(() => sfx(res.outcome.points_lost === 0 ? 'correct' : 'incorrect'), 180);
-      qc.setQueryData(['attempt', attemptId], res.attempt);
+      if (!tutorial) qc.setQueryData(['attempt', attemptId], res.attempt);
       setDrawer(false);
     } catch (e) {
       const code = toAppError(e).code;
@@ -103,7 +113,7 @@ export default function PlayPage() {
       }
       setSubmitError(code === 'network' || code === 'unknown' ? t('game.networkError') : t(`errors.${code}`, { defaultValue: t('errors.unknown') }));
     }
-  }, [attemptId, qc, reload, t]);
+  }, [attemptId, qc, reload, t, tutorial]);
 
   const onContinue = () => {
     const a = useGameStore.getState().attempt;
@@ -137,6 +147,7 @@ export default function PlayPage() {
         <div className="relative min-w-0 flex-1">
           <WorldMap onDisabled={setDisabled} />
           <QuestionPanel />
+          {tutorial && <TutorialCoach />}
           {/* Bottom-center actions, over the map. */}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 z-40 flex flex-col items-center gap-2 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             {submitError && (
@@ -189,7 +200,9 @@ export default function PlayPage() {
           </div>
         </aside>
       </div>
-      {finishedAttempt ? (
+      {finishedAttempt && tutorial ? (
+        <TutorialDone a={finishedAttempt} />
+      ) : finishedAttempt ? (
         <GameOutcome a={finishedAttempt} onDetails={() => leave(`/results/${finishedAttempt.id}?details=1`)} onHome={() => leave('/')} onPlayAnother={(run) => leave(run)} />
       ) : (
         <RoundResultDialog onContinue={onContinue} />

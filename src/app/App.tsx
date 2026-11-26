@@ -64,6 +64,7 @@ export function App() {
                     <Route path="register" element={<RegisterPage />} />
                     <Route path="c/:challengeId" element={<ChallengeLinkPage />} />
                     <Route path="leaderboard" element={<RequireSession><LeaderboardPage /></RequireSession>} />
+                    <Route path="tutorial" element={<PlayPage tutorial />} />
                     <Route path="play/:attemptId" element={<RequireSession><PlayPage /></RequireSession>} />
                     <Route path="results/:attemptId" element={<RequireSession><ResultsPage /></RequireSession>} />
                     <Route path="archive" element={<RequireSession><ArchivePage /></RequireSession>} />

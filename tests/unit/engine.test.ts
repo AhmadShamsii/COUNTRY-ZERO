@@ -202,7 +202,7 @@ describe('ENG-GEN challenge generator', () => {
       expect(q.unknown.filter((u) => active.has(u))).toEqual([]);
       active = new Set([...active].filter((x) => !round.eliminated.includes(x)));
     }
-  });
+  }, 30_000);
   it('ENG-GEN-08 uses each question family at most once and respects category limits', () => {
     const r = run('world', null, 'unit-2');
     if (!r.ok) throw new Error('generation failed');

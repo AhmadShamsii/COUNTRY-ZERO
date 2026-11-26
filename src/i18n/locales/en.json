@@ -42,7 +42,8 @@
     "asia": "Asia",
     "europe": "Europe",
     "africa": "Africa",
-    "americas_oceania": "Americas & Oceania"
+    "americas_oceania": "Americas & Oceania",
+    "practice": "Practice"
   },
   "categories": {
     "geography": "Geography",
@@ -84,7 +85,11 @@
     "featureDaily": "Three challenges a day",
     "featureDailyBody": "Win to unlock the next one. Missed a day? Recover it within seven days.",
     "featureFair": "Fair and verified",
-    "featureFairBody": "Every statement is built from cited datasets and checked on the server."
+    "featureFairBody": "Every statement is built from cited datasets and checked on the server.",
+    "dailyRules": "Same 3 puzzles for everyone, play in any order",
+    "nextPuzzle": "New puzzles in",
+    "streak_one": "{{count}} day streak",
+    "streak_other": "{{count}} day streak"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -518,7 +523,10 @@
       "outOfPoints": "You ran out of points.",
       "wrongFinal": "You left {{country}} standing, but it was not the hidden country.",
       "lost": "The game is over."
-    }
+    },
+    "reached": "You reached round {{round}} of {{rounds}}",
+    "beat": "You got further than {{pct}}% of players",
+    "tryContinents": "Try Continents (no cooldown)"
   },
   "scoring": {
     "title": "How scoring works",
@@ -549,5 +557,20 @@
     "teaserNoScore": "Can you survive all {{rounds}} rounds?",
     "noLogin": "Free, no sign-up needed.",
     "gridLabel": "Their round-by-round result"
+  },
+  "tutorial": {
+    "welcomeTitle": "New here? Learn in 30 seconds",
+    "welcomeBody": "Play a 3-round practice game on South America. Nothing counts, and then you're straight into today's puzzle.",
+    "start": "Show me how",
+    "skip": "Skip, I know how to play",
+    "tapCountry": "Tap {{country}} on the map. It matches the clue.",
+    "tapEliminate": "Now tap Eliminate below.",
+    "ownTurn": "Your turn: tap every country that matches. Tap again to unselect.",
+    "whenDone": "Got them all? Tap Eliminate.",
+    "final": "Final round: eliminate all but one. The one left standing must be the hidden country.",
+    "wonTitle": "You've got it!",
+    "lostTitle": "You've got the idea!",
+    "doneBody": "That's the whole game. Today's puzzle has 10 rounds and the whole world, and everyone gets the same one.",
+    "playDaily": "Play today's puzzle"
   }
 }

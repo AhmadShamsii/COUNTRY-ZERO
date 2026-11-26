@@ -42,7 +42,8 @@
     "asia": "Asie",
     "europe": "Europe",
     "africa": "Afrique",
-    "americas_oceania": "Amériques et Océanie"
+    "americas_oceania": "Amériques et Océanie",
+    "practice": "Entraînement"
   },
   "categories": {
     "geography": "Géographie",
@@ -84,7 +85,11 @@
     "featureDaily": "Trois défis par jour",
     "featureDailyBody": "Gagnez pour débloquer le suivant. Un jour manqué ? Rattrapez-le sous sept jours.",
     "featureFair": "Équitable et vérifié",
-    "featureFairBody": "Chaque énoncé repose sur des données citées et est vérifié sur le serveur."
+    "featureFairBody": "Chaque énoncé repose sur des données citées et est vérifié sur le serveur.",
+    "dailyRules": "Les 3 mêmes puzzles pour tous, dans l’ordre de ton choix",
+    "nextPuzzle": "Nouveaux puzzles dans",
+    "streak_one": "Série de {{count}} jour",
+    "streak_other": "Série de {{count}} jours"
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -518,7 +523,10 @@
       "outOfPoints": "Vous n’avez plus de points.",
       "wrongFinal": "Vous avez laissé {{country}} en jeu, mais ce n’était pas le pays caché.",
       "lost": "La partie est terminée."
-    }
+    },
+    "reached": "Tu as atteint la manche {{round}} sur {{rounds}}",
+    "beat": "Tu es allé plus loin que {{pct}} % des joueurs",
+    "tryContinents": "Essaie Continents (sans attente)"
   },
   "scoring": {
     "title": "Comment fonctionne le score",
@@ -549,5 +557,20 @@
     "teaserNoScore": "Survivras-tu aux {{rounds}} manches ?",
     "noLogin": "Gratuit, sans inscription.",
     "gridLabel": "Son résultat manche par manche"
+  },
+  "tutorial": {
+    "welcomeTitle": "Nouveau ? Apprends en 30 secondes",
+    "welcomeBody": "Joue une partie d’entraînement de 3 manches sur l’Amérique du Sud. Rien ne compte, puis tu passes directement au puzzle du jour.",
+    "start": "Montre-moi",
+    "skip": "Passer, je sais jouer",
+    "tapCountry": "Touche {{country}} sur la carte. Il correspond à l’indice.",
+    "tapEliminate": "Touche maintenant Éliminer en bas.",
+    "ownTurn": "À toi : touche chaque pays qui correspond. Touche à nouveau pour désélectionner.",
+    "whenDone": "Tu les as tous ? Touche Éliminer.",
+    "final": "Manche finale : élimine tous sauf un. Le dernier doit être le pays caché.",
+    "wonTitle": "Tu as compris !",
+    "lostTitle": "Tu as saisi le principe !",
+    "doneBody": "C’est tout le jeu. Le puzzle du jour a 10 manches sur le monde entier, et tout le monde joue le même.",
+    "playDaily": "Jouer le puzzle du jour"
   }
 }

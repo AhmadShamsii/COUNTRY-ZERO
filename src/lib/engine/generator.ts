@@ -73,6 +73,7 @@ export type RejectReason =
   | 'category_limit_reached'
   | 'first_round_too_hard'
   | 'difficulty_drops_too_much'
+  | 'early_round_too_big'
   | 'missing_data_for_active_country'
   | 'eliminates_no_active_country'
   | 'eliminates_too_few_pct'
@@ -98,6 +99,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   category_limit_reached: 'The category already reached its per-challenge limit.',
   first_round_too_hard: 'Too hard for the first round.',
   difficulty_drops_too_much: 'Difficulty would drop more than one level.',
+  early_round_too_big: 'Too many countries for an opening round (the first rounds stay small so new players get going).',
   missing_data_for_active_country: 'An active country has no data for it (never treated as “no”).',
   eliminates_no_active_country: 'Eliminates none of the countries still in play.',
   eliminates_too_few_pct: 'Eliminates too small a share of the active countries for this stage.',
@@ -160,6 +162,8 @@ export interface GenerateReport {
   failures: { hidden: CountryId; reason: string }[];
   /** Complete sequences rejected by the whole-sequence point-budget check. */
   sequencesRejected?: number;
+  /** True when no sequence fitted the small opening rounds, so they were generated without that cap. */
+  earlyCapsRelaxed?: boolean;
 }
 
 export type GenerateResult =
@@ -276,10 +280,13 @@ function checkRound(pq: PreparedQuestion, x: CheckCtx): { reason: RejectReason |
   if (c === 0) return { reason: 'eliminates_no_active_country', elim };
   const n = x.active.count();
   const pct = (c / n) * 100;
-  if (pct < x.minPct) return { reason: 'eliminates_too_few_pct', elim };
+  const early = x.cfg.earlyRoundMaxCounts?.[x.round];
+  // Opening rounds are capped by count, so the stage's minimum share does not apply to them.
+  if (pct < x.minPct && early === undefined) return { reason: 'eliminates_too_few_pct', elim };
   if (pct > x.maxPct) return { reason: 'eliminates_too_many_pct', elim };
   if (c < x.minCount) return { reason: 'eliminates_too_few_countries', elim };
   if (c > x.maxRoundPenalty) return { reason: 'round_penalty_too_high', elim };
+  if (early !== undefined && c > early) return { reason: 'early_round_too_big', elim };
   const rem = n - c;
   if (rem < x.cfg.finalPoolMin) return { reason: 'leaves_too_few_for_final', elim };
   if (rem > x.cfg.finalPoolMax && x.round + 2 >= x.cfg.maxRounds) return { reason: 'leaves_too_many_for_remaining_rounds', elim };
@@ -304,6 +311,17 @@ function stageBounds(cfg: ModeConfig, round: number, planned: number, prefs: Gen
 }
 
 export function generateChallenge(input: GenerateInput): GenerateResult {
+  const first = generateOnce(input);
+  const config = input.config ?? DEFAULT_CONFIG;
+  const modeCfg = config.modes[input.mode];
+  if (first.ok || !modeCfg?.earlyRoundMaxCounts) return first;
+  // A small question pool may not fit the easy opening rounds; never leave the admin without a challenge.
+  const relaxed = generateOnce({ ...input, config: { ...config, modes: { ...config.modes, [input.mode]: { ...modeCfg, earlyRoundMaxCounts: undefined } } } });
+  relaxed.report.earlyCapsRelaxed = true;
+  return relaxed;
+}
+
+function generateOnce(input: GenerateInput): GenerateResult {
   const config = input.config ?? DEFAULT_CONFIG;
   const prefs = input.preferences ?? {};
   const baseCfg = config.modes[input.mode];

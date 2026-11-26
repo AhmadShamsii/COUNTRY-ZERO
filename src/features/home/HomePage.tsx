@@ -1,11 +1,14 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api, type HomeData } from '@/services/api';
-import { Button, buttonClass } from '@/components/ui';
+import { Button, buttonClass, Dialog } from '@/components/ui';
+import { setTutorialStatus, tutorialStatus } from '@/features/tutorial/tutorial';
+import { useNow } from '@/hooks/useNow';
+import { formatDuration } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
@@ -31,6 +34,15 @@ export default function HomePage() {
   }, []);
   const homeQ = useQuery({ queryKey: ['home'], queryFn: api.home, enabled: !!session, refetchOnWindowFocus: true });
   const h = homeQ.data;
+  const nav = useNavigate();
+  // First visit: offer the 30-second practice game. Skipping it opens How to play instead.
+  const [welcome, setWelcome] = useState(() => tutorialStatus() === null);
+  const firstVisit = welcome && !h?.active_attempt && !h?.today_slots.some((s) => s.attempt_status);
+  const skipTutorial = () => {
+    setTutorialStatus('skipped');
+    setWelcome(false);
+    howto.open();
+  };
 
   useEffect(() => {
     track('landing_viewed', { signed_in: !!session && !isGuest, source: trafficSource() });
@@ -72,7 +84,7 @@ export default function HomePage() {
             {t('lobby.intro')}
           </p>
 
-          <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} />
+          <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} onPlay={(id) => void gate.startDaily(id)} />
 
           <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
             {h?.active_attempt ? (
@@ -131,6 +143,17 @@ export default function HomePage() {
         </footer>
       </div>
 
+      <Dialog open={firstVisit && !modal} onOpenChange={(o) => !o && skipTutorial()} title={t('tutorial.welcomeTitle')} testId="welcome">
+        <p className="text-sm leading-relaxed">{t('tutorial.welcomeBody')}</p>
+        <div className="mt-5 grid gap-2">
+          <Button size="lg" onClick={() => nav('/tutorial')} autoFocus data-testid="start-tutorial">
+            {t('tutorial.start')}
+          </Button>
+          <Button variant="ghost" onClick={skipTutorial} data-testid="skip-tutorial">
+            {t('tutorial.skip')}
+          </Button>
+        </div>
+      </Dialog>
       <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
       <ContinentDialog open={modal === 'continents'} onOpenChange={(o) => setModal(o ? 'continents' : null)} />
       <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
@@ -174,17 +197,26 @@ function FooterButton({ onClick, children }: { onClick: () => void; children: Re
 }
 
 /** Today's three World challenges as three compact pills, plus the cooldown when one is running. */
-function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => void }) {
-  const { t } = useTranslation();
+function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: () => void; onPlay: (challengeId: string) => void }) {
+  const { t, i18n } = useTranslation();
+  const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
+  const now = useNow(1000);
   if (!h) return null;
+  const nextAt = nextMidnight(h.today, h.timezone);
+  const streak = stats.data?.streak ?? 0;
   return (
     <div className="mt-5 space-y-3">
       {h.today_slots.length > 0 && (
         <ol className="flex flex-wrap gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
           {h.today_slots.map((s) => {
             const st = s.attempt_status ?? (s.block_reason && s.block_reason !== 'resume' ? 'locked' : 'available');
+            const playable = st === 'available' && !h.active_attempt;
             return (
               <li
+                role={playable ? 'button' : undefined}
+                tabIndex={playable ? 0 : undefined}
+                onClick={playable ? () => onPlay(s.challenge_id) : undefined}
+                onKeyDown={playable ? (e) => (e.key === 'Enter' || e.key === ' ') && onPlay(s.challenge_id) : undefined}
                 key={s.slot}
                 data-testid={`slot-${s.slot}`}
                 data-status={st}
@@ -194,6 +226,7 @@ function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => voi
                   st === 'lost' && 'bg-[var(--danger)]/12 text-[var(--danger)] ring-[var(--danger)]/35',
                   st === 'in_progress' && 'bg-[var(--gold)]/15 ring-[var(--gold)]/50',
                   st === 'available' && 'bg-[var(--panel-solid)] ring-[var(--primary)]/60',
+                  playable && 'cursor-pointer hover:bg-[var(--primary)]/10',
                   st === 'locked' && 'bg-[var(--panel-solid)]/70 text-[var(--muted)] ring-fg/10',
                 )}
               >
@@ -206,6 +239,15 @@ function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => voi
           })}
         </ol>
       )}
+      <p className="text-xs font-semibold text-[var(--muted)] sm:text-sm" data-testid="daily-rules">
+        {t('home.dailyRules')} · {t('home.nextPuzzle')}{' '}
+        <span className="cz-num text-[var(--text)]" data-testid="next-puzzle">{formatDuration(Math.max(0, nextAt - now), i18n.language)}</span>
+        {streak > 0 && (
+          <>
+            {' '}· <span className="text-[var(--gold)]" data-testid="streak">🔥 {t('home.streak', { count: streak })}</span>
+          </>
+        )}
+      </p>
       {h.cooldown_until && !h.active_attempt && (
         <div className="rounded-2xl bg-[var(--panel-solid)]/90 px-4 py-3 ring-2 ring-[var(--gold)]/50" role="status" data-testid="cooldown">
           <p className="font-game font-extrabold">
@@ -216,4 +258,18 @@ function DailyStatus({ h, onDone }: { h: HomeData | undefined; onDone: () => voi
       )}
     </div>
   );
+}
+
+/** The next local midnight (ms) in the player's time zone, after the date `today` (YYYY-MM-DD). */
+function nextMidnight(today: string, tz: string): number {
+  const [y, m, d] = today.split('-').map(Number);
+  const guess = Date.UTC(y, m - 1, d + 1);
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
+    const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+    return guess - (asUtc - guess);
+  } catch {
+    return guess;
+  }
 }
