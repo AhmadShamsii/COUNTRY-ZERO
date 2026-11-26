@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /play/
+Disallow: /results/
+Disallow: /profile
+Disallow: /login
+Disallow: /register
+
+Sitemap: https://kliminate.com/sitemap.xml

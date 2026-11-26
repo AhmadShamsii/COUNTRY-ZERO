@@ -385,6 +385,7 @@
   },
   "lobby": {
     "headline": "Trouverez-vous le dernier pays en lice ?",
+    "intro": "Un jeu de géographie quotidien et gratuit : éliminez des pays manche après manche sur la carte du monde.",
     "body": "Chaque manche désigne un groupe de pays à éliminer. Retirez-les de la carte, protégez le pays caché et terminez avec un seul pays restant. Les parties Monde commencent avec {{world}} points ; chaque oubli et chaque erreur coûte un point.",
     "playDaily": "Jouer le défi du jour",
     "playContinents": "Jouer Continents",

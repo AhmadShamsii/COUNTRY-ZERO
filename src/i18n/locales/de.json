@@ -385,6 +385,7 @@
   },
   "lobby": {
     "headline": "Findest du das letzte verbleibende Land?",
+    "intro": "Ein kostenloses tägliches Geografie-Spiel: Eliminiere Runde für Runde Länder auf der Weltkarte.",
     "body": "Jede Runde nennt eine Gruppe von Ländern, die du eliminieren sollst. Entferne sie von der Karte, schütze das versteckte Land und behalte am Ende genau ein Land übrig. Welt-Spiele beginnen mit {{world}} Punkten; jedes übersehene und jedes falsch gewählte Land kostet einen Punkt.",
     "playDaily": "Tägliche Challenge spielen",
     "playContinents": "Kontinente spielen",

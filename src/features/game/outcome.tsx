@@ -176,7 +176,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
             <Button variant="secondary" onClick={onDetails} data-testid="outcome-details">
               {t('outcome.details')}
             </Button>
-            <Button variant="ghost" onClick={onHome} data-testid="outcome-home">
+            <Button variant="outline" onClick={onHome} data-testid="outcome-home">
               {t('outcome.home')}
             </Button>
           </div>
