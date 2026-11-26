@@ -247,6 +247,8 @@
     "playAgain": "العب {{mode}} مرة أخرى",
     "continentNote": "لا توجد فترة انتظار في ألعاب القارات ولا تظهر في لوحة الصدارة.",
     "breakdownHint": "اختر جولة لرؤية كل الدول والشرح والمصدر.",
+    "roundPct": "{{pct}}% من اللاعبين نجحوا في هذه الجولة",
+    "roundPctLow": "{{pct}}% فقط نجحوا في هذه الجولة",
     "roundCounts": "كانت {{before}} دولة في اللعب، وبقيت {{after}} بعد هذه الجولة. النقاط بعد الجولة: {{points}}.",
     "pointsDelta_one": "−{{count}} نقطة",
     "pointsDelta_other": "−{{count}} نقاط",

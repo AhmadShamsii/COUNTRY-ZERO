@@ -257,7 +257,7 @@ export const api = {
   challengePublic: (id: string) =>
     rpc('get_challenge_public', { p_id: id }, z.object({ challenge_id: z.string(), schedule_date: z.string(), slot: z.number(), mode: z.string(), continent: z.string().nullable(), round_count: z.number(), initial_count: z.number() }).nullable()),
   shareAttempt: (attemptId: string) =>
-    rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number(), beat_pct: z.number().nullable().optional() })),
+    rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number(), beat_pct: z.number().nullable().optional(), round_pct: z.record(z.string(), z.number()).nullable().optional() })),
   sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, sharePublicSchema.nullable()),
   startLink: (id: string) => rpc('start_link_attempt', { p_id: id }, attemptSchema),
   updateProfile: (displayName: string, language: string, timezone: string) =>

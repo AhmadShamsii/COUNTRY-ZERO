@@ -223,6 +223,8 @@
     "playAgain": "{{mode}} noch einmal spielen",
     "continentNote": "Kontinente-Spiele haben keine Pause und erscheinen nicht in der Rangliste.",
     "breakdownHint": "Wähle eine Runde, um alle Länder, die Erklärung und die Quelle zu sehen.",
+    "roundPct": "{{pct}}% der Spieler schafften diese Runde",
+    "roundPctLow": "Nur {{pct}}% schafften diese Runde",
     "roundCounts": "{{before}} Länder waren im Spiel; {{after}} blieben nach dieser Runde übrig. Punkte nach der Runde: {{points}}.",
     "pointsDelta_one": "−{{count}} Punkt",
     "pointsDelta_other": "−{{count}} Punkte",
