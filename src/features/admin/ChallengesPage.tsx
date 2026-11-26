@@ -1,3 +1,4 @@
+import { statementForRound } from '@/lib/statementCount';
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
@@ -71,7 +72,7 @@ function Rounds({ id }: { id: string }) {
       <ol className="space-y-1 text-sm">
         {(q.data ?? []).map((r) => (
           <li key={r.round_no}>
-            <strong>{r.round_no}.</strong> {r.question_versions.statement} <span className="text-xs text-[var(--muted)]">(d{r.question_versions.difficulty}, {r.active_before.length} → {r.active_before.length - r.eliminated_ids.length})</span>
+            <strong>{r.round_no}.</strong> {statementForRound(r.question_versions.statement, r.eliminated_ids.length)} <span className="text-xs text-[var(--muted)]">(d{r.question_versions.difficulty}, {r.active_before.length} → {r.active_before.length - r.eliminated_ids.length})</span>
           </li>
         ))}
       </ol>

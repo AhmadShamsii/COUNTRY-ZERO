@@ -1,3 +1,4 @@
+import { statementForRound } from '@/lib/statementCount';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
@@ -257,7 +258,7 @@ export function AlgorithmPage() {
               {trace.rounds.map((t) => (
                 <tr key={t.roundNo}>
                   <td>{t.roundNo}</td>
-                  <td>{t.chosen.statement}</td>
+                  <td>{statementForRound(t.chosen.statement, t.chosen.eliminated)}</td>
                   <td className="text-xs">{gName(t.chosen.group)}</td>
                   <td>{t.chosen.difficulty}</td>
                   <td className="tabular-nums">{t.activeBefore}</td>
@@ -314,7 +315,7 @@ function RoundCard({ t, gName }: { t: TraceRound; gName: (g: string) => string }
           {!t.isFinal ? ` · ideal ${t.idealPct}%` : ''}
         </span>
       </div>
-      <p className="font-semibold">{t.chosen.statement}</p>
+      <p className="font-semibold">{statementForRound(t.chosen.statement, t.chosen.eliminated)}</p>
       <ul className="list-disc ps-5 text-sm">
         {t.why.map((w) => (
           <li key={w}>{w}</li>
@@ -325,7 +326,7 @@ function RoundCard({ t, gName }: { t: TraceRound; gName: (g: string) => string }
         <ul className="mt-1 space-y-0.5 text-xs">
           {t.eligible.slice(0, 15).map((e) => (
             <li key={e.versionId} className={e.versionId === t.chosen.versionId ? 'font-bold' : ''}>
-              {e.rank?.toFixed(2)} · {e.statement} <span className="text-[var(--muted)]">({gName(e.group)}, d{e.difficulty}, {e.eliminated} = {e.pct}%)</span>
+              {e.rank?.toFixed(2)} · {statementForRound(e.statement, e.eliminated)} <span className="text-[var(--muted)]">({gName(e.group)}, d{e.difficulty}, {e.eliminated} = {e.pct}%)</span>
             </li>
           ))}
         </ul>
