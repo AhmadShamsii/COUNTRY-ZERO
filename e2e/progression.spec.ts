@@ -20,7 +20,7 @@ test('E2E-14 winning reveals the hidden country, unlocks the next challenge and 
   await page.goto('/');
   await expect(page.getByTestId('slot-1')).toContainText('Won');
   await expect(page.getByTestId('slot-2')).toContainText('Ready');
-  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-status', 'locked');
+  await expect(page.getByTestId('slot-3')).toHaveAttribute('data-status', 'available');
   await page.goto('/leaderboard');
   await expect(page.getByTestId('leaderboard')).toContainText('Winner E2E');
 });
@@ -90,7 +90,7 @@ test('E2E-17 archive modal: calendar shows recoverable days and a past challenge
   await expect(dlg.getByTestId(`day-${d}`)).toHaveAttribute('data-status', 'available');
   await dlg.getByTestId(`day-${d}`).click();
   await expect(dlg.getByTestId('day-detail')).toBeVisible();
-  await expect(dlg.getByTestId('day-slot-2')).toContainText('Win the previous challenge first');
+  await expect(dlg.getByTestId('day-slot-2')).not.toContainText('Win the previous challenge first');
   await dlg.getByTestId('day-back').click();
   await expect(dlg.getByTestId('calendar')).toBeVisible();
   await dlg.getByTestId(`day-${d}`).click();

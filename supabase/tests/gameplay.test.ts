@@ -120,10 +120,11 @@ describe('DB-GAME gameplay, scoring and progression', () => {
     expect(st).toEqual({ on: true, cooldown_reason: 'set_complete' });
   });
 
-  it('DB-GAME-07 slot order is enforced', async () => {
+  it('DB-GAME-07 the day\'s challenges can be played in any order', async () => {
     const u = await createUser();
     const today = await utcToday();
-    await expectError(rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 2) }), 'locked');
+    const v = await rpc(u, 'start_attempt', { p_challenge_id: await slotChallenge(today, 3) });
+    expect(v.slot).toBe(3);
   });
 
   it('DB-GAME-08 duplicate request ids replay the stored result without rescoring; repeated and out-of-order rounds are rejected', async () => {

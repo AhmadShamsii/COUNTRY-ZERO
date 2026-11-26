@@ -55,16 +55,6 @@ export interface SlotAttempt {
   slot: number;
   status: 'in_progress' | 'won' | 'lost' | null;
 }
-/**
- * Slot order rule: slot N (>1) can be started only after slot N-1 of the same
- * date has been finished (won or lost). A finished slot is not replayable.
- */
-export function slotUnlocked(slot: number, attempts: SlotAttempt[]): boolean {
-  if (slot <= 1) return true;
-  const prev = attempts.find((a) => a.slot === slot - 1);
-  return prev?.status === 'won' || prev?.status === 'lost';
-}
-
 export function monthGrid(year: number, month: number): string[] {
   // month: 1-12. Returns all dates in the month.
   const days = new Date(Date.UTC(year, month, 0)).getUTCDate();

@@ -20,10 +20,6 @@ export function daySlotReason(d: DayData, i: number, activeId: string | undefine
   if (el === 'future') return 'not_yet_available';
   if (el === 'expired') return 'expired';
   if (d.cooldown_until && new Date(d.cooldown_until).getTime() > Date.now()) return 'cooldown_active';
-  if (i > 0) {
-    const prev = d.slots[i - 1].attempt;
-    if (!prev || prev.status === 'in_progress') return 'locked';
-  }
   if (activeId) return 'other_attempt_in_progress';
   return null;
 }
