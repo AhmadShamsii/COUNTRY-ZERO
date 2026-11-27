@@ -2,11 +2,24 @@ import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './locales/en.json';
-import es from './locales/es.json';
-import fr from './locales/fr.json';
-import de from './locales/de.json';
-import pt from './locales/pt.json';
-import ar from './locales/ar.json';
+
+// English ships with the app; other languages download only when chosen (or detected).
+const LOADERS: Record<string, () => Promise<{ default: Record<string, unknown> }>> = {
+  es: () => import('./locales/es.json'),
+  fr: () => import('./locales/fr.json'),
+  de: () => import('./locales/de.json'),
+  pt: () => import('./locales/pt.json'),
+  ar: () => import('./locales/ar.json'),
+};
+const lazyLocales = {
+  type: 'backend' as const,
+  init() {},
+  read(lng: string, _ns: string, cb: (err: unknown, data?: Record<string, unknown> | false) => void) {
+    const load = LOADERS[lng];
+    if (!load) return cb(null, lng === 'en' ? en : {});
+    load().then((m) => cb(null, m.default), (e) => cb(e, false));
+  },
+};
 
 export const LANGUAGES = [
   { code: 'en', label: 'English', dir: 'ltr' },
@@ -34,11 +47,14 @@ export function applyDocumentLanguage(lang: string) {
   document.documentElement.dir = directionOf(l);
 }
 
-void i18n
+/** Resolves once the starting language is ready, so the first paint is never in the wrong language. */
+export const i18nReady = i18n
+  .use(lazyLocales)
   .use(LanguageDetector)
   .use(initReactI18next)
   .init({
-    resources: { en: { translation: en }, es: { translation: es }, fr: { translation: fr }, de: { translation: de }, pt: { translation: pt }, ar: { translation: ar } },
+    resources: { en: { translation: en } },
+    partialBundledLanguages: true,
     fallbackLng: 'en',
     supportedLngs: SUPPORTED,
     nonExplicitSupportedLngs: true,

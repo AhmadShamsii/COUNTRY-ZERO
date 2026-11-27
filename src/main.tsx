@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import './styles/index.css';
-import './i18n';
+import { i18nReady } from './i18n';
 import { App } from './app/App';
 import { captureAcquisitionSource, trackReturn } from './lib/analytics';
 import { installAudio } from './lib/audio';
@@ -11,8 +11,10 @@ captureAcquisitionSource(window.location.search);
 trackReturn();
 installAudio();
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+const render = () =>
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+void i18nReady.then(render, render);
