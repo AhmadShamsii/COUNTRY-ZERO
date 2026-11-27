@@ -305,7 +305,20 @@
     "bestAccuracy": "Best accuracy",
     "averageScore": "Average score",
     "streak": "Winning-day streak",
-    "perfect": "Perfect games"
+    "perfect": "Perfect games",
+    "winRate": "Win rate",
+    "worldWins": "World wins",
+    "continentWins": "Continents wins",
+    "regions": "Regions",
+    "regionLine": "{{won}} won of {{played}}",
+    "best": "Best",
+    "history": "Game history",
+    "noHistory": "No finished games yet.",
+    "worldChallenge": "World · Challenge {{slot}}",
+    "outcomeWon": "Won",
+    "outcomeLost": "Lost",
+    "guestNote": "You're playing as a guest. Sign up to keep your badges and stats on any device.",
+    "settings": "Settings"
   },
   "howto": {
     "title": "How to play",
@@ -387,7 +400,8 @@
     "report_invalid": "That report could not be sent. Check the countries you picked.",
     "report_explanation_invalid": "Please explain in 10 to 1000 characters.",
     "report_url_invalid": "The source link must start with http:// or https://.",
-    "feedback_invalid": "Please write between 5 and 2000 characters."
+    "feedback_invalid": "Please write between 5 and 2000 characters.",
+    "achievement_locked": "Unlock this badge first."
   },
   "sound": {
     "mute": "Turn sound off",
@@ -506,7 +520,8 @@
     "music": "Background music",
     "effects": "Sound effects",
     "musicVolume": "Music",
-    "effectsVolume": "Effects"
+    "effectsVolume": "Effects",
+    "achievements": "Achievement sounds"
   },
   "outcome": {
     "win": "You win!",
@@ -590,5 +605,197 @@
     "iosHint": "Add Kliminate to your home screen: tap Share, then \"Add to Home Screen\".",
     "add": "Add",
     "dismiss": "Not now"
+  },
+  "achievements": {
+    "title": "Achievements & badges",
+    "unlocked": "Achievement unlocked",
+    "next_one": "Next ({{count}} more)",
+    "next_other": "Next ({{count}} more)",
+    "continue": "Continue",
+    "skipAll": "Skip all",
+    "viewAll": "View badges",
+    "featured": "Featured badge",
+    "countLabel": "{{unlocked}} of {{total}} badges",
+    "filter": "Show badges",
+    "filters": {
+      "all": "All",
+      "unlocked": "Unlocked",
+      "locked": "Locked"
+    },
+    "categories": {
+      "milestone": "Milestones",
+      "world": "World Mode",
+      "continents": "Continents Mode",
+      "skill": "Skill",
+      "consistency": "Consistency"
+    },
+    "rarity": {
+      "common": "Common",
+      "rare": "Rare",
+      "epic": "Epic",
+      "legendary": "Legendary"
+    },
+    "unlockedOn": "Unlocked on {{date}}",
+    "progress": "Progress",
+    "feature": "Feature on my profile",
+    "unfeature": "Remove from profile",
+    "items": {
+      "first_victory": {
+        "name": "First Victory",
+        "desc": "Win your first game."
+      },
+      "wins_10": {
+        "name": "Ten Wins",
+        "desc": "Win 10 games."
+      },
+      "wins_50": {
+        "name": "Fifty Wins",
+        "desc": "Win 50 games."
+      },
+      "wins_100": {
+        "name": "Hundred Wins",
+        "desc": "Win 100 games."
+      },
+      "games_25": {
+        "name": "Getting Started",
+        "desc": "Finish 25 games."
+      },
+      "games_100": {
+        "name": "Centurion",
+        "desc": "Finish 100 games."
+      },
+      "world_first": {
+        "name": "First World Victory",
+        "desc": "Win your first World challenge."
+      },
+      "world_conqueror": {
+        "name": "World Conqueror",
+        "desc": "Win 10 World challenges."
+      },
+      "world_veteran": {
+        "name": "World Veteran",
+        "desc": "Finish 50 World challenges."
+      },
+      "world_legend": {
+        "name": "World Legend",
+        "desc": "Win 100 World challenges."
+      },
+      "triple_triumph": {
+        "name": "Triple Triumph",
+        "desc": "Win all three daily challenges of one day."
+      },
+      "triple_crown": {
+        "name": "Triple Crown",
+        "desc": "Win all three daily challenges on 7 different days."
+      },
+      "asia_conqueror": {
+        "name": "Asia Conqueror",
+        "desc": "Win a game in Asia."
+      },
+      "europe_conqueror": {
+        "name": "Europe Conqueror",
+        "desc": "Win a game in Europe."
+      },
+      "africa_conqueror": {
+        "name": "Africa Conqueror",
+        "desc": "Win a game in Africa."
+      },
+      "americas_oceania_conqueror": {
+        "name": "Americas & Oceania Conqueror",
+        "desc": "Win a game in Americas & Oceania."
+      },
+      "continental_explorer": {
+        "name": "Continental Explorer",
+        "desc": "Win in all four regions."
+      },
+      "asia_master": {
+        "name": "Asia Master",
+        "desc": "Win 10 games in Asia."
+      },
+      "europe_master": {
+        "name": "Europe Master",
+        "desc": "Win 10 games in Europe."
+      },
+      "africa_master": {
+        "name": "Africa Master",
+        "desc": "Win 10 games in Africa."
+      },
+      "americas_oceania_master": {
+        "name": "Americas & Oceania Master",
+        "desc": "Win 10 games in Americas & Oceania."
+      },
+      "continental_champion": {
+        "name": "Continental Champion",
+        "desc": "Win 50 Continents games."
+      },
+      "perfect_survivor": {
+        "name": "Perfect Survivor",
+        "desc": "Win a game without losing a single point."
+      },
+      "flawless_five": {
+        "name": "Flawless Five",
+        "desc": "Win 5 games without losing a point."
+      },
+      "perfect_planet": {
+        "name": "Perfect Planet",
+        "desc": "Win a World challenge without losing a point."
+      },
+      "narrow_escape": {
+        "name": "Narrow Escape",
+        "desc": "Win with 5 points or fewer left."
+      },
+      "last_stand": {
+        "name": "Last Stand",
+        "desc": "Win with exactly one point left."
+      },
+      "on_a_roll": {
+        "name": "On a Roll",
+        "desc": "Win 3 games in a row."
+      },
+      "unstoppable": {
+        "name": "Unstoppable",
+        "desc": "Win 5 games in a row."
+      },
+      "juggernaut": {
+        "name": "Juggernaut",
+        "desc": "Win 10 games in a row."
+      },
+      "invincible": {
+        "name": "Invincible",
+        "desc": "Win 25 games in a row."
+      },
+      "daily_visitor": {
+        "name": "Daily Visitor",
+        "desc": "Play on 3 different days."
+      },
+      "regular": {
+        "name": "Regular",
+        "desc": "Play on 14 different days."
+      },
+      "dedicated_player": {
+        "name": "Dedicated Player",
+        "desc": "Play on 30 different days."
+      },
+      "devoted": {
+        "name": "Devoted",
+        "desc": "Play on 100 different days."
+      },
+      "warming_up": {
+        "name": "Warming Up",
+        "desc": "Reach a 3-day winning streak."
+      },
+      "week_warrior": {
+        "name": "Week Warrior",
+        "desc": "Reach a 7-day winning streak."
+      },
+      "month_master": {
+        "name": "Month Master",
+        "desc": "Reach a 30-day winning streak."
+      },
+      "unbreakable": {
+        "name": "Unbreakable",
+        "desc": "Reach a 100-day winning streak."
+      }
+    }
   }
 }

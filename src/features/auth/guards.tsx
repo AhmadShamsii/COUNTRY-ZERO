@@ -40,6 +40,15 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
+/** Pages for anyone already playing (guests included); without any session, the sign-in page. */
+export function RequirePlayer({ children }: { children: ReactNode }) {
+  const { session, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <PageSpinner />;
+  if (!session) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+  return <>{children}</>;
+}
+
 /** UI guard only. Every admin RPC and table is protected by the database as well. */
 export function RequireAdmin({ children }: { children: ReactNode }) {
   const { session, loading, isAdmin, isGuest } = useAuth();

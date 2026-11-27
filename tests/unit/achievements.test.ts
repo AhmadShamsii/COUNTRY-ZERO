@@ -1,0 +1,34 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+import en from '@/i18n/locales/en.json';
+import { GLYPHS, unseenUnlocks } from '@/features/achievements/catalog';
+
+/** Badge ids defined by the database migration. */
+const sql = readFileSync('supabase/migrations/20261127000050_achievements.sql', 'utf8');
+const dbIds = [...sql.matchAll(/^\s+\('([a-z0-9_]+)',\s+'(milestone|world|continents|skill|consistency)'/gm)].map((m) => m[1]);
+
+describe('UNIT-ACH achievements catalog', () => {
+  it('UNIT-ACH-01 the migration defines 30 to 40 unique badges', () => {
+    expect(dbIds.length).toBeGreaterThanOrEqual(30);
+    expect(dbIds.length).toBeLessThanOrEqual(40);
+    expect(new Set(dbIds).size).toBe(dbIds.length);
+  });
+  it('UNIT-ACH-02 every badge has art, a name and a description', () => {
+    const items = (en as unknown as { achievements: { items: Record<string, { name: string; desc: string }> } }).achievements.items;
+    for (const id of dbIds) {
+      expect(GLYPHS[id], id).toBeTruthy();
+      expect(items[id]?.name, id).toBeTruthy();
+      expect(items[id]?.desc, id).toBeTruthy();
+    }
+    expect(Object.keys(items).sort()).toEqual([...dbIds].sort());
+  });
+  it('UNIT-ACH-03 the popup queue holds only unseen unlocks, oldest first', () => {
+    const q = unseenUnlocks([
+      { id: 'b', unlocked_at: '2026-11-27T10:00:01Z', seen: false },
+      { id: 'a', unlocked_at: '2026-11-27T10:00:00Z', seen: false },
+      { id: 'c', unlocked_at: '2026-11-27T09:00:00Z', seen: true },
+      { id: 'd', unlocked_at: null, seen: false },
+    ]);
+    expect(q.map((x) => x.id)).toEqual(['a', 'b']);
+  });
+});

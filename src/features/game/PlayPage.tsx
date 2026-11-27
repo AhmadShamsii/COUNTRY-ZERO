@@ -101,6 +101,11 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
       if (!tutorial) {
         qc.setQueryData(['attempt', attemptId], res.attempt);
         track('round_completed', { round: cur.round_no, points_lost: res.outcome.points_lost, kind: res.attempt.kind, final: res.attempt.status !== 'in_progress' });
+        // A finished game may have unlocked badges (decided on the server); the popup shows after the game screen.
+        if (res.attempt.status !== 'in_progress') {
+          void qc.invalidateQueries({ queryKey: ['achievements'] });
+          void qc.invalidateQueries({ queryKey: ['my-profile'] });
+        }
       }
       setDrawer(false);
     } catch (e) {

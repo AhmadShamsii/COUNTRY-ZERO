@@ -305,7 +305,20 @@
     "bestAccuracy": "Beste Genauigkeit",
     "averageScore": "Durchschnitt",
     "streak": "Siegtage in Folge",
-    "perfect": "Perfekte Spiele"
+    "perfect": "Perfekte Spiele",
+    "winRate": "Siegquote",
+    "worldWins": "Welt-Siege",
+    "continentWins": "Kontinent-Siege",
+    "regions": "Regionen",
+    "regionLine": "{{won}} von {{played}} gewonnen",
+    "best": "Bestwert",
+    "history": "Spielverlauf",
+    "noHistory": "Noch keine beendeten Spiele.",
+    "worldChallenge": "Welt · Herausforderung {{slot}}",
+    "outcomeWon": "Gewonnen",
+    "outcomeLost": "Verloren",
+    "guestNote": "Du spielst als Gast. Registriere dich, um deine Abzeichen und Statistiken auf jedem Gerät zu behalten.",
+    "settings": "Einstellungen"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -387,7 +400,8 @@
     "report_invalid": "Die Meldung konnte nicht gesendet werden. Prüfe die gewählten Länder.",
     "report_explanation_invalid": "Bitte begründe mit 10 bis 1000 Zeichen.",
     "report_url_invalid": "Der Link muss mit http:// oder https:// beginnen.",
-    "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen."
+    "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen.",
+    "achievement_locked": "Schalte dieses Abzeichen zuerst frei."
   },
   "sound": {
     "mute": "Ton aus",
@@ -506,7 +520,8 @@
     "music": "Hintergrundmusik",
     "effects": "Soundeffekte",
     "musicVolume": "Musik",
-    "effectsVolume": "Effekte"
+    "effectsVolume": "Effekte",
+    "achievements": "Erfolgs-Sounds"
   },
   "outcome": {
     "win": "Gewonnen!",
@@ -590,5 +605,197 @@
     "iosHint": "Kliminate zum Startbildschirm: Tippe auf Teilen und dann „Zum Home-Bildschirm“.",
     "add": "Hinzufügen",
     "dismiss": "Nicht jetzt"
+  },
+  "achievements": {
+    "title": "Erfolge & Abzeichen",
+    "unlocked": "Erfolg freigeschaltet",
+    "next_one": "Weiter (noch {{count}})",
+    "next_other": "Weiter (noch {{count}})",
+    "continue": "Weiter",
+    "skipAll": "Alle überspringen",
+    "viewAll": "Abzeichen ansehen",
+    "featured": "Hervorgehobenes Abzeichen",
+    "countLabel": "{{unlocked}} von {{total}} Abzeichen",
+    "filter": "Abzeichen anzeigen",
+    "filters": {
+      "all": "Alle",
+      "unlocked": "Freigeschaltet",
+      "locked": "Gesperrt"
+    },
+    "categories": {
+      "milestone": "Meilensteine",
+      "world": "Weltmodus",
+      "continents": "Kontinentmodus",
+      "skill": "Können",
+      "consistency": "Beständigkeit"
+    },
+    "rarity": {
+      "common": "Gewöhnlich",
+      "rare": "Selten",
+      "epic": "Episch",
+      "legendary": "Legendär"
+    },
+    "unlockedOn": "Freigeschaltet am {{date}}",
+    "progress": "Fortschritt",
+    "feature": "Auf meinem Profil zeigen",
+    "unfeature": "Vom Profil entfernen",
+    "items": {
+      "first_victory": {
+        "name": "Erster Sieg",
+        "desc": "Gewinne dein erstes Spiel."
+      },
+      "wins_10": {
+        "name": "Zehn Siege",
+        "desc": "Gewinne 10 Spiele."
+      },
+      "wins_50": {
+        "name": "Fünfzig Siege",
+        "desc": "Gewinne 50 Spiele."
+      },
+      "wins_100": {
+        "name": "Hundert Siege",
+        "desc": "Gewinne 100 Spiele."
+      },
+      "games_25": {
+        "name": "Aller Anfang",
+        "desc": "Beende 25 Spiele."
+      },
+      "games_100": {
+        "name": "Zenturio",
+        "desc": "Beende 100 Spiele."
+      },
+      "world_first": {
+        "name": "Erster Weltsieg",
+        "desc": "Gewinne deine erste Welt-Herausforderung."
+      },
+      "world_conqueror": {
+        "name": "Welteroberer",
+        "desc": "Gewinne 10 Welt-Herausforderungen."
+      },
+      "world_veteran": {
+        "name": "Welt-Veteran",
+        "desc": "Beende 50 Welt-Herausforderungen."
+      },
+      "world_legend": {
+        "name": "Weltlegende",
+        "desc": "Gewinne 100 Welt-Herausforderungen."
+      },
+      "triple_triumph": {
+        "name": "Dreifacher Triumph",
+        "desc": "Gewinne alle drei Tagesherausforderungen eines Tages."
+      },
+      "triple_crown": {
+        "name": "Dreifache Krone",
+        "desc": "Gewinne alle drei Tagesherausforderungen an 7 verschiedenen Tagen."
+      },
+      "asia_conqueror": {
+        "name": "Eroberer Asiens",
+        "desc": "Gewinne ein Spiel in Asien."
+      },
+      "europe_conqueror": {
+        "name": "Eroberer Europas",
+        "desc": "Gewinne ein Spiel in Europa."
+      },
+      "africa_conqueror": {
+        "name": "Eroberer Afrikas",
+        "desc": "Gewinne ein Spiel in Afrika."
+      },
+      "americas_oceania_conqueror": {
+        "name": "Eroberer Amerikas & Ozeaniens",
+        "desc": "Gewinne ein Spiel in Amerika & Ozeanien."
+      },
+      "continental_explorer": {
+        "name": "Kontinent-Entdecker",
+        "desc": "Gewinne in allen vier Regionen."
+      },
+      "asia_master": {
+        "name": "Meister Asiens",
+        "desc": "Gewinne 10 Spiele in Asien."
+      },
+      "europe_master": {
+        "name": "Meister Europas",
+        "desc": "Gewinne 10 Spiele in Europa."
+      },
+      "africa_master": {
+        "name": "Meister Afrikas",
+        "desc": "Gewinne 10 Spiele in Afrika."
+      },
+      "americas_oceania_master": {
+        "name": "Meister Amerikas & Ozeaniens",
+        "desc": "Gewinne 10 Spiele in Amerika & Ozeanien."
+      },
+      "continental_champion": {
+        "name": "Kontinent-Champion",
+        "desc": "Gewinne 50 Kontinent-Spiele."
+      },
+      "perfect_survivor": {
+        "name": "Perfekter Überlebender",
+        "desc": "Gewinne ein Spiel, ohne einen Punkt zu verlieren."
+      },
+      "flawless_five": {
+        "name": "Makellose Fünf",
+        "desc": "Gewinne 5 Spiele, ohne einen Punkt zu verlieren."
+      },
+      "perfect_planet": {
+        "name": "Perfekter Planet",
+        "desc": "Gewinne eine Welt-Herausforderung ohne Punktverlust."
+      },
+      "narrow_escape": {
+        "name": "Knapp entkommen",
+        "desc": "Gewinne mit 5 oder weniger Punkten."
+      },
+      "last_stand": {
+        "name": "Letztes Gefecht",
+        "desc": "Gewinne mit genau einem Punkt."
+      },
+      "on_a_roll": {
+        "name": "Im Lauf",
+        "desc": "Gewinne 3 Spiele in Folge."
+      },
+      "unstoppable": {
+        "name": "Unaufhaltsam",
+        "desc": "Gewinne 5 Spiele in Folge."
+      },
+      "juggernaut": {
+        "name": "Dampfwalze",
+        "desc": "Gewinne 10 Spiele in Folge."
+      },
+      "invincible": {
+        "name": "Unbesiegbar",
+        "desc": "Gewinne 25 Spiele in Folge."
+      },
+      "daily_visitor": {
+        "name": "Täglicher Besucher",
+        "desc": "Spiele an 3 verschiedenen Tagen."
+      },
+      "regular": {
+        "name": "Stammgast",
+        "desc": "Spiele an 14 verschiedenen Tagen."
+      },
+      "dedicated_player": {
+        "name": "Engagierter Spieler",
+        "desc": "Spiele an 30 verschiedenen Tagen."
+      },
+      "devoted": {
+        "name": "Hingabe",
+        "desc": "Spiele an 100 verschiedenen Tagen."
+      },
+      "warming_up": {
+        "name": "Aufwärmen",
+        "desc": "Erreiche eine Siegesserie von 3 Tagen."
+      },
+      "week_warrior": {
+        "name": "Wochenkrieger",
+        "desc": "Erreiche eine Siegesserie von 7 Tagen."
+      },
+      "month_master": {
+        "name": "Monatsmeister",
+        "desc": "Erreiche eine Siegesserie von 30 Tagen."
+      },
+      "unbreakable": {
+        "name": "Unzerbrechlich",
+        "desc": "Erreiche eine Siegesserie von 100 Tagen."
+      }
+    }
   }
 }

@@ -9,6 +9,7 @@ import { AudioControls } from '@/components/AudioControls';
 import { setScene } from '@/lib/audio';
 import { useEffect } from 'react';
 import { useTheme } from '@/lib/theme';
+import { AchievementUnlocks } from '@/features/achievements/AchievementUnlocks';
 
 /** No navigation bar: just the logo and compact controls (sound, language, account) in the top corner. */
 export function Layout() {
@@ -47,6 +48,7 @@ export function Layout() {
       <main id="main" className={clsx('flex-1', fullBleed ? 'flex min-h-0 flex-col' : lobby ? 'relative flex min-h-[100dvh] flex-col pt-14' : 'mx-auto w-full max-w-6xl px-4 py-8')}>
         <Outlet />
       </main>
+      <AchievementUnlocks />
     </div>
   );
 }
@@ -133,7 +135,7 @@ function AccountMenu() {
           <DropdownMenu.Item className={itemCls} onSelect={() => nav('/leaderboard')} data-testid="menu-leaderboard">
             {t('nav.leaderboard')}
           </DropdownMenu.Item>
-          {signedIn && (
+          {!!session && (
             <DropdownMenu.Item className={itemCls} onSelect={() => nav('/profile')} data-testid="menu-profile">
               {t('nav.profile')}
             </DropdownMenu.Item>

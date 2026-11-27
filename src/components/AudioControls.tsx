@@ -13,6 +13,7 @@ export function AudioControls() {
   const effects = useAudio((s) => s.effects);
   const musicVolume = useAudio((s) => s.musicVolume);
   const effectsVolume = useAudio((s) => s.effectsVolume);
+  const achievementSounds = useAudio((s) => s.achievementSounds);
   const set = useAudio((s) => s.set);
   const toggleMute = useAudio((s) => s.toggleMute);
   const label = muted ? t('audio.unmute') : t('audio.mute');
@@ -70,6 +71,15 @@ export function AudioControls() {
               {t('audio.effects')} <Switch on={effects} />
             </DropdownMenu.CheckboxItem>
             <Volume label={t('audio.effectsVolume')} value={effectsVolume} disabled={!effects || muted} onChange={(v) => set({ effectsVolume: v })} />
+            <DropdownMenu.CheckboxItem
+              checked={achievementSounds}
+              onCheckedChange={(v) => set({ achievementSounds: v })}
+              onSelect={(e) => e.preventDefault()}
+              className="flex cursor-pointer items-center justify-between rounded-lg px-2 py-2 outline-none data-[highlighted]:bg-fg/10"
+              data-testid="audio-achievements"
+            >
+              {t('audio.achievements')} <Switch on={achievementSounds} />
+            </DropdownMenu.CheckboxItem>
           </DropdownMenu.Content>
         </DropdownMenu.Portal>
       </DropdownMenu.Root>

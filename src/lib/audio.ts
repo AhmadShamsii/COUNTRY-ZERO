@@ -27,7 +27,11 @@ export type Sfx =
   | 'win'
   | 'lose'
   | 'start'
-  | 'click';
+  | 'click'
+  | 'badgeCommon'
+  | 'badgeRare'
+  | 'badgeEpic'
+  | 'badgeLegendary';
 
 interface Prefs {
   /** Global mute: silences music and effects immediately. */
@@ -36,9 +40,11 @@ interface Prefs {
   effects: boolean;
   musicVolume: number;
   effectsVolume: number;
+  /** Achievement unlock sounds, switchable on their own (still silenced by the global mute and the effects switch). */
+  achievementSounds: boolean;
 }
 const KEY = 'cz.audio';
-const DEFAULTS: Prefs = { muted: false, music: true, effects: true, musicVolume: 0.6, effectsVolume: 0.8 };
+const DEFAULTS: Prefs = { muted: false, music: true, effects: true, musicVolume: 0.6, effectsVolume: 0.8, achievementSounds: true };
 
 function readPrefs(): Prefs {
   try {
@@ -51,6 +57,7 @@ function readPrefs(): Prefs {
         effects: p.effects !== false,
         musicVolume: clamp01(p.musicVolume ?? DEFAULTS.musicVolume),
         effectsVolume: clamp01(p.effectsVolume ?? DEFAULTS.effectsVolume),
+        achievementSounds: p.achievementSounds !== false,
       };
     }
     // Earlier versions stored only an on/off sound switch. Respect an explicit "off".
@@ -97,7 +104,7 @@ export const useAudio = create<AudioState>((set, get) => ({
 }));
 
 function pick(s: Prefs): Prefs {
-  return { muted: s.muted, music: s.music, effects: s.effects, musicVolume: s.musicVolume, effectsVolume: s.effectsVolume };
+  return { muted: s.muted, music: s.music, effects: s.effects, musicVolume: s.musicVolume, effectsVolume: s.effectsVolume, achievementSounds: s.achievementSounds };
 }
 
 // ------------------------------------------------------------------ music theory helpers
@@ -409,13 +416,14 @@ class AudioEngine {
   play(name: Sfx) {
     const s = useAudio.getState();
     if (s.muted || !s.effects) return;
+    if (name.startsWith('badge') && !s.achievementSounds) return;
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running' || !this.sfxBus) return;
     const nowMs = performance.now();
     // Avoid machine-gun repeats and pile-ups of overlapping effects.
     const min = name === 'type' ? 35 : 70;
     if (nowMs - (this.lastSfx.get(name) ?? 0) < min) return;
-    if (this.voices > 6 && name !== 'win' && name !== 'lose') return;
+    if (this.voices > 6 && name !== 'win' && name !== 'lose' && !name.startsWith('badge')) return;
     this.lastSfx.set(name, nowMs);
     this.lastPlayed = name;
     const t = ctx.currentTime + 0.005;
@@ -495,6 +503,25 @@ class AudioEngine {
         [72, 76, 79, 84, 88].forEach((n, i) => tone(midi(n), t + i * 0.11, 0.5, 0.2, 'triangle'));
         [84, 88, 91].forEach((n) => tone(midi(n), t + 0.62, 1.4, 0.12));
         noise(t + 0.6, 0.6, 0.05, 6000, 9000);
+        break;
+      // Achievement unlocks: a brighter, longer fanfare for rarer badges.
+      case 'badgeCommon':
+        [76, 83].forEach((n, i) => tone(midi(n), t + i * 0.09, 0.45, 0.16, 'triangle'));
+        break;
+      case 'badgeRare':
+        [74, 79, 86].forEach((n, i) => tone(midi(n), t + i * 0.09, 0.55, 0.18, 'triangle'));
+        noise(t + 0.2, 0.4, 0.04, 5000, 9000);
+        break;
+      case 'badgeEpic':
+        [72, 76, 79, 84].forEach((n, i) => tone(midi(n), t + i * 0.08, 0.6, 0.19, 'triangle'));
+        [84, 91].forEach((n) => tone(midi(n), t + 0.36, 1.2, 0.1));
+        noise(t + 0.32, 0.7, 0.05, 6000, 10000);
+        break;
+      case 'badgeLegendary':
+        tone(midi(48), t, 1.4, 0.16);
+        [72, 76, 79, 84, 88, 91].forEach((n, i) => tone(midi(n), t + i * 0.08, 0.7, 0.2, 'triangle'));
+        [84, 88, 91, 96].forEach((n) => tone(midi(n), t + 0.5, 1.8, 0.1));
+        noise(t + 0.45, 1, 0.06, 5000, 11000);
         break;
       case 'lose':
         [67, 63, 60].forEach((n, i) => tone(midi(n), t + i * 0.22, 0.6, 0.16, 'triangle'));
