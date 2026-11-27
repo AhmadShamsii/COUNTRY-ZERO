@@ -193,6 +193,29 @@ drop trigger if exists attempts_achievements on public.attempts;
 create trigger attempts_achievements after update of status, user_id on public.attempts
   for each row execute function public.attempts_achievements_trigger();
 
+-- A claim can move no attempts at all (the account already played those daily challenges), so badges also move
+-- when claim_guest_progress consumes the claim token: the only delete of a live, unexpired claim by an account.
+create or replace function public.guest_claim_achievements_trigger()
+returns trigger language plpgsql security definer set search_path = public, pg_temp as $fn$
+declare
+  v_user uuid := auth.uid();
+begin
+  if v_user is not null and v_user <> old.guest_id and old.expires_at > now() and not public.is_guest() then
+    begin
+      insert into public.player_achievements (user_id, achievement_id, unlocked_at, attempt_id, seen_at)
+      select v_user, achievement_id, unlocked_at, attempt_id, seen_at from public.player_achievements where user_id = old.guest_id
+      on conflict (user_id, achievement_id) do update set unlocked_at = least(public.player_achievements.unlocked_at, excluded.unlocked_at);
+    exception when others then
+      raise warning 'achievements claim: % (%)', sqlerrm, sqlstate;
+    end;
+  end if;
+  return null;
+end $fn$;
+
+drop trigger if exists guest_claims_achievements on public.guest_claims;
+create trigger guest_claims_achievements after delete on public.guest_claims
+  for each row execute function public.guest_claim_achievements_trigger();
+
 -- ------------------------------------------------------------------ player RPCs
 create or replace function public.get_my_achievements()
 returns jsonb language plpgsql stable security definer set search_path = public, pg_temp as $fn$
@@ -281,6 +304,7 @@ revoke all on function public.player_streak(uuid) from public, anon, authenticat
 revoke all on function public.achievement_metrics(uuid) from public, anon, authenticated;
 revoke all on function public.evaluate_achievements(uuid, uuid, boolean) from public, anon, authenticated;
 revoke all on function public.attempts_achievements_trigger() from public, anon, authenticated;
+revoke all on function public.guest_claim_achievements_trigger() from public, anon, authenticated;
 revoke all on function public.get_my_achievements() from public, anon;
 revoke all on function public.mark_achievements_seen(text[]) from public, anon;
 revoke all on function public.set_featured_achievement(text) from public, anon;

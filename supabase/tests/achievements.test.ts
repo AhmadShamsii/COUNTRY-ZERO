@@ -128,6 +128,23 @@ describe('DB-ACH achievements', () => {
     expect(await ids(acct)).toEqual(expect.arrayContaining(['first_victory', 'africa_conqueror']));
   });
 
+  it('DB-ACH-09 guest badges move even when the claim moves no attempts', async () => {
+    const today = await utcToday();
+    const c1 = await slotChallenge(today, 1);
+    const g = await createGuest();
+    const ga = await rpc(g, 'start_attempt', { p_challenge_id: c1 });
+    await playPerfect(g, ga.id, c1);
+    const acct = await createUser();
+    const aa = await rpc(acct, 'start_attempt', { p_challenge_id: c1 });
+    const lost = await loseNow(acct, aa.id, c1);
+    expect(lost.attempt.status).toBe('lost');
+    expect(await ids(acct)).toEqual([]);
+    const token = await rpc(g, 'create_guest_claim');
+    const res = await rpc(acct, 'claim_guest_progress', { p_token: token });
+    expect(res.moved).toBe(0);
+    expect(await ids(acct)).toEqual(expect.arrayContaining(['first_victory', 'world_first', 'perfect_survivor']));
+  });
+
   it('DB-ACH-08 the evaluation is idempotent and earned badges stay when targets are re-checked', async () => {
     const u = await createUser();
     await winWorld(u);
