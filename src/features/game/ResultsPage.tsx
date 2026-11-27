@@ -13,7 +13,8 @@ import { track } from '@/lib/analytics';
 import { modeLabel } from '@/features/challenges/shared';
 import { endReasonKey, gameStats, usePlayAnother } from './outcome';
 import { renderCard, roundStrip } from './shareCard';
-import { ShareButton } from './ShareButton';
+import { FriendCompare, RematchShareButton } from './FriendCompare';
+import { NextPuzzle } from './NextPuzzle';
 import { CountryGroup, RoundFacts } from './ReviewPanel';
 import { ReportDialog } from './ReportDialog';
 
@@ -134,6 +135,10 @@ export default function ResultsPage() {
           )}
         </div>
 
+        <div className="mx-auto max-w-md">
+          <FriendCompare a={a} />
+        </div>
+
         <dl className="relative mx-auto mt-7 grid max-w-2xl grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-4" data-testid="result-stats">
           {(
             [
@@ -153,7 +158,8 @@ export default function ResultsPage() {
         </dl>
 
         <div className="relative mx-auto mt-8 grid max-w-md gap-2">
-          <ShareButton a={a} />
+          <RematchShareButton a={a} />
+          {daily && <NextPuzzle className="text-center text-sm font-semibold text-[var(--muted)]" />}
           <Button size="lg" variant="secondary" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
             {another.busy && <span className="cz-spinner" aria-hidden />}
             {another.label}

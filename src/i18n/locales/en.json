@@ -530,7 +530,8 @@
     },
     "reached": "You reached round {{round}} of {{rounds}}",
     "beat": "You got further than {{pct}}% of players",
-    "tryContinents": "Try Continents (play any time)"
+    "tryContinents": "Try Continents (play any time)",
+    "nextIn": "Next puzzle in"
   },
   "scoring": {
     "title": "How scoring works",
@@ -576,5 +577,18 @@
     "lostTitle": "You've got the idea!",
     "doneBody": "That's the whole game. Today's puzzle has 10 rounds and the whole world, and everyone gets the same one.",
     "playDaily": "Play today's puzzle"
+  },
+  "compare": {
+    "you": "You",
+    "youWin": "You beat {{name}}!",
+    "theyWin": "{{name}} wins this one.",
+    "tie": "A tie with {{name}}!",
+    "rematch": "Send a rematch"
+  },
+  "pwa": {
+    "title": "Add Kliminate to your home screen for one-tap daily play.",
+    "iosHint": "Add Kliminate to your home screen: tap Share, then \"Add to Home Screen\".",
+    "add": "Add",
+    "dismiss": "Not now"
   }
 }

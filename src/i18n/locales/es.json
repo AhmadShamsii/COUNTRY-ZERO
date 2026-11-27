@@ -530,7 +530,8 @@
     },
     "reached": "Llegaste a la ronda {{round}} de {{rounds}}",
     "beat": "Llegaste más lejos que el {{pct}} % de los jugadores",
-    "tryContinents": "Prueba Continentes (juega cuando quieras)"
+    "tryContinents": "Prueba Continentes (juega cuando quieras)",
+    "nextIn": "Próximo reto en"
   },
   "scoring": {
     "title": "Cómo funciona la puntuación",
@@ -576,5 +577,18 @@
     "lostTitle": "¡Ya lo entiendes!",
     "doneBody": "Ese es todo el juego. El puzle de hoy tiene 10 rondas con el mundo entero, y todos juegan el mismo.",
     "playDaily": "Jugar el puzle de hoy"
+  },
+  "compare": {
+    "you": "Tú",
+    "youWin": "¡Le ganaste a {{name}}!",
+    "theyWin": "{{name}} gana esta vez.",
+    "tie": "¡Empate con {{name}}!",
+    "rematch": "Enviar revancha"
+  },
+  "pwa": {
+    "title": "Añade Kliminate a tu pantalla de inicio para jugar cada día con un toque.",
+    "iosHint": "Añade Kliminate a tu pantalla de inicio: toca Compartir y luego «Añadir a pantalla de inicio».",
+    "add": "Añadir",
+    "dismiss": "Ahora no"
   }
 }

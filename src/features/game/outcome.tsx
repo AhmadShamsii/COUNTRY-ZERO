@@ -12,6 +12,9 @@ import { formatDuration } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { sfx } from '@/lib/audio';
 import { ShareButton } from './ShareButton';
+import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
+import { NextPuzzle } from './NextPuzzle';
+import { InstallPrompt, noteDailyFinished } from '@/features/pwa/install';
 import { roundStrip } from './shareCard';
 
 /**
@@ -83,6 +86,12 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
   const hidden = a.hidden_country_id;
   const shareInfo = useQuery({ queryKey: ['share', a.id], queryFn: () => api.shareAttempt(a.id), staleTime: 60_000, retry: 1 });
   const beat = a.kind === 'daily' ? shareInfo.data?.beat_pct : undefined;
+  const rematch = useRematch(a);
+  // The comparison already shows both scores, so the stats row gives way to keep the card on one screen.
+  const friend = useFriendResult(a);
+  useEffect(() => {
+    if (a.kind === 'daily' && a.status !== 'in_progress') noteDailyFinished(a.id);
+  }, [a.id, a.kind, a.status]);
   const nav = useNavigate();
   const pieces = useMemo(
     () =>
@@ -166,19 +175,23 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
           </div>
         )}
 
-        <dl className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--chip)] px-2 py-2">
-          {statItems.map(([k, v, id]) => (
-            <div key={id}>
-              <dt className="text-[11px] font-semibold text-[var(--muted)]">{k}</dt>
-              <dd className="cz-num text-lg sm:text-xl" data-testid={id}>
-                {v}
-              </dd>
-            </div>
-          ))}
-        </dl>
+        <FriendCompare a={a} />
+
+        {!friend && (
+          <dl className="relative mt-3 grid grid-cols-4 gap-1 rounded-2xl bg-[var(--chip)] px-2 py-2">
+            {statItems.map(([k, v, id]) => (
+              <div key={id}>
+                <dt className="text-[11px] font-semibold text-[var(--muted)]">{k}</dt>
+                <dd className="cz-num text-lg sm:text-xl" data-testid={id}>
+                  {v}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
 
         <div className="relative mt-4 grid gap-2">
-          <ShareButton a={a} autoFocus size="lg" />
+          <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
           <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
             {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
             {another.label || t('outcome.playContinents')}
@@ -195,6 +208,12 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
             <Button variant="gold" onClick={() => onPlayAnother(() => nav('/?play=continents'))} data-testid="outcome-try-continents">
               {t('outcome.tryContinents')}
             </Button>
+          )}
+          {a.kind === 'daily' && (
+            <>
+              <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />
+              <InstallPrompt />
+            </>
           )}
           {another.error && (
             <p role="alert" className="text-sm font-semibold text-[var(--danger)]">
