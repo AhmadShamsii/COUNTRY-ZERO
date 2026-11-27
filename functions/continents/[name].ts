@@ -1,4 +1,5 @@
-import { continentPage, renderPage } from '../../pages-lib/seo';
+import { continentPage } from '../../pages-lib/seo';
+import { renderPage } from '../../pages-lib/render';
 import type { Env } from '../../pages-lib/share';
 
 export const onRequestGet = async (ctx: { request: Request; env: Env; params: { name: string } }) => {

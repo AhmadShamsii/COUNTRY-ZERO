@@ -1,4 +1,5 @@
-import { archivePage, renderPage, todayUtc } from '../../pages-lib/seo';
+import { archivePage, todayUtc } from '../../pages-lib/seo';
+import { renderPage } from '../../pages-lib/render';
 import type { Env } from '../../pages-lib/share';
 
 /** /archive/<date>: crawlable text for that day's puzzle; the SPA takes over on load. */
