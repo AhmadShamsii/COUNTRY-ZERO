@@ -11,7 +11,6 @@ import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/utils/format';
 import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { ACHIEVEMENTS_KEY, useAchievements } from '@/features/achievements/AchievementUnlocks';
-import { CATEGORIES } from '@/features/achievements/catalog';
 
 function timezones(): string[] {
   try {
@@ -168,54 +167,31 @@ function History({ p }: { p: ProfileData }) {
   );
 }
 
-type Filter = 'all' | 'unlocked' | 'locked';
+/** Only the badges the player has earned, newest first; locked ones stay out of the way. */
 function BadgeCollection({ items, featured }: { items: Achievement[]; featured: string | null }) {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState<Filter>('all');
   const [open, setOpen] = useState<Achievement | null>(null);
-  const shown = useMemo(() => items.filter((i) => (filter === 'all' ? true : filter === 'unlocked' ? !!i.unlocked_at : !i.unlocked_at)), [items, filter]);
+  const earned = useMemo(() => items.filter((i) => i.unlocked_at).sort((a, b) => b.unlocked_at!.localeCompare(a.unlocked_at!)), [items]);
+  if (!earned.length) return <p className="text-sm text-[var(--muted)]" data-testid="badges-empty">{t('achievements.empty')}</p>;
   return (
     <>
-      <div className="mb-4 flex flex-wrap gap-1" role="group" aria-label={t('achievements.filter')}>
-        {(['all', 'unlocked', 'locked'] as const).map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={clsx('rounded-full px-3 py-1 text-sm font-semibold', filter === f ? 'bg-[var(--primary)] text-[var(--primary-ink)]' : 'bg-fg/10 hover:bg-fg/15')}
-            data-testid={`badge-filter-${f}`}
-          >
-            {t(`achievements.filters.${f}`)}
-          </button>
+      <ul className="grid grid-cols-3 gap-2 sm:grid-cols-6 lg:grid-cols-8" data-testid="badges-unlocked">
+        {earned.map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => setOpen(a)}
+              title={t(`achievements.items.${a.id}.name`, { defaultValue: a.id })}
+              className={clsx('flex h-full w-full flex-col items-center gap-1 rounded-2xl p-2 text-center ring-1 ring-fg/10 hover:bg-fg/5', featured === a.id && 'ring-2 ring-[var(--gold)]')}
+              data-testid={`badge-${a.id}`}
+              data-unlocked="1"
+            >
+              <BadgeArt id={a.id} rarity={a.rarity} size={48} />
+              <span className="text-[11px] font-semibold leading-tight">{t(`achievements.items.${a.id}.name`, { defaultValue: a.id })}</span>
+            </button>
+          </li>
         ))}
-      </div>
-      {CATEGORIES.map((cat) => {
-        const list = shown.filter((i) => i.category === cat);
-        if (!list.length) return null;
-        return (
-          <section key={cat} className="mb-5">
-            <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t(`achievements.categories.${cat}`)}</h3>
-            <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6" data-testid={`badges-${cat}`}>
-              {list.map((a) => (
-                <li key={a.id}>
-                  <button
-                    type="button"
-                    onClick={() => setOpen(a)}
-                    className={clsx('flex h-full w-full flex-col items-center gap-1.5 rounded-2xl p-3 text-center ring-1 ring-fg/10 hover:bg-fg/5', featured === a.id && 'ring-2 ring-[var(--gold)]')}
-                    data-testid={`badge-${a.id}`}
-                    data-unlocked={a.unlocked_at ? '1' : '0'}
-                  >
-                    <BadgeArt id={a.id} rarity={a.rarity} locked={!a.unlocked_at} size={56} />
-                    <span className={clsx('text-xs font-semibold leading-tight', !a.unlocked_at && 'text-[var(--muted)]')}>{t(`achievements.items.${a.id}.name`, { defaultValue: a.id })}</span>
-                    {!a.unlocked_at && a.target > 1 && <Progress value={a.progress} target={a.target} />}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
+      </ul>
       <BadgeDetails a={open} featured={featured} onClose={() => setOpen(null)} />
     </>
   );

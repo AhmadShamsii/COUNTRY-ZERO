@@ -616,12 +616,6 @@
     "viewAll": "Ver insignias",
     "featured": "Insignia destacada",
     "countLabel": "{{unlocked}} de {{total}} insignias",
-    "filter": "Mostrar insignias",
-    "filters": {
-      "all": "Todas",
-      "unlocked": "Desbloqueadas",
-      "locked": "Bloqueadas"
-    },
     "categories": {
       "milestone": "Hitos",
       "world": "Modo Mundo",
@@ -796,6 +790,7 @@
         "name": "Irrompible",
         "desc": "Logra una racha de 100 días con victoria."
       }
-    }
+    },
+    "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
   }
 }

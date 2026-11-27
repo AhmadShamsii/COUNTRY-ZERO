@@ -15,7 +15,10 @@ test('E2E-ACH-01 unlock popups queue one at a time, can be skipped, and badges s
   await expect(popup).toBeVisible();
   await expect(page.getByTestId('achievement-name')).toHaveText('First Victory');
   await expect(page.getByTestId('achievement-rarity')).toHaveText('Common');
-  if (shots) await page.waitForTimeout(900), await page.screenshot({ path: `${shots}/popup.png` });
+  if (shots) {
+    await page.waitForTimeout(900);
+    await page.screenshot({ path: `${shots}/popup.png` });
+  }
   await page.getByTestId('achievement-next').click();
   await expect(page.getByTestId('achievement-name')).toHaveText('First World Victory');
   await page.getByTestId('achievement-skip-all').click();
@@ -25,7 +28,7 @@ test('E2E-ACH-01 unlock popups queue one at a time, can be skipped, and badges s
   await page.goto('/profile');
   await expect(page.getByTestId('profile-name')).toHaveText('Badge Hunter');
   await expect(page.getByTestId('badge-first_victory')).toHaveAttribute('data-unlocked', '1');
-  await expect(page.getByTestId('badge-wins_100')).toHaveAttribute('data-unlocked', '0');
+  await expect(page.getByTestId('badge-wins_100')).toHaveCount(0); // only earned badges are listed
   await expect(page.getByTestId('region-asia')).toBeVisible();
   await page.getByTestId('badge-world_first').click();
   await expect(page.getByTestId('badge-unlocked-at')).toBeVisible();

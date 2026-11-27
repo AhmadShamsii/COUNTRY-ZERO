@@ -616,12 +616,6 @@
     "viewAll": "Voir les badges",
     "featured": "Badge mis en avant",
     "countLabel": "{{unlocked}} badges sur {{total}}",
-    "filter": "Afficher les badges",
-    "filters": {
-      "all": "Tous",
-      "unlocked": "Débloqués",
-      "locked": "Verrouillés"
-    },
     "categories": {
       "milestone": "Étapes",
       "world": "Mode Monde",
@@ -796,6 +790,7 @@
         "name": "Incassable",
         "desc": "Atteignez une série de 100 jours gagnants."
       }
-    }
+    },
+    "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
   }
 }

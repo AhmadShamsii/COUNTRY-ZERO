@@ -616,12 +616,6 @@
     "viewAll": "Abzeichen ansehen",
     "featured": "Hervorgehobenes Abzeichen",
     "countLabel": "{{unlocked}} von {{total}} Abzeichen",
-    "filter": "Abzeichen anzeigen",
-    "filters": {
-      "all": "Alle",
-      "unlocked": "Freigeschaltet",
-      "locked": "Gesperrt"
-    },
     "categories": {
       "milestone": "Meilensteine",
       "world": "Weltmodus",
@@ -796,6 +790,7 @@
         "name": "Unzerbrechlich",
         "desc": "Erreiche eine Siegesserie von 100 Tagen."
       }
-    }
+    },
+    "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."
   }
 }

@@ -616,12 +616,6 @@
     "viewAll": "Ver emblemas",
     "featured": "Emblema em destaque",
     "countLabel": "{{unlocked}} de {{total}} emblemas",
-    "filter": "Mostrar emblemas",
-    "filters": {
-      "all": "Todos",
-      "unlocked": "Desbloqueados",
-      "locked": "Bloqueados"
-    },
     "categories": {
       "milestone": "Marcos",
       "world": "Modo Mundo",
@@ -796,6 +790,7 @@
         "name": "Inquebrável",
         "desc": "Alcance uma sequência de 100 dias com vitória."
       }
-    }
+    },
+    "empty": "Ainda sem emblemas. Vença um jogo para ganhar o primeiro."
   }
 }

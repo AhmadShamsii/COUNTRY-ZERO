@@ -616,12 +616,6 @@
     "viewAll": "View badges",
     "featured": "Featured badge",
     "countLabel": "{{unlocked}} of {{total}} badges",
-    "filter": "Show badges",
-    "filters": {
-      "all": "All",
-      "unlocked": "Unlocked",
-      "locked": "Locked"
-    },
     "categories": {
       "milestone": "Milestones",
       "world": "World Mode",
@@ -796,6 +790,7 @@
         "name": "Unbreakable",
         "desc": "Reach a 100-day winning streak."
       }
-    }
+    },
+    "empty": "No badges yet. Win a game to earn your first one."
   }
 }
