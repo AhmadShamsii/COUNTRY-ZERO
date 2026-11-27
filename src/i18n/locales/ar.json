@@ -342,7 +342,9 @@
     "outcomeWon": "فوز",
     "outcomeLost": "خسارة",
     "guestNote": "أنت تلعب كضيف. سجّل حسابًا لتحتفظ بشاراتك وإحصاءاتك على أي جهاز.",
-    "settings": "الإعدادات"
+    "settings": "الإعدادات",
+    "country": "الدولة",
+    "countryNone": "غير محددة"
   },
   "howto": {
     "title": "طريقة اللعب",
@@ -425,7 +427,8 @@
     "report_explanation_invalid": "يرجى الشرح في 10 إلى 1000 حرف.",
     "report_url_invalid": "يجب أن يبدأ الرابط بـ http:// أو https://.",
     "feedback_invalid": "يرجى كتابة ما بين 5 و2000 حرف.",
-    "achievement_locked": "افتح هذه الشارة أولًا."
+    "achievement_locked": "افتح هذه الشارة أولًا.",
+    "invalid_country": "اختر دولة من القائمة."
   },
   "sound": {
     "mute": "إيقاف الصوت",

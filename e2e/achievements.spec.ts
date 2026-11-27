@@ -35,6 +35,12 @@ test('E2E-ACH-01 unlock popups queue one at a time, can be skipped, and badges s
   await page.getByTestId('badge-feature').click();
   await expect(page.getByTestId('profile-featured')).toContainText('First World Victory');
   await expect.poll(async () => (await q(`select featured_achievement f from public.profiles where user_id = $1`, [u.id]))[0].f).toBe('world_first');
+  // Country replaces the timezone field; the timezone itself is left unchanged.
+  await expect(page.locator('#pf-tz')).toHaveCount(0);
+  await page.getByTestId('profile-country-select').selectOption('PAK');
+  await page.getByTestId('profile-form').getByRole('button').click();
+  await expect(page.getByTestId('profile-country')).toContainText('Pakistan');
+  await expect.poll(async () => (await q(`select country, timezone from public.profiles where user_id = $1`, [u.id]))[0]).toEqual({ country: 'PAK', timezone: 'UTC' });
   if (shots) await page.screenshot({ path: `${shots}/profile.png`, fullPage: true });
   // Popups stay quiet once seen.
   await page.reload();

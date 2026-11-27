@@ -145,6 +145,15 @@ describe('DB-ACH achievements', () => {
     expect(await ids(acct)).toEqual(expect.arrayContaining(['first_victory', 'world_first', 'perfect_survivor']));
   });
 
+  it('DB-ACH-10 country: auto-detection fills an empty field only; ISO2 or ISO3; invalid codes rejected', async () => {
+    const g = await createGuest();
+    expect(await rpc(g, 'set_my_country', { p_country: 'pk', p_auto: true })).toBe('PAK');
+    expect(await rpc(g, 'set_my_country', { p_country: 'FR', p_auto: true })).toBe('PAK'); // never overrides
+    expect(await rpc(g, 'set_my_country', { p_country: 'FRA' })).toBe('FRA'); // the player's own choice
+    await expectError(rpc(g, 'set_my_country', { p_country: 'ZZ' }), 'invalid_country');
+    await expectError(as({ uid: null }, (q) => q(`select public.set_my_country('PAK')`)), 'permission denied');
+  });
+
   it('DB-ACH-08 the evaluation is idempotent and earned badges stay when targets are re-checked', async () => {
     const u = await createUser();
     await winWorld(u);

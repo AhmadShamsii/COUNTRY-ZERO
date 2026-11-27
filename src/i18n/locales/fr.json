@@ -318,7 +318,9 @@
     "outcomeWon": "Gagnée",
     "outcomeLost": "Perdue",
     "guestNote": "Vous jouez en invité. Inscrivez-vous pour garder vos badges et statistiques sur tous vos appareils.",
-    "settings": "Paramètres"
+    "settings": "Paramètres",
+    "country": "Pays",
+    "countryNone": "Non renseigné"
   },
   "howto": {
     "title": "Comment jouer",
@@ -401,7 +403,8 @@
     "report_explanation_invalid": "Expliquez en 10 à 1000 caractères.",
     "report_url_invalid": "Le lien doit commencer par http:// ou https://.",
     "feedback_invalid": "Écrivez entre 5 et 2000 caractères.",
-    "achievement_locked": "Débloquez d’abord ce badge."
+    "achievement_locked": "Débloquez d’abord ce badge.",
+    "invalid_country": "Choisissez un pays dans la liste."
   },
   "sound": {
     "mute": "Couper le son",

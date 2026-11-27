@@ -318,7 +318,9 @@
     "outcomeWon": "Gewonnen",
     "outcomeLost": "Verloren",
     "guestNote": "Du spielst als Gast. Registriere dich, um deine Abzeichen und Statistiken auf jedem Gerät zu behalten.",
-    "settings": "Einstellungen"
+    "settings": "Einstellungen",
+    "country": "Land",
+    "countryNone": "Nicht angegeben"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -401,7 +403,8 @@
     "report_explanation_invalid": "Bitte begründe mit 10 bis 1000 Zeichen.",
     "report_url_invalid": "Der Link muss mit http:// oder https:// beginnen.",
     "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen.",
-    "achievement_locked": "Schalte dieses Abzeichen zuerst frei."
+    "achievement_locked": "Schalte dieses Abzeichen zuerst frei.",
+    "invalid_country": "Wähle ein Land aus der Liste."
   },
   "sound": {
     "mute": "Ton aus",

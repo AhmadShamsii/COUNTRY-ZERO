@@ -318,7 +318,9 @@
     "outcomeWon": "Vitória",
     "outcomeLost": "Derrota",
     "guestNote": "Você está jogando como convidado. Cadastre-se para manter seus emblemas e estatísticas em qualquer dispositivo.",
-    "settings": "Configurações"
+    "settings": "Configurações",
+    "country": "País",
+    "countryNone": "Não definido"
   },
   "howto": {
     "title": "Como jogar",
@@ -401,7 +403,8 @@
     "report_explanation_invalid": "Explique com 10 a 1000 caracteres.",
     "report_url_invalid": "O link deve começar com http:// ou https://.",
     "feedback_invalid": "Escreva entre 5 e 2000 caracteres.",
-    "achievement_locked": "Desbloqueie este emblema primeiro."
+    "achievement_locked": "Desbloqueie este emblema primeiro.",
+    "invalid_country": "Escolha um país da lista."
   },
   "sound": {
     "mute": "Desligar som",

@@ -318,7 +318,9 @@
     "outcomeWon": "Ganada",
     "outcomeLost": "Perdida",
     "guestNote": "Juegas como invitado. Regístrate para conservar tus insignias y estadísticas en cualquier dispositivo.",
-    "settings": "Ajustes"
+    "settings": "Ajustes",
+    "country": "País",
+    "countryNone": "Sin indicar"
   },
   "howto": {
     "title": "Cómo jugar",
@@ -401,7 +403,8 @@
     "report_explanation_invalid": "Explícalo con entre 10 y 1000 caracteres.",
     "report_url_invalid": "El enlace debe empezar por http:// o https://.",
     "feedback_invalid": "Escribe entre 5 y 2000 caracteres.",
-    "achievement_locked": "Primero desbloquea esta insignia."
+    "achievement_locked": "Primero desbloquea esta insignia.",
+    "invalid_country": "Elige un país de la lista."
   },
   "sound": {
     "mute": "Desactivar sonido",

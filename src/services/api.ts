@@ -307,6 +307,7 @@ export const api = {
   achievements: () => rpc('get_my_achievements', {}, achievementsSchema),
   markAchievementsSeen: (ids: string[]) => rpc('mark_achievements_seen', { p_ids: ids }, z.number()),
   setFeaturedAchievement: (id: string | null) => rpc('set_featured_achievement', { p_id: id }, z.string().nullable()),
+  setCountry: (code: string | null, auto = false) => rpc('set_my_country', { p_country: code, p_auto: auto }, z.string().nullable()),
   profile: () => rpc('get_my_profile', { p_limit: 30 }, profileSchema),
   updateProfile: (displayName: string, language: string, timezone: string) =>
     rpc('update_profile', { p_display_name: displayName, p_language: language, p_timezone: timezone }, z.object({ display_name: z.string(), language: z.string(), timezone: z.string() }).passthrough()),

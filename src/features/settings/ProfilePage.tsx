@@ -9,20 +9,15 @@ import { Badge, Button, buttonClass, Card, Dialog, ErrorBox, PageSpinner } from 
 import { LANGUAGES } from '@/i18n';
 import { toAppError } from '@/lib/errors';
 import { formatDate } from '@/utils/format';
+import { COUNTRIES, countryName } from '@/features/countries/registry';
+import { Flag } from '@/components/Flag';
 import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { ACHIEVEMENTS_KEY, useAchievements } from '@/features/achievements/AchievementUnlocks';
 
-function timezones(): string[] {
-  try {
-    return (Intl as unknown as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? ['UTC'];
-  } catch {
-    return ['UTC'];
-  }
-}
 const pct = (won: number, played: number) => (played > 0 ? `${Math.round((100 * won) / played)}%` : '—');
 
 export default function ProfilePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { profile, session, isGuest } = useAuth();
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats });
   const prof = useQuery({ queryKey: ['my-profile'], queryFn: api.profile });
@@ -58,6 +53,11 @@ export default function ProfilePage() {
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl sm:text-3xl" data-testid="profile-name">{profile.display_name}</h1>
           <p className="text-sm text-[var(--muted)]">{isGuest ? t('guest.guest') : session?.user.email}</p>
+          {profile.country && (
+            <p className="mt-0.5 flex items-center gap-1.5 text-sm" data-testid="profile-country">
+              <Flag id={profile.country} size={16} /> {countryName(profile.country, i18n.language)}
+            </p>
+          )}
           {featured && (
             <p className="mt-1 text-sm" data-testid="profile-featured">
               <span className="text-[var(--muted)]">{t('achievements.featured')}: </span>
@@ -263,14 +263,14 @@ function SettingsForm() {
   const { profile, refreshProfile } = useAuth();
   const [name, setName] = useState('');
   const [lang, setLang] = useState('en');
-  const [tz, setTz] = useState('UTC');
+  const [country, setCountry] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (profile) {
       setName(profile.display_name);
       setLang(profile.language);
-      setTz(profile.timezone);
+      setCountry(profile.country ?? '');
     }
   }, [profile]);
   const save = async (e: FormEvent) => {
@@ -278,7 +278,9 @@ function SettingsForm() {
     setBusy(true);
     setMsg(null);
     try {
-      await api.updateProfile(name.trim(), lang, tz);
+      // Timezone is kept as it is (set from the browser); only name, language and country are edited here.
+      await api.updateProfile(name.trim(), lang, profile!.timezone);
+      if ((country || null) !== (profile!.country ?? null)) await api.setCountry(country || null);
       if (lang !== i18n.language) await i18n.changeLanguage(lang);
       refreshProfile();
       setMsg({ ok: true, text: t('profile.saved') });
@@ -289,7 +291,10 @@ function SettingsForm() {
       setBusy(false);
     }
   };
-  const tzs = timezones();
+  const options = useMemo(
+    () => COUNTRIES.map((c) => ({ id: c.id, name: countryName(c.id, i18n.language) })).sort((a, b) => a.name.localeCompare(b.name, i18n.language)),
+    [i18n.language],
+  );
   return (
     <Card>
       <h2 className="mb-4 font-display text-xl">{t('profile.settings')}</h2>
@@ -307,13 +312,13 @@ function SettingsForm() {
           </select>
         </div>
         <div>
-          <label htmlFor="pf-tz" className="mb-1 block text-sm font-semibold">{t('profile.timezone')}</label>
-          <select id="pf-tz" value={tz} onChange={(e) => setTz(e.target.value)} aria-describedby="pf-tz-hint" className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2">
-            {(tzs.includes(tz) ? tzs : [tz, ...tzs]).map((z) => (
-              <option key={z} value={z}>{z}</option>
+          <label htmlFor="pf-country" className="mb-1 block text-sm font-semibold">{t('profile.country')}</label>
+          <select id="pf-country" value={country} onChange={(e) => setCountry(e.target.value)} className="w-full rounded-lg border border-fg/15 bg-[var(--input)] px-3 py-2" data-testid="profile-country-select">
+            <option value="">{t('profile.countryNone')}</option>
+            {options.map((c) => (
+              <option key={c.id} value={c.id}>{c.name}</option>
             ))}
           </select>
-          <p id="pf-tz-hint" className="mt-1 text-xs text-[var(--muted)]">{t('profile.timezoneHint')}</p>
         </div>
         <div className="flex items-center gap-3 md:col-span-3">
           <Button type="submit" disabled={busy}>{t('common.save')}</Button>

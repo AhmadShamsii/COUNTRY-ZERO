@@ -94,6 +94,30 @@ grant select on public.player_achievements to authenticated;
 
 alter table public.profiles add column if not exists featured_achievement text references public.achievements (id);
 
+-- Player's country, shown on the profile. Detected once from the request's country (Cloudflare) for guests and
+-- accounts alike, then editable on the profile. Any entry of public.countries (ISO3 id, or ISO2 on input).
+alter table public.profiles add column if not exists country text references public.countries (id);
+
+create or replace function public.set_my_country(p_country text, p_auto boolean default false)
+returns text language plpgsql security definer set search_path = public, pg_temp as $fn$
+declare
+  v_user uuid := public.require_user();
+  v_id text;
+begin
+  if p_country is null then
+    if p_auto then return null; end if;
+    update public.profiles set country = null where user_id = v_user;
+    return null;
+  end if;
+  select id into v_id from public.countries where id = upper(p_country) or (length(p_country) = 2 and iso2 = upper(p_country)) order by playable desc limit 1;
+  if v_id is null then raise exception 'invalid_country'; end if;
+  -- Auto-detection only fills an empty field; it never overrides the player's own choice.
+  update public.profiles set country = v_id where user_id = v_user and (not p_auto or country is null);
+  return (select country from public.profiles where user_id = v_user);
+end $fn$;
+revoke all on function public.set_my_country(text, boolean) from public, anon;
+grant execute on function public.set_my_country(text, boolean) to authenticated;
+
 -- ------------------------------------------------------------------ server-side metrics
 -- Current daily streak (same rule as get_my_stats, including the weekly freeze), for any player.
 create or replace function public.player_streak(p_user uuid)
