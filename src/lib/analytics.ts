@@ -12,7 +12,13 @@ type ClientEvent =
   | 'continent_selected'
   | 'sound_toggled'
   | 'theme_changed'
-  | 'audio_changed';
+  | 'audio_changed'
+  | 'game_started'
+  | 'round_completed'
+  | 'game_finished'
+  | 'share_link_opened'
+  | 'guest_started_from_link'
+  | 'returned_next_day';
 
 function safeGet(key: string): string | null {
   try {
@@ -57,9 +63,32 @@ export const trafficSource = () => safeGet('cz.src') ?? safeGet('cz.ref') ?? '';
 export const acquisitionSource = () => safeGet('cz.src');
 
 export function track(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
+  // Every event carries where the visitor came from (?ref / ?utm_source, else the referring site).
+  const src = trafficSource();
+  const all = src && props.src === undefined ? { ...props, src } : props;
   // Fire-and-forget: analytics must never break gameplay.
-  void supabase.rpc('track_event', { p_event: event, p_props: props, p_anon_id: anonId() }).then(
+  void supabase.rpc('track_event', { p_event: event, p_props: all, p_anon_id: anonId() }).then(
     () => undefined,
     () => undefined,
   );
+}
+
+/** Once per day on app load: fires returned_next_day when the previous visit was exactly the day before. */
+export function trackReturn(now = new Date()) {
+  const day = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const today = day(now);
+  const last = safeGet('cz.lastSeen');
+  if (last === today) return;
+  safeSet('cz.lastSeen', today);
+  const yesterday = day(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1));
+  if (last === yesterday) track('returned_next_day');
+}
+
+/** Each finished game is reported once per device, however often its result screen opens. */
+export function trackOnce(key: string, event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
+  const k = 'cz.sent';
+  const seen = (safeGet(k) ?? '').split(',').filter(Boolean);
+  if (seen.includes(key)) return;
+  safeSet(k, [...seen, key].slice(-50).join(','));
+  track(event, props);
 }

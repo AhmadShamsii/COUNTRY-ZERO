@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { track } from '@/lib/analytics';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { api } from '@/services/api';
@@ -97,7 +98,10 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
       useGameStore.getState().applyResult(res.outcome, res.attempt);
       // The end-of-game screen plays its own win/loss sound.
       if (res.attempt.status === 'in_progress') window.setTimeout(() => sfx(res.outcome.points_lost === 0 ? 'correct' : 'incorrect'), 180);
-      if (!tutorial) qc.setQueryData(['attempt', attemptId], res.attempt);
+      if (!tutorial) {
+        qc.setQueryData(['attempt', attemptId], res.attempt);
+        track('round_completed', { round: cur.round_no, points_lost: res.outcome.points_lost, kind: res.attempt.kind, final: res.attempt.status !== 'in_progress' });
+      }
       setDrawer(false);
     } catch (e) {
       const code = toAppError(e).code;

@@ -9,8 +9,9 @@ import { countryName } from '@/features/countries/registry';
 import { Flag } from '@/components/Flag';
 import { Button } from '@/components/ui';
 import { formatDuration } from '@/utils/format';
-import { modeLabel, usePlayGate } from '@/features/challenges/shared';
+import { linkPlayOf, modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { sfx } from '@/lib/audio';
+import { trackOnce } from '@/lib/analytics';
 import { ShareButton } from './ShareButton';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { NextPuzzle } from './NextPuzzle';
@@ -91,6 +92,9 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
   const friend = useFriendResult(a);
   useEffect(() => {
     if (a.kind === 'daily' && a.status !== 'in_progress') noteDailyFinished(a.id);
+    if (a.status !== 'in_progress')
+      trackOnce(`fin:${a.id}`, 'game_finished', { kind: a.kind, mode: a.mode, status: a.status, score: a.score ?? 0, rounds: a.history.length, from_link: !!linkPlayOf(a.id) });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once per finished attempt
   }, [a.id, a.kind, a.status]);
   const nav = useNavigate();
   const pieces = useMemo(

@@ -65,6 +65,54 @@ export function AnalyticsPage() {
         <Card><h2 className="mb-3 font-bold">Acquisition</h2><Bars data={a.acquisition_sources} /></Card>
         <Card><h2 className="mb-3 font-bold">Events</h2><Bars data={a.events} /></Card>
       </div>
+      <GrowthFunnel days={days} />
     </div>
+  );
+}
+
+interface G {
+  players: number; sharers: number; shares: number; link_opens: number; link_openers: number; link_guest_starts: number; link_finishes: number;
+  returned_next_day: number; share_rate: number | null; open_to_start: number | null; k_factor: number | null;
+  sources: Record<string, number>; rounds: { round: number; completed: number }[];
+}
+
+/** Share loop: players → sharers → link opens → new players from links → finished games, and the K-factor. */
+function GrowthFunnel({ days }: { days: number }) {
+  const q = useQuery({ queryKey: ['admin', 'growth', days], queryFn: () => adminApi.growth(days) });
+  if (q.isLoading) return <PageSpinner />;
+  if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
+  const g = q.data as unknown as G;
+  const steps: [string, number][] = [
+    ['Players who finished a game', g.players],
+    ['Players who shared', g.sharers],
+    ['People who opened a shared link', g.link_openers],
+    ['New guests who started from a link', g.link_guest_starts],
+    ['Finished a game from a link', g.link_finishes],
+  ];
+  const max = Math.max(1, ...steps.map((s) => s[1]));
+  return (
+    <Card data-testid="growth-funnel">
+      <h2 className="mb-1 font-bold">Share loop</h2>
+      <p className="mb-3 text-xs text-[var(--muted)]">Counted from app events (signed-in players and guests). K-factor = new guests from shared links ÷ players.</p>
+      <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Stat label="K-factor" value={g.k_factor ?? '—'} />
+        <Stat label="Share rate" value={pct(g.share_rate)} />
+        <Stat label="Link open → start" value={pct(g.open_to_start)} />
+        <Stat label="Came back next day" value={g.returned_next_day} />
+      </div>
+      <ul className="space-y-1.5 text-sm">
+        {steps.map(([k, v]) => (
+          <li key={k} className="grid grid-cols-[220px_1fr_48px] items-center gap-2">
+            <span className="truncate">{k}</span>
+            <span className="h-2 rounded-full bg-[var(--gold)]" style={{ width: `${(v / max) * 100}%` }} aria-hidden />
+            <span className="text-end tabular-nums">{v}</span>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div><h3 className="mb-2 text-sm font-bold">Games started by source (ref / utm)</h3><Bars data={g.sources} /></div>
+        <div><h3 className="mb-2 text-sm font-bold">Rounds completed</h3><Bars data={Object.fromEntries(g.rounds.map((r) => [`Round ${r.round}`, r.completed]))} /></div>
+      </div>
+    </Card>
   );
 }
