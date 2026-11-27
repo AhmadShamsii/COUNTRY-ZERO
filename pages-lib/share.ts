@@ -43,6 +43,23 @@ export async function fetchShare(env: Env, id: string): Promise<SharePublic | nu
   }
 }
 
+/** Published daily dates in [from, to], or null when the lookup fails (callers then list none). */
+export async function fetchPublishedDates(env: Env, from: string, to: string): Promise<Set<string> | null> {
+  const url = (env.VITE_SUPABASE_URL || SUPABASE_URL).replace(/\/$/, '');
+  const key = env.VITE_SUPABASE_ANON_KEY || SUPABASE_KEY;
+  try {
+    const r = await fetch(`${url}/rest/v1/rpc/public_published_dates`, {
+      method: 'POST',
+      headers: { apikey: key, 'content-type': 'application/json' },
+      body: JSON.stringify({ p_from: from, p_to: to }),
+    });
+    if (!r.ok) return null;
+    return new Set((await r.json()) as string[]);
+  } catch {
+    return null;
+  }
+}
+
 export function modeName(s: SharePublic): string {
   return s.mode === 'continent' && s.continent ? (MODES[s.continent] ?? 'Continents') : 'World';
 }

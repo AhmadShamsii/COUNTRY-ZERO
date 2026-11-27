@@ -52,3 +52,13 @@ begin
 end $$;
 revoke all on function public.admin_growth_funnel(int) from public, anon;
 grant execute on function public.admin_growth_funnel(int) to authenticated;
+
+-- Published daily dates (no content), so the crawlable archive pages and sitemap list only real puzzles.
+create or replace function public.public_published_dates(p_from date, p_to date)
+returns date[] language sql stable security definer set search_path = public, pg_temp as $$
+  select coalesce(array_agg(schedule_date order by schedule_date desc), '{}')
+  from public.schedule_days
+  where status = 'published' and schedule_date between p_from and p_to and p_to - p_from <= 31;
+$$;
+revoke all on function public.public_published_dates(date, date) from public;
+grant execute on function public.public_published_dates(date, date) to anon, authenticated;

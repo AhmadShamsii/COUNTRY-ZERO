@@ -56,33 +56,42 @@ export function howToPlayPage(): Page {
   };
 }
 
-export function dailyPage(today: string): Page {
-  const n = puzzleNo(today);
+/**
+ * Today's date depends on the player's timezone, so this page never names a puzzle number or date
+ * for "today"; it only links the recent archive days.
+ */
+export function dailyPage(today: string, published: Set<string> | null): Page {
+  const recent = archiveDates(today, published);
   return {
     path: '/daily',
-    title: `Kliminate #${n}: today's daily geography puzzle`,
-    description: `Play Kliminate #${n} for ${prettyDate(today)}: three new World challenges. Eliminate countries round by round and find the last country standing.`,
+    title: "Kliminate daily puzzle: today's geography challenges",
+    description: 'Play today’s Kliminate: three new World challenges every day at midnight your time. Eliminate countries round by round and find the last country standing.',
     body: wrap(
-      `Kliminate #${n}, ${prettyDate(today)}`,
-      `<p>Today's Kliminate has three World challenges with up to 10 rounds each. Start with 100 points, eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play Kliminate #${n} now</a>, free and with no sign-up.</p><h2>Recent puzzles</h2><ul>${archiveDates(today)
-        .map((d) => `<li><a href="/archive/${d}">Kliminate #${puzzleNo(d)}, ${prettyDate(d)}</a></li>`)
-        .join('')}</ul>`,
+      "Today's Kliminate puzzle",
+      `<p>Every day at midnight your time, Kliminate has three new World challenges with up to 10 rounds each. Start with 100 points, eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
+        recent.length
+          ? `<h2>Recent puzzles</h2><ul>${recent.map((d) => `<li><a href="/archive/${d}">Kliminate #${puzzleNo(d)}, ${prettyDate(d)}</a></li>`).join('')}</ul>`
+          : ''
+      }`,
     ),
   };
 }
 
-/** Dates still playable in the archive, newest first, excluding today. */
-export function archiveDates(today: string): string[] {
+/** Published dates still playable in the archive, newest first, excluding today (none if unknown). */
+export function archiveDates(today: string, published: Set<string> | null): string[] {
+  if (!published) return [];
   const out: string[] = [];
   for (let i = 1; i < ARCHIVE_DAYS; i++) {
     const d = isoDate(Date.parse(today) - i * dayMs);
-    if (d >= FIRST_PUZZLE) out.push(d);
+    if (d >= FIRST_PUZZLE && published.has(d)) out.push(d);
   }
   return out;
 }
 
-export function archivePage(date: string, today: string): Page | null {
+/** Null for invalid or unpublished dates (the app shell handles those). */
+export function archivePage(date: string, today: string, published: Set<string> | null): Page | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < FIRST_PUZZLE || date > today || Number.isNaN(Date.parse(date))) return null;
+  if (!published?.has(date)) return null;
   const n = puzzleNo(date);
   const open = date >= isoDate(Date.parse(today) - (ARCHIVE_DAYS - 1) * dayMs);
   return {
@@ -116,13 +125,13 @@ export function continentPage(slug: string): Page | null {
 
 export const todayUtc = () => isoDate(Date.now());
 
-export function sitemap(today: string): string {
+export function sitemap(today: string, published: Set<string> | null): string {
   const urls: [string, string, string][] = [
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],
     ['/how-to-play', 'monthly', '0.8'],
     ...Object.keys(REGION_SLUGS).map((s): [string, string, string] => [`/continents/${s}`, 'monthly', '0.7']),
-    ...archiveDates(today).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
+    ...archiveDates(today, published).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map(([p, f, pr]) => `  <url><loc>https://kliminate.com${p}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${pr}</priority></url>`)

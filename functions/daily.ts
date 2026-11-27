@@ -1,5 +1,9 @@
-import { dailyPage, todayUtc } from '../pages-lib/seo';
+import { dailyPage, isoDate, todayUtc } from '../pages-lib/seo';
 import { renderPage } from '../pages-lib/render';
-import type { Env } from '../pages-lib/share';
+import { fetchPublishedDates, type Env } from '../pages-lib/share';
 
-export const onRequestGet = (ctx: { request: Request; env: Env }) => renderPage(ctx.env, ctx.request, dailyPage(todayUtc()));
+export const onRequestGet = async (ctx: { request: Request; env: Env }) => {
+  const today = todayUtc();
+  const published = await fetchPublishedDates(ctx.env, isoDate(Date.parse(today) - 7 * 86_400_000), today);
+  return renderPage(ctx.env, ctx.request, dailyPage(today, published));
+};
