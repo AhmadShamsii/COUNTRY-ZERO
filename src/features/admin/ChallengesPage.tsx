@@ -91,8 +91,9 @@ type ChallengeRow = { id: string; mode: string; continent: string | null; hidden
 type PlayRow = { challenge_id: string; plays: number; finished: number; players: number };
 
 function ChallengeStats({ all, plays }: { all: ChallengeRow[]; plays: PlayRow[] }) {
-  // Repeats of a World challenge are copies; count each challenge once.
-  const pub = all.filter((c) => c.status === 'published' && !c.reused_from);
+  // Repeats of a World challenge are copies; count each original once if it or any repeat is published.
+  const liveRoots = new Set(all.filter((c) => c.status === 'published').map((c) => c.reused_from ?? c.id));
+  const pub = all.filter((c) => !c.reused_from && liveRoots.has(c.id));
   const tiles: [string, number][] = [
     ['World', pub.filter((c) => c.mode === 'world').length],
     ...CONTINENT_GROUPS.map((g): [string, number] => [REGION_LABEL[g], pub.filter((c) => c.mode === 'continent' && c.continent === g).length]),
