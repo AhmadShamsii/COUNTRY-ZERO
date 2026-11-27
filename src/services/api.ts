@@ -146,8 +146,10 @@ export const leaderboardSchema = z.object({
   kind: z.string(),
   from: z.string(),
   to: z.string(),
-  rows: z.array(z.object({ rank: z.number(), display_name: z.string(), total: z.number(), wins: z.number(), played: z.number(), is_me: z.boolean() })),
-  me: z.object({ rank: z.number(), total: z.number(), wins: z.number(), played: z.number() }).nullable(),
+  rows: z.array(
+    z.object({ rank: z.number(), display_name: z.string(), player_id: z.string(), country: z.string().nullable(), wins: z.number(), accuracy: z.number(), played: z.number(), is_me: z.boolean() }),
+  ),
+  me: z.object({ rank: z.number(), wins: z.number(), accuracy: z.number(), played: z.number() }).nullable(),
 });
 export type LeaderboardData = z.infer<typeof leaderboardSchema>;
 
@@ -189,10 +191,11 @@ export const profileSchema = z.object({
   continent_played: z.number(),
   continent_won: z.number(),
   streak: z.number(),
+  accuracy: z.number().nullable().optional(),
   regions: z.array(regionStatSchema),
   history: z.array(
     z.object({
-      attempt_id: z.string(),
+      attempt_id: z.string().optional(),
       kind: z.string(),
       mode: z.enum(['world', 'continent']),
       continent: z.string().nullable(),
@@ -206,6 +209,14 @@ export const profileSchema = z.object({
   ),
 });
 export type ProfileData = z.infer<typeof profileSchema>;
+export const publicProfileSchema = profileSchema.extend({
+  display_name: z.string(),
+  country: z.string().nullable(),
+  is_me: z.boolean(),
+  featured: z.string().nullable(),
+  badges: z.array(z.object({ id: z.string(), rarity: z.enum(rarities).catch('common'), unlocked_at: z.string() })),
+});
+export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
 export const reportSchema = z.object({
   id: z.number(),
@@ -308,6 +319,7 @@ export const api = {
   markAchievementsSeen: (ids: string[]) => rpc('mark_achievements_seen', { p_ids: ids }, z.number()),
   setFeaturedAchievement: (id: string | null) => rpc('set_featured_achievement', { p_id: id }, z.string().nullable()),
   setCountry: (code: string | null, auto = false) => rpc('set_my_country', { p_country: code, p_auto: auto }, z.string().nullable()),
+  publicProfile: (id: string) => rpc('get_public_profile', { p_player_id: id }, publicProfileSchema),
   profile: () => rpc('get_my_profile', { p_limit: 30 }, profileSchema),
   updateProfile: (displayName: string, language: string, timezone: string) =>
     rpc('update_profile', { p_display_name: displayName, p_language: language, p_timezone: timezone }, z.object({ display_name: z.string(), language: z.string(), timezone: z.string() }).passthrough()),

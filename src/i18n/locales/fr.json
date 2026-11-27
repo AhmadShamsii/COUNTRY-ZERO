@@ -289,7 +289,12 @@
     "you": "Vous",
     "empty": "Aucun défi terminé pour cette période.",
     "yourRank": "Votre rang : {{rank}}",
-    "note": "Calculé uniquement à partir des résultats vérifiés par le serveur."
+    "note": "Classement par victoires, puis par précision. Calculé uniquement à partir de résultats vérifiés par le serveur. Touchez un joueur pour voir son profil.",
+    "accuracy": "Précision",
+    "noBadges": "Pas encore de badges.",
+    "recentGames": "Parties récentes",
+    "stats": "Statistiques",
+    "badges": "Badges"
   },
   "profile": {
     "title": "Profil",
@@ -404,7 +409,8 @@
     "report_url_invalid": "Le lien doit commencer par http:// ou https://.",
     "feedback_invalid": "Écrivez entre 5 et 2000 caractères.",
     "achievement_locked": "Débloquez d’abord ce badge.",
-    "invalid_country": "Choisissez un pays dans la liste."
+    "invalid_country": "Choisissez un pays dans la liste.",
+    "player_not_found": "Ce joueur est introuvable."
   },
   "sound": {
     "mute": "Couper le son",

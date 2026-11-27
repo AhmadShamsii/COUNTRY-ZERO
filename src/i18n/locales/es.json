@@ -289,7 +289,12 @@
     "you": "Tú",
     "empty": "Aún no hay retos terminados en este periodo.",
     "yourRank": "Tu puesto: {{rank}}",
-    "note": "Calculado solo a partir de resultados verificados en el servidor."
+    "note": "Clasificación por victorias y luego por precisión. Calculada solo con resultados verificados por el servidor. Toca un jugador para ver su perfil.",
+    "accuracy": "Precisión",
+    "noBadges": "Aún sin insignias.",
+    "recentGames": "Partidas recientes",
+    "stats": "Estadísticas",
+    "badges": "Insignias"
   },
   "profile": {
     "title": "Perfil",
@@ -404,7 +409,8 @@
     "report_url_invalid": "El enlace debe empezar por http:// o https://.",
     "feedback_invalid": "Escribe entre 5 y 2000 caracteres.",
     "achievement_locked": "Primero desbloquea esta insignia.",
-    "invalid_country": "Elige un país de la lista."
+    "invalid_country": "Elige un país de la lista.",
+    "player_not_found": "No se encontró a este jugador."
   },
   "sound": {
     "mute": "Desactivar sonido",

@@ -163,3 +163,50 @@ describe('DB-ACH achievements', () => {
     expect(await ids(u)).toEqual(first);
   });
 });
+
+describe('DB-LB leaderboard and public profiles', () => {
+  it('DB-LB-01 ranks by wins first, then accuracy', async () => {
+    const today = await utcToday();
+    const [c1, c2] = [await slotChallenge(today, 1), await slotChallenge(today, 2)];
+    // Two wins, low accuracy (accuracy forced down on the stored counts of finished games).
+    const two = await createUser({ name: 'Two Wins' });
+    for (const c of [c1, c2]) {
+      const a = await rpc(two, 'start_attempt', { p_challenge_id: c });
+      await playPerfect(two, a.id, c);
+    }
+    await sql(`update public.attempts set missed_count = missed_count + 50 where user_id = $1`, [two]);
+    // One win, perfect accuracy.
+    const one = await createUser({ name: 'One Win' });
+    const a = await rpc(one, 'start_attempt', { p_challenge_id: c1 });
+    await playPerfect(one, a.id, c1);
+    const lb = await rpc(one, 'get_leaderboard', { p_kind: 'daily', p_date: today });
+    const rTwo = lb.rows.find((r: any) => r.display_name === 'Two Wins');
+    const rOne = lb.rows.find((r: any) => r.display_name === 'One Win');
+    expect(rTwo.accuracy).toBeLessThan(100);
+    expect(rOne.accuracy).toBe(100);
+    expect(rTwo.rank).toBeLessThan(rOne.rank);
+    expect(lb.me.rank).toBe(rOne.rank);
+  });
+
+  it('DB-LB-02 a public profile is read-only and hides private details', async () => {
+    const owner = await createUser({ name: 'Public Owner' });
+    await sql(`update public.profiles set country = 'PAK' where user_id = $1`, [owner]);
+    const c = await slotChallenge(await utcToday(), 1);
+    const at = await rpc(owner, 'start_attempt', { p_challenge_id: c });
+    await playPerfect(owner, at.id, c);
+    await rpc(owner, 'set_featured_achievement', { p_id: 'first_victory' });
+    const [{ public_id }] = await sql(`select public_id from public.profiles where user_id = $1`, [owner]);
+    const viewer = await createGuest();
+    const p = await rpc(viewer, 'get_public_profile', { p_player_id: public_id });
+    expect(p).toMatchObject({ display_name: 'Public Owner', country: 'PAK', is_me: false, featured: 'first_victory', won: 1 });
+    expect(p.badges.map((b: any) => b.id)).toContain('first_victory');
+    const text = JSON.stringify(p);
+    expect(text).not.toContain(owner);
+    expect(text).not.toContain(at.id);
+    for (const k of ['email', 'timezone', 'language', 'user_id']) expect(Object.keys(p)).not.toContain(k);
+    expect(Object.keys(p.history[0])).not.toContain('attempt_id');
+    await expectError(rpc(viewer, 'get_public_profile', { p_player_id: 'nope' }), 'player_not_found');
+    await expectError(as({ uid: null }, (q) => q(`select public.get_public_profile($1)`, [public_id])), 'permission denied');
+    await expectError(as({ uid: viewer }, (q) => q(`select public.profile_stats($1)`, [owner])), 'permission denied');
+  });
+});

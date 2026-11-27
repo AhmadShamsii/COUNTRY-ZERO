@@ -118,7 +118,7 @@ export default function ProfilePage() {
   );
 }
 
-function Regions({ p }: { p: ProfileData }) {
+export function Regions({ p }: { p: Pick<ProfileData, 'regions'> }) {
   const { t } = useTranslation();
   return (
     <ul className="space-y-3" data-testid="region-stats">
@@ -142,24 +142,32 @@ function Regions({ p }: { p: ProfileData }) {
   );
 }
 
-function History({ p }: { p: ProfileData }) {
+export function History({ p }: { p: Pick<ProfileData, 'history'> }) {
   const { t, i18n } = useTranslation();
   if (p.history.length === 0) return <p className="text-sm text-[var(--muted)]">{t('profile.noHistory')}</p>;
   return (
     <ul className="divide-y divide-fg/10" data-testid="game-history">
-      {p.history.map((h) => {
+      {p.history.map((h, i) => {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
         const what = h.mode === 'world' ? (h.slot ? t('profile.worldChallenge', { slot: h.slot }) : t('modes.world')) : t(`modes.${h.continent ?? 'continent'}`);
+        const row = (
+          <>
+            <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{what}</span>
+            <Badge tone={h.status === 'won' ? 'good' : 'bad'}>{t(h.status === 'won' ? 'profile.outcomeWon' : 'profile.outcomeLost')}</Badge>
+            <span className="cz-num w-16 text-end text-sm">
+              {h.score ?? 0}/{h.starting_points}
+            </span>
+          </>
+        );
+        // Another player's history has no attempt ids, so it is not clickable.
         return (
-          <li key={h.attempt_id}>
-            <Link to={`/results/${h.attempt_id}`} className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-fg/5">
-              <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>
-              <span className="min-w-0 flex-1 truncate text-sm font-semibold">{what}</span>
-              <Badge tone={h.status === 'won' ? 'good' : 'bad'}>{t(h.status === 'won' ? 'profile.outcomeWon' : 'profile.outcomeLost')}</Badge>
-              <span className="cz-num w-16 text-end text-sm">
-                {h.score ?? 0}/{h.starting_points}
-              </span>
-            </Link>
+          <li key={h.attempt_id ?? `${h.finished_at}-${i}`}>
+            {h.attempt_id ? (
+              <Link to={`/results/${h.attempt_id}`} className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-fg/5">{row}</Link>
+            ) : (
+              <div className="flex items-center gap-3 px-1 py-2.5">{row}</div>
+            )}
           </li>
         );
       })}

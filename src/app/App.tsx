@@ -21,6 +21,7 @@ const ChallengeLinkPage = lazy(() => import('@/features/challenges/ChallengeLink
 const ArchivePage = lazy(() => import('@/features/calendar/ArchivePage'));
 const DayPage = lazy(() => import('@/features/calendar/DayPage'));
 const LeaderboardPage = lazy(() => import('@/features/leaderboard/LeaderboardPage'));
+const PlayerPage = lazy(() => import('@/features/leaderboard/PlayerPage'));
 const ProfilePage = lazy(() => import('@/features/settings/ProfilePage'));
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'));
 const PrivacyPage = lazy(() => import('@/features/legal/PrivacyPage'));
@@ -70,6 +71,7 @@ export function App() {
                     <Route path="results/:attemptId" element={<RequireSession><ResultsPage /></RequireSession>} />
                     <Route path="archive" element={<RequireSession><ArchivePage /></RequireSession>} />
                     <Route path="archive/:date" element={<RequireSession><DayPage /></RequireSession>} />
+                    <Route path="player/:id" element={<RequireSession><PlayerPage /></RequireSession>} />
                     <Route path="profile" element={<RequirePlayer><ProfilePage /></RequirePlayer>} />
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
                     <Route path="privacy" element={<PrivacyPage />} />

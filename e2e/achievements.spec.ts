@@ -2,6 +2,8 @@ import { expect, test } from '@playwright/test';
 import { login, newUser, q } from './helpers';
 
 const shots = process.env.ACH_SHOTS;
+// These specs test the badge popup, so they start without the flag that hides it in other specs.
+test.use({ storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'cz.tutorial', value: 'skipped' }] }] } });
 
 test('E2E-ACH-01 unlock popups queue one at a time, can be skipped, and badges show on the profile', async ({ page }) => {
   const u = await newUser({ name: 'Badge Hunter' });
@@ -46,4 +48,20 @@ test('E2E-ACH-01 unlock popups queue one at a time, can be skipped, and badges s
   await page.reload();
   await expect(page.getByTestId('profile-name')).toBeVisible();
   await expect(popup).toHaveCount(0);
+});
+
+test('E2E-LB-01 another player profile opens read-only without private details', async ({ page }) => {
+  const owner = await newUser({ name: 'Public Pat' });
+  await q(`update public.profiles set country = 'PAK' where user_id = $1`, [owner.id]);
+  await q(`insert into public.player_achievements (user_id, achievement_id, seen_at) values ($1, 'first_victory', now())`, [owner.id]);
+  const [{ public_id }] = await q(`select public_id from public.profiles where user_id = $1`, [owner.id]);
+  const viewer = await newUser({ name: 'Viewer Vic' });
+  await login(page, viewer.email);
+  await page.goto(`/player/${public_id}`);
+  await expect(page.getByTestId('player-name')).toHaveText('Public Pat');
+  await expect(page.getByTestId('player-page')).toContainText('Pakistan');
+  await expect(page.getByTestId('player-badges')).toContainText('First Victory');
+  await expect(page.getByTestId('player-page')).not.toContainText(owner.email);
+  await expect(page.locator('#pf-name')).toHaveCount(0);
+  if (shots) await page.screenshot({ path: `${shots}/player.png`, fullPage: true });
 });
