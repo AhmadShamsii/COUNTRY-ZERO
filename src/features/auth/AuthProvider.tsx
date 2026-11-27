@@ -9,6 +9,7 @@ interface Profile {
   display_name: string;
   language: string;
   timezone: string;
+  country: string | null;
 }
 interface AuthState {
   session: Session | null;
@@ -143,13 +144,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 60_000,
     queryFn: async () => {
       const [p, r] = await Promise.all([
-        supabase.from('profiles').select('display_name, language, timezone').eq('user_id', uid!).maybeSingle(),
+        supabase.from('profiles').select('display_name, language, timezone, country').eq('user_id', uid!).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', uid!),
       ]);
       if (p.error) throw p.error;
       return { profile: p.data as Profile | null, isAdmin: (r.data ?? []).some((x) => x.role === 'admin') };
     },
   });
+
+  // Pre-fill the profile country once (guests and accounts) from the country Cloudflare sees for this visit.
+  // Only an empty field is filled; failures (local dev, blocked request) just leave it empty.
+  const detected = useRef<string | null>(null);
+  const hasProfile = !!profileQ.data?.profile;
+  const country = profileQ.data?.profile?.country ?? null;
+  useEffect(() => {
+    if (!uid || !hasProfile || country || detected.current === uid) return;
+    detected.current = uid;
+    fetch('/api/geo')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j: { country?: string | null } | null) => (j?.country ? api.setCountry(j.country, true) : null))
+      .then((c) => c && void profileQ.refetch())
+      .catch(() => undefined);
+  }, [uid, hasProfile, country, profileQ]);
 
   // Apply the stored language preference after login (guests keep the browser choice).
   useEffect(() => {

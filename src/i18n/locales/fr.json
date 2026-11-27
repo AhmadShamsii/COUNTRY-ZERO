@@ -305,7 +305,22 @@
     "bestAccuracy": "Meilleure précision",
     "averageScore": "Score moyen",
     "streak": "Série de jours gagnés",
-    "perfect": "Parties parfaites"
+    "perfect": "Parties parfaites",
+    "winRate": "Taux de victoire",
+    "worldWins": "Victoires Monde",
+    "continentWins": "Victoires Continents",
+    "regions": "Régions",
+    "regionLine": "{{won}} gagnées sur {{played}}",
+    "best": "Meilleur",
+    "history": "Historique des parties",
+    "noHistory": "Aucune partie terminée pour l’instant.",
+    "worldChallenge": "Monde · Défi {{slot}}",
+    "outcomeWon": "Gagnée",
+    "outcomeLost": "Perdue",
+    "guestNote": "Vous jouez en invité. Inscrivez-vous pour garder vos badges et statistiques sur tous vos appareils.",
+    "settings": "Paramètres",
+    "country": "Pays",
+    "countryNone": "Non renseigné"
   },
   "howto": {
     "title": "Comment jouer",
@@ -387,7 +402,9 @@
     "report_invalid": "Le signalement n’a pas pu être envoyé. Vérifiez les pays choisis.",
     "report_explanation_invalid": "Expliquez en 10 à 1000 caractères.",
     "report_url_invalid": "Le lien doit commencer par http:// ou https://.",
-    "feedback_invalid": "Écrivez entre 5 et 2000 caractères."
+    "feedback_invalid": "Écrivez entre 5 et 2000 caractères.",
+    "achievement_locked": "Débloquez d’abord ce badge.",
+    "invalid_country": "Choisissez un pays dans la liste."
   },
   "sound": {
     "mute": "Couper le son",
@@ -506,7 +523,8 @@
     "music": "Musique de fond",
     "effects": "Effets sonores",
     "musicVolume": "Musique",
-    "effectsVolume": "Effets"
+    "effectsVolume": "Effets",
+    "achievements": "Sons des succès"
   },
   "outcome": {
     "win": "Vous avez gagné !",
@@ -590,5 +608,192 @@
     "iosHint": "Ajoute Kliminate à ton écran d’accueil : touche Partager, puis « Sur l’écran d’accueil ».",
     "add": "Ajouter",
     "dismiss": "Plus tard"
+  },
+  "achievements": {
+    "title": "Succès et badges",
+    "unlocked": "Succès débloqué",
+    "next_one": "Suivant (encore {{count}})",
+    "next_other": "Suivant (encore {{count}})",
+    "continue": "Continuer",
+    "skipAll": "Tout passer",
+    "viewAll": "Voir les badges",
+    "featured": "Badge mis en avant",
+    "countLabel": "{{unlocked}} badges sur {{total}}",
+    "categories": {
+      "milestone": "Étapes",
+      "world": "Mode Monde",
+      "continents": "Mode Continents",
+      "skill": "Talent",
+      "consistency": "Régularité"
+    },
+    "rarity": {
+      "common": "Commun",
+      "rare": "Rare",
+      "epic": "Épique",
+      "legendary": "Légendaire"
+    },
+    "unlockedOn": "Débloqué le {{date}}",
+    "progress": "Progression",
+    "feature": "Mettre en avant sur mon profil",
+    "unfeature": "Retirer du profil",
+    "items": {
+      "first_victory": {
+        "name": "Première victoire",
+        "desc": "Gagnez votre première partie."
+      },
+      "wins_10": {
+        "name": "Dix victoires",
+        "desc": "Gagnez 10 parties."
+      },
+      "wins_50": {
+        "name": "Cinquante victoires",
+        "desc": "Gagnez 50 parties."
+      },
+      "wins_100": {
+        "name": "Cent victoires",
+        "desc": "Gagnez 100 parties."
+      },
+      "games_25": {
+        "name": "Premiers pas",
+        "desc": "Terminez 25 parties."
+      },
+      "games_100": {
+        "name": "Centurion",
+        "desc": "Terminez 100 parties."
+      },
+      "world_first": {
+        "name": "Première victoire Monde",
+        "desc": "Gagnez votre premier défi Monde."
+      },
+      "world_conqueror": {
+        "name": "Conquérant du monde",
+        "desc": "Gagnez 10 défis Monde."
+      },
+      "world_veteran": {
+        "name": "Vétéran du monde",
+        "desc": "Terminez 50 défis Monde."
+      },
+      "world_legend": {
+        "name": "Légende du monde",
+        "desc": "Gagnez 100 défis Monde."
+      },
+      "triple_triumph": {
+        "name": "Triple triomphe",
+        "desc": "Gagnez les trois défis quotidiens d’une même journée."
+      },
+      "triple_crown": {
+        "name": "Triple couronne",
+        "desc": "Gagnez les trois défis quotidiens sur 7 jours différents."
+      },
+      "asia_conqueror": {
+        "name": "Conquérant de l’Asie",
+        "desc": "Gagnez une partie en Asie."
+      },
+      "europe_conqueror": {
+        "name": "Conquérant de l’Europe",
+        "desc": "Gagnez une partie en Europe."
+      },
+      "africa_conqueror": {
+        "name": "Conquérant de l’Afrique",
+        "desc": "Gagnez une partie en Afrique."
+      },
+      "americas_oceania_conqueror": {
+        "name": "Conquérant des Amériques et de l’Océanie",
+        "desc": "Gagnez une partie en Amériques et Océanie."
+      },
+      "continental_explorer": {
+        "name": "Explorateur continental",
+        "desc": "Gagnez dans les quatre régions."
+      },
+      "asia_master": {
+        "name": "Maître de l’Asie",
+        "desc": "Gagnez 10 parties en Asie."
+      },
+      "europe_master": {
+        "name": "Maître de l’Europe",
+        "desc": "Gagnez 10 parties en Europe."
+      },
+      "africa_master": {
+        "name": "Maître de l’Afrique",
+        "desc": "Gagnez 10 parties en Afrique."
+      },
+      "americas_oceania_master": {
+        "name": "Maître des Amériques et de l’Océanie",
+        "desc": "Gagnez 10 parties en Amériques et Océanie."
+      },
+      "continental_champion": {
+        "name": "Champion continental",
+        "desc": "Gagnez 50 parties Continents."
+      },
+      "perfect_survivor": {
+        "name": "Survivant parfait",
+        "desc": "Gagnez une partie sans perdre un seul point."
+      },
+      "flawless_five": {
+        "name": "Cinq sans faute",
+        "desc": "Gagnez 5 parties sans perdre un point."
+      },
+      "perfect_planet": {
+        "name": "Planète parfaite",
+        "desc": "Gagnez un défi Monde sans perdre un point."
+      },
+      "narrow_escape": {
+        "name": "De justesse",
+        "desc": "Gagnez avec 5 points ou moins."
+      },
+      "last_stand": {
+        "name": "Dernier rempart",
+        "desc": "Gagnez avec exactement un point."
+      },
+      "on_a_roll": {
+        "name": "Sur sa lancée",
+        "desc": "Gagnez 3 parties d’affilée."
+      },
+      "unstoppable": {
+        "name": "Inarrêtable",
+        "desc": "Gagnez 5 parties d’affilée."
+      },
+      "juggernaut": {
+        "name": "Rouleau compresseur",
+        "desc": "Gagnez 10 parties d’affilée."
+      },
+      "invincible": {
+        "name": "Invincible",
+        "desc": "Gagnez 25 parties d’affilée."
+      },
+      "daily_visitor": {
+        "name": "Visiteur quotidien",
+        "desc": "Jouez 3 jours différents."
+      },
+      "regular": {
+        "name": "Habitué",
+        "desc": "Jouez 14 jours différents."
+      },
+      "dedicated_player": {
+        "name": "Joueur assidu",
+        "desc": "Jouez 30 jours différents."
+      },
+      "devoted": {
+        "name": "Passionné",
+        "desc": "Jouez 100 jours différents."
+      },
+      "warming_up": {
+        "name": "Échauffement",
+        "desc": "Atteignez une série de 3 jours gagnants."
+      },
+      "week_warrior": {
+        "name": "Guerrier de la semaine",
+        "desc": "Atteignez une série de 7 jours gagnants."
+      },
+      "month_master": {
+        "name": "Maître du mois",
+        "desc": "Atteignez une série de 30 jours gagnants."
+      },
+      "unbreakable": {
+        "name": "Incassable",
+        "desc": "Atteignez une série de 100 jours gagnants."
+      }
+    },
+    "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
   }
 }

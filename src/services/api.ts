@@ -164,6 +164,49 @@ export const statsSchema = z.object({
   continent_played: z.number().optional(),
 });
 
+export const rarities = ['common', 'rare', 'epic', 'legendary'] as const;
+export type Rarity = (typeof rarities)[number];
+export const achievementSchema = z.object({
+  id: z.string(),
+  category: z.string(),
+  rarity: z.enum(rarities).catch('common'),
+  target: z.number(),
+  xp: z.number().catch(0),
+  progress: z.number(),
+  unlocked_at: z.string().nullable(),
+  seen: z.boolean(),
+});
+export type Achievement = z.infer<typeof achievementSchema>;
+export const achievementsSchema = z.object({ featured: z.string().nullable(), items: z.array(achievementSchema) });
+export type AchievementsData = z.infer<typeof achievementsSchema>;
+
+const regionStatSchema = z.object({ continent: z.string(), played: z.number(), won: z.number(), best_score: z.number().nullable(), perfect: z.number() });
+export const profileSchema = z.object({
+  played: z.number(),
+  won: z.number(),
+  world_played: z.number(),
+  world_won: z.number(),
+  continent_played: z.number(),
+  continent_won: z.number(),
+  streak: z.number(),
+  regions: z.array(regionStatSchema),
+  history: z.array(
+    z.object({
+      attempt_id: z.string(),
+      kind: z.string(),
+      mode: z.enum(['world', 'continent']),
+      continent: z.string().nullable(),
+      schedule_date: z.string().nullable(),
+      slot: z.number().nullable(),
+      status: z.enum(['in_progress', 'won', 'lost']),
+      score: z.number().nullable(),
+      starting_points: z.number(),
+      finished_at: z.string().nullable(),
+    }),
+  ),
+});
+export type ProfileData = z.infer<typeof profileSchema>;
+
 export const reportSchema = z.object({
   id: z.number(),
   status: z.string(),
@@ -261,6 +304,11 @@ export const api = {
     rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number(), beat_pct: z.number().nullable().optional(), round_pct: z.record(z.string(), z.number()).nullable().optional() })),
   sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, sharePublicSchema.nullable()),
   startLink: (id: string) => rpc('start_link_attempt', { p_id: id }, attemptSchema),
+  achievements: () => rpc('get_my_achievements', {}, achievementsSchema),
+  markAchievementsSeen: (ids: string[]) => rpc('mark_achievements_seen', { p_ids: ids }, z.number()),
+  setFeaturedAchievement: (id: string | null) => rpc('set_featured_achievement', { p_id: id }, z.string().nullable()),
+  setCountry: (code: string | null, auto = false) => rpc('set_my_country', { p_country: code, p_auto: auto }, z.string().nullable()),
+  profile: () => rpc('get_my_profile', { p_limit: 30 }, profileSchema),
   updateProfile: (displayName: string, language: string, timezone: string) =>
     rpc('update_profile', { p_display_name: displayName, p_language: language, p_timezone: timezone }, z.object({ display_name: z.string(), language: z.string(), timezone: z.string() }).passthrough()),
 };

@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
-import { RequireAdmin, RequireAuth, RequireSession } from '@/features/auth/guards';
+import { RequireAdmin, RequirePlayer, RequireSession } from '@/features/auth/guards';
 import { PlayGateProvider } from '@/features/challenges/shared';
 import { HowToPlayProvider, useHowToPlay } from '@/components/HowToPlay';
 import { PageSpinner } from '@/components/ui';
@@ -70,7 +70,7 @@ export function App() {
                     <Route path="results/:attemptId" element={<RequireSession><ResultsPage /></RequireSession>} />
                     <Route path="archive" element={<RequireSession><ArchivePage /></RequireSession>} />
                     <Route path="archive/:date" element={<RequireSession><DayPage /></RequireSession>} />
-                    <Route path="profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
+                    <Route path="profile" element={<RequirePlayer><ProfilePage /></RequirePlayer>} />
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
                     <Route path="privacy" element={<PrivacyPage />} />
                     <Route path="home" element={<Navigate to="/" replace />} />
