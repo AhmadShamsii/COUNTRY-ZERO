@@ -54,6 +54,7 @@ export function QuestionsPage() {
   const open = get('open');
   const fresh = get('freshness');
   const stage = get('stage');
+  const explained = get('explained');
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const toggle = (id: string) =>
     setPicked((p) => {
@@ -83,6 +84,7 @@ export function QuestionsPage() {
           (!source || r.source_name === source) &&
           (!fresh || (r.freshness_status ?? 'current') === fresh) &&
           (!stage || r.stage === stage) &&
+          (!explained || (explained === 'yes') === (r.glossary?.length ?? 0) > 0) &&
           (!verif ||
             (verif === 'evidence' && r.evidence_count > 0) ||
             (verif === 'no_evidence' && r.evidence_count === 0) ||
@@ -91,13 +93,13 @@ export function QuestionsPage() {
             (r.answer_type === 'explicit_country_set' && r.completeness_status === verif)),
       )
       .sort((a, b) => dateOf(b, sort).localeCompare(dateOf(a, sort)));
-  }, [q.data, text, country, status, cat, group, diff, source, verif, fresh, stage, sort]);
+  }, [q.data, text, country, status, cat, group, diff, source, verif, fresh, stage, explained, sort]);
 
   if (q.isLoading) return <PageSpinner />;
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const catName = (id: string | null) => cats.data?.find((c) => c.id === id)?.name ?? id ?? '—';
   const counts = (q.data ?? []).reduce<Record<string, number>>((m, r) => ((m[r.status] = (m[r.status] ?? 0) + 1), m), {});
-  const anyFilter = !!(text || country || status || cat || group || diff || verif || source || fresh || stage);
+  const anyFilter = !!(text || country || status || cat || group || diff || verif || source || fresh || stage || explained);
   const visiblePicked = rows.filter((r) => picked.has(r.id)).map((r) => r.id);
 
   return (
@@ -221,6 +223,11 @@ export function QuestionsPage() {
             </option>
           ))}
         </select>
+        <select className={inputCls} value={explained} onChange={(e) => setP('explained', e.target.value)} aria-label="Explanations" data-testid="library-explained">
+          <option value="">Any explanation</option>
+          <option value="yes">Has an explained word</option>
+          <option value="no">No explained word</option>
+        </select>
         <select className={inputCls} value={source} onChange={(e) => setP('source', e.target.value)} aria-label="Source">
           <option value="">Any source</option>
           {sources.map((s) => (
@@ -274,6 +281,11 @@ export function QuestionsPage() {
                 <button type="button" className="text-start hover:underline" onClick={() => setP('open', r.id)}>
                   {r.statement || <em className="text-[var(--muted)]">(empty)</em>}
                 </button>
+                {(r.glossary?.length ?? 0) > 0 && (
+                  <div className="text-xs text-[var(--muted)]" data-testid="library-explained-terms">
+                    Explained: {r.glossary!.map((g) => g.term).join(', ')}
+                  </div>
+                )}
                 {r.is_fixture && <Badge className="ms-2">fixture</Badge>}
                 {r.origin === 'ai_discovery' && (
                   <Badge tone="accent" className="ms-2">

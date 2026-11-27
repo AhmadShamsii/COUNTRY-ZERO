@@ -56,7 +56,10 @@ export const statusTone = (s: string) =>
 export type Completeness = 'unchecked' | 'partial' | 'complete';
 export type TemporalScope = 'current' | 'as_of_date' | 'period' | 'ever';
 
+type Glossary = { term: string; meaning: string }[];
+
 export interface LibraryRow {
+  glossary?: Glossary;
   id: string;
   statement: string;
   status: QuestionStatus;
@@ -171,6 +174,8 @@ export interface Topic {
 
 export interface QuestionRow {
   id: string;
+  /** Words underlined for players, each with a tap explanation. */
+  glossary?: { term: string; meaning: string }[];
   seed_key: string | null;
   status: QuestionStatus;
   verification_level: string | null;
@@ -236,7 +241,15 @@ export const adminApi = {
   groups: () => select<CategoryGroup[]>(supabase.from('question_category_groups').select('*').order('sort_order')),
   saveCategory: (id: string, data: Omit<Category, 'id'>) => adminRpc('admin_save_category_v2', { p_id: id, p_data: data }),
   saveGroup: (id: string, data: Omit<CategoryGroup, 'id'>) => adminRpc('admin_save_category_group', { p_id: id, p_data: data }),
-  library: () => adminRpc<LibraryRow[]>('admin_question_library'),
+  library: async () => {
+    // Explained words come from the questions table, so the list needs no database change.
+    const [rows, gl] = await Promise.all([
+      adminRpc<LibraryRow[]>('admin_question_library'),
+      select<{ id: string; glossary: Glossary }[]>(supabase.from('questions').select('id, glossary').range(0, 4999)),
+    ]);
+    const byId = new Map(gl.map((g) => [g.id, g.glossary]));
+    return rows.map((r) => ({ ...r, glossary: byId.get(r.id) ?? [] }));
+  },
   audit: () => adminRpc<AuditReport>('admin_audit_library'),
   bulkReview: (ids: string[], action: BulkAction, confirm: string) =>
     adminRpc<{ done: number; skipped: { id: string; reason: string }[] }>('admin_bulk_review', { p_ids: ids, p_action: action, p_confirm: confirm }),

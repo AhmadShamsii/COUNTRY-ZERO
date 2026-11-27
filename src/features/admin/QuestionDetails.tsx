@@ -7,6 +7,7 @@ import { BY_ID, PLAYABLE } from '@/features/countries/registry';
 import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { adminApi, SOURCE_TYPES, STATUS_HELP, STATUS_LABEL, statusTone, type Evidence, type QuestionStatus } from './adminApi';
 import { CountrySelector } from './CountrySelector';
+import { GlossaryText } from '@/features/game/GlossaryText';
 import { errText, fmtDate, inputCls, Labeled, Msg } from './common';
 
 const CONTINENT_LABEL: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
@@ -311,7 +312,18 @@ export function QuestionDrawerBody({ id, onClose }: { id: string; onClose: () =>
           {d.origin !== 'manual' && <Badge tone="accent">{d.origin.replace(/_/g, ' ')}</Badge>}
           {d.current_version > 0 && <Badge>v{d.current_version}</Badge>}
         </div>
-        <p className="font-game text-lg font-extrabold leading-snug">{d.statement || '(no statement)'}</p>
+        <p className="font-game text-lg font-extrabold leading-snug">{d.statement ? <GlossaryText text={d.statement} glossary={d.glossary} /> : '(no statement)'}</p>
+        <p className="mt-1 text-sm" data-testid="drawer-explained">
+          {(d.glossary?.length ?? 0) > 0 ? (
+            <>
+              <b>Explanation:</b> yes, for {d.glossary!.map((g) => `"${g.term}"`).join(', ')}. Tap the underlined word to see what players see.
+            </>
+          ) : (
+            <span className="text-[var(--muted)]">
+              <b>Explanation:</b> none.
+            </span>
+          )}
+        </p>
         <p className="mt-1 text-xs text-[var(--muted)]">{STATUS_HELP[d.status]}</p>
       </div>
       <Msg m={msg} />
