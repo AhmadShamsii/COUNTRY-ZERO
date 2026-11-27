@@ -17,7 +17,7 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173',
     // Specs start as returning players, so the first-visit tutorial prompt does not cover the lobby.
-    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'cz.tutorial', value: 'skipped' }] }] },
+    storageState: { cookies: [], origins: [{ origin: 'http://127.0.0.1:4173', localStorage: [{ name: 'cz.tutorial', value: 'skipped' }, { name: 'cz.e2e.noBadgePopup', value: '1' }] }] },
     trace: 'off',
     screenshot: 'only-on-failure',
     launchOptions: { args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] },

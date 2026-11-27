@@ -9,6 +9,16 @@ import { Button } from '@/components/ui';
 import { BadgeArt } from './BadgeArt';
 import { RARITY, unseenUnlocks } from './catalog';
 
+/** E2E builds only: older end-to-end specs set cz.e2e.noBadgePopup so the popup does not cover what they click. */
+function e2eMuted() {
+  if (import.meta.env.VITE_E2E_HOOKS !== '1') return false;
+  try {
+    return localStorage.getItem('cz.e2e.noBadgePopup') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export const ACHIEVEMENTS_KEY = ['achievements'] as const;
 
 /** Shared query for the player's badges (popup queue and profile). */
@@ -23,7 +33,7 @@ export function useAchievements(enabled = true) {
  */
 export function AchievementUnlocks() {
   const loc = useLocation();
-  const inGame = loc.pathname.startsWith('/play/') || loc.pathname === '/tutorial' || loc.pathname.startsWith('/admin');
+  const inGame = e2eMuted() || loc.pathname.startsWith('/play/') || loc.pathname === '/tutorial' || loc.pathname.startsWith('/admin');
   const q = useAchievements();
   const qc = useQueryClient();
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());

@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Flag } from '@/components/Flag';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -55,20 +57,24 @@ export default function LeaderboardPage() {
                 <tr className="text-start text-xs uppercase tracking-wider text-[var(--muted)]">
                   <th scope="col" className="py-2 text-start">{t('leaderboard.rank')}</th>
                   <th scope="col" className="py-2 text-start">{t('leaderboard.player')}</th>
-                  <th scope="col" className="py-2 text-end">{t('leaderboard.total')}</th>
                   <th scope="col" className="py-2 text-end">{t('leaderboard.wins')}</th>
+                  <th scope="col" className="py-2 text-end">{t('leaderboard.accuracy')}</th>
                   <th scope="col" className="py-2 text-end">{t('leaderboard.played')}</th>
                 </tr>
               </thead>
               <tbody>
                 {lb.rows.map((r) => (
-                  <tr key={`${r.rank}-${r.display_name}`} className={clsx('border-t border-fg/5', r.is_me && 'bg-[var(--primary)]/10 font-bold')}>
+                  <tr key={r.player_id} className={clsx('border-t border-fg/5', r.is_me && 'bg-[var(--primary)]/10 font-bold')}>
                     <td className="py-2 tabular-nums">{r.rank}</td>
                     <td className="py-2">
-                      {r.display_name} {r.is_me && <span className="text-xs text-[var(--primary)]">({t('leaderboard.you')})</span>}
+                      <Link to={r.is_me ? '/profile' : `/player/${r.player_id}`} className="inline-flex items-center gap-1.5 hover:underline" data-testid="leaderboard-player">
+                        {r.country && <Flag id={r.country} size={16} />}
+                        {r.display_name}
+                      </Link>{' '}
+                      {r.is_me && <span className="text-xs text-[var(--primary)]">({t('leaderboard.you')})</span>}
                     </td>
-                    <td className="py-2 text-end tabular-nums">{r.total}</td>
                     <td className="py-2 text-end tabular-nums">{r.wins}</td>
+                    <td className="py-2 text-end tabular-nums">{r.accuracy}%</td>
                     <td className="py-2 text-end tabular-nums">{r.played}</td>
                   </tr>
                 ))}

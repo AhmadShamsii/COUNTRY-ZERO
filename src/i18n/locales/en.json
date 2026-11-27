@@ -289,7 +289,12 @@
     "you": "You",
     "empty": "No finished challenges yet for this period.",
     "yourRank": "Your rank: {{rank}}",
-    "note": "Calculated from verified server results only."
+    "note": "Ranked by wins, then accuracy. Calculated from verified server results only. Tap a player to see their profile.",
+    "accuracy": "Accuracy",
+    "noBadges": "No badges yet.",
+    "recentGames": "Recent games",
+    "stats": "Statistics",
+    "badges": "Badges"
   },
   "profile": {
     "title": "Profile",
@@ -404,7 +409,8 @@
     "report_url_invalid": "The source link must start with http:// or https://.",
     "feedback_invalid": "Please write between 5 and 2000 characters.",
     "achievement_locked": "Unlock this badge first.",
-    "invalid_country": "Choose a country from the list."
+    "invalid_country": "Choose a country from the list.",
+    "player_not_found": "This player could not be found."
   },
   "sound": {
     "mute": "Turn sound off",

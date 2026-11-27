@@ -289,7 +289,12 @@
     "you": "Du",
     "empty": "Für diesen Zeitraum gibt es noch keine beendeten Challenges.",
     "yourRank": "Dein Rang: {{rank}}",
-    "note": "Nur aus vom Server geprüften Ergebnissen berechnet."
+    "note": "Sortiert nach Siegen, dann nach Genauigkeit. Nur aus vom Server geprüften Ergebnissen berechnet. Tippe auf einen Spieler, um sein Profil zu sehen.",
+    "accuracy": "Genauigkeit",
+    "noBadges": "Noch keine Abzeichen.",
+    "recentGames": "Letzte Spiele",
+    "stats": "Statistiken",
+    "badges": "Abzeichen"
   },
   "profile": {
     "title": "Profil",
@@ -404,7 +409,8 @@
     "report_url_invalid": "Der Link muss mit http:// oder https:// beginnen.",
     "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen.",
     "achievement_locked": "Schalte dieses Abzeichen zuerst frei.",
-    "invalid_country": "Wähle ein Land aus der Liste."
+    "invalid_country": "Wähle ein Land aus der Liste.",
+    "player_not_found": "Dieser Spieler wurde nicht gefunden."
   },
   "sound": {
     "mute": "Ton aus",
