@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import { track } from '@/lib/analytics';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { Button, buttonClass, Card, ErrorBox, PageSpinner } from '@/components/ui';
@@ -18,7 +19,8 @@ export default function ChallengeLinkPage() {
   const q = useQuery({ queryKey: ['share-public', id], queryFn: () => api.sharePublic(id) });
   useEffect(() => {
     document.title = 'Kliminate: can you beat this?';
-  }, []);
+    track('share_link_opened', { share_id: id.slice(0, 40) });
+  }, [id]);
   if (q.isLoading) return <PageSpinner />;
   if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   if (!q.data)

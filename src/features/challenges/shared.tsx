@@ -36,7 +36,7 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
   const loc = useLocation();
   const qc = useQueryClient();
   const { t } = useTranslation();
-  const { ensureSession } = useAuth();
+  const { ensureSession, session, isGuest } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [prompt, setPrompt] = useState<Action | null>(null);
@@ -57,6 +57,8 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         } else v = await api.startContinent(a.continent);
         qc.setQueryData(['attempt', v.id], v);
         void qc.invalidateQueries({ queryKey: ['home'] });
+        track('game_started', { kind: v.kind, mode: v.mode, from_link: a.kind === 'link' });
+        if (a.kind === 'link' && (!session || isGuest)) track('guest_started_from_link', { share_id: a.id });
         sfx('start');
         nav(`/play/${v.id}`);
       } catch (e) {
@@ -67,7 +69,7 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         setBusy(null);
       }
     },
-    [nav, qc, t],
+    [nav, qc, t, session, isGuest],
   );
 
   const begin = useCallback(
