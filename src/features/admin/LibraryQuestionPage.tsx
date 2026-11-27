@@ -6,6 +6,7 @@ import { countryName } from '@/features/countries/registry';
 import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { fmtDate, inputCls, Labeled, Msg } from './common';
 import { CountrySelector } from './CountrySelector';
+import { GlossaryText } from '@/features/game/GlossaryText';
 import { CHECK_LABEL, DIFFICULTY_LABEL, libraryApi, type GlossaryEntry, type LibraryEdit, type LibraryQuestion } from './libraryApi';
 import { CategoryChip, CONTINENT_SHORT, DifficultyBadge, libraryErr, LibraryStatusBadge, ModeTags } from './libraryUi';
 import { useCategoryLookup, useLibraryCategories } from './LibraryPages';
@@ -58,7 +59,20 @@ export function LibraryQuestionPage() {
         ← All questions
       </Link>
       <div className="space-y-2">
-        <h2 className="text-xl font-extrabold">{x.statement}</h2>
+        <h2 className="text-xl font-extrabold" data-testid="admin-statement">
+          <GlossaryText text={x.statement} glossary={x.glossary} />
+        </h2>
+        <p className="text-sm" data-testid="explained-status">
+          {(x.glossary?.length ?? 0) > 0 ? (
+            <>
+              <b>Explanation:</b> yes, for {x.glossary!.map((g) => `"${g.term}"`).join(', ')}. Tap the underlined word to see what players see.
+            </>
+          ) : (
+            <span className="text-[var(--muted)]">
+              <b>Explanation:</b> none. Add one below only if a word needs explaining.
+            </span>
+          )}
+        </p>
         <div className="flex flex-wrap items-center gap-2">
           <CategoryChip name={cat?.name ?? x.category_id} color={cat?.color} />
           <DifficultyBadge d={x.difficulty} />
@@ -392,13 +406,13 @@ function GlossaryCard({ q }: { q: LibraryQuestion }) {
   return (
     <Card className="space-y-2 p-4" data-testid="glossary-card">
       <div className="flex items-center justify-between gap-2">
-        <h3 className="font-semibold">Hard words ({list.length})</h3>
+        <h3 className="font-semibold">Explained words ({list.length})</h3>
         <Button size="sm" variant="secondary" disabled={list.length >= 5} onClick={() => setRows([...list, { term: '', meaning: '' }])}>
           Add word
         </Button>
       </div>
       <p className="text-xs text-[var(--muted)]">Underlined in the question for players. Tapping one shows its meaning. Changing these does not need republishing.</p>
-      {list.length === 0 && <p className="text-sm text-[var(--muted)]">No hard words.</p>}
+      {list.length === 0 && <p className="text-sm text-[var(--muted)]">No explained words.</p>}
       {list.map((g, i) => (
         <div key={i} className="grid gap-2 sm:grid-cols-[180px_1fr_auto]">
           <input className={inputCls} value={g.term} maxLength={60} placeholder="Word or phrase" onChange={(e) => edit(i, 'term', e.target.value)} aria-label="Word or phrase" />
