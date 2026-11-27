@@ -3,7 +3,8 @@
  * on the server (public.achievements + achievement_metrics); names and descriptions are in i18n under
  * achievements.items.<id>. A badge id unknown to this file still renders with a default glyph.
  */
-import type { Rarity } from '@/services/api';
+// Kept free of app imports so node-side tests can load it (same union as Rarity in services/api).
+export type Rarity = 'common' | 'rare' | 'epic' | 'legendary';
 
 export type Glyph =
   | 'trophy'
