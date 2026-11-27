@@ -325,7 +325,12 @@
     "guestNote": "Juegas como invitado. Regístrate para conservar tus insignias y estadísticas en cualquier dispositivo.",
     "settings": "Ajustes",
     "country": "País",
-    "countryNone": "Sin indicar"
+    "countryNone": "Sin indicar",
+    "changeAvatar": "Cambiar avatar",
+    "chooseAvatar": "Elige tu avatar",
+    "prevPage": "Anterior",
+    "nextPage": "Siguiente",
+    "pageOf": "Página {{page}} de {{pages}}"
   },
   "howto": {
     "title": "Cómo jugar",
@@ -410,7 +415,8 @@
     "feedback_invalid": "Escribe entre 5 y 2000 caracteres.",
     "achievement_locked": "Primero desbloquea esta insignia.",
     "invalid_country": "Elige un país de la lista.",
-    "player_not_found": "No se encontró a este jugador."
+    "player_not_found": "No se encontró a este jugador.",
+    "invalid_avatar": "Ese avatar no está disponible."
   },
   "sound": {
     "mute": "Desactivar sonido",
@@ -801,5 +807,27 @@
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
+  },
+  "avatars": {
+    "explorer": "Explorador",
+    "globe": "Globo terráqueo",
+    "compass": "Brújula",
+    "balloon": "Globo aerostático",
+    "plane": "Avión",
+    "sailboat": "Velero",
+    "anchor": "Ancla",
+    "mountain": "Montaña",
+    "volcano": "Volcán",
+    "palm": "Palmera",
+    "lighthouse": "Faro",
+    "pyramid": "Pirámide",
+    "cactus": "Cactus",
+    "pin": "Marcador",
+    "telescope": "Telescopio",
+    "tent": "Tienda de campaña",
+    "snowflake": "Copo de nieve",
+    "sun": "Sol",
+    "rocket": "Cohete",
+    "island": "Isla"
   }
 }

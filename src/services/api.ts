@@ -147,7 +147,7 @@ export const leaderboardSchema = z.object({
   from: z.string(),
   to: z.string(),
   rows: z.array(
-    z.object({ rank: z.number(), display_name: z.string(), player_id: z.string(), country: z.string().nullable(), wins: z.number(), accuracy: z.number(), played: z.number(), is_me: z.boolean() }),
+    z.object({ rank: z.number(), display_name: z.string(), player_id: z.string(), country: z.string().nullable(), avatar: z.string().nullable().catch(null), wins: z.number(), accuracy: z.number(), played: z.number(), is_me: z.boolean() }),
   ),
   me: z.object({ rank: z.number(), wins: z.number(), accuracy: z.number(), played: z.number() }).nullable(),
 });
@@ -183,6 +183,20 @@ export const achievementsSchema = z.object({ featured: z.string().nullable(), it
 export type AchievementsData = z.infer<typeof achievementsSchema>;
 
 const regionStatSchema = z.object({ continent: z.string(), played: z.number(), won: z.number(), best_score: z.number().nullable(), perfect: z.number() });
+export const historyItemSchema = z.object({
+  attempt_id: z.string().optional(),
+  kind: z.string(),
+  mode: z.enum(['world', 'continent']),
+  continent: z.string().nullable(),
+  schedule_date: z.string().nullable(),
+  slot: z.number().nullable(),
+  status: z.enum(['in_progress', 'won', 'lost']),
+  score: z.number().nullable(),
+  starting_points: z.number(),
+  finished_at: z.string().nullable(),
+});
+export const historyPageSchema = z.object({ total: z.number(), items: z.array(historyItemSchema) });
+export type HistoryPage = z.infer<typeof historyPageSchema>;
 export const profileSchema = z.object({
   played: z.number(),
   won: z.number(),
@@ -193,25 +207,13 @@ export const profileSchema = z.object({
   streak: z.number(),
   accuracy: z.number().nullable().optional(),
   regions: z.array(regionStatSchema),
-  history: z.array(
-    z.object({
-      attempt_id: z.string().optional(),
-      kind: z.string(),
-      mode: z.enum(['world', 'continent']),
-      continent: z.string().nullable(),
-      schedule_date: z.string().nullable(),
-      slot: z.number().nullable(),
-      status: z.enum(['in_progress', 'won', 'lost']),
-      score: z.number().nullable(),
-      starting_points: z.number(),
-      finished_at: z.string().nullable(),
-    }),
-  ),
+  history: z.array(historyItemSchema),
 });
 export type ProfileData = z.infer<typeof profileSchema>;
 export const publicProfileSchema = profileSchema.extend({
   display_name: z.string(),
   country: z.string().nullable(),
+  avatar: z.string().nullable().catch(null),
   is_me: z.boolean(),
   featured: z.string().nullable(),
   badges: z.array(z.object({ id: z.string(), rarity: z.enum(rarities).catch('common'), unlocked_at: z.string() })),
@@ -320,7 +322,9 @@ export const api = {
   setFeaturedAchievement: (id: string | null) => rpc('set_featured_achievement', { p_id: id }, z.string().nullable()),
   setCountry: (code: string | null, auto = false) => rpc('set_my_country', { p_country: code, p_auto: auto }, z.string().nullable()),
   publicProfile: (id: string) => rpc('get_public_profile', { p_player_id: id }, publicProfileSchema),
-  profile: () => rpc('get_my_profile', { p_limit: 30 }, profileSchema),
+  profile: () => rpc('get_my_profile', { p_limit: 1 }, profileSchema),
+  myHistory: (offset: number, limit = 10) => rpc('get_my_history', { p_offset: offset, p_limit: limit }, historyPageSchema),
+  setAvatar: (id: string) => rpc('set_my_avatar', { p_avatar: id }, z.string()),
   updateProfile: (displayName: string, language: string, timezone: string) =>
     rpc('update_profile', { p_display_name: displayName, p_language: language, p_timezone: timezone }, z.object({ display_name: z.string(), language: z.string(), timezone: z.string() }).passthrough()),
 };
