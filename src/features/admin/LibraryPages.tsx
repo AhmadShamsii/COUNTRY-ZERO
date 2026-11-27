@@ -663,6 +663,7 @@ export function NewlyAddedPage() {
     batch: get('batch') || undefined,
     mode: get('mode') || undefined,
     final: get('final') === '1' || undefined,
+    explained: get('explained') || undefined,
   };
   const q = useQuery({ queryKey: ['admin', 'library-questions', filters, page], queryFn: () => libraryApi.questions(filters, PAGE, page * PAGE) });
   const total = q.data?.total ?? 0;
@@ -783,6 +784,11 @@ export function NewlyAddedPage() {
             </option>
           ))}
         </select>
+        <select className={inputCls} value={get('explained')} onChange={(e) => setP('explained', e.target.value)} aria-label="Explanations" data-testid="explained-filter">
+          <option value="">Any explanations</option>
+          <option value="yes">Has an explained word</option>
+          <option value="no">No explained word</option>
+        </select>
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={get('final') === '1'} onChange={(e) => setP('final', e.target.checked ? '1' : '')} />
           Final-round pool only
@@ -858,6 +864,11 @@ export function NewlyAddedPage() {
                       {r.statement}
                     </Link>
                     {!r.checks_passed && r.status !== 'discarded' && <span className="ml-1 text-xs text-[var(--danger)]">· checks failing</span>}
+                    {(r.glossary?.length ?? 0) > 0 && (
+                      <div className="text-xs text-[var(--muted)]" data-testid="row-explained">
+                        Explained: {r.glossary!.map((g) => g.term).join(', ')}
+                      </div>
+                    )}
                   </td>
                   <td className="pr-3">
                     <CategoryChip name={c?.name ?? r.category_id} color={c?.color} />

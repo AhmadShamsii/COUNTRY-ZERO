@@ -182,6 +182,7 @@ export interface LibraryListRow {
   first_published_at: string | null;
   updated_at: string;
   revision: number;
+  glossary?: GlossaryEntry[];
 }
 
 export interface LibraryFilters {
@@ -192,6 +193,8 @@ export interface LibraryFilters {
   batch?: string;
   mode?: string;
   final?: boolean;
+  /** 'yes': has at least one explained word; 'no': has none. */
+  explained?: string;
 }
 
 export interface LibraryEvidence {
