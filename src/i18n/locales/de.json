@@ -325,7 +325,12 @@
     "guestNote": "Du spielst als Gast. Registriere dich, um deine Abzeichen und Statistiken auf jedem Gerät zu behalten.",
     "settings": "Einstellungen",
     "country": "Land",
-    "countryNone": "Nicht angegeben"
+    "countryNone": "Nicht angegeben",
+    "changeAvatar": "Avatar ändern",
+    "chooseAvatar": "Wähle deinen Avatar",
+    "prevPage": "Zurück",
+    "nextPage": "Weiter",
+    "pageOf": "Seite {{page}} von {{pages}}"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -410,7 +415,8 @@
     "feedback_invalid": "Bitte schreib zwischen 5 und 2000 Zeichen.",
     "achievement_locked": "Schalte dieses Abzeichen zuerst frei.",
     "invalid_country": "Wähle ein Land aus der Liste.",
-    "player_not_found": "Dieser Spieler wurde nicht gefunden."
+    "player_not_found": "Dieser Spieler wurde nicht gefunden.",
+    "invalid_avatar": "Dieser Avatar ist nicht verfügbar."
   },
   "sound": {
     "mute": "Ton aus",
@@ -801,5 +807,27 @@
       }
     },
     "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."
+  },
+  "avatars": {
+    "explorer": "Entdecker",
+    "globe": "Globus",
+    "compass": "Kompass",
+    "balloon": "Heißluftballon",
+    "plane": "Flugzeug",
+    "sailboat": "Segelboot",
+    "anchor": "Anker",
+    "mountain": "Berg",
+    "volcano": "Vulkan",
+    "palm": "Palme",
+    "lighthouse": "Leuchtturm",
+    "pyramid": "Pyramide",
+    "cactus": "Kaktus",
+    "pin": "Kartennadel",
+    "telescope": "Teleskop",
+    "tent": "Zelt",
+    "snowflake": "Schneeflocke",
+    "sun": "Sonne",
+    "rocket": "Rakete",
+    "island": "Insel"
   }
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Flag } from '@/components/Flag';
+import { Avatar } from '@/features/avatars/Avatar';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import * as Tabs from '@radix-ui/react-tabs';
@@ -68,6 +69,7 @@ export default function LeaderboardPage() {
                     <td className="py-2 tabular-nums">{r.rank}</td>
                     <td className="py-2">
                       <Link to={r.is_me ? '/profile' : `/player/${r.player_id}`} className="inline-flex items-center gap-1.5 hover:underline" data-testid="leaderboard-player">
+                        <Avatar id={r.avatar} size={24} className="shrink-0" />
                         {r.country && <Flag id={r.country} size={16} />}
                         {r.display_name}
                       </Link>{' '}

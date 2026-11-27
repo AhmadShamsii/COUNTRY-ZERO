@@ -325,7 +325,12 @@
     "guestNote": "Você está jogando como convidado. Cadastre-se para manter seus emblemas e estatísticas em qualquer dispositivo.",
     "settings": "Configurações",
     "country": "País",
-    "countryNone": "Não definido"
+    "countryNone": "Não definido",
+    "changeAvatar": "Mudar avatar",
+    "chooseAvatar": "Escolha o seu avatar",
+    "prevPage": "Anterior",
+    "nextPage": "Seguinte",
+    "pageOf": "Página {{page}} de {{pages}}"
   },
   "howto": {
     "title": "Como jogar",
@@ -410,7 +415,8 @@
     "feedback_invalid": "Escreva entre 5 e 2000 caracteres.",
     "achievement_locked": "Desbloqueie este emblema primeiro.",
     "invalid_country": "Escolha um país da lista.",
-    "player_not_found": "Este jogador não foi encontrado."
+    "player_not_found": "Este jogador não foi encontrado.",
+    "invalid_avatar": "Esse avatar não está disponível."
   },
   "sound": {
     "mute": "Desligar som",
@@ -801,5 +807,27 @@
       }
     },
     "empty": "Ainda sem emblemas. Vença um jogo para ganhar o primeiro."
+  },
+  "avatars": {
+    "explorer": "Explorador",
+    "globe": "Globo",
+    "compass": "Bússola",
+    "balloon": "Balão de ar quente",
+    "plane": "Avião",
+    "sailboat": "Veleiro",
+    "anchor": "Âncora",
+    "mountain": "Montanha",
+    "volcano": "Vulcão",
+    "palm": "Palmeira",
+    "lighthouse": "Farol",
+    "pyramid": "Pirâmide",
+    "cactus": "Cacto",
+    "pin": "Marcador",
+    "telescope": "Telescópio",
+    "tent": "Tenda",
+    "snowflake": "Floco de neve",
+    "sun": "Sol",
+    "rocket": "Foguete",
+    "island": "Ilha"
   }
 }

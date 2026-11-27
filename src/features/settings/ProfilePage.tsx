@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
-import { api, type Achievement, type ProfileData } from '@/services/api';
+import { api, type Achievement, type HistoryPage, type ProfileData } from '@/services/api';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Badge, Button, buttonClass, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { LANGUAGES } from '@/i18n';
@@ -13,6 +13,11 @@ import { COUNTRIES, countryName } from '@/features/countries/registry';
 import { Flag } from '@/components/Flag';
 import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { ACHIEVEMENTS_KEY, useAchievements } from '@/features/achievements/AchievementUnlocks';
+import { Avatar } from '@/features/avatars/Avatar';
+import { AVATARS, DEFAULT_AVATAR } from '@/features/avatars/avatars';
+
+type HistoryItem = HistoryPage['items'][number];
+const HISTORY_PAGE = 10;
 
 const pct = (won: number, played: number) => (played > 0 ? `${Math.round((100 * won) / played)}%` : '—');
 
@@ -22,6 +27,7 @@ export default function ProfilePage() {
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats });
   const prof = useQuery({ queryKey: ['my-profile'], queryFn: api.profile });
   const ach = useAchievements();
+  const [picking, setPicking] = useState(false);
   if (!profile) return <PageSpinner />;
   const featured = ach.data?.items.find((i) => i.id === ach.data?.featured && i.unlocked_at) ?? null;
   const p = prof.data;
@@ -43,13 +49,20 @@ export default function ProfilePage() {
   return (
     <div className="space-y-6 cz-fade">
       <Card className="flex flex-wrap items-center gap-4" data-testid="profile-header">
-        <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-[var(--primary)]/15 ring-2 ring-[var(--primary)]/30" data-testid="profile-avatar">
-          {featured ? (
-            <BadgeArt id={featured.id} rarity={featured.rarity} size={64} />
-          ) : (
-            <span className="font-display text-3xl text-[var(--primary)]">{profile.display_name.slice(0, 1).toUpperCase()}</span>
-          )}
-        </div>
+        <button
+          type="button"
+          onClick={() => setPicking(true)}
+          className="group relative shrink-0 rounded-full ring-2 ring-[var(--primary)]/30 transition hover:ring-[var(--primary)] focus-visible:ring-[var(--primary)]"
+          aria-label={t('profile.changeAvatar')}
+          title={t('profile.changeAvatar')}
+          data-testid="profile-avatar"
+        >
+          <Avatar id={profile.avatar} size={80} className="block" />
+          <span aria-hidden className="absolute -bottom-0.5 -end-0.5 grid h-7 w-7 place-items-center rounded-full bg-[var(--panel-solid)] text-sm shadow ring-1 ring-fg/15 transition group-hover:scale-110">
+            ✎
+          </span>
+        </button>
+        <AvatarPicker open={picking} current={profile.avatar ?? DEFAULT_AVATAR} onClose={() => setPicking(false)} />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl sm:text-3xl" data-testid="profile-name">{profile.display_name}</h1>
           <p className="text-sm text-[var(--muted)]">{isGuest ? t('guest.guest') : session?.user.email}</p>
@@ -110,7 +123,7 @@ export default function ProfilePage() {
 
       <Card>
         <h2 className="mb-4 font-display text-xl">{t('profile.history')}</h2>
-        {p ? <History p={p} /> : prof.isLoading ? <PageSpinner /> : null}
+        <MyHistory />
       </Card>
 
       {!isGuest && <SettingsForm />}
@@ -142,12 +155,12 @@ export function Regions({ p }: { p: Pick<ProfileData, 'regions'> }) {
   );
 }
 
-export function History({ p }: { p: Pick<ProfileData, 'history'> }) {
+export function History({ items }: { items: HistoryItem[] }) {
   const { t, i18n } = useTranslation();
-  if (p.history.length === 0) return <p className="text-sm text-[var(--muted)]">{t('profile.noHistory')}</p>;
+  if (items.length === 0) return <p className="text-sm text-[var(--muted)]">{t('profile.noHistory')}</p>;
   return (
     <ul className="divide-y divide-fg/10" data-testid="game-history">
-      {p.history.map((h, i) => {
+      {items.map((h, i) => {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
         const what = h.mode === 'world' ? (h.slot ? t('profile.worldChallenge', { slot: h.slot }) : t('modes.world')) : t(`modes.${h.continent ?? 'continent'}`);
         const row = (
@@ -172,6 +185,86 @@ export function History({ p }: { p: Pick<ProfileData, 'history'> }) {
         );
       })}
     </ul>
+  );
+}
+
+/** The player's own games, 10 per page, fetched a page at a time. */
+function MyHistory() {
+  const { t } = useTranslation();
+  const [page, setPage] = useState(0);
+  const q = useQuery({ queryKey: ['my-history', page], queryFn: () => api.myHistory(page * HISTORY_PAGE, HISTORY_PAGE), placeholderData: keepPreviousData });
+  if (q.isLoading) return <PageSpinner />;
+  if (q.error) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
+  const total = q.data?.total ?? 0;
+  const pages = Math.max(1, Math.ceil(total / HISTORY_PAGE));
+  return (
+    <div className={clsx(q.isFetching && 'opacity-70 transition-opacity')}>
+      <History items={q.data?.items ?? []} />
+      {pages > 1 && (
+        <nav className="mt-4 flex items-center justify-between gap-3" aria-label={t('profile.history')} data-testid="history-pager">
+          <Button variant="ghost" onClick={() => setPage((n) => n - 1)} disabled={page === 0} data-testid="history-prev">
+            ‹ {t('profile.prevPage')}
+          </Button>
+          <span className="cz-num text-sm text-[var(--muted)]" data-testid="history-page">
+            {t('profile.pageOf', { page: page + 1, pages })}
+          </span>
+          <Button variant="ghost" onClick={() => setPage((n) => n + 1)} disabled={page + 1 >= pages} data-testid="history-next">
+            {t('profile.nextPage')} ›
+          </Button>
+        </nav>
+      )}
+    </div>
+  );
+}
+
+/** Pick one of the 20 avatars. Saved on the server, so it shows on the leaderboard and to other players. */
+function AvatarPicker({ open, current, onClose }: { open: boolean; current: string; onClose: () => void }) {
+  const { t } = useTranslation();
+  const { refreshProfile } = useAuth();
+  const qc = useQueryClient();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const choose = async (id: string) => {
+    if (id === current) return onClose();
+    setBusy(id);
+    setErr(null);
+    try {
+      await api.setAvatar(id);
+      refreshProfile();
+      void qc.invalidateQueries({ queryKey: ['leaderboard'] });
+      onClose();
+    } catch (e) {
+      setErr(t(`errors.${toAppError(e).code}`, { defaultValue: t('errors.unknown') }));
+    } finally {
+      setBusy(null);
+    }
+  };
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()} title={t('profile.chooseAvatar')} testId="avatar-picker">
+      <ul className="grid grid-cols-4 gap-3 sm:grid-cols-5" role="list">
+        {AVATARS.map((a) => (
+          <li key={a.id}>
+            <button
+              type="button"
+              onClick={() => void choose(a.id)}
+              disabled={!!busy}
+              aria-pressed={a.id === current}
+              aria-label={t(`avatars.${a.id}`)}
+              title={t(`avatars.${a.id}`)}
+              className={clsx(
+                'grid w-full place-items-center rounded-full p-1 transition hover:scale-105 disabled:opacity-60',
+                a.id === current ? 'ring-[3px] ring-[var(--gold)]' : 'ring-1 ring-fg/10 hover:ring-[var(--primary)]',
+                busy === a.id && 'animate-pulse',
+              )}
+              data-testid={`avatar-option-${a.id}`}
+            >
+              <Avatar id={a.id} size={64} className="h-auto w-full max-w-16" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {err && <p className="mt-3 text-sm text-[var(--danger)]">{err}</p>}
+    </Dialog>
   );
 }
 

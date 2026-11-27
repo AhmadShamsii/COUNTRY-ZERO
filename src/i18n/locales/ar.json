@@ -349,7 +349,12 @@
     "guestNote": "أنت تلعب كضيف. سجّل حسابًا لتحتفظ بشاراتك وإحصاءاتك على أي جهاز.",
     "settings": "الإعدادات",
     "country": "الدولة",
-    "countryNone": "غير محددة"
+    "countryNone": "غير محددة",
+    "changeAvatar": "تغيير الصورة الرمزية",
+    "chooseAvatar": "اختر صورتك الرمزية",
+    "prevPage": "السابق",
+    "nextPage": "التالي",
+    "pageOf": "صفحة {{page}} من {{pages}}"
   },
   "howto": {
     "title": "طريقة اللعب",
@@ -434,7 +439,8 @@
     "feedback_invalid": "يرجى كتابة ما بين 5 و2000 حرف.",
     "achievement_locked": "افتح هذه الشارة أولًا.",
     "invalid_country": "اختر دولة من القائمة.",
-    "player_not_found": "تعذر العثور على هذا اللاعب."
+    "player_not_found": "تعذر العثور على هذا اللاعب.",
+    "invalid_avatar": "هذه الصورة الرمزية غير متاحة."
   },
   "sound": {
     "mute": "إيقاف الصوت",
@@ -829,5 +835,27 @@
       }
     },
     "empty": "لا توجد شارات بعد. اربح لعبة لتحصل على أولى شاراتك."
+  },
+  "avatars": {
+    "explorer": "مستكشف",
+    "globe": "كرة أرضية",
+    "compass": "بوصلة",
+    "balloon": "منطاد",
+    "plane": "طائرة",
+    "sailboat": "مركب شراعي",
+    "anchor": "مرساة",
+    "mountain": "جبل",
+    "volcano": "بركان",
+    "palm": "نخلة",
+    "lighthouse": "منارة",
+    "pyramid": "هرم",
+    "cactus": "صبار",
+    "pin": "دبوس خريطة",
+    "telescope": "تلسكوب",
+    "tent": "خيمة",
+    "snowflake": "ندفة ثلج",
+    "sun": "شمس",
+    "rocket": "صاروخ",
+    "island": "جزيرة"
   }
 }
