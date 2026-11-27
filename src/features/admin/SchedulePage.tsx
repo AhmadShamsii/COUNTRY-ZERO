@@ -23,35 +23,51 @@ export function SchedulePage() {
   const [notes, setNotes] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
 
+  // A repeat of a challenge is stored as a copy pointing at the original (reused_from); the picker works with originals.
+  const rootOf = useMemo(() => {
+    const m = new Map<string, string>();
+    for (const c of chal.data ?? []) m.set(c.id, c.reused_from ?? c.id);
+    return (id: string) => m.get(id) ?? id;
+  }, [chal.data]);
+
   useEffect(() => {
     const s = ['', '', ''];
-    for (const x of day?.schedule_slots ?? []) s[x.slot - 1] = x.challenge_id;
+    for (const x of day?.schedule_slots ?? []) s[x.slot - 1] = rootOf(x.challenge_id);
     setSlots(s);
     setNotes(day?.notes ?? '');
-  }, [day, date]);
+  }, [day, date, rootOf]);
 
-  // Every date each challenge is on (a challenge can sit on one date at most; the DB enforces it).
-  const scheduledOn = useMemo(() => {
-    const m = new Map<string, string>();
-    for (const x of placed.data ?? []) m.set(x.challenge_id, x.schedule_date);
+  // Every date each original challenge (or a repeat of it) is on, and how many of those days are published.
+  const uses = useMemo(() => {
+    const m = new Map<string, { dates: string[]; published: number }>();
+    for (const x of placed.data ?? []) {
+      const r = rootOf(x.challenge_id);
+      const u = m.get(r) ?? { dates: [], published: 0 };
+      u.dates.push(x.schedule_date);
+      if (x.schedule_days?.status === 'published') u.published += 1;
+      m.set(r, u);
+    }
     return m;
-  }, [placed.data]);
+  }, [placed.data, rootOf]);
   // Only World challenges go on the daily schedule.
-  const options = (chal.data ?? []).filter((c) => c.mode === 'world' && c.status !== 'archived');
+  const options = (chal.data ?? []).filter((c) => c.mode === 'world' && c.status !== 'archived' && !c.reused_from);
   const label = (id: string) => {
     const c = chal.data?.find((x) => x.id === id);
     if (!c) return id.slice(0, 8);
-    const on = scheduledOn.get(id);
-    const tag = !on ? '🆕 NEW' : on === date ? `on this date` : `already on ${on}`;
+    const u = uses.get(id);
+    const others = (u?.dates ?? []).filter((d) => d !== date);
+    const tag = !u
+      ? '🆕 NEW'
+      : [`published ${u.published}×`, u.dates.includes(date) ? 'on this date' : '', others.length ? `last ${others[others.length - 1]}` : ''].filter(Boolean).join(' · ');
     return `${tag} · ${c.round_count}r · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}`;
   };
   const usedHere = (id: string, i: number) => slots.some((x, j) => j !== i && x === id);
-  const takenElsewhere = (id: string) => {
-    const on = scheduledOn.get(id);
-    return !!on && on !== date;
-  };
-  const sorted = [...options].sort((a, b) => Number(scheduledOn.has(a.id)) - Number(scheduledOn.has(b.id)));
-  const newCount = options.filter((c) => !scheduledOn.has(c.id)).length;
+  // NEW first, then the least-published ones.
+  const sorted = [...options].sort((a, b) => {
+    const ua = uses.get(a.id), ub = uses.get(b.id);
+    return Number(!!ua) - Number(!!ub) || (ua?.published ?? 0) - (ub?.published ?? 0) || (ua?.dates.length ?? 0) - (ub?.dates.length ?? 0);
+  });
+  const newCount = options.filter((c) => !uses.has(c.id)).length;
 
   const run = async (text: string, fn: () => Promise<unknown>) => {
     try {
@@ -80,13 +96,13 @@ export function SchedulePage() {
               <option value="">— empty —</option>
               {slots[i] && !options.some((o) => o.id === slots[i]) && <option value={slots[i]}>{label(slots[i])}</option>}
               {sorted.map((c) => (
-                <option key={c.id} value={c.id} disabled={c.id !== slots[i] && (takenElsewhere(c.id) || usedHere(c.id, i))}>{label(c.id)}</option>
+                <option key={c.id} value={c.id} disabled={c.id !== slots[i] && usedHere(c.id, i)}>{label(c.id)}</option>
               ))}
             </select>
             {slots[i] && (
               <span className="mt-1 flex gap-2 text-xs">
-                {scheduledOn.get(slots[i]) ? (
-                  <Badge tone="neutral">Scheduled {scheduledOn.get(slots[i]) === date ? 'on this date' : `on ${scheduledOn.get(slots[i])}`}</Badge>
+                {uses.get(slots[i]) ? (
+                  <Badge tone="neutral">Published {uses.get(slots[i])!.published}× · on {uses.get(slots[i])!.dates.join(', ')}</Badge>
                 ) : (
                   <Badge tone="good">New</Badge>
                 )}
@@ -102,7 +118,7 @@ export function SchedulePage() {
           <Button variant="secondary" disabled={published || !day} onClick={() => run('Schedule published', () => adminApi.publishSchedule(date))}>Publish day</Button>
           <Button variant="danger" disabled={!published} onClick={() => run('Schedule unpublished', () => adminApi.unpublishSchedule(date))}>Unpublish</Button>
         </div>
-        <p className="text-xs text-[var(--muted)]">Only World challenges are listed. {newCount} have never been scheduled (marked NEW, listed first). A challenge already on another date shows that date and can't be picked again.</p>
+        <p className="text-xs text-[var(--muted)]">Only World challenges are listed. {newCount} have never been scheduled (marked NEW, listed first). Used ones show how many times they've been published and can be picked again for a new date (they're listed after NEW, least used first).</p>
         <p className="text-xs text-[var(--muted)]">Up to three challenges per date. A published day cannot be edited; unpublishing is blocked once players have started it.</p>
         <Msg m={msg} />
       </Card>

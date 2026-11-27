@@ -279,8 +279,8 @@ export const adminApi = {
   logGenerationFailure: (params: unknown, reasons: unknown, report: unknown) =>
     adminRpc('admin_log_generation_failure', { p_params: params, p_reasons: reasons, p_report: report }),
   challenges: () =>
-    select<{ id: string; mode: string; continent: string | null; hidden_country_id: string; round_count: number; status: string; seed: string; score: number | null; created_at: string; initial_country_ids: string[] }[]>(
-      supabase.from('challenges').select('id, mode, continent, hidden_country_id, round_count, status, seed, score, created_at, initial_country_ids').order('created_at', { ascending: false }).limit(500),
+    select<{ id: string; mode: string; continent: string | null; hidden_country_id: string; round_count: number; status: string; seed: string; score: number | null; created_at: string; initial_country_ids: string[]; reused_from: string | null }[]>(
+      supabase.from('challenges').select('id, mode, continent, hidden_country_id, round_count, status, seed, score, created_at, initial_country_ids, reused_from').order('created_at', { ascending: false }).limit(500),
     ),
   challengeRounds: (id: string) =>
     select<{ round_no: number; active_before: string[]; eliminated_ids: string[]; question_versions: { statement: string; difficulty: number; category_id: string } }[]>(

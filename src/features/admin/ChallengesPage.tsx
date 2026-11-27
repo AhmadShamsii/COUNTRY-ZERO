@@ -44,7 +44,7 @@ export function ChallengesPage() {
         {rows.map((r) => (
           <tr key={r.id}>
             <td className="text-xs">{new Date(r.created_at).toLocaleDateString()}</td>
-            <td>{r.mode === 'world' ? 'World' : r.continent}</td>
+            <td>{r.mode === 'world' ? 'World' : r.continent}{r.reused_from && <span className="text-xs text-[var(--muted)]"> · repeat of {r.reused_from.slice(0, 8)}</span>}</td>
             <td>{countryName(r.hidden_country_id, 'en')}</td>
             <td className="tabular-nums">{r.initial_country_ids.length}</td>
             <td className="tabular-nums">{r.round_count}</td>
@@ -87,11 +87,13 @@ function Rounds({ id }: { id: string }) {
 
 const REGION_LABEL: Record<ContinentGroup, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 
-type ChallengeRow = { id: string; mode: string; continent: string | null; hidden_country_id: string; status: string };
+type ChallengeRow = { id: string; mode: string; continent: string | null; hidden_country_id: string; status: string; reused_from: string | null };
 type PlayRow = { challenge_id: string; plays: number; finished: number; players: number };
 
 function ChallengeStats({ all, plays }: { all: ChallengeRow[]; plays: PlayRow[] }) {
-  const pub = all.filter((c) => c.status === 'published');
+  // Repeats of a World challenge are copies; count each original once if it or any repeat is published.
+  const liveRoots = new Set(all.filter((c) => c.status === 'published').map((c) => c.reused_from ?? c.id));
+  const pub = all.filter((c) => !c.reused_from && liveRoots.has(c.id));
   const tiles: [string, number][] = [
     ['World', pub.filter((c) => c.mode === 'world').length],
     ...CONTINENT_GROUPS.map((g): [string, number] => [REGION_LABEL[g], pub.filter((c) => c.mode === 'continent' && c.continent === g).length]),
