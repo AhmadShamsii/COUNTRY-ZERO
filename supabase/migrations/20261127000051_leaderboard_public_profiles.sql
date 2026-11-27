@@ -91,7 +91,7 @@ begin
   return (
     with totals as (
       select a.user_id, count(*) filter (where a.status = 'won')::int as wins, count(*)::int as played,
-             round(100.0 * sum(a.correct_count) / nullif(sum(a.correct_count + a.missed_count + a.incorrect_count), 0), 1) as acc
+             100.0 * sum(a.correct_count) / nullif(sum(a.correct_count + a.missed_count + a.incorrect_count), 0) as acc -- full precision for ranking; rounded only for display
       from public.attempts a where a.kind = 'daily' and a.schedule_date between v_from and v_to and a.status <> 'in_progress'
       group by a.user_id
     ), ranked as (
