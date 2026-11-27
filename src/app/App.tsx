@@ -1,10 +1,10 @@
-import { lazy, Suspense, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAdmin, RequireAuth, RequireSession } from '@/features/auth/guards';
 import { PlayGateProvider } from '@/features/challenges/shared';
-import { HowToPlayProvider } from '@/components/HowToPlay';
+import { HowToPlayProvider, useHowToPlay } from '@/components/HowToPlay';
 import { PageSpinner } from '@/components/ui';
 import { Layout } from './Layout';
 import { ErrorBoundary } from './ErrorBoundary';
@@ -73,6 +73,10 @@ export function App() {
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
                     <Route path="privacy" element={<PrivacyPage />} />
                     <Route path="home" element={<Navigate to="/" replace />} />
+                    {/* Crawlable landing pages (rendered by Pages Functions); in the app they lead into the game. */}
+                    <Route path="how-to-play" element={<OpenHowToPlay />} />
+                    <Route path="daily" element={<Navigate to="/" replace />} />
+                    <Route path="continents/:name" element={<Navigate to="/?play=continents" replace />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>
@@ -84,4 +88,10 @@ export function App() {
       </BrowserRouter>
     </QueryClientProvider>
   );
+}
+
+function OpenHowToPlay() {
+  const howto = useHowToPlay();
+  useEffect(() => howto.open(), [howto]);
+  return <Navigate to="/" replace />;
 }
