@@ -530,7 +530,8 @@
     },
     "reached": "Du hast Runde {{round}} von {{rounds}} erreicht",
     "beat": "Du bist weiter gekommen als {{pct}} % der Spieler",
-    "tryContinents": "Kontinente spielen (jederzeit)"
+    "tryContinents": "Kontinente spielen (jederzeit)",
+    "nextIn": "Nächstes Rätsel in"
   },
   "scoring": {
     "title": "So funktioniert die Wertung",
@@ -576,5 +577,18 @@
     "lostTitle": "Du hast das Prinzip verstanden!",
     "doneBody": "Das ist das ganze Spiel. Das heutige Rätsel hat 10 Runden mit der ganzen Welt, und alle spielen dasselbe.",
     "playDaily": "Heutiges Rätsel spielen"
+  },
+  "compare": {
+    "you": "Du",
+    "youWin": "Du hast {{name}} geschlagen!",
+    "theyWin": "{{name}} gewinnt diesmal.",
+    "tie": "Unentschieden mit {{name}}!",
+    "rematch": "Revanche schicken"
+  },
+  "pwa": {
+    "title": "Füge Kliminate zum Startbildschirm hinzu und spiele täglich mit einem Tipp.",
+    "iosHint": "Kliminate zum Startbildschirm: Tippe auf Teilen und dann „Zum Home-Bildschirm“.",
+    "add": "Hinzufügen",
+    "dismiss": "Nicht jetzt"
   }
 }

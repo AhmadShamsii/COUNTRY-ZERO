@@ -1,5 +1,1 @@
-{
-  "version": 1,
-  "include": ["/*"],
-  "exclude": ["/assets/*", "/map/*", "/flags/*", "/favicon.svg", "/og-image.jpg", "/theme-init.js", "/robots.txt", "/sitemap.xml"]
-}
+{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/map/*", "/flags/*", "/favicon.svg", "/og-image.jpg", "/theme-init.js", "/robots.txt", "/sitemap.xml", "/icons/*", "/apple-touch-icon.png", "/manifest.webmanifest"]}

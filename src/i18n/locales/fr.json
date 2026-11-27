@@ -530,7 +530,8 @@
     },
     "reached": "Tu as atteint la manche {{round}} sur {{rounds}}",
     "beat": "Tu es allé plus loin que {{pct}} % des joueurs",
-    "tryContinents": "Essaie Continents (à tout moment)"
+    "tryContinents": "Essaie Continents (à tout moment)",
+    "nextIn": "Prochain défi dans"
   },
   "scoring": {
     "title": "Comment fonctionne le score",
@@ -576,5 +577,18 @@
     "lostTitle": "Tu as saisi le principe !",
     "doneBody": "C’est tout le jeu. Le puzzle du jour a 10 manches sur le monde entier, et tout le monde joue le même.",
     "playDaily": "Jouer le puzzle du jour"
+  },
+  "compare": {
+    "you": "Toi",
+    "youWin": "Tu as battu {{name}} !",
+    "theyWin": "{{name}} gagne cette fois.",
+    "tie": "Égalité avec {{name}} !",
+    "rematch": "Proposer une revanche"
+  },
+  "pwa": {
+    "title": "Ajoute Kliminate à ton écran d’accueil pour jouer chaque jour en un geste.",
+    "iosHint": "Ajoute Kliminate à ton écran d’accueil : touche Partager, puis « Sur l’écran d’accueil ».",
+    "add": "Ajouter",
+    "dismiss": "Plus tard"
   }
 }

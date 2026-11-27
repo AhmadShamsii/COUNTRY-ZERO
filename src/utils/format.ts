@@ -23,3 +23,17 @@ export function formatNumber(n: number, lang: string): string {
 export function localized(map: Record<string, string> | null | undefined, fallback: string, lang: string): string {
   return (map && (map[lang] || map[lang.split('-')[0]])) || fallback;
 }
+
+/** The next daily reset (ms): the player's local midnight after the date `today` (YYYY-MM-DD), like Wordle. */
+export function nextMidnight(today: string, tz: string): number {
+  const [y, m, d] = today.split('-').map(Number);
+  const guess = Date.UTC(y, m - 1, d + 1);
+  try {
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
+    const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+    return guess - (asUtc - guess);
+  } catch {
+    return guess;
+  }
+}

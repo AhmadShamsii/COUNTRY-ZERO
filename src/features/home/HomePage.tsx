@@ -8,7 +8,7 @@ import { api, type HomeData } from '@/services/api';
 import { Button, buttonClass, Dialog } from '@/components/ui';
 import { setTutorialStatus, tutorialStatus } from '@/features/tutorial/tutorial';
 import { useNow } from '@/hooks/useNow';
-import { formatDuration } from '@/utils/format';
+import { formatDuration, nextMidnight } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
@@ -284,18 +284,4 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
       )}
     </div>
   );
-}
-
-/** The next daily reset (ms): the player's local midnight after the date `today` (YYYY-MM-DD), like Wordle. */
-function nextMidnight(today: string, tz: string): number {
-  const [y, m, d] = today.split('-').map(Number);
-  const guess = Date.UTC(y, m - 1, d + 1);
-  try {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
-    const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
-    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
-    return guess - (asUtc - guess);
-  } catch {
-    return guess;
-  }
 }

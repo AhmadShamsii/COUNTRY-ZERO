@@ -530,7 +530,8 @@
     },
     "reached": "Você chegou à rodada {{round}} de {{rounds}}",
     "beat": "Você foi mais longe que {{pct}}% dos jogadores",
-    "tryContinents": "Experimente Continentes (jogue quando quiser)"
+    "tryContinents": "Experimente Continentes (jogue quando quiser)",
+    "nextIn": "Próximo desafio em"
   },
   "scoring": {
     "title": "Como funciona a pontuação",
@@ -576,5 +577,18 @@
     "lostTitle": "Você entendeu a ideia!",
     "doneBody": "Esse é o jogo todo. O puzzle de hoje tem 10 rodadas com o mundo inteiro, e todos jogam o mesmo.",
     "playDaily": "Jogar o puzzle de hoje"
+  },
+  "compare": {
+    "you": "Você",
+    "youWin": "Você venceu {{name}}!",
+    "theyWin": "{{name}} venceu desta vez.",
+    "tie": "Empate com {{name}}!",
+    "rematch": "Enviar revanche"
+  },
+  "pwa": {
+    "title": "Adicione o Kliminate à tela inicial para jogar todo dia com um toque.",
+    "iosHint": "Adicione o Kliminate à tela inicial: toque em Compartilhar e depois em \"Adicionar à Tela de Início\".",
+    "add": "Adicionar",
+    "dismiss": "Agora não"
   }
 }
