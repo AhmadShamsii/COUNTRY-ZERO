@@ -10,6 +10,7 @@ import { setScene } from '@/lib/audio';
 import { useEffect } from 'react';
 import { useTheme } from '@/lib/theme';
 import { AchievementUnlocks } from '@/features/achievements/AchievementUnlocks';
+import { Avatar } from '@/features/avatars/Avatar';
 
 /** No navigation bar: just the logo and compact controls (sound, language, account) in the top corner. */
 export function Layout() {
@@ -109,9 +110,7 @@ function AccountMenu() {
       >
         {signedIn ? (
           <>
-            <span aria-hidden className="grid h-5 w-5 place-items-center rounded-full bg-[var(--primary)]/25 text-[11px] text-[var(--primary)]">
-              {(profile?.display_name ?? '?').slice(0, 1).toUpperCase()}
-            </span>
+            <Avatar id={profile?.avatar} size={20} className="shrink-0" />
             <span className="hidden max-w-28 truncate sm:inline">{profile?.display_name}</span>
           </>
         ) : (

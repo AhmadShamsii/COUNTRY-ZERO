@@ -210,3 +210,38 @@ describe('DB-LB leaderboard and public profiles', () => {
     await expectError(as({ uid: viewer }, (q) => q(`select public.profile_stats($1)`, [owner])), 'permission denied');
   });
 });
+
+describe('DB-AV avatars and paged history', () => {
+  it('DB-AV-01 every player starts on the neutral avatar and can pick one of the 20', async () => {
+    const u = await createUser({ name: 'Avatar Owner' });
+    const g = await createGuest();
+    const [{ avatar }] = await sql(`select avatar from public.profiles where user_id = $1`, [u]);
+    const [{ avatar: ga }] = await sql(`select avatar from public.profiles where user_id = $1`, [g]);
+    expect([avatar, ga]).toEqual(['explorer', 'explorer']);
+    expect(await rpc(u, 'set_my_avatar', { p_avatar: 'volcano' })).toBe('volcano');
+    await expectError(rpc(u, 'set_my_avatar', { p_avatar: 'dragon' }), 'invalid_avatar');
+    const [{ public_id }] = await sql(`select public_id from public.profiles where user_id = $1`, [u]);
+    expect((await rpc(g, 'get_public_profile', { p_player_id: public_id })).avatar).toBe('volcano');
+    await expectError(as({ uid: null }, (q) => q(`select public.set_my_avatar('globe')`)), 'permission denied');
+  });
+
+  it('DB-AV-02 game history comes a page at a time, newest first, own games only', async () => {
+    const u = await createUser();
+    const c = await slotChallenge(await utcToday(), 1);
+    const a = await rpc(u, 'start_attempt', { p_challenge_id: c });
+    await playPerfect(u, a.id, c);
+    for (const k of ['asia', 'europe']) {
+      const x = await rpc(u, 'start_continent_attempt', { p_continent: k });
+      await loseNow(u, x.id, x.challenge_id);
+    }
+    const p1 = await rpc(u, 'get_my_history', { p_offset: 0, p_limit: 2 });
+    const p2 = await rpc(u, 'get_my_history', { p_offset: 2, p_limit: 2 });
+    expect(p1.total).toBe(3);
+    expect(p1.items).toHaveLength(2);
+    expect(p2.items).toHaveLength(1);
+    expect(p2.items[0].attempt_id).toBe(a.id);
+    expect(p1.items[0].finished_at >= p1.items[1].finished_at).toBe(true);
+    const other = await createUser();
+    expect((await rpc(other, 'get_my_history', { p_offset: 0, p_limit: 10 })).total).toBe(0);
+  });
+});

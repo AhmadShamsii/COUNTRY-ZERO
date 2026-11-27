@@ -325,7 +325,12 @@
     "guestNote": "You're playing as a guest. Sign up to keep your badges and stats on any device.",
     "settings": "Settings",
     "country": "Country",
-    "countryNone": "Not set"
+    "countryNone": "Not set",
+    "changeAvatar": "Change avatar",
+    "chooseAvatar": "Choose your avatar",
+    "prevPage": "Previous",
+    "nextPage": "Next",
+    "pageOf": "Page {{page}} of {{pages}}"
   },
   "howto": {
     "title": "How to play",
@@ -410,7 +415,8 @@
     "feedback_invalid": "Please write between 5 and 2000 characters.",
     "achievement_locked": "Unlock this badge first.",
     "invalid_country": "Choose a country from the list.",
-    "player_not_found": "This player could not be found."
+    "player_not_found": "This player could not be found.",
+    "invalid_avatar": "That avatar isn’t available."
   },
   "sound": {
     "mute": "Turn sound off",
@@ -801,5 +807,27 @@
       }
     },
     "empty": "No badges yet. Win a game to earn your first one."
+  },
+  "avatars": {
+    "explorer": "Explorer",
+    "globe": "Globe",
+    "compass": "Compass",
+    "balloon": "Hot-air balloon",
+    "plane": "Plane",
+    "sailboat": "Sailboat",
+    "anchor": "Anchor",
+    "mountain": "Mountain",
+    "volcano": "Volcano",
+    "palm": "Palm tree",
+    "lighthouse": "Lighthouse",
+    "pyramid": "Pyramid",
+    "cactus": "Cactus",
+    "pin": "Map pin",
+    "telescope": "Telescope",
+    "tent": "Tent",
+    "snowflake": "Snowflake",
+    "sun": "Sun",
+    "rocket": "Rocket",
+    "island": "Island"
   }
 }

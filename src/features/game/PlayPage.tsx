@@ -105,6 +105,7 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
         if (res.attempt.status !== 'in_progress') {
           void qc.invalidateQueries({ queryKey: ['achievements'] });
           void qc.invalidateQueries({ queryKey: ['my-profile'] });
+          void qc.invalidateQueries({ queryKey: ['my-history'] });
         }
       }
       setDrawer(false);

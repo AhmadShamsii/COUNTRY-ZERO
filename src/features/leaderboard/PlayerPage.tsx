@@ -8,6 +8,7 @@ import { Flag } from '@/components/Flag';
 import { countryName } from '@/features/countries/registry';
 import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { History, Regions } from '@/features/settings/ProfilePage';
+import { Avatar } from '@/features/avatars/Avatar';
 
 const pct = (won: number, played: number) => (played > 0 ? `${Math.round((100 * won) / played)}%` : '—');
 
@@ -37,9 +38,7 @@ export default function PlayerPage() {
         ‹ {t('leaderboard.title')}
       </Link>
       <Card className="flex flex-wrap items-center gap-4">
-        <div className="grid h-20 w-20 shrink-0 place-items-center rounded-full bg-[var(--primary)]/15 ring-2 ring-[var(--primary)]/30">
-          {featured ? <BadgeArt id={featured.id} rarity={featured.rarity} size={64} /> : <span className="font-display text-3xl text-[var(--primary)]">{p.display_name.slice(0, 1).toUpperCase()}</span>}
-        </div>
+        <Avatar id={p.avatar} size={80} className="shrink-0 rounded-full ring-2 ring-[var(--primary)]/30" />
         <div className="min-w-0 flex-1">
           <h1 className="truncate font-display text-2xl sm:text-3xl" data-testid="player-name">{p.display_name}</h1>
           {p.country && (
@@ -89,7 +88,7 @@ export default function PlayerPage() {
       </Card>
       <Card>
         <h2 className="mb-4 font-display text-xl">{t('leaderboard.recentGames')}</h2>
-        <History p={p} />
+        <History items={p.history} />
       </Card>
     </div>
   );

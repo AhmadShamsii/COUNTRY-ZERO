@@ -10,6 +10,7 @@ interface Profile {
   language: string;
   timezone: string;
   country: string | null;
+  avatar?: string | null;
 }
 interface AuthState {
   session: Session | null;
@@ -144,7 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     staleTime: 60_000,
     queryFn: async () => {
       const [p, r] = await Promise.all([
-        supabase.from('profiles').select('display_name, language, timezone, country').eq('user_id', uid!).maybeSingle(),
+        supabase.from('profiles').select('display_name, language, timezone, country, avatar').eq('user_id', uid!).maybeSingle(),
         supabase.from('user_roles').select('role').eq('user_id', uid!),
       ]);
       if (p.error) throw p.error;

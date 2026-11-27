@@ -325,7 +325,12 @@
     "guestNote": "Vous jouez en invité. Inscrivez-vous pour garder vos badges et statistiques sur tous vos appareils.",
     "settings": "Paramètres",
     "country": "Pays",
-    "countryNone": "Non renseigné"
+    "countryNone": "Non renseigné",
+    "changeAvatar": "Changer d’avatar",
+    "chooseAvatar": "Choisissez votre avatar",
+    "prevPage": "Précédent",
+    "nextPage": "Suivant",
+    "pageOf": "Page {{page}} sur {{pages}}"
   },
   "howto": {
     "title": "Comment jouer",
@@ -410,7 +415,8 @@
     "feedback_invalid": "Écrivez entre 5 et 2000 caractères.",
     "achievement_locked": "Débloquez d’abord ce badge.",
     "invalid_country": "Choisissez un pays dans la liste.",
-    "player_not_found": "Ce joueur est introuvable."
+    "player_not_found": "Ce joueur est introuvable.",
+    "invalid_avatar": "Cet avatar n’est pas disponible."
   },
   "sound": {
     "mute": "Couper le son",
@@ -801,5 +807,27 @@
       }
     },
     "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
+  },
+  "avatars": {
+    "explorer": "Explorateur",
+    "globe": "Globe",
+    "compass": "Boussole",
+    "balloon": "Montgolfière",
+    "plane": "Avion",
+    "sailboat": "Voilier",
+    "anchor": "Ancre",
+    "mountain": "Montagne",
+    "volcano": "Volcan",
+    "palm": "Palmier",
+    "lighthouse": "Phare",
+    "pyramid": "Pyramide",
+    "cactus": "Cactus",
+    "pin": "Repère",
+    "telescope": "Télescope",
+    "tent": "Tente",
+    "snowflake": "Flocon",
+    "sun": "Soleil",
+    "rocket": "Fusée",
+    "island": "Île"
   }
 }

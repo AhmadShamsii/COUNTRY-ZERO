@@ -65,3 +65,21 @@ test('E2E-LB-01 another player profile opens read-only without private details',
   await expect(page.locator('#pf-name')).toHaveCount(0);
   if (shots) await page.screenshot({ path: `${shots}/player.png`, fullPage: true });
 });
+
+test('E2E-AV-01 the profile avatar opens a picker and the choice shows everywhere', async ({ page }) => {
+  const u = await newUser({ name: 'Avatar Ava' });
+  await login(page, u.email);
+  await page.goto('/profile');
+  const avatar = page.getByTestId('profile-avatar');
+  await expect(avatar.locator('svg')).toHaveAttribute('data-avatar', 'explorer');
+  await avatar.click();
+  const picker = page.getByTestId('avatar-picker');
+  await expect(picker.locator('[data-testid^="avatar-option-"]')).toHaveCount(20);
+  if (shots) await page.screenshot({ path: `${shots}/avatar-picker.png` });
+  await picker.getByTestId('avatar-option-volcano').click();
+  await expect(picker).toHaveCount(0);
+  await expect(avatar.locator('svg')).toHaveAttribute('data-avatar', 'volcano');
+  await expect(page.getByTestId('account-menu').locator('svg[data-avatar]')).toHaveAttribute('data-avatar', 'volcano');
+  const [{ avatar: saved }] = await q(`select avatar from public.profiles where user_id = $1`, [u.id]);
+  expect(saved).toBe('volcano');
+});

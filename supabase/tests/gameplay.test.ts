@@ -353,7 +353,7 @@ describe('DB-SEC security and RLS', () => {
     await playPerfect(u, v.id, c);
     const lb = await rpc(u, 'get_leaderboard', { p_kind: 'daily', p_date: today });
     expect([lb.me.wins, lb.me.accuracy]).toEqual([1, 100]);
-    for (const row of lb.rows) expect(Object.keys(row).sort()).toEqual(['accuracy', 'country', 'display_name', 'is_me', 'played', 'player_id', 'rank', 'wins']);
+    for (const row of lb.rows) expect(Object.keys(row).sort()).toEqual(['accuracy', 'avatar', 'country', 'display_name', 'is_me', 'played', 'player_id', 'rank', 'wins']);
     const wk = await rpc(u, 'get_leaderboard', { p_kind: 'weekly', p_date: today });
     expect(wk.me.wins).toBeGreaterThanOrEqual(1);
   });
