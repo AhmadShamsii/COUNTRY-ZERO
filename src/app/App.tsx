@@ -7,11 +7,12 @@ import { PlayGateProvider } from '@/features/challenges/shared';
 import { HowToPlayProvider, useHowToPlay } from '@/components/HowToPlay';
 import { PageSpinner } from '@/components/ui';
 import { Layout } from './Layout';
+// The landing page is part of the first download, so the hero and Play button paint without a second round trip.
+import HomePage from '@/features/home/HomePage';
 import { ErrorBoundary } from './ErrorBoundary';
 import { envOk } from '@/lib/env';
 import { toAppError } from '@/lib/errors';
 
-const HomePage = lazy(() => import('@/features/home/HomePage'));
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/RegisterPage'));
 const PlayPage = lazy(() => import('@/features/game/PlayPage'));

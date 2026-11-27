@@ -16,11 +16,43 @@ import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './L
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
 
+/**
+ * The map is a large download, so it starts only after the page has loaded and painted: the hero
+ * and Play button never wait for it or compete with it for bandwidth.
+ */
+function useAfterLoad() {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    const go = () => {
+      const w = window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (id: number) => void };
+      idle = w.requestIdleCallback ? w.requestIdleCallback(() => setReady(true), { timeout: 1500 }) : window.setTimeout(() => setReady(true), 200);
+    };
+    let gone = false;
+    const start = () => {
+      if (gone) return;
+      // Fonts first: the hero text is the largest paint, and the map download would slow them down.
+      void (document.fonts?.ready ?? Promise.resolve()).then(() => !gone && go());
+    };
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
+    return () => {
+      gone = true;
+      window.removeEventListener('load', start);
+      const w = window as Window & { cancelIdleCallback?: (id: number) => void };
+      if (w.cancelIdleCallback) w.cancelIdleCallback(idle);
+      else window.clearTimeout(idle);
+    };
+  }, []);
+  return ready;
+}
+
 type Modal = null | 'archive' | 'continents' | 'about' | 'feedback' | 'contact';
 
 /** The lobby: headline, the four main actions, an explorable world map and the footer. */
 export default function HomePage() {
   const { t } = useTranslation();
+  const mapReady = useAfterLoad();
   const { session, isGuest, claimedCount, ensureSession } = useAuth();
   const qc = useQueryClient();
   const howto = useHowToPlay();
@@ -78,9 +110,13 @@ export default function HomePage() {
     <div className="relative flex min-h-0 flex-1 flex-col cz-fade" data-testid="lobby">
       {/* The world map is the backdrop of the lobby; the panel floats over it and never blocks the controls. */}
       <section aria-label={t('lobby.mapLabel')} className="absolute inset-0">
-        <Suspense fallback={<div className="h-full bg-[var(--ocean)]" />}>
-          <LobbyMap background />
-        </Suspense>
+        {mapReady ? (
+          <Suspense fallback={<div className="h-full bg-[var(--ocean)]" />}>
+            <LobbyMap background />
+          </Suspense>
+        ) : (
+          <div className="h-full bg-[var(--ocean)]" />
+        )}
       </section>
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
 
