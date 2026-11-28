@@ -114,7 +114,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.session) return data.session;
     pendingGuest.current ??= supabase.auth
       .signInAnonymously({
-        options: { data: { language: normalizeLang(i18n.language), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC' } },
+        options: { data: { language: normalizeLang(i18n.language), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', ...(navigator.webdriver ? { automated: true } : {}) } },
       })
       .then(({ data: d, error }) => {
         if (error || !d.session) throw error ?? new Error('not_authenticated');

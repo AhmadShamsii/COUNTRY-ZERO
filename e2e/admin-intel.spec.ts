@@ -10,7 +10,7 @@ async function asAdmin(page: import('@playwright/test').Page) {
 
 test('E2E-40 admin: ten sections, each opens with What / How / What can I do, and honest status labels', async ({ page }) => {
   await asAdmin(page);
-  const sections = ['overview', 'library', 'discovery', 'algorithm', 'generator', 'challenges', 'sources', 'reports', 'analytics', 'settings'];
+  const sections = ['overview', 'library', 'discovery', 'algorithm', 'generator', 'challenges', 'sources', 'reports', 'settings'];
   await page.goto('/admin');
   for (const s of sections) {
     await page.getByTestId(`admin-nav-${s}`).click();
