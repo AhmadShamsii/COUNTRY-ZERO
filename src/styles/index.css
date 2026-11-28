@@ -36,6 +36,9 @@
   --primary-shadow: rgba(14, 154, 120, 0.45);
   --teal: #0e9a78;
   --gold: #e6a417;
+  --chart-1: #0e9a78;
+  --chart-2: #5b7cfa;
+  --chart-3: #c46a1f;
   --gold-ink: #2a1c00;
   --danger: #d23f5c;
   --good-bg: rgba(14, 154, 120, 0.12);
@@ -84,6 +87,9 @@
   --primary-shadow: rgba(47, 209, 166, 0.35);
   --teal: #2fd1a6;
   --gold: #f6c445;
+  --chart-1: #26b890;
+  --chart-2: #7d95f5;
+  --chart-3: #dc8636;
   --gold-ink: #2a1c00;
   --danger: #ff5c7c;
   --good-bg: rgba(47, 209, 166, 0.14);

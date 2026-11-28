@@ -1,4 +1,3 @@
-import type { Insights } from './InsightsPage';
 import { z } from 'zod';
 import { supabase } from '@/lib/supabase';
 import { rpc } from '@/services/api';
@@ -222,10 +221,8 @@ export interface QuestionRow {
 
 export const adminApi = {
   dashboard: () => adminRpc<Record<string, unknown>>('admin_dashboard'),
-  analytics: (days: number) => adminRpc<Record<string, unknown>>('admin_analytics', { p_days: days }),
-  growth: (days: number) => adminRpc<Record<string, unknown>>('admin_growth_funnel', { p_days: days }),
-  insightsRange: (from: string, to: string, tz: string) => adminRpc<Insights>('admin_insights_range', { p_from: from, p_to: to, p_tz: tz }),
-  players: (limit = 200) => adminRpc<Record<string, unknown>[]>('admin_player_stats', { p_limit: limit }),
+  liveStats: (from: string, to: string, tz: string) => adminRpc<LiveStats>('admin_live_stats', { p_from: from, p_to: to, p_tz: tz }),
+  playerDetail: (userId: string) => adminRpc<PlayerDetail>('admin_player_detail', { p_user: userId }),
   questions: () =>
     select<QuestionRow[]>(supabase.from('questions').select('*').order('updated_at', { ascending: false }).limit(1000)),
   question: (id: string) => select<QuestionRow>(supabase.from('questions').select('*').eq('id', id).single()),
@@ -318,3 +315,41 @@ export const adminApi = {
   unpublishSchedule: (date: string) => adminRpc('admin_unpublish_schedule', { p_date: date }),
 };
 export const saveCategory = (id: string, name: string, names: Record<string, string>) => adminRpc('admin_save_category', { p_id: id, p_name: name, p_names: names });
+
+/** admin_live_stats: players exclude admin, test and automated accounts (see migration 53). */
+export interface LiveStats {
+  from: string; to: string; tz: string; today: string;
+  kpis: {
+    visitors: number; new_visitors: number; players: number; registered_players: number; guest_players: number;
+    new_players: number; new_registered: number; new_guests: number; signups: number; returning_players: number;
+    games: number; finished: number; won: number; games_per_player: number | null; sessions_tracked: number;
+    avg_session_sec: number | null; median_session_sec: number | null; avg_game_sec: number | null;
+    shares: number; link_opens: number; tracking_since: string | null;
+  };
+  all_time: { registered: number; players: number; registered_players: number; guest_players: number; excluded: Record<string, number>; automated_events: number };
+  daily: { day: string; visitors: number; active_players: number; new_registered: number; new_guests: number; signups: number; games: number; avg_session_sec: number | null }[];
+  games_per_player: { bucket: string; players: number }[];
+  session_lengths: { bucket: string; sessions: number }[];
+  sources: { source: string; visitors: number; players: number; games: number }[];
+  campaigns: { campaign: string; visitors: number }[];
+  modes: { mode: string; games: number; players: number; won: number; finished: number }[];
+  countries: { country: string; players: number }[];
+  recent_players: {
+    user_id: string; kind: 'registered' | 'guest'; display_name: string; country: string | null; avatar: string | null;
+    joined_at: string; games: number; won: number; source: string | null; last_active: string | null;
+  }[];
+}
+
+export interface PlayerDetail {
+  user_id: string; kind: 'registered' | 'guest' | null; excluded: string | null; joined_at: string | null;
+  profile: { display_name: string; public_id: string | null; avatar: string | null; country: string | null; language: string; timezone: string; acquisition_source: string | null; created_at: string } | null;
+  stats: {
+    games: number; won: number; lost: number; in_progress: number; avg_score: number | null; best_score: number | null; accuracy: number | null;
+    play_sec: number | null; avg_game_sec: number | null; days_played: number; first_game: string | null; last_game: string | null;
+  };
+  time_on_site: { sessions: number; total_sec: number; avg_sec: number | null };
+  first_seen: string | null; last_seen: string | null; devices: number; source: string | null; campaign: string | null; sources: string[];
+  events: Record<string, number>;
+  achievements: { id: string; at: string }[];
+  games: { started_at: string; kind: string; continent: string | null; date: string | null; status: string; score: number; round: number; rounds: number; correct: number; missed: number; incorrect: number; sec: number | null }[];
+}

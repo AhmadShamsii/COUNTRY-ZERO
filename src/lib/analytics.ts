@@ -18,7 +18,8 @@ type ClientEvent =
   | 'game_finished'
   | 'share_link_opened'
   | 'guest_started_from_link'
-  | 'returned_next_day';
+  | 'returned_next_day'
+  | 'page_ping';
 
 function safeGet(key: string): string | null {
   try {
@@ -49,7 +50,12 @@ export function anonId(): string {
 export function captureAcquisitionSource(search: string) {
   const p = new URLSearchParams(search);
   const src = (p.get('utm_source') ?? p.get('ref') ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
-  if (src && !safeGet('cz.src')) safeSet('cz.src', src);
+  if (src && !safeGet('cz.src')) {
+    safeSet('cz.src', src);
+    const clean = (k: string) => (p.get(k) ?? '').replace(/[^A-Za-z0-9_.-]/g, '').slice(0, 64);
+    if (clean('utm_medium')) safeSet('cz.utm_medium', clean('utm_medium'));
+    if (clean('utm_campaign')) safeSet('cz.utm_campaign', clean('utm_campaign'));
+  }
   // First outside site that sent this visitor (host only), for the admin traffic-sources chart.
   try {
     const ref = document.referrer ? new URL(document.referrer).hostname.replace(/^www\./, '') : '';
@@ -62,10 +68,29 @@ export function captureAcquisitionSource(search: string) {
 export const trafficSource = () => safeGet('cz.src') ?? safeGet('cz.ref') ?? '';
 export const acquisitionSource = () => safeGet('cz.src');
 
+const timeZone = (() => {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch {
+    return '';
+  }
+})();
+/** Test runners and bots that announce themselves; the admin stats leave these out. */
+export const isAutomatedBrowser = () => typeof navigator !== 'undefined' && navigator.webdriver === true;
+
 export function track(event: ClientEvent, props: Record<string, string | number | boolean> = {}) {
-  // Every event carries where the visitor came from (?ref / ?utm_source, else the referring site).
+  // Every event carries where the visitor came from (?ref / ?utm_source, else the referring site),
+  // plus the time zone and an automated-browser flag so the admin stats can leave bots out.
   const src = trafficSource();
-  const all = src && props.src === undefined ? { ...props, src } : props;
+  const all: Record<string, string | number | boolean> = src && props.src === undefined ? { ...props, src } : { ...props };
+  if (timeZone) all.tz = timeZone;
+  if (isAutomatedBrowser()) all.bot = true;
+  if (event === 'landing_viewed') {
+    const medium = safeGet('cz.utm_medium');
+    const campaign = safeGet('cz.utm_campaign');
+    if (medium) all.utm_medium = medium;
+    if (campaign) all.utm_campaign = campaign;
+  }
   // Fire-and-forget: analytics must never break gameplay.
   void supabase.rpc('track_event', { p_event: event, p_props: all, p_anon_id: anonId() }).then(
     () => undefined,
@@ -91,4 +116,37 @@ export function trackOnce(key: string, event: ClientEvent, props: Record<string,
   if (seen.includes(key)) return;
   safeSet(k, [...seen, key].slice(-50).join(','));
   track(event, props);
+}
+
+/**
+ * Time on site: while the tab is visible, sends a page_ping after 15 s and then every 30 s with the visible
+ * seconds since the last ping. The admin stats add these up per visit (sid). Stops after 3 hours.
+ */
+export function startPagePings() {
+  if (typeof document === 'undefined') return;
+  const sid = crypto.randomUUID().slice(0, 12);
+  let visibleMs = 0;
+  let since = document.visibilityState === 'visible' ? Date.now() : 0;
+  let sent = 0;
+  const flush = () => {
+    if (since) {
+      visibleMs += Date.now() - since;
+      since = document.visibilityState === 'visible' ? Date.now() : 0;
+    }
+    const sec = Math.round(visibleMs / 1000);
+    if (sec < 5) return;
+    visibleMs = 0;
+    sent += 1;
+    track('page_ping', { sid, sec: Math.min(sec, 60) });
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') since = Date.now();
+    else flush();
+  });
+  const tick = () => {
+    if (sent >= 360) return;
+    if (document.visibilityState === 'visible') flush();
+    window.setTimeout(tick, 30_000);
+  };
+  window.setTimeout(tick, 15_000);
 }

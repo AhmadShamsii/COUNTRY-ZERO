@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { NavLink, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
 import { DashboardPage } from './DashboardPage';
 import { QuestionsPage } from './QuestionsPage';
@@ -8,8 +8,6 @@ import { ChallengesPage } from './ChallengesPage';
 import { GeneratorPage } from './GeneratorPage';
 import { SchedulePage } from './SchedulePage';
 import { CountriesPage } from './CountriesPage';
-import { PlayersPage } from './PlayersPage';
-import { AnalyticsPage } from './AnalyticsPage';
 import { FeedbackPage, ReportsPage } from './ReportsPage';
 import { DiscoveryPage } from './DiscoveryPage';
 import { AddQuestionPage, ResearchReviewPage } from './AddQuestionPage';
@@ -22,7 +20,7 @@ import { PageSpinner } from '@/components/ui';
 import { SectionIntro, type FeatureState } from './common';
 
 // Charts page loads on demand so the rest of admin stays light.
-const InsightsPage = lazy(() => import('./InsightsPage'));
+const StatsPage = lazy(() => import('./StatsPage'));
 
 interface Section {
   /** Route segment of the section's main page ('' = overview). */
@@ -40,7 +38,7 @@ interface Section {
 /**
  * Admin sections, grouped by responsibility. Every existing page was kept and mapped to one section
  * (Dashboard → Overview, Questions → Question Library, Generator → Challenge Preview, Challenges + Schedule →
- * Challenge Management, Countries → Source Management, Players → Analytics, Reports + Feedback → Player Reports).
+ * Challenge Management, Countries → Source Management, Players + Analytics → Dashboard, Reports + Feedback → Player Reports).
  */
 export const SECTIONS: Section[] = [
   {
@@ -54,11 +52,11 @@ export const SECTIONS: Section[] = [
   {
     to: 'dashboard',
     label: 'Dashboard',
-    what: 'Players, daily activity, games and challenges in one place, with charts.',
-    how: 'Shows who plays, how often they come back, and how hard each challenge is.',
-    can: 'Pick a time range, read player and game totals, see daily charts, and find the most active players and most played challenges.',
+    what: 'Live player stats: visitors, new players, games per player, time on site, traffic sources and every player’s details.',
+    how: 'One place to see how many people come, where they come from, how long they stay and how much they play.',
+    can: 'Pick a range, hover or tap the charts for exact numbers, and click any recent player to see all their stats.',
     state: 'live',
-    note: 'Counted on the server; admin accounts are left out.',
+    note: 'Counted on the server. Admin, test and automated (bot) accounts are left out of every number.',
   },
   {
     to: 'library',
@@ -139,18 +137,6 @@ export const SECTIONS: Section[] = [
     state: 'live',
   },
   {
-    to: 'analytics',
-    label: 'Analytics',
-    pages: [
-      ['analytics', 'Activity'],
-      ['players', 'Players'],
-    ],
-    what: 'Player activity and game performance.',
-    how: 'Shows how many people play, finish and come back.',
-    can: 'Change the time range and read per-player statistics.',
-    state: 'live',
-  },
-  {
     to: 'settings',
     label: 'Settings',
     what: 'Question categories, their groups, and the game’s configuration values.',
@@ -203,7 +189,7 @@ export default function AdminApp() {
         )}
         <Routes>
           <Route index element={<DashboardPage />} />
-          <Route path="dashboard" element={<Suspense fallback={<PageSpinner />}><InsightsPage /></Suspense>} />
+          <Route path="dashboard" element={<Suspense fallback={<PageSpinner />}><StatsPage /></Suspense>} />
           <Route path="library" element={<LibraryOverviewPage />} />
           <Route path="library/questions" element={<NewlyAddedPage />} />
           <Route path="library/questions/:id" element={<LibraryQuestionPage />} />
@@ -220,8 +206,8 @@ export default function AdminApp() {
           <Route path="schedule" element={<SchedulePage />} />
           <Route path="sources" element={<SourcesPage />} />
           <Route path="countries" element={<CountriesPage />} />
-          <Route path="players" element={<PlayersPage />} />
-          <Route path="analytics" element={<AnalyticsPage />} />
+          <Route path="players" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="analytics" element={<Navigate to="/admin/dashboard" replace />} />
           <Route path="reports" element={<ReportsPage />} />
           <Route path="feedback" element={<FeedbackPage />} />
           <Route path="settings" element={<SettingsPage />} />
