@@ -326,6 +326,7 @@ export interface LiveStats {
     avg_session_sec: number | null; median_session_sec: number | null; avg_game_sec: number | null;
     shares: number; link_opens: number; tracking_since: string | null;
   };
+  live: { online_players: number; online_visitors: number; active_today: number; active_7d: number; active_30d: number };
   all_time: { registered: number; players: number; registered_players: number; guest_players: number; excluded: Record<string, number>; automated_events: number };
   daily: { day: string; visitors: number; active_players: number; new_registered: number; new_guests: number; signups: number; games: number; avg_session_sec: number | null }[];
   games_per_player: { bucket: string; players: number }[];
@@ -336,7 +337,7 @@ export interface LiveStats {
   countries: { country: string; players: number }[];
   recent_players: {
     user_id: string; kind: 'registered' | 'guest'; display_name: string; country: string | null; avatar: string | null;
-    joined_at: string; games: number; won: number; source: string | null; last_active: string | null;
+    joined_at: string; games: number; won: number; source: string | null; last_active: string | null; online: boolean;
   }[];
 }
 
