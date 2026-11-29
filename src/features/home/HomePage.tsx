@@ -125,9 +125,6 @@ export default function HomePage() {
           <h1 className="font-display text-[2.1rem] leading-[0.98] min-[400px]:text-[2.4rem] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
             {t('lobby.headline')}
           </h1>
-          <p className="mt-2 max-w-md text-sm font-semibold text-[var(--muted)] sm:mt-3 sm:text-base [@media(max-height:660px)]:hidden" data-testid="lobby-intro">
-            {t('lobby.intro')}
-          </p>
 
           <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} onPlay={(id) => void gate.startDaily(id)} />
 
