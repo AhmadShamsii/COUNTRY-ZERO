@@ -178,6 +178,14 @@ function HBars({ rows, color = C1, unit = '' }: { rows: { label: string; value: 
   );
 }
 
+/** Green dot for players active in the last 2 minutes; an empty ring otherwise (keeps names aligned). */
+function OnlineDot({ on }: { on: boolean }) {
+  return (
+    <span className={clsx('inline-block size-2.5 shrink-0 rounded-full', on ? 'bg-[#16a34a] shadow-[0_0_0_3px_rgba(22,163,74,0.2)]' : 'ring-1 ring-fg/20')}
+      title={on ? 'Online now' : 'Offline'} role="img" aria-label={on ? 'Online now' : 'Offline'} data-online={on} />
+  );
+}
+
 function Kpi({ label, value, sub, help }: { label: string; value: ReactNode; sub?: ReactNode; help?: string }) {
   return (
     <div className="rounded-xl border border-fg/10 bg-[var(--chip)] p-4" title={help}>
@@ -208,7 +216,7 @@ export default function StatsPage() {
   const q = useQuery({
     queryKey: ['admin', 'live-stats', range[0], range[1]],
     queryFn: () => adminApi.liveStats(range[0], range[1], tz),
-    refetchInterval: 60_000,
+    refetchInterval: 30_000,
   });
   const s = q.data;
   const players = useMemo(() => (s?.recent_players ?? []).filter((p) => filter === 'all' || p.kind === filter), [s, filter]);
@@ -227,7 +235,7 @@ export default function StatsPage() {
         onChange={(e) => { if (e.target.value) { setRange([e.target.value, range[1]]); setPreset(''); } }} />
       <input type="date" className={inputCls.replace('w-full', 'w-40')} value={range[1]} min={range[0]} aria-label="To"
         onChange={(e) => { if (e.target.value) { setRange([range[0], e.target.value]); setPreset(''); } }} />
-      <span className="text-xs text-[var(--muted)]">{q.isFetching ? 'Updating…' : `Live · refreshes every minute · ${tz}`}</span>
+      <span className="text-xs text-[var(--muted)]">{q.isFetching ? 'Updating…' : `Live · refreshes every 30 s · ${tz}`}</span>
     </div>
   );
   if (q.isLoading) return <>{head}<PageSpinner /></>;
@@ -246,6 +254,14 @@ export default function StatsPage() {
         All time so far: <b className="text-[var(--text)]">{num(s.all_time.players)} players</b> ({num(s.all_time.registered_players)} registered, {num(s.all_time.guest_players)} guests)
         and {num(s.all_time.registered)} registered accounts.
       </p>
+
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="active-players">
+        <Kpi label="Online now" value={<span className="inline-flex items-center gap-2"><OnlineDot on={s.live.online_players > 0} />{num(s.live.online_players)} players</span>}
+          sub={`${num(s.live.online_visitors)} people on the site`} help="Players with any activity in the last 2 minutes (the site checks in every 30 seconds)." />
+        <Kpi label="Active players today" value={num(s.live.active_today)} help="Players who started a game today (your time zone)." />
+        <Kpi label="Active players, last 7 days" value={num(s.live.active_7d)} help="Players who started a game in the last 7 days." />
+        <Kpi label="Active players, last 30 days" value={num(s.live.active_30d)} help="Players who started a game in the last 30 days." />
+      </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Kpi label="Visitors" value={num(k.visitors)} sub={`${num(k.new_visitors)} first-time`} help="Browsers that opened the site in this range." />
@@ -320,7 +336,7 @@ export default function StatsPage() {
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-bold">Recent players</h3>
-            <p className="text-xs text-[var(--muted)]">Active in this range, newest activity first. Click a player for all their stats.</p>
+            <p className="text-xs text-[var(--muted)]">Active in this range, newest activity first. A green dot means online now. Click a player for all their stats.</p>
           </div>
           <div className="flex gap-1 rounded-xl bg-[var(--chip)] p-1 ring-1 ring-fg/10 text-sm">
             {(['all', 'registered', 'guest'] as const).map((f) => (
@@ -339,7 +355,7 @@ export default function StatsPage() {
               {players.map((p) => (
                 <tr key={p.user_id} className="cursor-pointer border-t border-fg/5 hover:bg-fg/5" onClick={() => setOpen(p.user_id)} tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter') setOpen(p.user_id); }} data-testid="stats-player-row">
-                  <td className="px-2 py-2 font-semibold underline decoration-fg/20 underline-offset-2">{p.display_name}</td>
+                  <td className="px-2 py-2 font-semibold"><span className="inline-flex items-center gap-2"><OnlineDot on={p.online} /><span className="underline decoration-fg/20 underline-offset-2">{p.display_name}</span></span></td>
                   <td className="px-2"><Badge tone={p.kind === 'registered' ? 'good' : 'neutral'}>{p.kind}</Badge></td>
                   <td className="px-2">{country(p.country)}</td>
                   <td className="px-2">{SOURCE[p.source ?? 'direct'] ?? p.source}</td>
