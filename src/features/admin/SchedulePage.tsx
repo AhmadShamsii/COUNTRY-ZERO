@@ -164,7 +164,11 @@ function ChallengeDetails({ id, uses }: { id: string; uses?: { dates: string[]; 
   const rounds = useQuery({ queryKey: ['admin', 'rounds', id], queryFn: () => adminApi.challengeRounds(id) });
   const c = chal.data?.find((x) => x.id === id);
   if (!c) return <p className="text-sm text-[var(--muted)]">Loading…</p>;
-  const p = plays.data?.find((x) => x.challenge_id === id);
+  // Repeats are stored as copies (reused_from = original), so add their plays to the original's.
+  const copies = new Set((chal.data ?? []).filter((x) => x.id === id || x.reused_from === id).map((x) => x.id));
+  const p = (plays.data ?? [])
+    .filter((x) => copies.has(x.challenge_id))
+    .reduce<{ plays: number; players: number; finished: number } | undefined>((a, x) => ({ plays: (a?.plays ?? 0) + x.plays, players: (a?.players ?? 0) + x.players, finished: (a?.finished ?? 0) + x.finished }), undefined);
   const catName = (cid: string | null) => (cid && cats.data?.find((x) => x.id === cid)?.name) || cid || '—';
   const names = (ids: string[]) => ids.map((x) => countryName(x, 'en')).sort().join(', ');
   const facts: [string, string][] = [
