@@ -28,6 +28,13 @@ const VERIFICATION: [string, string][] = [
 
 const dateOf = (r: LibraryRow, k: SortKey) => (k === 'created' ? r.created_at : k === 'verified' ? r.verified_at : k === 'published' ? r.published_at : r.updated_at) ?? '';
 
+/** Same as the DB's search_norm: ignore case, numbers, dash/quote styles and extra spaces, so text copied
+ * from a challenge round ("Round 5. … all 5 …", which uses that round's count) still finds the stored statement. */
+const searchNorm = (s: string) =>
+  s
+    .replace(/^\s*round\s*\d+\s*[.:)]?\s*/i, '')
+    .toLowerCase().replace(/[0-9]+|[-‐‑‒–—―'‘’"“”`]/g, ' ').replace(/\s+/g, ' ').trim();
+
 /** Question Library: search, filter, sort, and review questions in a details drawer. */
 export function QuestionsPage() {
   const q = useQuery({ queryKey: ['admin', 'library'], queryFn: adminApi.library });
@@ -71,11 +78,11 @@ export function QuestionsPage() {
   const sources = useMemo(() => [...new Set((q.data ?? []).map((r) => r.source_name).filter(Boolean))].sort(), [q.data]);
 
   const rows = useMemo(() => {
-    const t = text.trim().toLowerCase();
+    const t = searchNorm(text);
     return (q.data ?? [])
       .filter(
         (r) =>
-          (!t || r.statement.toLowerCase().includes(t)) &&
+          (!t || searchNorm(r.statement).includes(t)) &&
           (!country || r.country_ids.includes(country)) &&
           (!status || r.status === status) &&
           (!cat || r.category_id === cat) &&
