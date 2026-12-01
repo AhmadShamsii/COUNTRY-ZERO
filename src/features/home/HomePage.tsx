@@ -53,7 +53,7 @@ type Modal = null | 'archive' | 'continents' | 'about' | 'feedback' | 'contact';
 export default function HomePage() {
   const { t } = useTranslation();
   const mapReady = useAfterLoad();
-  const { session, isGuest, claimedCount, ensureSession } = useAuth();
+  const { session, loading, isGuest, claimedCount, ensureSession } = useAuth();
   const qc = useQueryClient();
   const howto = useHowToPlay();
   const gate = usePlayGate();
@@ -68,7 +68,7 @@ export default function HomePage() {
   const h = homeQ.data;
   const nav = useNavigate();
   // First visit: offer the 30-second practice game. Skipping it opens How to play instead.
-  // Only once we know the player has never played: otherwise it flashed on every reload for returning players.
+  // With a session, only once we know the player has never played: otherwise it flashed on every reload for returning players.
   const [welcome, setWelcome] = useState(() => tutorialStatus() === null);
   const myStats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: welcome && !!h, staleTime: 60_000 });
   const played = !!h?.active_attempt || !!h?.today_slots.some((s) => s.attempt_status) || (myStats.data?.played ?? 0) > 0;
@@ -78,7 +78,9 @@ export default function HomePage() {
       setWelcome(false);
     }
   }, [welcome, played]);
-  const firstVisit = welcome && !!h && myStats.isSuccess && !played;
+  // A brand-new visitor has no session yet (the guest session is created on Play), so there is no Home data
+  // to wait for: show the welcome as soon as auth has settled. With a session, wait for the stats check.
+  const firstVisit = welcome && !loading && (!session || (!!h && myStats.isSuccess && !played));
   const skipTutorial = () => {
     setTutorialStatus('skipped');
     setWelcome(false);
