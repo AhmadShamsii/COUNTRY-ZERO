@@ -1,10 +1,10 @@
-import { statementForRound } from '@/lib/statementCount';
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
 import { CONTINENT_GROUPS, type ContinentGroup } from '@/lib/engine/types';
 import { adminApi } from './adminApi';
+import { ChallengeDetails } from './ChallengeDetails';
 import { errText, H1, inputCls, Msg, Table } from './common';
 
 export function ChallengesPage() {
@@ -42,7 +42,8 @@ export function ChallengesPage() {
       <Msg m={msg} />
       <Table head={['Created', 'Mode', 'Hidden', 'Pool', 'Rounds', 'Plays', 'Status', '']}>
         {rows.map((r) => (
-          <tr key={r.id}>
+          <Fragment key={r.id}>
+          <tr className="cursor-pointer hover:bg-fg/5" onClick={() => setOpen(open === r.id ? null : r.id)} data-testid="challenge-row">
             <td className="text-xs">{new Date(r.created_at).toLocaleDateString()}</td>
             <td>{r.mode === 'world' ? 'World' : r.continent}{r.reused_from && <span className="text-xs text-[var(--muted)]"> · repeat of {r.reused_from.slice(0, 8)}</span>}</td>
             <td>{countryName(r.hidden_country_id, 'en')}</td>
@@ -50,8 +51,8 @@ export function ChallengesPage() {
             <td className="tabular-nums">{r.round_count}</td>
             <td className="tabular-nums">{playsById.get(r.id)?.plays ?? 0}</td>
             <td><Badge tone={r.status === 'published' ? 'good' : r.status === 'archived' ? 'bad' : 'neutral'}>{r.status}</Badge></td>
-            <td className="whitespace-nowrap">
-              <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Hide' : 'Rounds'}</Button>
+            <td className="whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
+              <Button size="sm" variant="ghost" onClick={() => setOpen(open === r.id ? null : r.id)}>{open === r.id ? 'Hide' : 'Details'}</Button>
               {r.mode === 'continent' && (r.status === 'validated' || r.status === 'unpublished') && (
                 <Button size="sm" onClick={() => act(r.id, 'published')} data-testid="challenge-publish">Publish</Button>
               )}
@@ -61,27 +62,17 @@ export function ChallengesPage() {
               {r.status !== 'archived' && <Button size="sm" variant="ghost" onClick={() => act(r.id, 'archived')}>Archive</Button>}
             </td>
           </tr>
+          {open === r.id && (
+            <tr>
+              <td colSpan={8} className="bg-fg/5 p-3">
+                <ChallengeDetails id={r.id} />
+              </td>
+            </tr>
+          )}
+          </Fragment>
         ))}
       </Table>
-      {open && <Rounds id={open} />}
     </div>
-  );
-}
-
-function Rounds({ id }: { id: string }) {
-  const q = useQuery({ queryKey: ['admin', 'rounds', id], queryFn: () => adminApi.challengeRounds(id) });
-  if (q.isLoading) return <PageSpinner />;
-  return (
-    <Card>
-      <h2 className="mb-2 font-bold">Rounds · {id}</h2>
-      <ol className="space-y-1 text-sm">
-        {(q.data ?? []).map((r) => (
-          <li key={r.round_no}>
-            <strong>{r.round_no}.</strong> {statementForRound(r.question_versions.statement, r.eliminated_ids.length)} <span className="text-xs text-[var(--muted)]">(d{r.question_versions.difficulty}, {r.active_before.length} → {r.active_before.length - r.eliminated_ids.length})</span>
-          </li>
-        ))}
-      </ol>
-    </Card>
   );
 }
 
