@@ -33,7 +33,9 @@ const dateOf = (r: LibraryRow, k: SortKey) => (k === 'created' ? r.created_at : 
 const searchNorm = (s: string) =>
   s
     .replace(/^\s*round\s*\d+\s*[.:)]?\s*/i, '')
-    .toLowerCase().replace(/[0-9]+|[-‐‑‒–—―'‘’"“”`]/g, ' ').replace(/\s+/g, ' ').trim();
+    .toLowerCase()
+    // A round rewrites "Eliminate all 6 countries" to "Eliminate the 1 country" / "the 2 …" (statementForRound).
+    .replace(/^eliminate (all|the) \d+ (countries |country )?/, 'eliminate ').replace(/[0-9]+|[-‐‑‒–—―'‘’"“”`]/g, ' ').replace(/\s+/g, ' ').trim();
 
 /** Question Library: search, filter, sort, and review questions in a details drawer. */
 export function QuestionsPage() {
