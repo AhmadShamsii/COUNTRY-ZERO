@@ -52,6 +52,12 @@ export interface EngineQuestion {
   sourceQuality: number; // 1 (weak) .. 3 (official statistics)
   matching: CountryId[];
   unknown: CountryId[];
+  /**
+   * For questions built from a numeric rule (gt, gte, lt, lte, between): the countries whose value is within the
+   * borderline share (5%) of a cutoff. Filled when questions are loaded; a round may not use the question while any of
+   * them is still in play.
+   */
+  borderline?: CountryId[];
   /** Category group from the data-driven taxonomy (falls back to the category). Used for variety. */
   group?: string;
   /** Admin's interest rating 1..5 (secondary ranking signal, never a fact). */

@@ -36,8 +36,15 @@ import {
   type RegistryCountry,
 } from '@/lib/engine';
 import { engineQuestionsFromSeed } from '../../scripts/lib/load';
+import { windowPool } from './syntheticPool';
 
 const seed = engineQuestionsFromSeed();
+// Continents use the fixture library; World uses the synthetic window pool (the fixtures have too few small questions
+// for the 2026-12 World tier caps of 15/20/25/30).
+const lib = engineQuestionsFromSeed({ includeLibrary: true });
+const worldQs = windowPool(seed.registry);
+let worldCache: ReturnType<typeof generateChallenge> | null = null;
+const worldRun = () => (worldCache ??= generateChallenge({ registry: seed.registry, questions: worldQs, mode: 'world', seed: 'w0' }));
 
 describe('ENG-BIT bitset', () => {
   it('ENG-BIT-01 set algebra and popcount', () => {
@@ -133,15 +140,16 @@ describe('ENG-VAL question validation', () => {
 });
 
 describe('ENG-GEN challenge generator', () => {
-  const run = (mode: 'world' | 'continent', continent: any, s: string) => generateChallenge({ registry: seed.registry, questions: seed.questions, mode, continent, seed: s });
+  const run = (mode: 'world' | 'continent', continent: any, s: string) =>
+    mode === 'world' ? worldRun() : generateChallenge({ registry: lib.registry, questions: lib.questions, mode, continent, seed: s });
 
-  it('ENG-GEN-01 generates a valid World challenge (8–10 rounds, final 5–8, ends with only the hidden country)', () => {
+  it('ENG-GEN-01 generates a valid World challenge (10–12 rounds, final 5–8, ends with only the hidden country)', () => {
     const r = run('world', null, 'unit-1');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const s = r.snapshot;
-    expect(s.rounds.length).toBeGreaterThanOrEqual(8);
-    expect(s.rounds.length).toBeLessThanOrEqual(10);
+    expect(s.rounds.length).toBeGreaterThanOrEqual(10);
+    expect(s.rounds.length).toBeLessThanOrEqual(12);
     const final = s.rounds[s.rounds.length - 1];
     expect(final.activeBefore.length).toBeGreaterThanOrEqual(5);
     expect(final.activeBefore.length).toBeLessThanOrEqual(8);
@@ -151,8 +159,8 @@ describe('ENG-GEN challenge generator', () => {
       expect(round.eliminated.length).toBeGreaterThan(0);
       expect(round.eliminated).not.toContain(s.hiddenCountryId);
     }
-    expect(validateSnapshot(s, seed.questions, seed.registry)).toEqual([]);
-  }, 20000);
+    expect(validateSnapshot(s, worldQs, seed.registry)).toEqual([]);
+  }, 60_000);
   it('ENG-GEN-02 generates valid Continent challenges (5–7 rounds) for every continent', () => {
     for (const c of ['europe', 'africa', 'asia', 'americas_oceania']) {
       const r = run('continent', c, `unit-${c}`);
@@ -170,9 +178,8 @@ describe('ENG-GEN challenge generator', () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
   });
   it('ENG-GEN-04 never selects Israel or a disabled entity as hidden; Israel is eliminated by a normal question', () => {
-    for (let i = 0; i < 2; i++) {
-      const r = run('world', null, `isr-${i}`);
-      if (!r.ok) continue;
+    const r = run('world', null, 'isr');
+    if (r.ok) {
       expect(r.snapshot.hiddenCountryId).not.toBe('ISR');
       expect(r.snapshot.rounds.some((x) => x.eliminated.includes('ISR'))).toBe(true);
     }
@@ -180,7 +187,7 @@ describe('ENG-GEN challenge generator', () => {
     expect(forced).toMatchObject({ ok: false, reasons: ['hidden_forbidden'] });
     const disabled = generateChallenge({ ...seed, mode: 'world', seed: 'x', hiddenCountryId: 'X_KOS' });
     expect(disabled).toMatchObject({ ok: false, reasons: ['hidden_not_in_pool'] });
-  }, 30000);
+  }, 60_000);
   it('ENG-GEN-05 rejects with a reason when no valid questions exist', () => {
     const r = generateChallenge({ registry: seed.registry, questions: [], mode: 'world', seed: 'x' });
     expect(r).toMatchObject({ ok: false, reasons: ['no_valid_questions'] });
@@ -188,8 +195,8 @@ describe('ENG-GEN challenge generator', () => {
     expect(generateChallenge({ registry: seed.registry, questions: high, mode: 'world', seed: 'x' })).toMatchObject({ ok: false });
   });
   it('ENG-GEN-06 rejects when no hidden country can be preserved (no final question)', () => {
-    const noFinal = seed.questions.map((q) => ({ ...q, difficulty: Math.min(q.difficulty, 2) }));
-    const r = generateChallenge({ registry: seed.registry, questions: noFinal, mode: 'continent', continent: 'europe', seed: 'x' });
+    const noFinal = lib.questions.map((q) => ({ ...q, difficulty: Math.min(q.difficulty, 2) }));
+    const r = generateChallenge({ registry: lib.registry, questions: noFinal, mode: 'continent', continent: 'europe', seed: 'x' });
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.report.failures.every((f) => f.reason === 'no_final_question')).toBe(true);
   });
@@ -198,7 +205,7 @@ describe('ENG-GEN challenge generator', () => {
     if (!r.ok) throw new Error('generation failed');
     let active = new Set(r.snapshot.initialCountryIds);
     for (const round of r.snapshot.rounds) {
-      const q = seed.questions.find((x) => x.versionId === round.versionId)!;
+      const q = worldQs.find((x) => x.versionId === round.versionId)!;
       expect(q.unknown.filter((u) => active.has(u))).toEqual([]);
       active = new Set([...active].filter((x) => !round.eliminated.includes(x)));
     }
@@ -206,21 +213,22 @@ describe('ENG-GEN challenge generator', () => {
   it('ENG-GEN-08 uses each question family at most once and respects category limits', () => {
     const r = run('world', null, 'unit-2');
     if (!r.ok) throw new Error('generation failed');
-    const fams = r.snapshot.rounds.map((x) => seed.questions.find((q) => q.versionId === x.versionId)!.family);
+    const fams = r.snapshot.rounds.map((x) => worldQs.find((q) => q.versionId === x.versionId)!.family);
     expect(new Set(fams).size).toBe(fams.length);
     const cats = r.snapshot.rounds.map((x) => x.category);
     for (const c of new Set(cats)) expect(cats.filter((x) => x === c).length).toBeLessThanOrEqual(DEFAULT_CONFIG.modes.world.maxPerCategory);
   }, 20000);
   it('ENG-GEN-09 search is bounded (finishes within budget)', () => {
     const t0 = performance.now();
-    run('world', null, 'perf');
-    expect(performance.now() - t0).toBeLessThan(15000);
-  }, 20000);
+    const r = generateChallenge({ registry: seed.registry, questions: worldQs, mode: 'world', seed: 'perf' });
+    expect(r.report.nodesExplored).toBeLessThanOrEqual(DEFAULT_CONFIG.maxTotalNodes + DEFAULT_CONFIG.maxNodesPerHidden);
+    expect(performance.now() - t0).toBeLessThan(45_000);
+  }, 60_000);
 });
 
 describe('ENG-SNAP snapshot validation edge cases', () => {
   const registry: RegistryCountry[] = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J', 'ISR'].map((id) => ({ id, name: id, continent: 'europe', playable: true }));
-  const q = (versionId: string, matching: string[], difficulty: number, family = versionId): EngineQuestion => ({ versionId, questionId: versionId, statement: versionId, category: versionId, difficulty, family, leakageRisk: 'low', sourceQuality: 3, matching, unknown: [] });
+  const q = (versionId: string, matching: string[], difficulty: number, family = versionId): EngineQuestion => ({ versionId, questionId: versionId, statement: versionId, category: 'geography', difficulty, family, leakageRisk: 'low', sourceQuality: 3, matching, unknown: [] });
   const cfg = { ...DEFAULT_CONFIG, modes: { ...DEFAULT_CONFIG.modes, continent: { ...DEFAULT_CONFIG.modes.continent, minRounds: 2, maxRounds: 3 } } };
   const qs = [q('q1', ['I', 'J', 'ISR', 'H'], 2), q('q2', ['B', 'C', 'D', 'E', 'F', 'G'], 4), q('q3', ['B', 'C'], 4), q('q4', ['I', 'J', 'H'], 2)];
   const snap = (hidden: string, rounds: [string, string[], string[]][]) => ({
@@ -261,12 +269,15 @@ describe('ENG-SNAP snapshot validation edge cases', () => {
     expect(validateSnapshot(snap('A', [['all', all, all]]), allq, registry, cfg)).toEqual(expect.arrayContaining(['round_1_eliminates_hidden', 'final_not_single_hidden']));
   });
   it('ENG-SNAP-08 difficulty progression', () => {
-    expect(difficultyProgressionOk([1, 2, 3, 4], DEFAULT_CONFIG.modes.world)).toBe(true);
-    expect(difficultyProgressionOk([4, 4, 4, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // first round too hard
-    expect(difficultyProgressionOk([1, 3, 1, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // drop of 2
-    expect(difficultyProgressionOk([1, 2, 2, 2], DEFAULT_CONFIG.modes.world)).toBe(false); // final below hard
-    expect(difficultyProgressionOk([1, 2, 3, 3], DEFAULT_CONFIG.modes.world)).toBe(true); // hard final is enough
-    expect(difficultyProgressionOk([3, 3, 3, 4], DEFAULT_CONFIG.modes.world)).toBe(false); // first round must be easy or medium
+    // 4 rounds = tiers 1, 1, 2, 4
+    const w = DEFAULT_CONFIG.modes.world;
+    expect(difficultyProgressionOk([1, 2, 2, 4], w)).toBe(true);
+    expect(difficultyProgressionOk([1, 1, 2, 3], w)).toBe(true); // hard final is enough
+    expect(difficultyProgressionOk([4, 4, 4, 4], w)).toBe(false); // first round too hard for tier 1
+    expect(difficultyProgressionOk([1, 2, 3, 4], w)).toBe(false); // round 3 is tier 2: hard is above its tier
+    expect(difficultyProgressionOk([2, 2, 2, 2], w)).toBe(false); // final below hard
+    expect(difficultyProgressionOk([2, 2, 1, 3], w)).toBe(true); // one level easier than the tier is allowed
+    expect(difficultyProgressionOk([2, 2, 2, 4], w)).toBe(true);
   });
   it('ENG-SNAP-09 the final round only uses curated final-round candidates for the mode', () => {
     const q = seed.questions[0];

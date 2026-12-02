@@ -13,6 +13,7 @@ export function GeneratorPage() {
   const qc = useQueryClient();
   const pool = useQuery({ queryKey: ['admin', 'pool'], queryFn: adminApi.generatorPool });
   const runs = useQuery({ queryKey: ['admin', 'runs'], queryFn: adminApi.generationRuns });
+  const existing = useQuery({ queryKey: ['admin', 'challenges'], queryFn: adminApi.challenges });
   const [mode, setMode] = useState<GameMode>('world');
   const [continent, setContinent] = useState<ContinentGroup>('europe');
   const [seed, setSeed] = useState(() => `admin-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 7)}`);
@@ -36,11 +37,16 @@ export function GeneratorPage() {
       // A seed can lead to no valid sequence (the pool is small and the rules are strict). Without a fixed hidden
       // country, try two derived seeds before reporting a failure; the seed actually used is shown and kept.
       const seeds = hidden ? [seed] : [seed, `${seed}-2`, `${seed}-3`];
+      // New hidden country whenever possible: hidden countries of the 30 latest challenges in this pool are tried last.
+      const recentHidden = (existing.data ?? [])
+        .filter((c) => c.mode === mode && (mode === 'world' || c.continent === continent))
+        .slice(0, 30)
+        .map((c) => c.hidden_country_id);
       let res = null;
       let used = seed;
       for (const s of seeds) {
         used = s;
-        res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), ...params, seed: s, preferences });
+        res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), recentHidden, ...params, seed: s, preferences });
         if (res.result.ok) break;
       }
       setOut(res);
