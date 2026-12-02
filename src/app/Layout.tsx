@@ -21,7 +21,7 @@ export function Layout() {
   const lobby = loc.pathname === '/';
   // Background music plays only while a round is in progress: from the game screen opening until the
   // game ends. Home, menus, results and the end-of-game screen stay quiet (sound effects still play).
-  const gameOver = useGameStore((s) => s.phase === 'review' && !!s.attempt && s.attempt.status !== 'in_progress');
+  const gameOver = useGameStore((s) => s.phase === 'finished' || (!!s.attempt && s.attempt.status !== 'in_progress'));
   useEffect(() => {
     const p = loc.pathname;
     const inRound = (p.startsWith('/play/') || p === '/tutorial') && !gameOver;
