@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card } from '@/components/ui';
 import { PLAYABLE, countryName } from '@/features/countries/registry';
+import { DEFAULT_CONFIG } from '@/lib/engine/config';
 import type { GenerateResult } from '@/lib/engine/generator';
 import { CONTINENT_GROUPS, type ContinentGroup, type GameMode } from '@/lib/engine/types';
 import { adminApi } from './adminApi';
@@ -135,10 +136,10 @@ export function GeneratorPage() {
               {[1, 2, 3, 4].map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </Labeled>
-          <Labeled label="Rounds" hint={mode === 'world' ? 'World: 8 to 10' : 'Continent: 5 to 7'}>
+          <Labeled label="Rounds" hint={`${mode === 'world' ? 'World' : 'Continent'}: ${DEFAULT_CONFIG.modes[mode].minRounds} to ${DEFAULT_CONFIG.modes[mode].maxRounds}`}>
             <select className={inputCls} value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>
               <option value={0}>Engine chooses</option>
-              {(mode === 'world' ? [8, 9, 10] : [5, 6, 7]).map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from({ length: DEFAULT_CONFIG.modes[mode].maxRounds - DEFAULT_CONFIG.modes[mode].minRounds + 1 }, (_, i) => DEFAULT_CONFIG.modes[mode].minRounds + i).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </Labeled>
         </div>
