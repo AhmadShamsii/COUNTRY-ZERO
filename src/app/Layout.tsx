@@ -11,6 +11,7 @@ import { useEffect } from 'react';
 import { useTheme } from '@/lib/theme';
 import { AchievementUnlocks } from '@/features/achievements/AchievementUnlocks';
 import { Avatar } from '@/features/avatars/Avatar';
+import { useGameStore } from '@/store/gameStore';
 
 /** No navigation bar: just the logo and compact controls (sound, language, account) in the top corner. */
 export function Layout() {
@@ -18,11 +19,14 @@ export function Layout() {
   const loc = useLocation();
   const fullBleed = loc.pathname.startsWith('/play/') || loc.pathname === '/tutorial';
   const lobby = loc.pathname === '/';
-  // Background ambience follows the screen: lobby, gameplay, results. Admin and forms stay quiet.
+  // Background music plays only while a round is in progress: from the game screen opening until the
+  // game ends. Home, menus, results and the end-of-game screen stay quiet (sound effects still play).
+  const gameOver = useGameStore((s) => s.phase === 'review' && !!s.attempt && s.attempt.status !== 'in_progress');
   useEffect(() => {
     const p = loc.pathname;
-    setScene(p === '/' ? 'lobby' : p.startsWith('/play/') || p === '/tutorial' ? 'game' : p.startsWith('/results/') ? 'results' : p.startsWith('/admin') ? 'none' : 'lobby');
-  }, [loc.pathname]);
+    const inRound = (p.startsWith('/play/') || p === '/tutorial') && !gameOver;
+    setScene(inRound ? 'game' : 'none');
+  }, [loc.pathname, gameOver]);
 
   // The game screen fits the window exactly: nothing inside it may make the page itself scroll.
   return (
