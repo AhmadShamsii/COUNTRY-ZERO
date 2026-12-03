@@ -35,7 +35,7 @@ export default function ChallengeLinkPage() {
   const c = q.data;
   const s = c.sharer;
   const mode = modeLabel(t, c.mode, c.continent);
-  const head = c.kind === 'daily' && c.puzzle_no ? `Kliminate #${c.puzzle_no} · ${mode} ${c.slot ?? 1}/${c.last_slot || 3}` : `Kliminate · ${mode}`;
+  const head = c.kind === 'daily' && c.puzzle_no ? `Kliminate #${c.puzzle_no} · ${mode}` : `Kliminate · ${mode}`;
   const who = s?.name || t('link.friend');
   const teaser = !s
     ? t('link.teaserNoScore', { rounds: c.round_count })

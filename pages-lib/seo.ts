@@ -51,7 +51,7 @@ export function howToPlayPage(): Page {
       'How to play Kliminate',
       `<p>Kliminate is a free daily geography game. Each challenge hides one country. Eliminate every other country, round by round, until only the hidden one is left.</p><ol>${steps
         .map(([t, d]) => `<li><strong>${esc(t)}.</strong> ${esc(d)}</li>`)
-        .join('')}</ol><h2>Daily puzzles</h2><p>Three new World challenges arrive every day at midnight your time, the same for everyone on that date. Play them in any order. Missed a day? Each puzzle stays playable for ${ARCHIVE_DAYS} days in the archive.</p><h2>Continents</h2><p>Play Europe, Africa, Asia or the Americas &amp; Oceania as often as you like, with 25 points per game.</p>`,
+        .join('')}</ol><h2>Daily puzzles</h2><p>One new puzzle arrives every day at midnight your time, the same for everyone: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas &amp; Oceania and a surprise at the weekend. Missed a day? Each puzzle stays playable for ${ARCHIVE_DAYS} days in the archive.</p><h2>Continents</h2><p>Play Europe, Africa, Asia or the Americas &amp; Oceania as often as you like, with 25 points per game.</p>`,
     ),
   };
 }
@@ -65,10 +65,10 @@ export function dailyPage(today: string, published: Set<string> | null): Page {
   return {
     path: '/daily',
     title: "Kliminate daily puzzle: today's geography challenges",
-    description: 'Play today’s Kliminate: three new World challenges every day at midnight your time. Eliminate countries round by round and find the last country standing.',
+    description: 'Play today’s Kliminate: one new geography puzzle every day at midnight your time. Eliminate countries round by round and find the last country standing.',
     body: wrap(
       "Today's Kliminate puzzle",
-      `<p>Every day at midnight your time, Kliminate has three new World challenges with up to 10 rounds each. Start with 100 points, eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
+      `<p>Every day at midnight your time, Kliminate has one new puzzle. Eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
         recent.length
           ? `<h2>Recent puzzles</h2><ul>${recent.map((d) => `<li><a href="/archive/${d}">Kliminate #${puzzleNo(d)}, ${prettyDate(d)}</a></li>`).join('')}</ul>`
           : ''
@@ -97,10 +97,10 @@ export function archivePage(date: string, today: string, published: Set<string> 
   return {
     path: `/archive/${date}`,
     title: `Kliminate #${n} (${prettyDate(date)}): daily geography puzzle`,
-    description: `Kliminate #${n} from ${prettyDate(date)}: three World geography challenges. ${open ? 'Still playable in the archive.' : 'Play today’s puzzle instead.'}`,
+    description: `Kliminate #${n} from ${prettyDate(date)}: the daily geography puzzle. ${open ? 'Still playable in the archive.' : 'Play today’s puzzle instead.'}`,
     body: wrap(
       `Kliminate #${n}, ${prettyDate(date)}`,
-      `<p>Kliminate #${n} was the daily geography puzzle for ${prettyDate(date)}: three World challenges where you eliminate countries round by round to find the hidden one.</p><p>${
+      `<p>Kliminate #${n} was the daily geography puzzle for ${prettyDate(date)}, where you eliminate countries round by round to find the hidden one.</p><p>${
         open ? `It is still in the ${ARCHIVE_DAYS}-day archive. <a href="/archive/${date}">Play Kliminate #${n}</a>.` : `It has left the ${ARCHIVE_DAYS}-day archive. <a href="/">Play today's puzzle</a>.`
       }</p>`,
     ),

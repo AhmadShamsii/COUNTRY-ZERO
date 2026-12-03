@@ -1,3 +1,4 @@
+import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -133,7 +134,8 @@ export default function HomePage() {
           <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
             {h?.active_attempt ? (
               <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'col-span-2')} data-testid="resume-btn">
-                {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
+                {t('home.resume')}
+                {h.active_attempt.schedule_date === h.today && h.puzzle_no ? ` · #${h.puzzle_no}` : ''}
               </Link>
             ) : (
               <Button
@@ -145,7 +147,7 @@ export default function HomePage() {
               >
                 {gate.busy ? <span className="cz-spinner" aria-hidden /> : <GlobeIcon />}
                 {t('lobby.playDaily')}
-                {h?.next && !h.cooldown_until && <span className="text-base opacity-75">· {t('home.challengeN', { n: h.next.slot })}</span>}
+                {h?.next && !h.cooldown_until && (h.next.puzzle_no ?? h.puzzle_no) && <span className="text-base opacity-75">· #{h.next.puzzle_no ?? h.puzzle_no}</span>}
               </Button>
             )}
             <Button size="lg" variant="gold" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('continents')} data-testid="play-continents">
@@ -240,7 +242,7 @@ function FooterButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-/** Today's three World challenges as three compact pills, plus the cooldown when one is running. */
+/** Today's puzzle ("#21 · Africa · Tuesday") as one pill with its status, plus the cooldown when one is running. */
 function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: () => void; onPlay: (challengeId: string) => void }) {
   const { t, i18n } = useTranslation();
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
@@ -256,6 +258,11 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   const streak = stats.data?.streak ?? 0;
   return (
     <div className="mt-5 space-y-3">
+      {h.today_slots.length === 0 && h.due && (
+        <p className="font-game text-sm font-extrabold" data-testid="today-due">
+          {dailyLabel(t, i18n.language, { ...h.due, puzzle_no: h.puzzle_no, date: h.today })}
+        </p>
+      )}
       {h.today_slots.length > 0 && (
         <ol className="flex flex-wrap gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
           {h.today_slots.map((s) => {
@@ -280,9 +287,9 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
                   st === 'locked' && 'bg-[var(--panel-solid)]/70 text-[var(--muted)] ring-fg/10',
                 )}
               >
-                <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : s.slot}</span>
-                <span className="sr-only">{t('home.challengeN', { n: s.slot })}: </span>
-                <span>{t(`home.status.${st}`)}</span>
+                <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : '▶'}</span>
+                <span data-testid="today-label">{dailyLabel(t, i18n.language, { ...s, date: h.today }, !!s.attempt_status)}</span>
+                <span className="opacity-80">· {t(`home.status.${st}`)}</span>
                 {s.score != null && <span className="opacity-80">· {s.score}</span>}
               </li>
             );

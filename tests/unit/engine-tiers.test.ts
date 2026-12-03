@@ -35,11 +35,11 @@ describe('TIER plan by round position', () => {
 });
 
 describe('TIER caps', () => {
-  it('TIER-03 caps per tier: Continents 8/12/15/20, World 15/20/25/30', () => {
+  it('TIER-03 caps per tier: Continents 8/12/15/20, World 20/25/30/30', () => {
     const c = DEFAULT_CONFIG.modes.continent;
     const w = DEFAULT_CONFIG.modes.world;
     expect([1, 2, 3, 4].map((t) => tierCap(c, t as 1 | 2 | 3 | 4))).toEqual([8, 12, 15, 20]);
-    expect([1, 2, 3, 4].map((t) => tierCap(w, t as 1 | 2 | 3 | 4))).toEqual([15, 20, 25, 30]);
+    expect([1, 2, 3, 4].map((t) => tierCap(w, t as 1 | 2 | 3 | 4))).toEqual([20, 25, 30, 30]);
     expect([w.minRounds, w.maxRounds, c.minRounds, c.maxRounds]).toEqual([10, 12, 5, 7]);
   });
 

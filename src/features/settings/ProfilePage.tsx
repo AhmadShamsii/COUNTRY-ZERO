@@ -162,7 +162,8 @@ export function History({ items }: { items: HistoryItem[] }) {
     <ul className="divide-y divide-fg/10" data-testid="game-history">
       {items.map((h, i) => {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
-        const what = h.mode === 'world' ? (h.slot ? t('profile.worldChallenge', { slot: h.slot }) : t('modes.world')) : t(`modes.${h.continent ?? 'continent'}`);
+        const place = h.mode === 'world' ? t('modes.world') : t(`modes.${h.continent ?? 'continent'}`);
+        const what = h.kind === 'daily' ? t('profile.dailyPuzzle', { place }) : place;
         const row = (
           <>
             <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>

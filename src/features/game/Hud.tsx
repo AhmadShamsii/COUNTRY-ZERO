@@ -31,7 +31,7 @@ export function Hud() {
         <span className="hidden sm:inline">{a.kind === 'continent' ? t('modes.continent') : t('hud.daily')} · </span>
         {modeLabel(t, a.mode, a.continent)}
       </Badge>
-      {a.kind === 'daily' && a.slot != null && <span className="hidden sm:inline">{t('home.challengeN', { n: a.slot })}</span>}
+      {a.kind === 'daily' && a.puzzle_no != null && <span className="hidden sm:inline" data-testid="hud-puzzle-no">#{a.puzzle_no}</span>}
       {a.is_recovery && <Badge tone="warn">{t('game.recovery')}</Badge>}
       {a.history.length === 0 && a.status === 'in_progress' && (
         <span className="hidden rounded-full bg-[var(--primary)]/15 px-2.5 py-0.5 font-semibold text-[var(--primary)] sm:inline" data-testid="start-points">

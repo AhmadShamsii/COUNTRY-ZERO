@@ -73,6 +73,8 @@ export const attemptSchema = z.object({
   end_reason: z.enum(['won', 'out_of_points', 'wrong_final_country', 'lost']).nullable().optional(),
   final_country_id: z.string().nullable().optional(),
   last_slot: z.number().nullable().optional(),
+  puzzle_no: z.number().nullable().optional(),
+  mystery: z.boolean().optional().catch(false),
   server_now: z.string(),
 });
 export type AttemptView = z.infer<typeof attemptSchema>;
@@ -102,7 +104,11 @@ const slotSchema = z.object({
   attempt_id: z.string().nullable().optional(),
   score: z.number().nullable().optional(),
   block_reason: z.string().nullable(),
+  puzzle_no: z.number().nullable().optional(),
+  mystery: z.boolean().optional().catch(false),
 });
+const dueSchema = z.object({ mode: z.enum(['world', 'continent']), continent: z.string().nullable(), mystery: z.boolean() });
+export type DailyDue = z.infer<typeof dueSchema>;
 export const homeSchema = z.object({
   server_now: z.string(),
   today: z.string(),
@@ -117,13 +123,15 @@ export const homeSchema = z.object({
   is_guest: z.boolean().catch(false),
   signin_prompt_due: z.boolean().catch(false),
   budgets: z.object({ world: z.number(), continent_divisor: z.number().optional(), continents: z.record(z.string(), z.number()) }).nullable().catch(null),
+  puzzle_no: z.number().nullable().optional(),
+  due: dueSchema.nullable().optional().catch(null),
 });
 export type HomeData = z.infer<typeof homeSchema>;
 
 export const calendarSchema = z.object({
   today: z.string(),
   recovery_days: z.number(),
-  days: z.array(z.object({ date: z.string(), challenge_count: z.number(), attempts: z.array(z.object({ slot: z.number(), status: z.enum(['in_progress', 'won', 'lost']), score: z.number().nullable() })) })),
+  days: z.array(z.object({ date: z.string(), challenge_count: z.number(), puzzle_no: z.number().nullable().optional(), mode: z.string().nullable().optional(), continent: z.string().nullable().optional(), attempts: z.array(z.object({ slot: z.number(), status: z.enum(['in_progress', 'won', 'lost']), score: z.number().nullable() })) })),
 });
 export type CalendarData = z.infer<typeof calendarSchema>;
 
@@ -131,6 +139,8 @@ export const daySchema = z.object({
   date: z.string(),
   today: z.string(),
   published: z.boolean(),
+  puzzle_no: z.number().nullable().optional(),
+  due: dueSchema.nullable().optional().catch(null),
   cooldown_until: z.string().nullable().optional(),
   slots: z.array(
     slotSchema.omit({ attempt_status: true, attempt_id: true, score: true }).extend({
@@ -292,7 +302,14 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>, schema: 
 }
 
 export const api = {
-  home: () => rpc('get_home', {}, homeSchema),
+  home: async () => {
+    // A day nobody scheduled picks its own puzzle the first time anyone opens Home that day.
+    await supabase.rpc('ensure_today').then(
+      () => undefined,
+      () => undefined,
+    );
+    return rpc('get_home', {}, homeSchema);
+  },
   calendar: (from: string, to: string) => rpc('get_calendar', { p_from: from, p_to: to }, calendarSchema),
   day: (date: string) => rpc('get_day', { p_date: date }, daySchema),
   startAttempt: (challengeId: string) => rpc('start_attempt', { p_challenge_id: challengeId }, attemptSchema),

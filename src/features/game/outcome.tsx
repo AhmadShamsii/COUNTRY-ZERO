@@ -67,7 +67,7 @@ export function usePlayAnother(a: AttemptView | null) {
   }
   if (!fresh) return { label: t('common.loading'), run: () => undefined, busy: false, error: gate.error, ready: false };
   if (next && !next.block_reason && !cooldown) {
-    return { label: `${t('outcome.nextChallenge')} · ${t('home.challengeN', { n: next.slot })}`, run: () => void gate.startDaily(next.challenge_id), busy: !!gate.busy, error: gate.error, ready: true };
+    return { label: `${t('outcome.nextChallenge')}${next.puzzle_no ? ` · #${next.puzzle_no}` : ''}`, run: () => void gate.startDaily(next.challenge_id), busy: !!gate.busy, error: gate.error, ready: true };
   }
   return { label: t('outcome.playContinents'), run: () => nav('/?play=continents'), busy: false, error: gate.error, ready: true };
 }

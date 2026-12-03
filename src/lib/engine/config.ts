@@ -34,7 +34,7 @@ export interface ModeConfig {
   finalPoolMax: number;
   /**
    * Most countries a round may eliminate, by tier (index 0 = tier 1), counted against the countries still active in
-   * that round. Continents 8/12/15/20; World 15/20/25/30 (Ahmad, 2026-12-02: a 20 cap cannot bring 195 countries
+   * that round. Continents 8/12/15/20; World 20/25/30/30 (Ahmad, 2026-12-03; was 15/20/25/30 from 2026-12-02: a 20 cap cannot bring 195 countries
    * down to one in 10 to 12 rounds).
    */
   tierCaps: [number, number, number, number];
@@ -96,7 +96,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       maxRounds: 12,
       finalPoolMin: 5,
       finalPoolMax: 8,
-      tierCaps: [15, 20, 25, 30],
+      tierCaps: [20, 25, 30, 30],
       tierDifficulties: TIER_DIFFICULTIES,
       minCount: 3,
       maxPerCategory: 3,
