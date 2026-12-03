@@ -17,13 +17,13 @@ let world: ReturnType<typeof generateChallenge> | null = null;
 const worldOnce = () => (world ??= generateChallenge({ registry, questions: worldQs, mode: 'world', seed: 'w0' }));
 
 describe('ENG-BUD point-budget awareness', () => {
-  it('ENG-BUD-01 starting points are fixed per mode: World 100, every Continents region 25', () => {
-    expect(startingPointsFor('continent')).toBe(25);
+  it('ENG-BUD-01 starting points are fixed per mode: World 80, every Continents region 30 (Ahmad 2026-12-04)', () => {
+    expect(startingPointsFor('continent')).toBe(30);
     expect(startingPointsFor('continent')).toBe(continentStartingPoints());
-    expect(startingPointsFor('world')).toBe(100);
-    // World rounds can cost at most 35 points (its tier-3 and tier-4 cap); Continents at most 20 of 25.
-    expect(Math.floor(100 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(35);
-    expect(Math.floor(25 * DEFAULT_CONFIG.modes.continent.pointBudget.maxRoundShare)).toBe(20);
+    expect(startingPointsFor('world')).toBe(80);
+    // World rounds can cost at most 35 points (its tier-3 and tier-4 cap); Continents at most 20 of 30.
+    expect(Math.round(80 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(35);
+    expect(Math.round(30 * DEFAULT_CONFIG.modes.continent.pointBudget.maxRoundShare)).toBe(20);
   });
 
   it('ENG-BUD-02 expected loss follows the scoring rule (one point per miss or wrong pick, no multipliers)', () => {

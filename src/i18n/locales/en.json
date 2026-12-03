@@ -92,7 +92,8 @@
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak",
-    "retiredNotice": "This link has expired. Play today's puzzle!"
+    "retiredNotice": "This link has expired. Play today's puzzle!",
+    "reviewToday": "Review today's challenge"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -484,7 +485,7 @@
     "body": "Pick a continent. Continents games start with {{points}} points, can be played as often as you like, and have no cooldown.",
     "resume": "Resume round {{current}} of {{total}}",
     "note": "Continents results count toward your history but not the daily leaderboard.",
-    "body2": "Pick a region. Every region starts with 25 points. Play as often as you like, with no cooldown."
+    "body2": "Pick a region. Every region starts with 30 points. Play as often as you like, with no cooldown."
   },
   "guest": {
     "guest": "Guest",
@@ -571,7 +572,7 @@
     "title": "How scoring works",
     "startT": "Your starting points",
     "world": "World Mode",
-    "continents": "Every region starts with 25 points.",
+    "continents": "Every region starts with 30 points.",
     "pointsShort": "points",
     "roundT": "During each round",
     "correct": "Correct selection: no deduction",

@@ -92,7 +92,8 @@
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
     "streak_one": "Racha de {{count}} día",
     "streak_other": "Racha de {{count}} días",
-    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!"
+    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!",
+    "reviewToday": "Revisar el reto de hoy"
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",
@@ -484,7 +485,7 @@
     "body": "Elige un continente. Las partidas de Continentes empiezan con {{points}} puntos, se pueden jugar tantas veces como quieras y no tienen pausa.",
     "resume": "Reanudar ronda {{current}} de {{total}}",
     "note": "Los resultados de Continentes cuentan en tu historial, pero no en la clasificación diaria.",
-    "body2": "Elige una región. Cada región empieza con 25 puntos. Juega tanto como quieras, sin espera."
+    "body2": "Elige una región. Cada región empieza con 30 puntos. Juega tanto como quieras, sin espera."
   },
   "guest": {
     "guest": "Invitado",
@@ -571,7 +572,7 @@
     "title": "Cómo funciona la puntuación",
     "startT": "Tus puntos iniciales",
     "world": "Modo Mundo",
-    "continents": "Cada región empieza con 25 puntos.",
+    "continents": "Cada región empieza con 30 puntos.",
     "pointsShort": "puntos",
     "roundT": "En cada ronda",
     "correct": "Selección correcta: sin descuento",
