@@ -68,10 +68,13 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
             return (
               <Card key={s.slot} className="flex flex-col gap-2 p-4" data-testid={`day-slot-${s.slot}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{s.puzzle_no ? `#${s.puzzle_no}` : t('home.challengeN', { n: s.slot })}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{(s.puzzle_no ?? d.puzzle_no) ? `#${s.puzzle_no ?? d.puzzle_no}` : t('home.challengeN', { n: s.slot })}</span>
                   {at && <Badge tone={at.status === 'won' ? 'good' : at.status === 'lost' ? 'bad' : 'warn'}>{t(`home.status.${at.status}`)}</Badge>}
                 </div>
-                <p className="font-display text-lg">{s.mystery ? placeLabel(t, s, !!at && at.status !== 'in_progress') : modeLabel(t, s.mode, s.continent)}</p>
+                {/* get_day sends puzzle_no and the mystery flag for the day, not per slot. */}
+                <p className="font-display text-lg">
+                  {(s.mystery ?? d.due?.mystery) ? placeLabel(t, { ...s, mystery: true }, !!at && at.status !== 'in_progress') : modeLabel(t, s.mode, s.continent)}
+                </p>
                 <p className="text-xs text-[var(--muted)]">
                   {t('common.countries', { count: s.initial_count })} · {t('common.rounds', { count: s.round_count })}
                 </p>
