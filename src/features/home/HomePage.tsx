@@ -87,7 +87,6 @@ export default function HomePage() {
   const skipTutorial = () => {
     setTutorialStatus('skipped');
     setWelcome(false);
-    howto.open();
   };
 
   useEffect(() => {
@@ -254,6 +253,9 @@ function FooterButton({ onClick, children }: { onClick: () => void; children: Re
 /** Today's puzzle ("#21 · Africa · Tuesday") as one pill with its status, plus the cooldown when one is running. */
 function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: () => void; onPlay: (challengeId: string) => void }) {
   const { t, i18n } = useTranslation();
+  // A visitor without a session yet has no Home data: show today's puzzle from the public endpoint instead.
+  const localToday = new Intl.DateTimeFormat('en-CA').format(new Date());
+  const pub = useQuery({ queryKey: ['public-today', localToday], queryFn: () => api.publicToday(localToday), enabled: !h, staleTime: 5 * 60_000 });
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
   const now = useNow(1000);
   const nextAt = h ? nextMidnight(h.today, h.timezone) : 0;
@@ -263,7 +265,12 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
     if (resetPassed) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetPassed]);
-  if (!h) return null;
+  if (!h)
+    return pub.data ? (
+      <p className="mt-5 font-game text-sm font-extrabold" data-testid="today-due">
+        {dailyLabel(t, i18n.language, { ...pub.data.due, puzzle_no: pub.data.puzzle_no, date: pub.data.date })}
+      </p>
+    ) : null;
   const streak = stats.data?.streak ?? 0;
   return (
     <div className="mt-5 space-y-3">
@@ -314,17 +321,12 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
             <span className="cz-num text-[var(--text)]" data-testid="next-puzzle">{formatDuration(Math.max(0, nextAt - now), i18n.language)}</span>
           </>
         )}
-        {streak > 0 && (
-          <>
-            {' '}· <span className="text-[var(--gold)]" data-testid="streak">🔥 {t('home.streak', { count: streak })}</span>
-            {stats.data?.freeze_available && (
-              <span className="text-[var(--muted)]" title={t('home.freezeHint')} data-testid="streak-freeze">
-                {' '}❄️ {t('home.freezeReady')}
-              </span>
-            )}
-          </>
-        )}
       </p>
+      {streak > 0 && (
+        <p className="font-game text-sm font-extrabold text-[var(--gold)]" data-testid="streak">
+          🔥 {t('home.streak', { count: streak })}
+        </p>
+      )}
       {h.cooldown_until && !h.active_attempt && (
         <div className="rounded-2xl bg-[var(--panel-solid)]/90 px-4 py-3 ring-2 ring-[var(--gold)]/50" role="status" data-testid="cooldown">
           <p className="font-game font-extrabold">
