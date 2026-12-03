@@ -60,6 +60,12 @@ export interface SearchDiagnostics {
   finalDeadEnds: number;
 }
 
+/** World search: final questions tried per puzzle length, and local-search steps per final question. */
+const WORLD_FINALS_PER_LENGTH = 12;
+const WORLD_COVER_ITERATIONS = 15000;
+/** Search budget one World final question uses (in the units of maxNodesPerHidden). */
+const WORLD_COVER_COST = 250;
+
 const TYPICAL = PLAYER_MODELS.find((m) => m.id === 'typical')!;
 
 /** Starting points for a mode, like public.mode_budget / public.continent_starting_points (fixed per mode). */
@@ -428,6 +434,12 @@ function generateOnce(input: GenerateInput): GenerateResult {
   const size = ids.length;
   if (size < cfg.finalPoolMin + 1) return { ok: false, reasons: ['pool_too_small'], report };
   const full = BitSet.from(size, ids.map((_, i) => i));
+  const memberCache = new Map<PreparedQuestion, number[]>();
+  const membersOf = (pq: PreparedQuestion) => {
+    let m = memberCache.get(pq);
+    if (!m) memberCache.set(pq, (m = pq.match.indices()));
+    return m;
+  };
   const points = Math.max(1, Math.round(input.startingPoints ?? startingPointsFor(input.mode)));
   const budget = cfg.pointBudget;
   const maxRoundPenalty = Math.floor(points * budget.maxRoundShare);
@@ -555,15 +567,18 @@ function generateOnce(input: GenerateInput): GenerateResult {
     if (report.nodesExplored >= config.maxTotalNodes) break;
     report.hiddenTried++;
     const h = index.get(hidden)!;
-    const qs = prepared.filter((pq) => !pq.match.has(h) && !pq.unknown.has(h));
-    const finals = qs.filter((pq) => difficultyAllowed(cfg, 4, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null));
-    lastFinals = finals.length;
-    if (!finals.length) {
+    const allQs = prepared.filter((pq) => !pq.match.has(h) && !pq.unknown.has(h));
+    const allFinals = allQs.filter((pq) => difficultyAllowed(cfg, 4, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null));
+    const qs = allQs;
+    const finals = allFinals;
+    lastFinals = allFinals.length;
+    if (!allFinals.length) {
       report.failures.push({ hidden, reason: 'no_final_question' });
       continue;
     }
     let nodes = 0;
     let spent = 0;
+    const nodeLimit = config.maxNodesPerHidden;
     let exhausted = false;
     let found = 0;
     let localBest: Solution | null = null;
@@ -600,7 +615,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     };
 
     const dfs = (planned: number, ideal: number, active: BitSet, path: Step[], families: Set<string>, cats: Map<string, number>) => {
-      if (nodes >= config.maxNodesPerHidden || found >= config.maxSolutionsPerHidden) return;
+      if (nodes >= nodeLimit || found >= config.maxSolutionsPerHidden) return;
       nodes++;
       const r = path.length;
       const n = active.count();
@@ -652,7 +667,128 @@ function generateOnce(input: GenerateInput): GenerateResult {
         path.push({ pq, activeBefore: active, eliminated: elim });
         dfs(planned, ideal, active.andNot(elim), path, nextFamilies, nextCats);
         path.pop();
-        if (nodes >= config.maxNodesPerHidden || found >= config.maxSolutionsPerHidden) return;
+        if (nodes >= nodeLimit || found >= config.maxSolutionsPerHidden) return;
+      }
+    };
+
+    const slotCache = new Map<Tier, PreparedQuestion[]>();
+    /** World questions a non-final round of tier t could use at all (difficulty, size on the full set, no unknowns). */
+    const worldSlotQs = (t: Tier) => {
+      let list = slotCache.get(t);
+      if (!list) {
+        const cap = Math.min(tierCap(cfg, t), maxRoundPenalty);
+        list = allQs.filter((pq) => {
+          const n = pq.match.count();
+          return difficultyAllowed(cfg, t, pq.q.difficulty) && n >= cfg.minCount && n <= cap && !pq.unknown.intersects(full) && !pq.borderline.intersects(full);
+        });
+        slotCache.set(t, list);
+      }
+      return list;
+    };
+
+    /**
+     * World: picks one question for each non-final round so that, together, they remove every country except the
+     * hidden one and 4 to 7 countries of the final question f, with no repeated family and at most maxPerCategory
+     * questions per category (f included). Simulated annealing over the whole set; null when it finds none.
+     */
+    const coverWorld = (f: PreparedQuestion, hIdx: number, planned: number): PreparedQuestion[] | null => {
+      if (f.match.count() > tierCap(cfg, 4) || f.unknown.intersects(full) || f.borderline.intersects(full)) return null;
+      const fIdx = membersOf(f);
+      // The final pool must not leave the hidden country alone from its continent.
+      if (!fIdx.some((i) => groupOfIdx[i] === groupOfIdx[hIdx])) return null;
+      const tiers = Array.from({ length: planned - 1 }, (_, r) => tierFor(r, planned, cfg.tierSplit));
+      const slots = tiers.map((t) => worldSlotQs(t).filter((pq) => pq.q.family !== f.q.family));
+      if (slots.some((x) => !x.length)) return null;
+      const inF = new Uint8Array(size);
+      for (const i of fIdx) inF[i] = 1;
+      const cover = new Int16Array(size);
+      let outLeft = size - fIdx.length - 1; // countries outside f and the hidden one not removed yet
+      let inLeft = fIdx.length; // countries of f not removed yet
+      const fam = new Map<string, number>([[f.q.family, 1]]);
+      const cat = new Map<string, number>([[f.q.category, 1]]);
+      let famDup = 0;
+      let catOver = 0;
+      const put = (pq: PreparedQuestion, d: 1 | -1) => {
+        for (const i of membersOf(pq)) {
+          if (d === 1 ? cover[i]++ === 0 : --cover[i] === 0) {
+            if (inF[i]) inLeft -= d;
+            else outLeft -= d;
+          }
+        }
+        const fc = (fam.get(pq.q.family) ?? 0) + d;
+        fam.set(pq.q.family, fc);
+        if (d === 1 ? fc > 1 : fc >= 1) famDup += d;
+        const cc = (cat.get(pq.q.category) ?? 0) + d;
+        cat.set(pq.q.category, cc);
+        if (d === 1 ? cc > cfg.maxPerCategory : cc >= cfg.maxPerCategory) catOver += d;
+      };
+      const cost = () =>
+        outLeft * 2 + Math.max(0, cfg.finalPoolMin - 1 - inLeft) * 3 + Math.max(0, inLeft - (cfg.finalPoolMax - 1)) + famDup * 5 + catOver * 5;
+      const sel = slots.map((x) => x[Math.floor(rng() * x.length)]);
+      for (const pq of sel) put(pq, 1);
+      let c = cost();
+      let temp = 2;
+      for (let it = 0; it < WORLD_COVER_ITERATIONS; it++) {
+        if (c === 0) {
+          const decoys = fIdx.filter((i) => cover[i] === 0);
+          if (!hiddenStandsOut(groupOfIdx, decoys, hIdx)) return [...sel];
+        }
+        const k = Math.floor(rng() * sel.length);
+        const old = sel[k];
+        const next = slots[k][Math.floor(rng() * slots[k].length)];
+        if (next === old) continue;
+        put(old, -1);
+        put(next, 1);
+        sel[k] = next;
+        const c2 = cost();
+        if (c2 <= c || rng() < Math.exp((c - c2) / temp)) c = c2;
+        else {
+          put(next, -1);
+          put(old, 1);
+          sel[k] = old;
+        }
+        temp = Math.max(0.05, temp * 0.9995);
+      }
+      return null;
+    };
+
+    /** Puts a World set in round order (a few orders within each tier) and checks every round and the final. */
+    const orderAndCheck = (set: PreparedQuestion[], f: PreparedQuestion, planned: number) => {
+      const tiers = set.map((_, r) => tierFor(r, planned, cfg.tierSplit));
+      for (let attempt = 0; attempt < 6 && found === 0; attempt++) {
+        const order: PreparedQuestion[] = [];
+        for (const t of [1, 2, 3, 4] as Tier[]) {
+          const block = set.filter((_, r) => tiers[r] === t);
+          // First the biggest questions first in each tier, then random orders.
+          order.push(...(attempt === 0 ? block.sort((a, b) => b.match.count() - a.match.count()) : shuffle(block, rng)));
+        }
+        let active = full;
+        const path: Step[] = [];
+        const families = new Set<string>();
+        const cats = new Map<string, number>();
+        let ok = true;
+        for (let r = 0; r < order.length; r++) {
+          const ctx = ctxFor(active, r, planned, r ? path[r - 1].pq.q.difficulty : null, families, cats);
+          const { reason, elim } = checkRound(order[r], ctx);
+          if (reason || !elim) {
+            if (diag && reason) noteReject(order[r], ctx.tier, reason);
+            ok = false;
+            break;
+          }
+          path.push({ pq: order[r], activeBefore: active, eliminated: elim });
+          families.add(order[r].q.family);
+          cats.set(order[r].q.category, (cats.get(order[r].q.category) ?? 0) + 1);
+          active = active.andNot(elim);
+        }
+        if (!ok) continue;
+        const ctx = ctxFor(active, order.length, planned, path[path.length - 1].pq.q.difficulty, families, cats);
+        const target = active.andNot(BitSet.from(size, [h]));
+        const why = checkFinal(f, ctx, target, h);
+        if (why) {
+          if (diag) diag.finalDeadEnds++;
+          continue;
+        }
+        evaluate([...path, { pq: f, activeBefore: active, eliminated: target }], planned);
       }
     };
 
@@ -662,15 +798,26 @@ function generateOnce(input: GenerateInput): GenerateResult {
         deadEnds.set(`0|${planned}`, (deadEnds.get(`0|${planned}`) ?? 0) + 1);
         continue;
       }
-      dfs(planned, idealPct(size, planned), full, [], new Set(), new Map());
       if (input.mode === 'world') {
+        // World works backwards from the end. With about 190 countries and mostly small questions, a round-by-round
+        // search almost never clears every country but the final pool. So World first picks a final question, then
+        // chooses the questions for the earlier rounds together (a local search over the whole set) so that they
+        // remove every country except the hidden one and 4 to 7 of the final question's countries. The set is then
+        // put in round order and every rule is checked exactly as before; nothing is relaxed.
+        let lenSpent = 0;
+        for (const f of shuffle(allFinals, rng).slice(0, WORLD_FINALS_PER_LENGTH)) {
+          if (found > 0 || lenSpent >= config.maxNodesPerHidden || report.nodesExplored + spent + lenSpent >= config.maxTotalNodes) break;
+          lenSpent += WORLD_COVER_COST;
+          const set = coverWorld(f, h, planned);
+          if (set) orderAndCheck(set, f, planned);
+        }
+        spent += lenSpent;
         // Each World length gets its own search budget; the shortest length with a valid puzzle wins.
         if (found > 0) break;
-        if (nodes >= config.maxNodesPerHidden) exhausted = true;
-        spent += nodes;
-        nodes = 0;
+        if (lenSpent >= config.maxNodesPerHidden) exhausted = true;
         continue;
       }
+      dfs(planned, idealPct(size, planned), full, [], new Set(), new Map());
       if (found >= config.maxSolutionsPerHidden || nodes >= config.maxNodesPerHidden) break;
     }
     nodes += spent;
