@@ -1,5 +1,6 @@
 /**
- * Staging only: generates a starter set of new-rules Continents puzzles from a pool export and writes
+ * Staging only: generates a starter set of new-rules Continents puzzles (stg2-: regenerated 2026-12-03 with the
+ * "no obvious last round" rule) from a pool export and writes
  * supabase/staging/puzzles.sql. The staging workflow runs it on every push; each puzzle is saved once (by seed)
  * through save_challenge_internal, which re-checks it in the database, and published so Continents mode and the
  * daily auto-pick have puzzles right after the old ones are retired.
@@ -25,7 +26,7 @@ let made = 0;
 for (const continent of ['europe', 'africa', 'asia', 'americas_oceania'] as ContinentGroup[]) {
   let n = 0;
   for (let i = 0; n < PER && i < PER * 3; i++) {
-    const seed = `stg-${continent}-${i}`;
+    const seed = `stg2-${continent}-${i}`;
     const r = generateChallenge({ registry, questions, mode: 'continent', continent, seed, usage, recentHidden });
     if (!r.ok) continue;
     const s = r.snapshot;

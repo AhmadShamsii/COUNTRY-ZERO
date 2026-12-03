@@ -1,6 +1,7 @@
 import { BitSet } from './bitset';
 import { DEFAULT_CONFIG, difficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier, type TierSplit } from './config';
 import { createRng, shuffle } from './prng';
+import { COUNTRY_AREA } from './areas';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from './scoring';
 import { expectedRoundLoss, PLAYER_MODELS } from './simulation';
 import type {
@@ -112,7 +113,8 @@ export type RejectReason =
   | 'leaves_too_many_for_remaining_rounds'
   | 'final_difficulty_too_low'
   | 'not_in_final_pool'
-  | 'does_not_leave_only_hidden';
+  | 'does_not_leave_only_hidden'
+  | 'final_hidden_stands_out';
 
 export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   leakage_high: 'High leakage risk: never used.',
@@ -143,6 +145,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   final_difficulty_too_low: 'Too easy for the final round.',
   not_in_final_pool: 'Not a curated final-round candidate for this mode.',
   does_not_leave_only_hidden: 'As a final question it would not leave exactly the hidden country.',
+  final_hidden_stands_out: 'The hidden country would be the only one from its area in the final round (its continent in World), so it would be obvious.',
 };
 
 export interface TraceCandidate {
@@ -304,6 +307,8 @@ interface CheckCtx {
   maxRoundPenalty: number;
   mode: GameMode;
   continent: ContinentGroup | null;
+  /** Area (Continents) or continent (World) of each pool country, by index. */
+  groupOf: (string | null)[];
 }
 
 /**
@@ -346,7 +351,22 @@ function checkRound(pq: PreparedQuestion, x: CheckCtx): { reason: RejectReason |
 }
 
 /** Hard eligibility for the final round: it must leave exactly the hidden country. */
-function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet): RejectReason | null {
+/**
+ * True when the hidden country is the only one from its area (Continents) or continent (World) left for the final
+ * round, for example five Oceania countries and one South American one: the answer would be obvious.
+ */
+export function hiddenStandsOut(groupOf: readonly (string | null)[], decoys: readonly number[], hidden: number): boolean {
+  const g = groupOf[hidden];
+  return !!g && !decoys.some((i) => groupOf[i] === g);
+}
+
+/** Area used for the final-round check: continent in World, area inside the region in Continents. */
+export function finalGroup(mode: GameMode, country: { id: string; continent: string | null }): string | null {
+  return mode === 'world' ? country.continent : (COUNTRY_AREA[country.id] ?? null);
+}
+
+function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet, hidden: number): RejectReason | null {
+  if (hiddenStandsOut(x.groupOf, target.indices(), hidden)) return 'final_hidden_stands_out';
   if (!inFinalPool(pq.q, x.mode, x.continent)) return 'not_in_final_pool';
   if (!difficultyAllowed(x.cfg, 4, pq.q.difficulty)) return 'final_difficulty_too_low';
   if (x.families.has(pq.q.family)) return 'family_already_used';
@@ -404,6 +424,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
   const pool = initialPool(input.registry, input.mode, input.continent);
   const ids = pool.map((c) => c.id);
   const index = new Map(ids.map((id, i) => [id, i]));
+  const groupOfIdx = pool.map((c) => finalGroup(input.mode, c));
   const size = ids.length;
   if (size < cfg.finalPoolMin + 1) return { ok: false, reasons: ['pool_too_small'], report };
   const full = BitSet.from(size, ids.map((_, i) => i));
@@ -519,7 +540,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     const tier = tierFor(r, planned, cfg.tierSplit);
     return {
       size, cfg, active, round: r, planned, tier, cap: tierCap(cfg, tier), prevDifficulty: prevD, families, cats,
-      minPct: prefs.minPct ?? null, maxPct: prefs.maxPct ?? null, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null,
+      minPct: prefs.minPct ?? null, maxPct: prefs.maxPct ?? null, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null, groupOf: groupOfIdx,
     };
   };
 
@@ -590,9 +611,14 @@ function generateOnce(input: GenerateInput): GenerateResult {
         // Final round: it must leave exactly the hidden country.
         if (n < cfg.finalPoolMin || n > cfg.finalPoolMax) return;
         const target = active.andNot(BitSet.from(size, [h]));
+        // The final pool itself would make the hidden country obvious: no final question can fix that.
+        if (hiddenStandsOut(groupOfIdx, target.indices(), h)) {
+          if (diag) diag.finalDeadEnds++;
+          return;
+        }
         let any = false;
         for (const pq of finals) {
-          if (checkFinal(pq, ctx, target)) continue;
+          if (checkFinal(pq, ctx, target, h)) continue;
           any = true;
           evaluate([...path, { pq, activeBefore: active, eliminated: target }], planned);
           if (found >= config.maxSolutionsPerHidden) return;
@@ -742,7 +768,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
         let reason: RejectReason | null;
         if (pq.match.has(h)) reason = 'eliminates_hidden';
         else if (pq.unknown.has(h)) reason = 'hidden_data_missing';
-        else reason = isFinal ? checkFinal(pq, ctx, target) : checkRound(pq, ctx).reason;
+        else reason = isFinal ? checkFinal(pq, ctx, target, h) : checkRound(pq, ctx).reason;
         if (reason) rejected.push(tc(pq.q, elimCount, n, reason));
         else eligible.push(tc(pq.q, elimCount, n, null, rankParts(pq, elimCount, n, r, planned, path).total));
       }
@@ -855,6 +881,10 @@ export function validateSnapshot(
       typicalLoss += expectedRoundLoss(elim.length, before.length, TYPICAL);
     }
     if (i === s.rounds.length - 1) {
+      const byId = new Map(registry.map((c) => [c.id, c]));
+      const grp = (id: string) => (byId.has(id) ? finalGroup(s.mode, byId.get(id)!) : null);
+      const g = grp(s.hiddenCountryId);
+      if (g && !before.some((id) => id !== s.hiddenCountryId && grp(id) === g)) errors.push('final_hidden_stands_out');
       if (before.length < cfg.finalPoolMin) errors.push('final_pool_too_small');
       if (before.length > cfg.finalPoolMax) errors.push('final_pool_too_large');
     }

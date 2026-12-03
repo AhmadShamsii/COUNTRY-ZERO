@@ -1,0 +1,31 @@
+# Generates the next day's puzzle a day ahead when nothing is scheduled (2026-12, Ahmad). See scripts/auto-daily.ts.
+# Runs against the STAGING database only (secret STAGING_DB_URL):
+#   - every day at 06:00 UTC, and on demand (Actions > Daily puzzle > Run workflow), once this file is on the default
+#     branch: GitHub runs schedules only from there. Until then the "Staging database" workflow runs the same script
+#     after every push to staging.
+# Production is not touched; pointing it at production is a separate decision.
+name: Daily puzzle
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+concurrency: daily-puzzle
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate missing puzzles for tomorrow and the day after
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::STAGING_DB_URL secret is missing"; exit 1; }
+          pnpm -s auto:daily
