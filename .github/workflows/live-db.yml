@@ -1,0 +1,92 @@
+# LIVE database (kliminate.com), go-live 2026-12-03 (approved by Ahmad). Run by hand only:
+# Actions > Live database > Run workflow, "Use workflow from" = staging, then pick a mode:
+# - rehearsal: applies every new migration to live inside ONE transaction and rolls it back, so nothing is kept; it
+#   only proves the changes work on the real data. Also builds one sample puzzle on staging.
+# - apply: backs up the live public schema (artifact, kept 14 days), applies the new migrations in ONE transaction
+#   (all or nothing, tracked in live_meta.applied), then builds and schedules the first new-format puzzles
+#   (scripts/live-puzzles.ts). Merge staging into main right after, so the new app meets the new database.
+# Only migrations from 20261203000059 on are considered: older ones are already on live.
+# Secret: PROD_DB_URL (session pooler URI with write access).
+name: Live database
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'rehearsal (rolled back, nothing kept) or apply (changes live)'
+        type: choice
+        options: [rehearsal, apply]
+        default: rehearsal
+concurrency: live-db
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+      MODE: ${{ inputs.mode }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Use the staging branch
+        run: |
+          [ "${{ github.ref_name }}" = "staging" ] || { echo "::error::Pick 'staging' under 'Use workflow from' (this ran from ${{ github.ref_name }})"; exit 1; }
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Check the live connection
+        run: |
+          test -n "$PROD_DB_URL" || { echo "::error::PROD_DB_URL secret is missing"; exit 1; }
+          out=$(psql "$PROD_DB_URL" -tAc "select current_user || ' can write: ' || (has_table_privilege('public.questions', 'update'))::text" 2>&1) || { echo "::error::live connection failed: $(echo "$out" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
+          echo "::notice::mode $MODE, $out"
+          psql "$PROD_DB_URL" -tAc "select 'live before: ' || (select count(*) from public.profiles) || ' profiles, ' || (select count(*) from public.attempts) || ' games, ' || (select count(*) from public.questions where status = 'published') || ' published questions'" | sed 's/^/::notice::/'
+      - name: Back up the live public schema
+        if: env.MODE == 'apply'
+        run: |
+          pg_dump "$PROD_DB_URL" --schema=public --no-owner --no-privileges -Fc -f live-backup.dump
+          echo "::notice::backup $(du -h live-backup.dump | cut -f1)"
+      - uses: actions/upload-artifact@v4
+        if: env.MODE == 'apply'
+        with:
+          name: live-backup-${{ github.sha }}
+          path: live-backup.dump
+          retention-days: 14
+      - name: Apply the new migrations in one transaction (rehearsal rolls back)
+        run: |
+          psql "$PROD_DB_URL" -v ON_ERROR_STOP=1 -q -c "create schema if not exists live_meta; create table if not exists live_meta.applied (name text primary key, applied_at timestamptz not null default now()); revoke all on schema live_meta from public, anon, authenticated;"
+          {
+            echo "begin;"
+            for f in supabase/migrations/*.sql; do
+              n=$(basename "$f")
+              [ "$n" \< "20261203000059" ] && continue
+              [ "$(psql "$PROD_DB_URL" -tAc "select 1 from live_meta.applied where name = '$n'")" = "1" ] && continue
+              echo "\\echo Applying $n"
+              echo "\\i $f"
+              echo "insert into live_meta.applied (name) values ('$n');"
+            done
+            echo "select 'live after (in transaction): ' || (select count(*) from public.questions where status = 'published') || ' published questions, Sunday ' || (select value #>> '{}' from public.game_config where key = 'sunday_mode') as summary;"
+            if [ "$MODE" = "apply" ]; then echo "commit;"; else echo "rollback;"; fi
+          } > run.sql
+          grep -c '^\\i' run.sql | sed 's/^/migrations to apply: /'
+          if ! out=$(psql "$PROD_DB_URL" -v ON_ERROR_STOP=1 -q -f run.sql 2>&1); then echo "$out" | tail -20; echo "::error::$(echo "$out" | grep -E 'Applying|ERROR' | tail -2 | tr '\n' ' ' | cut -c1-600)"; exit 1; fi
+          echo "$out" | grep -E "Applying|live after" | sed 's/^ *//'
+          echo "::notice::$MODE ok: $(echo "$out" | grep 'live after' | sed 's/^ *//')"
+          psql "$PROD_DB_URL" -q -c "notify pgrst, 'reload schema'"
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Rehearsal - build sample puzzles on staging (not scheduled)
+        if: env.MODE == 'rehearsal'
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+        run: pnpm -s tsx scripts/live-puzzles.ts --per 1 --world 1 --prefix rehearsal --no-schedule
+      - name: Build and schedule the first new-format puzzles on live
+        if: env.MODE == 'apply'
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DB_URL }}
+        run: pnpm -s tsx scripts/live-puzzles.ts --per 15 --world 8 --prefix live1
