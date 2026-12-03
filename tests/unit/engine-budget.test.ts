@@ -21,8 +21,8 @@ describe('ENG-BUD point-budget awareness', () => {
     expect(startingPointsFor('continent')).toBe(25);
     expect(startingPointsFor('continent')).toBe(continentStartingPoints());
     expect(startingPointsFor('world')).toBe(100);
-    // World rounds can cost at most 30 points (its tier-4 cap); Continents at most 20 of 25.
-    expect(Math.floor(100 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(30);
+    // World rounds can cost at most 35 points (its tier-3 and tier-4 cap); Continents at most 20 of 25.
+    expect(Math.floor(100 * DEFAULT_CONFIG.modes.world.pointBudget.maxRoundShare)).toBe(35);
     expect(Math.floor(25 * DEFAULT_CONFIG.modes.continent.pointBudget.maxRoundShare)).toBe(20);
   });
 

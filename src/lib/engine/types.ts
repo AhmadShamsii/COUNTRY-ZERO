@@ -66,6 +66,8 @@ export interface EngineQuestion {
   reports?: number;
   /** Curated final-round pools (World, and per continent). Undefined = no pool data (treated as a candidate). */
   finalWorld?: boolean;
+  /** Big question (21 to 35 answers) used only in World; its region parts serve Continents (2026-12-03). */
+  worldOnly?: boolean;
   finalContinents?: ContinentGroup[];
 }
 

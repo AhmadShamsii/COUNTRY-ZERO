@@ -34,10 +34,21 @@ export interface ModeConfig {
   finalPoolMax: number;
   /**
    * Most countries a round may eliminate, by tier (index 0 = tier 1), counted against the countries still active in
-   * that round. Continents 8/12/15/20; World 20/25/30/30 (Ahmad, 2026-12-03; was 15/20/25/30 from 2026-12-02: a 20 cap cannot bring 195 countries
-   * down to one in 10 to 12 rounds).
+   * that round. Continents 8/12/15/20; World 20/25/35/35 (Ahmad, 2026-12-03 follow-up; earlier 20/25/30/30 and 15/20/25/30 could not bring 195
+   * countries down to one).
    */
   tierCaps: [number, number, number, number];
+  /**
+   * How rounds are split into tiers. 'midpoint': by each round's midpoint (Continents). 'proportional': 40/30/20/10% of
+   * the rounds, largest remainder first, ties to the harder tier (World, Ahmad 2026-12-03: 10 = 4/3/2/1, 12 = 5/4/2/1,
+   * 15 = 6/4/3/2). The final round is always tier 4.
+   */
+  tierSplit: TierSplit;
+  /**
+   * Whether the tier cap applies to a question's complete answer set (World, Ahmad 2026-12-03) or only to the answers
+   * still on the map.
+   */
+  capOnFullSet: boolean;
   /**
    * Question difficulties each tier may use (index 0 = tier 1). A round never uses a question harder than its tier,
    * except tier 1, which may also use medium questions (Ahmad, 2026-12-02). A question at exactly the tier ranks higher.
@@ -93,17 +104,19 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
   modes: {
     world: {
       minRounds: 10,
-      maxRounds: 12,
+      maxRounds: 15,
       finalPoolMin: 5,
       finalPoolMax: 8,
-      tierCaps: [20, 25, 30, 30],
+      tierCaps: [20, 25, 35, 35],
+      tierSplit: 'proportional',
+      capOnFullSet: true,
       tierDifficulties: TIER_DIFFICULTIES,
       minCount: 3,
       maxPerCategory: 3,
       allowMediumLeakage: true,
       allowedCategories: ALLOWED_CATEGORIES,
       borderlineShare: 0.05,
-      pointBudget: { maxRoundShare: 30 / 100, softRoundShare: 20 / 100, maxTypicalLossShare: 0.85 },
+      pointBudget: { maxRoundShare: 35 / 100, softRoundShare: 20 / 100, maxTypicalLossShare: 0.85 },
     },
     continent: {
       minRounds: 5,
@@ -111,6 +124,8 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       finalPoolMin: 5,
       finalPoolMax: 8,
       tierCaps: [8, 12, 15, 20],
+      tierSplit: 'midpoint',
+      capOnFullSet: false,
       tierDifficulties: TIER_DIFFICULTIES,
       minCount: 2,
       maxPerCategory: 2,
@@ -129,12 +144,38 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
   generatorVersion: 'cz-gen-3',
 };
 
+export type TierSplit = 'midpoint' | 'proportional';
+
+const SHARES = [4, 3, 2, 1]; // tenths of the rounds for tiers 1-4
+
+/** Rounds per tier for a proportional split: 40/30/20/10%, largest remainder first, ties to the harder tier. */
+function proportionalCounts(planned: number): number[] {
+  const counts = SHARES.map((k) => Math.floor((k * planned) / 10));
+  const order = [0, 1, 2, 3].sort((a, b) => (SHARES[b] * planned) % 10 - (SHARES[a] * planned) % 10 || b - a);
+  for (let left = planned - counts.reduce((x, y) => x + y, 0), i = 0; left > 0; left--, i++) counts[order[i % 4]]++;
+  if (counts[3] === 0 && planned > 0) {
+    counts[3] = 1;
+    counts[counts.indexOf(Math.max(...counts.slice(0, 3)))]--;
+  }
+  return counts;
+}
+
 /**
- * Tier of a round from its midpoint (i + 0.5) / planned: first 40% tier 1, next 30% tier 2, next 20% tier 3, last 10%
- * tier 4. The final round is always tier 4. For 6 rounds: 1, 1, 2, 2, 3, 4.
+ * Tier of a round. 'midpoint' (default): from the round's midpoint (i + 0.5) / planned: first 40% tier 1, next 30%
+ * tier 2, next 20% tier 3, last 10% tier 4 (6 rounds: 1, 1, 2, 2, 3, 4). 'proportional': see proportionalCounts.
+ * The final round is always tier 4.
  */
-export function tierFor(roundIndex: number, plannedRounds: number): Tier {
+export function tierFor(roundIndex: number, plannedRounds: number, split: TierSplit = 'midpoint'): Tier {
   if (roundIndex >= plannedRounds - 1) return 4;
+  if (split === 'proportional') {
+    const c = proportionalCounts(plannedRounds);
+    let end = 0;
+    for (let t = 0; t < 4; t++) {
+      end += c[t];
+      if (roundIndex < end) return (t + 1) as Tier;
+    }
+    return 4;
+  }
   const m = (roundIndex + 0.5) / plannedRounds + 1e-9;
   if (m < 0.4) return 1;
   if (m < 0.7) return 2;
@@ -142,7 +183,8 @@ export function tierFor(roundIndex: number, plannedRounds: number): Tier {
   return 4;
 }
 
-export const tierPlan = (plannedRounds: number): Tier[] => Array.from({ length: plannedRounds }, (_, i) => tierFor(i, plannedRounds));
+export const tierPlan = (plannedRounds: number, split: TierSplit = 'midpoint'): Tier[] =>
+  Array.from({ length: plannedRounds }, (_, i) => tierFor(i, plannedRounds, split));
 
 /** Most countries a round may eliminate. Never more than the tier cap. */
 export const tierCap = (cfg: ModeConfig, tier: Tier) => cfg.tierCaps[tier - 1];

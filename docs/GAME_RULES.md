@@ -15,7 +15,7 @@ These are the rules as the server enforces them (`supabase/migrations/2026111900
 
 | Mode | Starting points | Rounds |
 |---|---|---|
-| World (Daily Challenge) | 100 | 10 to 12 |
+| World (Daily Challenge) | 100 | 10 to 15 |
 | Continents (Asia, Europe, Africa, Americas & Oceania) | 25 each | 5 to 7 |
 
 The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it, and changing the values later never rescores games that already started (fixed values since 2026-11-25).
@@ -83,7 +83,7 @@ After a round, **Should something else count?** lets a player suggest countries 
 
 - Each round gets a tier from its position: the first 40% of rounds are tier 1 (easy), the next 30% tier 2 (medium), the next 20% tier 3 (hard) and the last 10%, always including the final round, tier 4 (extra hard). For 6 rounds that is 1, 1, 2, 2, 3, 4.
 - A round never uses a question harder than its tier, and at most one level easier. Tier 1 may use easy or medium questions. The final round uses hard or extra-hard questions.
-- Caps by tier, counted against the countries still in play: Continents 8 / 12 / 15 / 20, World 20 / 25 / 30 / 30.
+- Caps by tier: Continents 8 / 12 / 15 / 20 (counted against the countries still in play), World 20 / 25 / 35 / 35 (counted on the question's complete answer set).
 - Only allowed categories are used (`ALLOWED_CATEGORIES` in `src/lib/engine/config.ts`, mirrored in `game_config.allowed_categories`).
 - Number questions are not used while a country still in play is within 5% of the cutoff.
 - Nothing is relaxed: if no puzzle fits, the generator says which tier and pool ran out of questions.

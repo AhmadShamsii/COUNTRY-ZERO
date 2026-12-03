@@ -1,5 +1,5 @@
 import { BitSet } from './bitset';
-import { DEFAULT_CONFIG, difficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier } from './config';
+import { DEFAULT_CONFIG, difficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier, type TierSplit } from './config';
 import { createRng, shuffle } from './prng';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from './scoring';
 import { expectedRoundLoss, PLAYER_MODELS } from './simulation';
@@ -37,6 +37,26 @@ export interface GenerateInput {
    * country whenever the pool allows it.
    */
   recentHidden?: CountryId[];
+  /** Collect search diagnostics (rejections by reason, tier and category; dead ends by tier) into report.diagnostics. */
+  diagnostics?: boolean;
+}
+
+/** Search diagnostics (input.diagnostics): why candidate questions were turned down while building rounds. */
+export interface SearchDiagnostics {
+  /** Rejections of candidate questions in non-final rounds, by reason. */
+  rejects: Record<string, number>;
+  /** The same, split by the tier of the round being built. */
+  rejectsByTier: Record<string, Record<string, number>>;
+  /** Rejections by question category (every reason). */
+  rejectsByCategory: Record<string, number>;
+  /** Questions that had enough answers in the pool but too few still on the map (answers already eliminated earlier). */
+  overlap: number;
+  /** Questions with too few answers in the pool at all (insufficient matching countries). */
+  insufficient: number;
+  /** Search nodes where no question fitted, by the tier of that round. */
+  deadEndsByTier: Record<string, number>;
+  /** Search nodes where no final question left exactly the hidden country. */
+  finalDeadEnds: number;
 }
 
 const TYPICAL = PLAYER_MODELS.find((m) => m.id === 'typical')!;
@@ -77,6 +97,7 @@ export type RejectReason =
   | 'family_already_used'
   | 'category_limit_reached'
   | 'category_not_allowed'
+  | 'world_only_question'
   | 'tier_too_hard'
   | 'tier_too_easy'
   | 'tier_cap_exceeded'
@@ -106,6 +127,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   family_already_used: 'A question from the same family is already in the sequence.',
   category_limit_reached: 'The category already reached its per-challenge limit.',
   category_not_allowed: 'Its category is not on the allowed list (no animal or plant ranges, UNESCO listings, “partly” history, Olympic medal tables or niche statistics).',
+  world_only_question: 'Only used in World puzzles.',
   tier_too_hard: 'Harder than this round’s tier allows.',
   tier_too_easy: 'More than one level easier than this round’s tier.',
   tier_cap_exceeded: 'Eliminates more countries than this round’s tier allows (counted against the countries still in play).',
@@ -180,6 +202,7 @@ export interface GenerateReport {
    * usable question), with how many questions that tier could use in the pool at all.
    */
   exhausted?: { tier: Tier; pool: string; round: number; plannedRounds: number; usable: number };
+  diagnostics?: SearchDiagnostics;
 }
 
 export type GenerateResult =
@@ -219,7 +242,7 @@ function idealPct(n0: number, planned: number) {
  */
 export function difficultyProgressionOk(diffs: number[], cfg: ModeConfig): boolean {
   if (!diffs.length) return false;
-  for (let i = 0; i < diffs.length; i++) if (!difficultyAllowed(cfg, tierFor(i, diffs.length), diffs[i])) return false;
+  for (let i = 0; i < diffs.length; i++) if (!difficultyAllowed(cfg, tierFor(i, diffs.length, cfg.tierSplit), diffs[i])) return false;
   for (let i = 1; i < diffs.length; i++) if (diffs[i] < diffs[i - 1] - 1) return false;
   return true;
 }
@@ -229,13 +252,14 @@ export function scoreSequence(
   n0: number,
   finalPool: number,
   variety = 1,
+  split: TierSplit = 'midpoint',
 ): number {
   const planned = steps.length;
   const ideal = idealPct(n0, planned);
   const g = (st: (typeof steps)[number]) => st.group ?? st.category;
   let s = 0;
   const nonFinal = steps.slice(0, -1);
-  s -= steps.reduce((a, st, i) => a + Math.abs(st.difficulty - tierFor(i, planned)), 0) / planned;
+  s -= steps.reduce((a, st, i) => a + Math.abs(st.difficulty - tierFor(i, planned, split)), 0) / planned;
   s -= nonFinal.reduce((a, st) => a + Math.abs(st.pct - ideal), 0) / Math.max(1, nonFinal.length) / 25;
   s += (new Set(steps.map((st) => st.category)).size / planned) * variety;
   const grouped = steps.every((st) => st.group !== undefined);
@@ -258,7 +282,7 @@ const groupOf = (q: EngineQuestion) => q.group ?? q.category;
 /** Most countries the non-final rounds after round `r` can still eliminate (sum of their tier caps). */
 export function capacityAfter(cfg: ModeConfig, r: number, planned: number): number {
   let s = 0;
-  for (let j = r + 1; j < planned - 1; j++) s += tierCap(cfg, tierFor(j, planned));
+  for (let j = r + 1; j < planned - 1; j++) s += tierCap(cfg, tierFor(j, planned, cfg.tierSplit));
   return s;
 }
 
@@ -313,7 +337,7 @@ function checkRound(pq: PreparedQuestion, x: CheckCtx): { reason: RejectReason |
   if (x.minPct !== null && pct < x.minPct) return { reason: 'eliminates_too_few_pct', elim };
   if (x.maxPct !== null && pct > x.maxPct) return { reason: 'eliminates_too_many_pct', elim };
   if (c < x.cfg.minCount) return { reason: 'eliminates_too_few_countries', elim };
-  if (c > x.cap) return { reason: 'tier_cap_exceeded', elim };
+  if (c > x.cap || (x.cfg.capOnFullSet && pq.match.count() > x.cap)) return { reason: 'tier_cap_exceeded', elim };
   if (c > x.maxRoundPenalty) return { reason: 'round_penalty_too_high', elim };
   const rem = n - c;
   if (rem < x.cfg.finalPoolMin) return { reason: 'leaves_too_few_for_final', elim };
@@ -331,7 +355,7 @@ function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet): RejectRe
   if (pq.unknown.intersects(x.active)) return 'missing_data_for_active_country';
   if (pq.borderline.intersects(x.active)) return 'borderline_value';
   if (!pq.match.and(x.active).equals(target)) return 'does_not_leave_only_hidden';
-  if (target.count() > x.cap) return 'tier_cap_exceeded';
+  if (target.count() > x.cap || (x.cfg.capOnFullSet && pq.match.count() > x.cap)) return 'tier_cap_exceeded';
   return null;
 }
 
@@ -348,6 +372,22 @@ function generateOnce(input: GenerateInput): GenerateResult {
   const prefs = input.preferences ?? {};
   const baseCfg = config.modes[input.mode];
   const report: GenerateReport = { hiddenTried: 0, nodesExplored: 0, solutionsFound: 0, failures: [] };
+  const diag: SearchDiagnostics | null = input.diagnostics
+    ? { rejects: {}, rejectsByTier: {}, rejectsByCategory: {}, overlap: 0, insufficient: 0, deadEndsByTier: {}, finalDeadEnds: 0 }
+    : null;
+  if (diag) report.diagnostics = diag;
+  const TOO_FEW = new Set(['eliminates_no_active_country', 'eliminates_too_few_countries', 'eliminates_too_few_pct']);
+  const noteReject = (pq: PreparedQuestion, tier: Tier, reason: string) => {
+    if (!diag) return;
+    diag.rejects[reason] = (diag.rejects[reason] ?? 0) + 1;
+    const bt = (diag.rejectsByTier[tier] ??= {});
+    bt[reason] = (bt[reason] ?? 0) + 1;
+    diag.rejectsByCategory[pq.q.category] = (diag.rejectsByCategory[pq.q.category] ?? 0) + 1;
+    if (TOO_FEW.has(reason)) {
+      if (pq.match.count() >= cfg.minCount) diag.overlap++;
+      else diag.insufficient++;
+    }
+  };
   if (!baseCfg) return { ok: false, reasons: ['mode_invalid'], report };
   if (input.mode === 'continent' && !input.continent) return { ok: false, reasons: ['continent_required'], report };
   // A fixed round count narrows the mode's range; it never goes outside it (the live rules still apply).
@@ -377,6 +417,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
   const excluded: { q: EngineQuestion; reason: RejectReason }[] = [];
   const prefilter = (q: EngineQuestion): RejectReason | null => {
     if (!allowed.has(q.category)) return 'category_not_allowed';
+    if (q.worldOnly && input.mode !== 'world') return 'world_only_question';
     if (q.leakageRisk === 'high') return 'leakage_high';
     if (q.leakageRisk === 'medium' && !cfg.allowMediumLeakage) return 'leakage_medium_not_allowed';
     if (!Number.isInteger(q.difficulty) || q.difficulty < 1 || q.difficulty > 4) return 'difficulty_invalid';
@@ -417,10 +458,9 @@ function generateOnce(input: GenerateInput): GenerateResult {
   }
   if (!candidates.length) return { ok: false, reasons: ['no_valid_hidden_country'], report };
 
-  const plannedOptions = shuffle(
-    Array.from({ length: cfg.maxRounds - cfg.minRounds + 1 }, (_, i) => cfg.minRounds + i),
-    rng,
-  );
+  // World prefers the shortest valid puzzle (10 rounds first, then 11 ... 15); Continents picks a length at random.
+  const lengths = Array.from({ length: cfg.maxRounds - cfg.minRounds + 1 }, (_, i) => cfg.minRounds + i);
+  const plannedOptions = input.mode === 'world' ? lengths : shuffle(lengths, rng);
   const usage = input.usage ?? {};
   // Novelty is relative: a bounded penalty so heavily used (often essential) questions are deprioritised, not excluded.
   // Opening rounds weigh it double, so challenges start with new questions whenever possible.
@@ -435,7 +475,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     const pct = (elimCount / n) * 100;
     const parts = {
       elimination: -Math.abs(pct - idealPct(size, planned)) / 20,
-      difficulty: -Math.abs(pq.q.difficulty - tierFor(r, planned)) * 0.5,
+      difficulty: -Math.abs(pq.q.difficulty - tierFor(r, planned, cfg.tierSplit)) * 0.5,
       novelty: -usagePenalty(pq.q.questionId, r),
       source: pq.q.sourceQuality * 0.1,
       variety:
@@ -456,7 +496,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     const q = pq.q;
     let t =
       -Math.abs((elimCount / n) * 100 - ideal) / 20 -
-      Math.abs(q.difficulty - tierFor(r, planned)) * 0.5 -
+      Math.abs(q.difficulty - tierFor(r, planned, cfg.tierSplit)) * 0.5 -
       usagePenalty(q.questionId, r) +
       q.sourceQuality * 0.1 -
       budgetPenalty(elimCount);
@@ -476,7 +516,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
   };
 
   const ctxFor = (active: BitSet, r: number, planned: number, prevD: number | null, families: Set<string>, cats: Map<string, number>): CheckCtx => {
-    const tier = tierFor(r, planned);
+    const tier = tierFor(r, planned, cfg.tierSplit);
     return {
       size, cfg, active, round: r, planned, tier, cap: tierCap(cfg, tier), prevDifficulty: prevD, families, cats,
       minPct: prefs.minPct ?? null, maxPct: prefs.maxPct ?? null, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null,
@@ -502,6 +542,8 @@ function generateOnce(input: GenerateInput): GenerateResult {
       continue;
     }
     let nodes = 0;
+    let spent = 0;
+    let exhausted = false;
     let found = 0;
     let localBest: Solution | null = null;
 
@@ -529,6 +571,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
         size,
         steps[steps.length - 1].activeBefore.count(),
         variety,
+        cfg.tierSplit,
       ) - Math.round((typicalLoss / points) * 1000) / 1000;
       found++;
       report.solutionsFound++;
@@ -554,19 +597,26 @@ function generateOnce(input: GenerateInput): GenerateResult {
           evaluate([...path, { pq, activeBefore: active, eliminated: target }], planned);
           if (found >= config.maxSolutionsPerHidden) return;
         }
-        if (!any) deadEnds.set(`${r}|${planned}`, (deadEnds.get(`${r}|${planned}`) ?? 0) + 1);
+        if (!any) {
+          deadEnds.set(`${r}|${planned}`, (deadEnds.get(`${r}|${planned}`) ?? 0) + 1);
+          if (diag) diag.finalDeadEnds++;
+        }
         return;
       }
 
       const scored: { pq: PreparedQuestion; elim: BitSet; h: number }[] = [];
       for (const pq of qs) {
         const { reason, elim } = checkRound(pq, ctx);
-        if (reason || !elim) continue;
+        if (reason || !elim) {
+          if (diag && reason) noteReject(pq, ctx.tier, reason);
+          continue;
+        }
         const hs = rankTotal(pq, elim.count(), n, r, planned, ideal, path) + rng() * 0.6; // seeded diversity
         scored.push({ pq, elim, h: hs });
       }
       if (!scored.length) {
         deadEnds.set(`${r}|${planned}`, (deadEnds.get(`${r}|${planned}`) ?? 0) + 1);
+        if (diag) diag.deadEndsByTier[ctx.tier] = (diag.deadEndsByTier[ctx.tier] ?? 0) + 1;
         return;
       }
       scored.sort((a, b) => b.h - a.h);
@@ -587,11 +637,20 @@ function generateOnce(input: GenerateInput): GenerateResult {
         continue;
       }
       dfs(planned, idealPct(size, planned), full, [], new Set(), new Map());
+      if (input.mode === 'world') {
+        // Each World length gets its own search budget; the shortest length with a valid puzzle wins.
+        if (found > 0) break;
+        if (nodes >= config.maxNodesPerHidden) exhausted = true;
+        spent += nodes;
+        nodes = 0;
+        continue;
+      }
       if (found >= config.maxSolutionsPerHidden || nodes >= config.maxNodesPerHidden) break;
     }
+    nodes += spent;
     report.nodesExplored += nodes;
     if (!localBest) {
-      report.failures.push({ hidden, reason: nodes >= config.maxNodesPerHidden ? 'search_budget_exhausted' : 'no_valid_sequence' });
+      report.failures.push({ hidden, reason: exhausted || nodes >= config.maxNodesPerHidden ? 'search_budget_exhausted' : 'no_valid_sequence' });
       continue;
     }
     hiddenWithSolutions++;
@@ -627,7 +686,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     let worst: [string, number] | null = null;
     for (const e of deadEnds) if (!worst || e[1] > worst[1]) worst = e;
     const [round, planned] = worst ? worst[0].split('|').map(Number) : [cfg.maxRounds - 1, cfg.maxRounds];
-    const tier = worst ? tierFor(round, planned) : 4;
+    const tier = worst ? tierFor(round, planned, cfg.tierSplit) : 4;
     const usable = prepared.filter((pq) => difficultyAllowed(cfg, tier, pq.q.difficulty) && pq.match.count() >= cfg.minCount).length;
     report.exhausted = { tier, pool: poolName, round: round + 1, plannedRounds: planned, usable };
     return {
@@ -774,7 +833,8 @@ export function validateSnapshot(
     }
     if (q.leakageRisk === 'high') errors.push(`round_${i + 1}_leakage_high`);
     if (!cfg.allowedCategories.includes(q.category)) errors.push(`round_${i + 1}_category_not_allowed`);
-    const tier = tierFor(i, s.rounds.length);
+    if (q.worldOnly && s.mode !== 'world') errors.push(`round_${i + 1}_world_only_question`);
+    const tier = tierFor(i, s.rounds.length, cfg.tierSplit);
     const tr = tierReason(cfg, tier, q.difficulty);
     if (tr) errors.push(`round_${i + 1}_${tr}`);
     if ((q.borderline ?? []).some((id) => active.has(id))) errors.push(`round_${i + 1}_borderline_value`);
@@ -788,7 +848,8 @@ export function validateSnapshot(
     if (elim.join() !== [...r.eliminated].sort().join()) errors.push(`round_${i + 1}_elimination_mismatch`);
     if (!elim.length) errors.push(`round_${i + 1}_eliminates_zero`);
     if (elim.includes(s.hiddenCountryId)) errors.push(`round_${i + 1}_eliminates_hidden`);
-    if (elim.length > tierCap(cfg, tier)) errors.push(`round_${i + 1}_tier_cap_exceeded`);
+    if (elim.length > tierCap(cfg, tier) || (cfg.capOnFullSet && q.matching.filter((id) => poolSet.has(id)).length > tierCap(cfg, tier)))
+      errors.push(`round_${i + 1}_tier_cap_exceeded`);
     if (startingPoints !== undefined) {
       if (i < s.rounds.length - 1 && elim.length > Math.floor(startingPoints * cfg.pointBudget.maxRoundShare)) errors.push(`round_${i + 1}_penalty_too_high`);
       typicalLoss += expectedRoundLoss(elim.length, before.length, TYPICAL);

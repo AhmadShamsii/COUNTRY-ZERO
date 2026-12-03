@@ -17,6 +17,14 @@ describe('TIER plan by round position', () => {
     expect(tierPlan(10)).toEqual([1, 1, 1, 1, 2, 2, 2, 3, 3, 4]);
     expect(tierPlan(12)).toEqual([1, 1, 1, 1, 1, 2, 2, 2, 3, 3, 3, 4]);
     expect(tierFor(5, 6)).toBe(4); // the final round is always tier 4
+    // World: proportional split (Ahmad, 2026-12-03), mirrored by public.round_tier_prop.
+    const counts = (n: number) => [1, 2, 3, 4].map((t) => tierPlan(n, 'proportional').filter((x) => x === t).length);
+    expect(counts(10)).toEqual([4, 3, 2, 1]);
+    expect(counts(12)).toEqual([5, 4, 2, 1]);
+    expect(counts(15)).toEqual([6, 4, 3, 2]);
+    expect(tierPlan(13, 'proportional').join('')).toBe('1111122223334');
+    expect(tierPlan(14, 'proportional').join('')).toBe('11111122223334');
+    for (let n = 10; n <= 15; n++) expect(tierFor(n - 1, n, 'proportional')).toBe(4);
   });
 
   it('TIER-02 every generated round uses its tier (never harder; one level easier at most; tier 1 may use medium)', () => {
@@ -35,12 +43,12 @@ describe('TIER plan by round position', () => {
 });
 
 describe('TIER caps', () => {
-  it('TIER-03 caps per tier: Continents 8/12/15/20, World 20/25/30/30', () => {
+  it('TIER-03 caps per tier: Continents 8/12/15/20, World 20/25/35/35', () => {
     const c = DEFAULT_CONFIG.modes.continent;
     const w = DEFAULT_CONFIG.modes.world;
     expect([1, 2, 3, 4].map((t) => tierCap(c, t as 1 | 2 | 3 | 4))).toEqual([8, 12, 15, 20]);
-    expect([1, 2, 3, 4].map((t) => tierCap(w, t as 1 | 2 | 3 | 4))).toEqual([20, 25, 30, 30]);
-    expect([w.minRounds, w.maxRounds, c.minRounds, c.maxRounds]).toEqual([10, 12, 5, 7]);
+    expect([1, 2, 3, 4].map((t) => tierCap(w, t as 1 | 2 | 3 | 4))).toEqual([20, 25, 35, 35]);
+    expect([w.minRounds, w.maxRounds, c.minRounds, c.maxRounds]).toEqual([10, 15, 5, 7]);
   });
 
   it('TIER-04 no generated round exceeds its tier cap, counted against the countries still in play', () => {
