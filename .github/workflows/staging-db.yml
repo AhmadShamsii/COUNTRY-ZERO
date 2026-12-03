@@ -32,7 +32,13 @@ jobs:
           for v in STAGING_DB_URL PROD_DB_URL; do
             url="${!v}"; [ -z "$url" ] && continue
             host=$(echo "$url" | sed -E 's#^[a-z]+://[^@]*@([^/:]+).*#\1#')
-            out=$(psql "$url" -tAc "select 'ok'" 2>&1) || { echo "::error::$v connection to $host failed: $(echo "$out" | tr '\n' ' ' | cut -c1-300)"; exit 1; }
+            user=$(echo "$url" | sed -E 's#^[a-z]+://([^:@]*).*#\1#')
+            pw=$(echo "$url" | sed -E 's#^[a-z]+://[^:]*:(.*)@[^@]*$#\1#')
+            hint="user=$user, password length ${#pw}"
+            case "$pw" in *[\[\]]*) hint="$hint, password still has [ ] brackets";; esac
+            case "$pw" in *[@#/?%:]*) hint="$hint, password has a symbol that must be removed";; esac
+            echo "$v: $hint"
+            out=$(psql "$url" -tAc "select 'ok'" 2>&1) || { echo "::error::$v connection to $host failed ($hint): $(echo "$out" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
             echo "$v connection to $host: ok"
           done
       - name: Apply new migrations
