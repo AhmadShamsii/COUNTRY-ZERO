@@ -4,7 +4,7 @@
 #   countries, facts, sources, categories, questions and their versions/evidence, plus game settings and the
 #   existing challenges/schedule. No player data (accounts, attempts, profiles) is ever copied.
 # Live is only read with pg_dump; this workflow never writes to the live database.
-# Secrets (GitHub > Settings > Secrets and variables > Actions): STAGING_DB_URL, PROD_DB_URL (session pooler URIs).
+# Secrets, read fresh on every run (GitHub > Settings > Secrets and variables > Actions): STAGING_DB_URL, PROD_DB_URL (session pooler URIs).
 name: Staging database
 on:
   push:
