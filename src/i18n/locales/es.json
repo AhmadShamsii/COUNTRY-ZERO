@@ -92,7 +92,7 @@
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
     "streak_one": "Racha de {{count}} día",
     "streak_other": "Racha de {{count}} días",
-    "retiredNotice": "Este reto se ha retirado. ¡Prueba el de hoy!"
+    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!"
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",
@@ -158,7 +158,7 @@
     "mapLoading": "Cargando mapa…",
     "loadingChallenge": "Cargando reto…",
     "networkError": "Problema de conexión. Tu selección se conserva: intenta enviarla de nuevo.",
-    "recovery": "Recuperación de archivo",
+    "recovery": "Práctica",
     "remainingTitle": "Países restantes",
     "roundN": "Ronda {{n}}",
     "finalRound": "Ronda final",
@@ -276,7 +276,7 @@
       "not_published": "No disponible",
       "resume": "En curso"
     },
-    "recoveryNote": "Los retos recuperados cuentan para tu historial y tus estadísticas."
+    "recoveryNote": "Los retos perdidos de los últimos 7 días se pueden jugar como Práctica. Esas partidas quedan en tu historial, pero no cuentan para la clasificación, las rachas, las insignias ni las estadísticas."
   },
   "leaderboard": {
     "title": "Clasificación",
@@ -333,7 +333,7 @@
     "nextPage": "Siguiente",
     "pageOf": "Página {{page}} de {{pages}}",
     "dailyPuzzle": "Diario · {{place}}",
-    "retired": "Reto retirado"
+    "retired": "Reto caducado"
   },
   "howto": {
     "title": "Cómo jugar",
@@ -420,7 +420,8 @@
     "invalid_country": "Elige un país de la lista.",
     "player_not_found": "No se encontró a este jugador.",
     "invalid_avatar": "Ese avatar no está disponible.",
-    "puzzle_retired": "Este reto se ha retirado. ¡Prueba el de hoy!"
+    "puzzle_retired": "Este enlace ha caducado. ¡Juega el reto de hoy!",
+    "mode_unavailable": "El modo Continentes ahora forma parte del reto diario."
   },
   "sound": {
     "mute": "Desactivar sonido",

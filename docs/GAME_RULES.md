@@ -42,19 +42,22 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 - During the cooldown no new World or archive challenge can start. An unfinished game can still be resumed.
 - "Today" comes from the server clock and the player's stored timezone. A player can change their timezone at most once every 24 hours.
 
-## Archive
+## Archive (Practice)
 
-- Today and the previous 6 days can be played as recovery.
-- Recovery games follow the same unlock order and cooldown rules.
-- Older days are view-only.
+- Today and the previous 6 days are in the archive. Older days are expired and view-only.
+- A missed puzzle from those days can be played as **Practice**. A finished puzzle is review-only.
+- Practice games stay in the player's history (marked Practice) but never count toward leaderboards, streaks, achievements, profile statistics or the daily percentages shown to other players.
 
-## Continents mode
+## Share links
 
-- Pick one of four regions: Asia, Europe, Africa, Americas & Oceania. Oceania plays with the Americas (since 2026-11-25). Every playable country is in exactly one region (`countries.continent`).
-- Games start with 25 points and draw from a pool of published continent challenges. The least-played challenge for that player comes first.
-- Play is unlimited. There is no cooldown, and the World cooldown does not block Continents.
-- Only one Continents game can be in progress at a time. Starting the same region again resumes it; starting a different region ends the unfinished game as lost.
-- Continents games do not count toward the leaderboards.
+- Only daily puzzles from the last 7 days can be shared and played from a link.
+- Links to retired pre-rework puzzles, to old unlimited Continents games and to older days say "This link has expired".
+
+## Continents
+
+- Unlimited Continents play was removed in the 2026-12 rework (`start_continent_attempt` answers `mode_unavailable`). Finished Continents games, their stats and badges are kept; a game already in progress can be finished.
+- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 25 points. Sunday is a mystery continent until World mode passes validation.
+- Regions: Asia, Europe, Africa, Americas & Oceania. Every playable country is in exactly one region (`countries.continent`).
 
 ## Results and bands
 

@@ -65,40 +65,11 @@ test('E2E-30 signing up after playing as a guest keeps the guest’s games', asy
   await expect(page.getByTestId('signin-prompt')).toHaveCount(0);
 });
 
-test('E2E-31 Continents: pick a continent, every region starts with 25 points, unlimited and no cooldown', async ({ page }) => {
+test('E2E-31 unlimited Continents play is gone from the lobby', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('play-continents').click();
-  await expect(page.getByTestId('continent-dialog')).toContainText('Every region starts with 25 points');
-  await expect(page.getByTestId('continent-points-africa')).toContainText('25');
-  await expect(page.getByTestId('continent-points-europe')).toContainText('25');
-  await page.getByTestId('continent-africa').click();
-  await page.waitForURL(/\/play\//);
-  await expect(page.getByTestId('hud')).toBeVisible();
-  const id = page.url().split('/play/')[1];
-  await expect(page.getByTestId('hud')).toContainText('Africa');
-  await expect(page.getByTestId('points')).toContainText('25/25');
-  await expect(page.getByTestId('start-points')).toContainText('You start with 25 points');
-  // Lose quickly, then play again at once: no cooldown.
-  await q(`update public.attempts set mistakes_remaining = 1 where id = $1`, [id]);
-  await page.reload();
-  await expect(page.getByTestId('points')).toContainText('1/14');
-  await expect(page.getByTestId('low-points')).toBeVisible();
-  const t = await truthFor(id);
-  await selectViaHook(page, [t.active.find((c) => !t.eliminated.includes(c) && c !== t.hidden)!]);
-  await page.getByTestId('submit-btn').click();
-  await expect(page.getByTestId('game-outcome')).toHaveAttribute('data-outcome', 'loss');
-  await page.getByTestId('outcome-details').click();
-  await page.waitForURL(/\/results\//);
-  await expect(page.getByTestId('result-title')).toHaveText('Out of points');
-  await expect(page.getByTestId('cooldown-note')).toHaveCount(0);
-  await page.getByTestId('play-another').click();
-  // First finished game as a guest: the save-progress reminder comes first.
-  await page.getByTestId('signin-prompt-later').click();
-  await page.waitForURL((u) => u.pathname.startsWith('/play/') && !u.pathname.endsWith(id));
-  await expect(page.getByTestId('hud')).toContainText('Africa');
-  const uid = await browserUserId(page);
-  const [st] = await q(`select cooldown_until from public.player_state where user_id = $1`, [uid]);
-  expect(st.cooldown_until).toBeNull();
+  await expect(page.getByTestId('play-daily')).toBeVisible();
+  await expect(page.getByTestId('play-continents')).toHaveCount(0);
+  await expect(page.getByTestId('open-archive')).toBeVisible();
 });
 
 test('E2E-32 lobby map: pan/zoom controls and a hover tooltip with flag and name', async ({ page }) => {

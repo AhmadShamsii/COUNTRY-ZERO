@@ -92,7 +92,7 @@
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
     "streak_other": "Série de {{count}} jours",
-    "retiredNotice": "Ce puzzle a été retiré. Essayez celui du jour !"
+    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !"
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -158,7 +158,7 @@
     "mapLoading": "Chargement de la carte…",
     "loadingChallenge": "Chargement du défi…",
     "networkError": "Problème de connexion. Votre sélection est conservée : réessayez de valider.",
-    "recovery": "Rattrapage d’archive",
+    "recovery": "Entraînement",
     "remainingTitle": "Pays restants",
     "roundN": "Manche {{n}}",
     "finalRound": "Dernière manche",
@@ -276,7 +276,7 @@
       "not_published": "Indisponible",
       "resume": "En cours"
     },
-    "recoveryNote": "Les défis rattrapés comptent dans votre historique et vos statistiques."
+    "recoveryNote": "Les puzzles manqués des 7 derniers jours se jouent en Entraînement. Ces parties restent dans votre historique mais ne comptent ni pour le classement, ni pour les séries, les badges ou les statistiques."
   },
   "leaderboard": {
     "title": "Classement",
@@ -333,7 +333,7 @@
     "nextPage": "Suivant",
     "pageOf": "Page {{page}} sur {{pages}}",
     "dailyPuzzle": "Du jour · {{place}}",
-    "retired": "Puzzle retiré"
+    "retired": "Puzzle expiré"
   },
   "howto": {
     "title": "Comment jouer",
@@ -420,7 +420,8 @@
     "invalid_country": "Choisissez un pays dans la liste.",
     "player_not_found": "Ce joueur est introuvable.",
     "invalid_avatar": "Cet avatar n’est pas disponible.",
-    "puzzle_retired": "Ce puzzle a été retiré. Essayez celui du jour !"
+    "puzzle_retired": "Ce lien a expiré. Jouez au puzzle du jour !",
+    "mode_unavailable": "Le mode Continents fait désormais partie du puzzle du jour."
   },
   "sound": {
     "mute": "Couper le son",

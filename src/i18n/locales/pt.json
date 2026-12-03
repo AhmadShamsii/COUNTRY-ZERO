@@ -92,7 +92,7 @@
     "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
     "streak_other": "Sequência de {{count}} dias",
-    "retiredNotice": "Este quebra-cabeça foi retirado. Tente o de hoje!"
+    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!"
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -158,7 +158,7 @@
     "mapLoading": "Carregando mapa…",
     "loadingChallenge": "Carregando desafio…",
     "networkError": "Problema de conexão. Sua seleção foi mantida — tente enviar de novo.",
-    "recovery": "Recuperação do arquivo",
+    "recovery": "Treino",
     "remainingTitle": "Países restantes",
     "roundN": "Rodada {{n}}",
     "finalRound": "Rodada final",
@@ -276,7 +276,7 @@
       "not_published": "Indisponível",
       "resume": "Em andamento"
     },
-    "recoveryNote": "Desafios recuperados contam para seu histórico e suas estatísticas."
+    "recoveryNote": "Quebra-cabeças perdidos dos últimos 7 dias podem ser jogados como Treino. Partidas de treino ficam no seu histórico, mas não contam para o ranking, sequências, medalhas ou estatísticas."
   },
   "leaderboard": {
     "title": "Classificação",
@@ -333,7 +333,7 @@
     "nextPage": "Seguinte",
     "pageOf": "Página {{page}} de {{pages}}",
     "dailyPuzzle": "Diário · {{place}}",
-    "retired": "Quebra-cabeça retirado"
+    "retired": "Quebra-cabeça expirado"
   },
   "howto": {
     "title": "Como jogar",
@@ -420,7 +420,8 @@
     "invalid_country": "Escolha um país da lista.",
     "player_not_found": "Este jogador não foi encontrado.",
     "invalid_avatar": "Esse avatar não está disponível.",
-    "puzzle_retired": "Este quebra-cabeça foi retirado. Tente o de hoje!"
+    "puzzle_retired": "Este link expirou. Jogue o quebra-cabeça de hoje!",
+    "mode_unavailable": "O modo Continentes agora faz parte do quebra-cabeça diário."
   },
   "sound": {
     "mute": "Desligar som",

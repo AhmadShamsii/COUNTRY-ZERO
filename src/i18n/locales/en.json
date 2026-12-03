@@ -92,7 +92,7 @@
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak",
-    "retiredNotice": "This puzzle was retired. Try today's!"
+    "retiredNotice": "This link has expired. Play today's puzzle!"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -158,7 +158,7 @@
     "mapLoading": "Loading map…",
     "loadingChallenge": "Loading challenge…",
     "networkError": "Connection problem. Your selection is kept — try submitting again.",
-    "recovery": "Archive recovery",
+    "recovery": "Practice",
     "remainingTitle": "Remaining Countries",
     "roundN": "Round {{n}}",
     "finalRound": "Final round",
@@ -276,7 +276,7 @@
       "not_published": "Not available",
       "resume": "In progress"
     },
-    "recoveryNote": "Recovered challenges count toward your history and statistics."
+    "recoveryNote": "Missed puzzles from the last 7 days can be played as Practice. Practice games stay in your history but don't count toward the leaderboard, streaks, badges or stats."
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -333,7 +333,7 @@
     "nextPage": "Next",
     "pageOf": "Page {{page}} of {{pages}}",
     "dailyPuzzle": "Daily · {{place}}",
-    "retired": "Retired puzzle"
+    "retired": "Expired puzzle"
   },
   "howto": {
     "title": "How to play",
@@ -420,7 +420,8 @@
     "invalid_country": "Choose a country from the list.",
     "player_not_found": "This player could not be found.",
     "invalid_avatar": "That avatar isn’t available.",
-    "puzzle_retired": "This puzzle was retired. Try today's!"
+    "puzzle_retired": "This link has expired. Play today's puzzle!",
+    "mode_unavailable": "Continents play is now part of the daily puzzle."
   },
   "sound": {
     "mute": "Turn sound off",

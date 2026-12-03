@@ -164,10 +164,11 @@ export function History({ items }: { items: HistoryItem[] }) {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
         const place = h.mode === 'world' ? t('modes.world') : t(`modes.${h.continent ?? 'continent'}`);
         const what = h.retired ? t('profile.retired') : h.kind === 'daily' ? t('profile.dailyPuzzle', { place }) : place;
+        const label = h.practice && !h.retired ? `${what} · ${t('game.recovery')}` : what;
         const row = (
           <>
             <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{what}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
             <Badge tone={h.status === 'won' ? 'good' : 'bad'}>{t(h.status === 'won' ? 'profile.outcomeWon' : 'profile.outcomeLost')}</Badge>
             <span className="cz-num w-16 text-end text-sm">
               {h.score ?? 0}/{h.starting_points}
