@@ -310,6 +310,16 @@ export const adminApi = {
     select<{ schedule_date: string; status: string; notes: string; schedule_slots: { slot: number; challenge_id: string }[] }[]>(
       supabase.from('schedule_days').select('schedule_date, status, notes, schedule_slots(slot, challenge_id)').gte('schedule_date', from).lte('schedule_date', to).order('schedule_date'),
     ),
+  scheduleDue: (from: string, to: string) =>
+    adminRpc<
+      {
+        date: string;
+        puzzle_no: number;
+        due: { mode: 'world' | 'continent'; continent: string | null; mystery: boolean };
+        scheduled: { challenge_id: string; mode: string; continent: string | null; status: string } | null;
+        mismatch: boolean;
+      }[]
+    >('admin_schedule_due', { p_from: from, p_to: to }),
   setSchedule: (date: string, ids: string[], notes: string) => adminRpc('admin_set_schedule', { p_date: date, p_challenge_ids: ids, p_notes: notes }),
   publishSchedule: (date: string) => adminRpc('admin_publish_schedule', { p_date: date }),
   unpublishSchedule: (date: string) => adminRpc('admin_unpublish_schedule', { p_date: date }),

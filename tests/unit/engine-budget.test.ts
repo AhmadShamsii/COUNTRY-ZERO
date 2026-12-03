@@ -58,11 +58,11 @@ describe('ENG-BUD point-budget awareness', () => {
     expect(errs.some((e) => /^round_\d+_penalty_too_high$/.test(e))).toBe(true);
   }, 30_000);
 
-  it('ENG-BUD-06 easy start: the opening rounds are tier 1 and stay within its cap (World 15, Continents 8)', () => {
+  it('ENG-BUD-06 easy start: the opening rounds are tier 1 and stay within its cap (World 20, Continents 8)', () => {
     const w = worldOnce();
     if (!w.ok) throw new Error(w.reasons.join(','));
-    expect(w.snapshot.rounds[0].eliminated.length).toBeLessThanOrEqual(15);
-    expect(w.snapshot.rounds[1].eliminated.length).toBeLessThanOrEqual(15);
+    expect(w.snapshot.rounds[0].eliminated.length).toBeLessThanOrEqual(20);
+    expect(w.snapshot.rounds[1].eliminated.length).toBeLessThanOrEqual(20);
     const c = generateChallenge({ registry, questions, mode: 'continent', continent: 'africa', seed: 'easy-start' });
     if (!c.ok) throw new Error(c.reasons.join(','));
     expect(c.snapshot.rounds[0].eliminated.length).toBeLessThanOrEqual(8);

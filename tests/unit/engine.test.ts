@@ -40,7 +40,7 @@ import { windowPool } from './syntheticPool';
 
 const seed = engineQuestionsFromSeed();
 // Continents use the fixture library; World uses the synthetic window pool (the fixtures have too few small questions
-// for the 2026-12 World tier caps of 15/20/25/30).
+// for the 2026-12 World tier caps of 20/25/30/30).
 const lib = engineQuestionsFromSeed({ includeLibrary: true });
 const worldQs = windowPool(seed.registry);
 let worldCache: ReturnType<typeof generateChallenge> | null = null;

@@ -66,7 +66,7 @@
     "playDaily": "Tägliche Challenge spielen",
     "resume": "Challenge fortsetzen",
     "viewArchive": "Archiv ansehen",
-    "todaysSet": "Heutige Challenges",
+    "todaysSet": "Das heutige Rätsel",
     "challengeN": "Challenge {{n}}",
     "noChallengesToday": "Für heute sind noch keine Challenges geplant. Schau ins Archiv.",
     "allDoneToday": "Du hast die heutigen Challenges abgeschlossen. Hole verpasste Tage im Archiv nach.",
@@ -82,11 +82,11 @@
     "signInToPlay": "Melde dich an, um offizielle tägliche Challenges zu spielen und deinen Fortschritt zu speichern.",
     "featureMap": "Interaktive Weltkarte",
     "featureMapBody": "Klicke Länder auf der Karte an oder wähle sie aus der durchsuchbaren Liste.",
-    "featureDaily": "Drei Challenges pro Tag",
+    "featureDaily": "Ein Rätsel pro Tag",
     "featureDailyBody": "Gewinne, um die nächste freizuschalten. Einen Tag verpasst? Hole ihn innerhalb von sieben Tagen nach.",
     "featureFair": "Fair und geprüft",
     "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft.",
-    "dailyRules": "Dieselben 3 Rätsel für alle, in beliebiger Reihenfolge",
+    "dailyRules": "Dasselbe Rätsel für alle, jeden Tag ein neues",
     "nextPuzzle": "Neue Rätsel in",
     "freezeReady": "Joker bereit",
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
@@ -330,7 +330,8 @@
     "chooseAvatar": "Wähle deinen Avatar",
     "prevPage": "Zurück",
     "nextPage": "Weiter",
-    "pageOf": "Seite {{page}} von {{pages}}"
+    "pageOf": "Seite {{page}} von {{pages}}",
+    "dailyPuzzle": "Täglich · {{place}}"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -348,12 +349,12 @@
     "s6": "In der letzten Runde muss deine Auswahl genau ein Land übrig lassen. Würde sie keines oder mehrere übrig lassen, wird nichts gesendet und du kannst deine Auswahl ohne Punktverlust prüfen.",
     "s7t": "Gewinnen und verlieren",
     "s7": "Du gewinnst, wenn das letzte Land das versteckte ist. Du verlierst, wenn deine Punkte null erreichen oder das Land, das du in der letzten Runde übrig lässt, nicht das versteckte ist.",
-    "s8t": "Welt täglich",
-    "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird freigeschaltet, sobald du Challenge 1 beendet hast, Challenge 3, sobald du Challenge 2 beendet hast. Ob Sieg oder Niederlage, du kannst alle drei spielen.",
+    "s8t": "Das Tagesrätsel",
+    "s8": "Jeder Tag hat ein Rätsel: Montag Europa, Dienstag Afrika, Mittwoch Asien, Donnerstag Amerika & Ozeanien und am Wochenende eine Überraschung. Alle spielen dasselbe Rätsel.",
     "s9t": "Neue Rätsel",
-    "s9": "Jeden Tag um Mitternacht deiner Zeit kommen drei neue World-Challenges, für alle am selben Datum dieselben. Spiele sie in beliebiger Reihenfolge und komm dann für die nächsten wieder.",
+    "s9": "Jeden Tag um Mitternacht deiner Zeit kommt ein neues Rätsel. Jedes hat eine Nummer, damit du Ergebnisse mit Freunden vergleichen kannst.",
     "s10t": "Das Sieben-Tage-Archiv",
-    "s10": "Einen Tag verpasst? Du kannst seine Welt-Challenges innerhalb von sieben Kalendertagen (heute und die sechs Tage davor) der Reihe nach spielen. Jede Challenge kann einmal gespielt werden.",
+    "s10": "Einen Tag verpasst? Im Archiv kannst du jedes Rätsel der letzten sieben Tage spielen. Bereits gespielte Rätsel kannst du ansehen, aber nicht erneut spielen.",
     "gotIt": "Verstanden, los geht’s",
     "s11t": "Kontinente",
     "s11": "Wähle Afrika, Amerika, Asien & Ozeanien oder Europa und spiele so oft du willst. Es gibt keine Pause, und diese Spiele zählen nicht für die Tagesrangliste.",
@@ -372,13 +373,13 @@
       "s4": "Falsche Auswahl und übersehene passende Länder kosten Punkte.",
       "s5t": "Finde das letzte Land",
       "s5": "Lass genau ein Land übrig, um zu gewinnen.",
-      "worldT": "Welt täglich:",
-      "world": "drei tägliche Challenges (je {{world}} Punkte), jeden Tag neu um Mitternacht deiner Zeit.",
+      "worldT": "Tagesrätsel:",
+      "world": "ein Rätsel pro Tag, jeden Tag um Mitternacht deiner Zeit neu.",
       "continentsT": "Kontinente:",
       "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
     },
     "v3": {
-      "world": "drei tägliche Challenges, je 100 Punkte, jeden Tag neu um Mitternacht deiner Zeit.",
+      "world": "ein Rätsel pro Tag, jeden Tag um Mitternacht deiner Zeit neu.",
       "continents": "unbegrenzte Kontinent-Challenges mit je 25 Punkten, ohne Pause."
     }
   },
@@ -605,7 +606,7 @@
     "final": "Finale: Eliminiere alle bis auf eins. Das letzte Land muss das versteckte sein.",
     "wonTitle": "Du hast es drauf!",
     "lostTitle": "Du hast das Prinzip verstanden!",
-    "doneBody": "Das ist das ganze Spiel. Das heutige Rätsel hat 10 Runden mit der ganzen Welt, und alle spielen dasselbe.",
+    "doneBody": "Das ist das ganze Spiel. Alle bekommen dasselbe Tagesrätsel, und jeden Tag um Mitternacht kommt ein neues.",
     "playDaily": "Heutiges Rätsel spielen"
   },
   "compare": {
@@ -691,11 +692,11 @@
       },
       "triple_triumph": {
         "name": "Dreifacher Triumph",
-        "desc": "Gewinne alle drei Tagesherausforderungen eines Tages."
+        "desc": "Gewinne ein Tagesrätsel in allen vier Regionen."
       },
       "triple_crown": {
         "name": "Dreifache Krone",
-        "desc": "Gewinne alle drei Tagesherausforderungen an 7 verschiedenen Tagen."
+        "desc": "Gewinne 30 Tagesrätsel."
       },
       "asia_conqueror": {
         "name": "Eroberer Asiens",
@@ -829,5 +830,8 @@
     "sun": "Sonne",
     "rocket": "Rakete",
     "island": "Insel"
+  },
+  "daily": {
+    "mystery": "Geheimer Kontinent"
   }
 }

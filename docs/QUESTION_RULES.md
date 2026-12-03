@@ -59,9 +59,9 @@ tier 2, the next 20% tier 3 and the last 10% (always including the final round) 
 
 | Tier | Difficulty allowed | World cap | Continents cap |
 | --- | --- | --- | --- |
-| 1 | Easy (Medium allowed) | 15 | 8 |
-| 2 | Medium (Easy allowed) | 20 | 12 |
-| 3 | Hard (Medium allowed) | 25 | 15 |
+| 1 | Easy (Medium allowed) | 20 | 8 |
+| 2 | Medium (Easy allowed) | 25 | 12 |
+| 3 | Hard (Medium allowed) | 30 | 15 |
 | 4 | Expert or Hard (final round) | 30 | 20 |
 
 - A round never uses a question harder than its tier, and one level easier is allowed.

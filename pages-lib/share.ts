@@ -66,7 +66,7 @@ export function modeName(s: SharePublic): string {
 
 export function headLine(s: SharePublic): string {
   const mode = modeName(s);
-  return s.kind === 'daily' && s.puzzle_no ? `#${s.puzzle_no} · ${mode} ${s.slot ?? 1}/${s.last_slot || 3}` : mode;
+  return s.kind === 'daily' && s.puzzle_no ? `#${s.puzzle_no} · ${mode}` : mode;
 }
 
 export function squareCodes(s: SharePublic): ('g' | 'y' | 'r' | 'n')[] {

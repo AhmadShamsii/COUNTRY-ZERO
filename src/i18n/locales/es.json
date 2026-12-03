@@ -66,7 +66,7 @@
     "playDaily": "Jugar el reto diario",
     "resume": "Continuar reto",
     "viewArchive": "Ver archivo",
-    "todaysSet": "Retos de hoy",
+    "todaysSet": "El reto de hoy",
     "challengeN": "Reto {{n}}",
     "noChallengesToday": "Todavía no hay retos programados para hoy. Prueba el archivo.",
     "allDoneToday": "Has terminado los retos de hoy. Recupera los días perdidos desde el archivo.",
@@ -82,11 +82,11 @@
     "signInToPlay": "Inicia sesión para jugar los retos diarios oficiales y guardar tu progreso.",
     "featureMap": "Mapa mundial interactivo",
     "featureMapBody": "Haz clic en los países del mapa o elígelos de la lista con buscador.",
-    "featureDaily": "Tres retos al día",
+    "featureDaily": "Un reto al día",
     "featureDailyBody": "Gana para desbloquear el siguiente. ¿Te perdiste un día? Recupéralo en un plazo de siete días.",
     "featureFair": "Justo y verificado",
     "featureFairBody": "Cada afirmación se basa en datos citados y se comprueba en el servidor.",
-    "dailyRules": "Los mismos 3 puzles para todos, en cualquier orden",
+    "dailyRules": "El mismo reto para todos, uno nuevo cada día",
     "nextPuzzle": "Nuevos puzles en",
     "freezeReady": "comodín listo",
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
@@ -330,7 +330,8 @@
     "chooseAvatar": "Elige tu avatar",
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
-    "pageOf": "Página {{page}} de {{pages}}"
+    "pageOf": "Página {{page}} de {{pages}}",
+    "dailyPuzzle": "Diario · {{place}}"
   },
   "howto": {
     "title": "Cómo jugar",
@@ -348,12 +349,12 @@
     "s6": "En la ronda final tu selección debe dejar exactamente un país. Si dejaría ninguno o varios, no se envía nada y puedes revisar tu selección sin perder puntos.",
     "s7t": "Ganar y perder",
     "s7": "Ganas cuando el único país que queda es el oculto. Pierdes si tus puntos llegan a cero, o si el país que dejas en la ronda final no es el oculto.",
-    "s8t": "Mundo diario",
-    "s8": "Cada día hay tres retos de Mundo. El reto 2 se desbloquea al terminar el reto 1, y el reto 3 al terminar el reto 2. Ganes o pierdas, puedes jugar los tres.",
+    "s8t": "El reto diario",
+    "s8": "Cada día tiene un reto: lunes Europa, martes África, miércoles Asia, jueves América y Oceanía, y una sorpresa el fin de semana. Todos juegan el mismo reto.",
     "s9t": "Nuevos retos",
-    "s9": "Cada día a medianoche en tu hora local llegan tres nuevos desafíos World, los mismos para todos en esa fecha. Juégalos en cualquier orden y vuelve por los siguientes.",
+    "s9": "Cada día a medianoche (tu hora) llega un reto nuevo. Cada uno tiene un número para comparar resultados con tus amigos.",
     "s10t": "El archivo de siete días",
-    "s10": "¿Te perdiste un día? Puedes jugar sus retos de Mundo durante siete días naturales (hoy y los seis anteriores), en orden. Cada reto se juega una sola vez.",
+    "s10": "¿Te perdiste un día? Puedes jugar cualquier reto de los últimos siete días en el archivo. Los que ya jugaste se pueden revisar, no volver a jugar.",
     "gotIt": "Entendido, a jugar",
     "s11t": "Continentes",
     "s11": "Elige África, América, Asia y Oceanía o Europa y juega tantas veces como quieras. No hay pausa y estas partidas no cuentan en la clasificación diaria.",
@@ -372,13 +373,13 @@
       "s4": "Las selecciones incorrectas y los países que coinciden y no marcas cuestan puntos.",
       "s5t": "Encuentra el último país",
       "s5": "Deja exactamente un país en pie para ganar.",
-      "worldT": "Mundo diario:",
-      "world": "tres desafíos diarios ({{world}} puntos cada uno), nuevos cada día a medianoche en tu hora local.",
+      "worldT": "Reto diario:",
+      "world": "un reto al día, nuevo cada día a medianoche (tu hora).",
       "continentsT": "Continentes:",
       "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
     },
     "v3": {
-      "world": "tres desafíos diarios, 100 puntos cada uno, nuevos cada día a medianoche en tu hora local.",
+      "world": "un reto al día, nuevo cada día a medianoche (tu hora).",
       "continents": "desafíos de continente ilimitados, 25 puntos cada uno, sin espera."
     }
   },
@@ -605,7 +606,7 @@
     "final": "Ronda final: elimina todos menos uno. El que quede debe ser el país oculto.",
     "wonTitle": "¡Lo tienes!",
     "lostTitle": "¡Ya lo entiendes!",
-    "doneBody": "Ese es todo el juego. El puzle de hoy tiene 10 rondas con el mundo entero, y todos juegan el mismo.",
+    "doneBody": "Ese es todo el juego. Todos reciben el mismo reto diario, y uno nuevo llega cada día a medianoche.",
     "playDaily": "Jugar el puzle de hoy"
   },
   "compare": {
@@ -691,11 +692,11 @@
       },
       "triple_triumph": {
         "name": "Triple triunfo",
-        "desc": "Gana los tres desafíos diarios de un mismo día."
+        "desc": "Gana un reto diario en las cuatro regiones."
       },
       "triple_crown": {
         "name": "Triple corona",
-        "desc": "Gana los tres desafíos diarios en 7 días distintos."
+        "desc": "Gana 30 retos diarios."
       },
       "asia_conqueror": {
         "name": "Conquistador de Asia",
@@ -829,5 +830,8 @@
     "sun": "Sol",
     "rocket": "Cohete",
     "island": "Isla"
+  },
+  "daily": {
+    "mystery": "Continente misterioso"
   }
 }
