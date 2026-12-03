@@ -9,7 +9,7 @@ name: Staging database
 on:
   push:
     branches: [staging]
-    paths: ['supabase/migrations/**', 'supabase/staging/**', '.github/workflows/staging-db.yml', 'scripts/auto-daily.ts', 'src/lib/engine/**']
+    paths: ['supabase/migrations/**', 'supabase/staging/**', '.github/workflows/staging-db.yml', 'scripts/auto-daily.ts', 'scripts/send-reminders.ts', 'src/lib/engine/**']
 concurrency: staging-db
 jobs:
   migrate:
@@ -94,3 +94,17 @@ jobs:
         run: |
           pnpm install --frozen-lockfile
           pnpm -s auto:daily
+      - name: Check the reminder settings (scripts/send-reminders.ts, dry run, sends nothing)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: |
+          for v in RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT; do
+            if [ -n "${!v}" ]; then echo "::notice::$v is set"; else echo "::warning::$v is missing"; fi
+          done
+          case "$RESEND_API_KEY" in re_*) echo "::notice::RESEND_API_KEY looks like a Resend key";; "") ;; *) echo "::warning::RESEND_API_KEY does not start with re_";; esac
+          if [ -n "$VAPID_PUBLIC_KEY" ] && [ "$VAPID_PUBLIC_KEY" != "BDfS4x0kpqcR7-ADOLASWEag0CV3oP_qJ6hpTa7Cq1-DhvKjyWzpx0uDPS1bGpPLt7K07PgqrxeEbxX0QvIIz5U" ]; then echo "::warning::VAPID_PUBLIC_KEY is not the key given in the project thread"; fi
+          if out=$(pnpm -s reminders:send --dry-run 2>&1); then echo "::notice::reminder dry run ok: $(echo "$out" | tr '\n' ' ')"; else echo "::error::reminder dry run failed: $(echo "$out" | tr '\n' ' ' | cut -c1-500)"; exit 1; fi
