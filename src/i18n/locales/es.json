@@ -224,7 +224,7 @@
     "bandLost": "derrota",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Jugar {{mode}} otra vez",
-    "continentNote": "Las partidas de Continentes no tienen pausa y no aparecen en la clasificación.",
+    "continentNote": "Las partidas de práctica quedan en tu historial, pero no cuentan en la clasificación.",
     "breakdownHint": "Selecciona una ronda para ver todos los países, la explicación y la fuente.",
     "roundPct": "El {{pct}}% de los jugadores acertó esta ronda",
     "roundPctLow": "Solo el {{pct}}% acertó esta ronda",
@@ -374,15 +374,14 @@
       "s4t": "Protege tus puntos",
       "s4": "Las selecciones incorrectas y los países que coinciden y no marcas cuestan puntos.",
       "s5t": "Encuentra el último país",
-      "s5": "Deja exactamente un país en pie para ganar.",
-      "worldT": "Reto diario:",
-      "world": "un reto al día, nuevo cada día a medianoche (tu hora).",
-      "continentsT": "Continentes:",
-      "continents": "desafíos continentales ilimitados ({{continent}} puntos cada uno), sin espera."
+      "s5": "Deja exactamente un país en pie para ganar."
     },
-    "v3": {
-      "world": "un reto al día, nuevo cada día a medianoche (tu hora).",
-      "continents": "desafíos de continente ilimitados, 25 puntos cada uno, sin espera."
+    "v4": {
+      "dailyT": "Reto diario:",
+      "daily": "un reto al día, el mismo para todos, nuevo a medianoche en tu hora.",
+      "archiveT": "¿Te perdiste un día?",
+      "archive": "juega cualquiera de los últimos siete días desde el archivo.",
+      "weekT": "Los retos de la semana"
     }
   },
   "errors": {

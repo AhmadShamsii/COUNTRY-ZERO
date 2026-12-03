@@ -8,7 +8,7 @@
  * Usage: DATABASE_URL=postgres://... tsx scripts/auto-daily.ts [--dry-run]
  */
 import pg from 'pg';
-import { generateChallenge } from '../src/lib/engine/generator';
+import { generateChallenge, generateChallengeVaried } from '../src/lib/engine/generator';
 import type { ContinentGroup, EngineQuestion, GameMode, RegistryCountry } from '../src/lib/engine/types';
 import { loadRegistry } from './lib/load';
 
@@ -25,7 +25,8 @@ try {
   else {
     const pool = await one<(EngineQuestion & { usage: number })[]>('select public.generator_pool_internal() v');
     const recentHidden = await one<string[]>('select public.auto_daily_recent_hidden() v');
-    const usage = Object.fromEntries(pool.map((q) => [q.versionId, q.usage ?? 0]));
+    const usage = Object.fromEntries(pool.map((q) => [q.questionId, q.usage ?? 0])); // by question id, as the generator reads it
+    const qidOf = new Map(pool.map((q) => [q.versionId, q.questionId]));
     const registry = loadRegistry() as RegistryCountry[];
     for (const { date, due } of needed) {
       const mode = due.mode;
@@ -33,7 +34,7 @@ try {
       let saved: string | null = null;
       for (let k = 0; k < 5 && !saved; k++) {
         const seed = `auto-${date}-${k}`;
-        const r = generateChallenge({ registry, questions: pool, mode, continent, seed, usage, recentHidden });
+        const r = (mode === 'world' ? generateChallenge : generateChallengeVaried)({ registry, questions: pool, mode, continent, seed, usage, recentHidden });
         if (!r.ok) {
           console.log(`${date} ${mode} ${continent ?? ''}: seed ${seed} found no valid puzzle (${r.reasons.join(', ')})`);
           continue;
@@ -55,7 +56,7 @@ try {
           if (ok) {
             saved = id;
             recentHidden.unshift(s.hiddenCountryId);
-            for (const x of s.rounds) usage[x.versionId] = (usage[x.versionId] ?? 0) + 1;
+            for (const x of s.rounds) { const k = qidOf.get(x.versionId) ?? x.versionId; usage[k] = (usage[k] ?? 0) + 1; };
             console.log(`${date}: generated ${mode} ${continent ?? ''} puzzle ${id} (hidden ${s.hiddenCountryId}, ${s.rounds.length} rounds)`);
           } else {
             console.log(`${date}: a puzzle was scheduled meanwhile; nothing saved.`);
