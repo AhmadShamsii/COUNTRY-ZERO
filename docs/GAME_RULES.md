@@ -56,7 +56,7 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 ## Continents
 
 - Unlimited Continents play was removed in the 2026-12 rework (`start_continent_attempt` answers `mode_unavailable`). Finished Continents games, their stats and badges are kept; a game already in progress can be finished.
-- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 25 points. Sunday is a mystery continent until World mode passes validation.
+- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 25 points. Weekly schedule: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas & Oceania, Friday and Saturday a mystery continent, Sunday World (staging; live keeps a mystery continent on Sunday until Ahmad turns World on). Puzzles of the same continent use a different final question whenever the library allows, and mostly new questions.
 - Regions: Asia, Europe, Africa, Americas & Oceania. Every playable country is in exactly one region (`countries.continent`).
 
 ## Results and bands

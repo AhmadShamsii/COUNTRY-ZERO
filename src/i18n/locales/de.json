@@ -224,7 +224,7 @@
     "bandLost": "verloren",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "{{mode}} noch einmal spielen",
-    "continentNote": "Kontinente-Spiele haben keine Pause und erscheinen nicht in der Rangliste.",
+    "continentNote": "Übungsspiele bleiben in deinem Verlauf, zählen aber nicht für die Rangliste.",
     "breakdownHint": "Wähle eine Runde, um alle Länder, die Erklärung und die Quelle zu sehen.",
     "roundPct": "{{pct}}% der Spieler schafften diese Runde",
     "roundPctLow": "Nur {{pct}}% schafften diese Runde",
@@ -374,15 +374,14 @@
       "s4t": "Schütze deine Punkte",
       "s4": "Falsche Auswahl und übersehene passende Länder kosten Punkte.",
       "s5t": "Finde das letzte Land",
-      "s5": "Lass genau ein Land übrig, um zu gewinnen.",
-      "worldT": "Tagesrätsel:",
-      "world": "ein Rätsel pro Tag, jeden Tag um Mitternacht deiner Zeit neu.",
-      "continentsT": "Kontinente:",
-      "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+      "s5": "Lass genau ein Land übrig, um zu gewinnen."
     },
-    "v3": {
-      "world": "ein Rätsel pro Tag, jeden Tag um Mitternacht deiner Zeit neu.",
-      "continents": "unbegrenzte Kontinent-Challenges mit je 25 Punkten, ohne Pause."
+    "v4": {
+      "dailyT": "Tagesrätsel:",
+      "daily": "ein Rätsel pro Tag, für alle gleich, neu um Mitternacht deiner Zeit.",
+      "archiveT": "Einen Tag verpasst?",
+      "archive": "spiele jeden der letzten sieben Tage im Archiv.",
+      "weekT": "Die Rätsel der Woche"
     }
   },
   "errors": {

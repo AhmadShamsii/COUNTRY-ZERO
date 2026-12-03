@@ -38,6 +38,8 @@ export interface GenerateInput {
    * country whenever the pool allows it.
    */
   recentHidden?: CountryId[];
+  /** Final questions already used more than this many times (usage) are not tried. Callers relax it when nothing is found. */
+  maxFinalUses?: number;
   /** Collect search diagnostics (rejections by reason, tier and category; dead ends by tier) into report.diagnostics. */
   diagnostics?: boolean;
 }
@@ -59,6 +61,9 @@ export interface SearchDiagnostics {
   /** Search nodes where no final question left exactly the hidden country. */
   finalDeadEnds: number;
 }
+
+/** Score lost per earlier use of the final question (Ahmad 2026-12-03: puzzles of a continent kept ending the same way). */
+const FINAL_REUSE_PENALTY = 5;
 
 /** World search: final questions tried per puzzle length, and local-search steps per final question. */
 const WORLD_FINALS_PER_LENGTH = 12;
@@ -568,9 +573,10 @@ function generateOnce(input: GenerateInput): GenerateResult {
     report.hiddenTried++;
     const h = index.get(hidden)!;
     const allQs = prepared.filter((pq) => !pq.match.has(h) && !pq.unknown.has(h));
-    const allFinals = allQs.filter((pq) => finalDifficultyAllowed(cfg, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null));
+    const allFinals = allQs.filter((pq) => finalDifficultyAllowed(cfg, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null) && (input.maxFinalUses === undefined || (usage[pq.q.questionId] ?? 0) <= input.maxFinalUses));
     const qs = allQs;
-    const finals = allFinals;
+    // Least-used finals first, so the solution cap never hides the fresh ones.
+    const finals = [...allFinals].sort((a, b) => (usage[a.q.questionId] ?? 0) - (usage[b.q.questionId] ?? 0));
     lastFinals = allFinals.length;
     if (!allFinals.length) {
       report.failures.push({ hidden, reason: 'no_final_question' });
@@ -608,7 +614,9 @@ function generateOnce(input: GenerateInput): GenerateResult {
         steps[steps.length - 1].activeBefore.count(),
         variety,
         cfg.tierSplit,
-      ) - Math.round((typicalLoss / points) * 1000) / 1000;
+      ) - Math.round((typicalLoss / points) * 1000) / 1000
+        // A final question used before weighs much more than other reuse: each puzzle should end differently.
+        - (usage[steps[steps.length - 1].pq.q.questionId] ?? 0) * FINAL_REUSE_PENALTY * novelty;
       found++;
       report.solutionsFound++;
       if (!localBest || score > localBest.score) localBest = { steps: [...steps], hidden, score, planned };
@@ -1043,4 +1051,17 @@ export function validateSnapshot(
   if (diffs.length === s.rounds.length && !difficultyProgressionOk(diffs, cfg)) errors.push('difficulty_progression_invalid');
   if (startingPoints !== undefined && typicalLoss > startingPoints * cfg.pointBudget.maxTypicalLossShare) errors.push('sequence_point_budget_exceeded');
   return [...new Set(errors)];
+}
+
+/**
+ * Continents variety (Ahmad 2026-12-03): tries unused final questions first, then ones used once, twice, and only then
+ * any final. Usage must be counted by question id.
+ */
+export function generateChallengeVaried(input: GenerateInput): GenerateResult {
+  let r = generateChallenge({ ...input, maxFinalUses: 0 });
+  for (const m of [1, 2, undefined]) {
+    if (r.ok) break;
+    r = generateChallenge({ ...input, maxFinalUses: m });
+  }
+  return r;
 }

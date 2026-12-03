@@ -224,7 +224,7 @@
     "bandLost": "lost",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Play {{mode}} again",
-    "continentNote": "Continents games have no cooldown and are not on the leaderboard.",
+    "continentNote": "Practice games stay in your history but do not count on the leaderboard.",
     "breakdownHint": "Select a round to see every country, the explanation and the source.",
     "roundPct": "{{pct}}% of players got this round",
     "roundPctLow": "Only {{pct}}% got this round",
@@ -374,15 +374,14 @@
       "s4t": "Protect your points",
       "s4": "Wrong selections and missed matching countries cost points.",
       "s5t": "Find the last country",
-      "s5": "Leave exactly one country remaining to win.",
-      "worldT": "Daily puzzle:",
-      "world": "one puzzle a day, new every day at midnight your time.",
-      "continentsT": "Continents:",
-      "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+      "s5": "Leave exactly one country remaining to win."
     },
-    "v3": {
-      "world": "one puzzle a day, new every day at midnight your time.",
-      "continents": "unlimited continent challenges, 25 points each, no cooldown."
+    "v4": {
+      "dailyT": "Daily puzzle:",
+      "daily": "one puzzle a day, the same for everyone, new at midnight your time.",
+      "archiveT": "Missed a day?",
+      "archive": "play any of the last seven days from the archive.",
+      "weekT": "This week's puzzles"
     }
   },
   "errors": {

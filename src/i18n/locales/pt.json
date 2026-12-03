@@ -224,7 +224,7 @@
     "bandLost": "derrota",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Jogar {{mode}} de novo",
-    "continentNote": "As partidas de Continentes não têm pausa e não aparecem no ranking.",
+    "continentNote": "Partidas de treino ficam no seu histórico, mas não contam no ranking.",
     "breakdownHint": "Selecione uma rodada para ver todos os países, a explicação e a fonte.",
     "roundPct": "{{pct}}% dos jogadores acertaram esta rodada",
     "roundPctLow": "Só {{pct}}% acertaram esta rodada",
@@ -374,15 +374,14 @@
       "s4t": "Proteja seus pontos",
       "s4": "Seleções erradas e países correspondentes esquecidos custam pontos.",
       "s5t": "Encontre o último país",
-      "s5": "Deixe exatamente um país restante para vencer.",
-      "worldT": "Quebra-cabeça diário:",
-      "world": "um quebra-cabeça por dia, novo todos os dias à meia-noite no seu horário.",
-      "continentsT": "Continentes:",
-      "continents": "desafios continentais ilimitados ({{continent}} pontos cada), sem pausa."
+      "s5": "Deixe exatamente um país restante para vencer."
     },
-    "v3": {
-      "world": "um quebra-cabeça por dia, novo todos os dias à meia-noite no seu horário.",
-      "continents": "desafios continentais ilimitados, 25 pontos cada, sem pausa."
+    "v4": {
+      "dailyT": "Desafio do dia:",
+      "daily": "um desafio por dia, o mesmo para todos, novo à meia-noite no seu horário.",
+      "archiveT": "Perdeu um dia?",
+      "archive": "jogue qualquer um dos últimos sete dias no arquivo.",
+      "weekT": "Desafios da semana"
     }
   },
   "errors": {
