@@ -15,6 +15,7 @@ import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
 import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
 import { HomeDemo } from './HomeDemo';
+import { RemindButton } from '@/features/reminders/RemindButton';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
 
@@ -174,6 +175,9 @@ export default function HomePage() {
               <CalendarIcon /> {t('home.viewArchive')}
             </Button>
           </div>
+          {!!h?.today_slots.length && !h.active_attempt && h.today_slots.every((s) => s.attempt_status && s.attempt_status !== 'in_progress') && (
+            <RemindButton className="mt-3 text-sm" />
+          )}
           <Button variant="ghost" className="mt-1 w-full sm:mt-2 sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
             <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
           </Button>

@@ -15,6 +15,7 @@ import { trackOnce } from '@/lib/analytics';
 import { ShareButton } from './ShareButton';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { NextPuzzle } from './NextPuzzle';
+import { RemindButton } from '@/features/reminders/RemindButton';
 import { InstallPrompt, noteDailyFinished } from '@/features/pwa/install';
 import { roundStrip } from './shareCard';
 
@@ -207,6 +208,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
           {a.kind === 'daily' && (
             <>
               <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />
+              <RemindButton className="text-sm" />
               <InstallPrompt />
             </>
           )}

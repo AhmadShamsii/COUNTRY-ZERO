@@ -64,6 +64,13 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 - Score is the points left on a win, and 0 on a loss.
 - The band is based on the share of starting points kept, so both modes read the same: Cartographer (95% or more), Navigator (85%), Explorer (70%), Voyager (50%), Wanderer (any win below that), Stranded (loss).
 - Daily and weekly leaderboards count World games only, ranked by total score and then wins.
+- Leaderboards stay hidden until 20 players have played that day (weekly: that week). "You got further than X% of players" appears only once 20 players have finished the puzzle.
+
+## Daily reminder
+
+- "Remind me tomorrow" (end screen, home page once today's puzzle is done, profile) turns on a reminder every day at 11 AM in the player's own time zone.
+- Accounts with an email get an email; any player can also turn on browser notifications. No reminder is sent on a day the player has already started or finished the daily puzzle.
+- The profile shows the reminder and turns it off (which also removes browser notifications).
 
 ## Guests
 

@@ -1,3 +1,4 @@
+import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -127,6 +128,7 @@ export default function ProfilePage() {
       </Card>
 
       {!isGuest && <SettingsForm />}
+      <ReminderSettings />
     </div>
   );
 }
