@@ -1,0 +1,36 @@
+# Daily reminders at 11 AM in each player's local time (Phase 5, 2026-12, Ahmad). See scripts/send-reminders.ts.
+# Runs every hour against the STAGING database only (secret STAGING_DB_URL), once this file is on the default branch:
+# GitHub runs schedules only from there. Production is not touched; pointing it at production is a separate decision.
+# Optional secrets: RESEND_API_KEY + REMINDER_FROM (email), VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY (browser push).
+# A channel whose secrets are missing is skipped.
+name: Reminders
+on:
+  schedule:
+    - cron: '2 * * * *'
+  workflow_dispatch:
+concurrency: reminders
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+      RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+      REMINDER_FROM: ${{ secrets.REMINDER_FROM }}
+      VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+      VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+      VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+      SITE_URL: https://staging.country-zero.pages.dev
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: staging
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Send reminders that are due this hour
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::STAGING_DB_URL secret is missing"; exit 1; }
+          pnpm -s reminders:send

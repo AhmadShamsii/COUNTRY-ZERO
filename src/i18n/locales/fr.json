@@ -846,5 +846,24 @@
   },
   "daily": {
     "mystery": "Continent mystère"
+  },
+  "reminder": {
+    "title": "Rappel quotidien",
+    "button": "Me le rappeler demain",
+    "on": "Rappel activé : chaque jour à {{time}}, votre heure.",
+    "off": "Recevez un rappel chaque jour à {{time}}, votre heure, quand le nouveau puzzle est prêt.",
+    "change": "Modifier",
+    "emailHint": "Nous vous écrirons à {{time}}, votre heure. Désactivez-le à tout moment dans votre profil.",
+    "pushHint": "Nous enverrons une notification du navigateur à {{time}}, votre heure.",
+    "orEmail": "Vous préférez un e-mail ? Connectez-vous.",
+    "signIn": "Connectez-vous pour recevoir un e-mail à {{time}}",
+    "emailOn": "Les e-mails sont envoyés à l'adresse de votre compte.",
+    "pushOn_one": "Notifications activées ({{count}} appareil).",
+    "pushOn_other": "Notifications activées ({{count}} appareils).",
+    "pushOff": "Les notifications sont désactivées sur cet appareil.",
+    "pushButton": "Activer les notifications",
+    "turnOff": "Désactiver les rappels",
+    "denied": "Les notifications sont bloquées dans ce navigateur. Autorisez-les dans les réglages du site et réessayez.",
+    "failed": "Impossible d'enregistrer le rappel. Réessayez."
   }
 }

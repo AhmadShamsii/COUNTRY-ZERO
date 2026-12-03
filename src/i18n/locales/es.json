@@ -846,5 +846,24 @@
   },
   "daily": {
     "mystery": "Continente misterioso"
+  },
+  "reminder": {
+    "title": "Recordatorio diario",
+    "button": "Recuérdamelo mañana",
+    "on": "Recordatorio activado: cada día a las {{time}}, tu hora.",
+    "off": "Recibe un recordatorio cada día a las {{time}}, tu hora, cuando el nuevo reto esté listo.",
+    "change": "Cambiar",
+    "emailHint": "Te escribiremos a las {{time}}, tu hora. Desactívalo cuando quieras en tu perfil.",
+    "pushHint": "Enviaremos una notificación del navegador a las {{time}}, tu hora.",
+    "orEmail": "¿Prefieres correo? Inicia sesión.",
+    "signIn": "Inicia sesión para recibir un correo a las {{time}}",
+    "emailOn": "Los correos van al correo de tu cuenta.",
+    "pushOn_one": "Notificaciones activadas ({{count}} dispositivo).",
+    "pushOn_other": "Notificaciones activadas ({{count}} dispositivos).",
+    "pushOff": "Las notificaciones están desactivadas en este dispositivo.",
+    "pushButton": "Activar notificaciones del navegador",
+    "turnOff": "Desactivar recordatorios",
+    "denied": "Las notificaciones están bloqueadas en este navegador. Permítelas en la configuración del sitio y vuelve a intentarlo.",
+    "failed": "No se pudo guardar el recordatorio. Inténtalo de nuevo."
   }
 }

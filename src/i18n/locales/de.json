@@ -846,5 +846,24 @@
   },
   "daily": {
     "mystery": "Geheimer Kontinent"
+  },
+  "reminder": {
+    "title": "Tägliche Erinnerung",
+    "button": "Morgen erinnern",
+    "on": "Erinnerung an: jeden Tag um {{time}} deiner Zeit.",
+    "off": "Erhalte jeden Tag um {{time}} deiner Zeit eine Erinnerung, wenn das neue Rätsel bereit ist.",
+    "change": "Ändern",
+    "emailHint": "Wir schreiben dir um {{time}} deiner Zeit. Du kannst das jederzeit im Profil ausschalten.",
+    "pushHint": "Wir senden um {{time}} deiner Zeit eine Browser-Benachrichtigung.",
+    "orEmail": "Lieber per E-Mail? Melde dich an.",
+    "signIn": "Melde dich an, um um {{time}} eine E-Mail zu bekommen",
+    "emailOn": "E-Mails gehen an die E-Mail-Adresse deines Kontos.",
+    "pushOn_one": "Browser-Benachrichtigungen an ({{count}} Gerät).",
+    "pushOn_other": "Browser-Benachrichtigungen an ({{count}} Geräte).",
+    "pushOff": "Browser-Benachrichtigungen sind auf diesem Gerät aus.",
+    "pushButton": "Browser-Benachrichtigungen einschalten",
+    "turnOff": "Erinnerungen ausschalten",
+    "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlaube sie in den Website-Einstellungen und versuche es erneut.",
+    "failed": "Die Erinnerung konnte nicht gespeichert werden. Bitte versuche es erneut."
   }
 }
