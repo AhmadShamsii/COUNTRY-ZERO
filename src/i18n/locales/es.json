@@ -92,7 +92,14 @@
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
     "streak_one": "Racha de {{count}} día",
     "streak_other": "Racha de {{count}} días",
-    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!"
+    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!",
+    "demo": {
+      "label": "Así funciona una partida: cada ronda nombra países para eliminar, y el último país en pie es el oculto.",
+      "round": "Ronda {{n}}",
+      "q1": "Elimina todos los países insulares",
+      "q2": "Elimina todos los países de África",
+      "win": "¡Último país en pie!"
+    }
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",
@@ -295,7 +302,9 @@
     "noBadges": "Aún sin insignias.",
     "recentGames": "Partidas recientes",
     "stats": "Estadísticas",
-    "badges": "Insignias"
+    "badges": "Insignias",
+    "lockedDaily": "La clasificación diaria se abre cuando {{min}} jugadores hayan jugado ese día. Hasta ahora: {{count}}.",
+    "lockedWeekly": "La clasificación semanal se abre cuando {{min}} jugadores hayan jugado esa semana. Hasta ahora: {{count}}."
   },
   "profile": {
     "title": "Perfil",

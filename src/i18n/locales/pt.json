@@ -92,7 +92,14 @@
     "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
     "streak_other": "Sequência de {{count}} dias",
-    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!"
+    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!",
+    "demo": {
+      "label": "Como funciona um jogo: cada rodada indica países a eliminar, e o último país em pé é o escondido.",
+      "round": "Rodada {{n}}",
+      "q1": "Elimine todos os países insulares",
+      "q2": "Elimine todos os países da África",
+      "win": "Último país em pé!"
+    }
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -295,7 +302,9 @@
     "noBadges": "Ainda sem emblemas.",
     "recentGames": "Jogos recentes",
     "stats": "Estatísticas",
-    "badges": "Emblemas"
+    "badges": "Emblemas",
+    "lockedDaily": "O ranking diário abre quando {{min}} jogadores tiverem jogado nesse dia. Até agora: {{count}}.",
+    "lockedWeekly": "O ranking semanal abre quando {{min}} jogadores tiverem jogado nessa semana. Até agora: {{count}}."
   },
   "profile": {
     "title": "Perfil",

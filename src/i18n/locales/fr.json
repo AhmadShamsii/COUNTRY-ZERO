@@ -92,7 +92,14 @@
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
     "streak_other": "Série de {{count}} jours",
-    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !"
+    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !",
+    "demo": {
+      "label": "Comment se joue une partie : chaque manche nomme des pays à éliminer, et le dernier pays restant est le pays caché.",
+      "round": "Manche {{n}}",
+      "q1": "Éliminez tous les pays insulaires",
+      "q2": "Éliminez tous les pays d'Afrique",
+      "win": "Dernier pays debout !"
+    }
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -295,7 +302,9 @@
     "noBadges": "Pas encore de badges.",
     "recentGames": "Parties récentes",
     "stats": "Statistiques",
-    "badges": "Badges"
+    "badges": "Badges",
+    "lockedDaily": "Le classement du jour s’ouvre dès que {{min}} joueurs ont joué ce jour-là. Pour l’instant : {{count}}.",
+    "lockedWeekly": "Le classement de la semaine s’ouvre dès que {{min}} joueurs ont joué cette semaine. Pour l’instant : {{count}}."
   },
   "profile": {
     "title": "Profil",
