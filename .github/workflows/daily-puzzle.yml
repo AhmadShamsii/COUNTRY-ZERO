@@ -1,0 +1,28 @@
+# Generates a puzzle two days ahead whenever a day has nothing scheduled (2026-12, Ahmad). See scripts/auto-daily.ts.
+# Runs against the LIVE database (secret PROD_DB_URL, go-live 2026-12-03, approved by Ahmad), every day at 06:00 UTC
+# and on demand (Actions > Daily puzzle > Run workflow). Staging gets the same script after every push to staging.
+name: Daily puzzle
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+concurrency: daily-puzzle
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.PROD_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Generate missing puzzles for tomorrow and the day after
+        run: |
+          test -n "$DATABASE_URL" || { echo "::error::PROD_DB_URL secret is missing"; exit 1; }
+          pnpm -s auto:daily

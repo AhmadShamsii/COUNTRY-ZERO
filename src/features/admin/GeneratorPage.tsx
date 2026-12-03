@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Badge, Button, Card } from '@/components/ui';
 import { PLAYABLE, countryName } from '@/features/countries/registry';
+import { DEFAULT_CONFIG } from '@/lib/engine/config';
 import type { GenerateResult } from '@/lib/engine/generator';
 import { CONTINENT_GROUPS, type ContinentGroup, type GameMode } from '@/lib/engine/types';
 import { adminApi } from './adminApi';
@@ -13,6 +14,7 @@ export function GeneratorPage() {
   const qc = useQueryClient();
   const pool = useQuery({ queryKey: ['admin', 'pool'], queryFn: adminApi.generatorPool });
   const runs = useQuery({ queryKey: ['admin', 'runs'], queryFn: adminApi.generationRuns });
+  const existing = useQuery({ queryKey: ['admin', 'challenges'], queryFn: adminApi.challenges });
   const [mode, setMode] = useState<GameMode>('world');
   const [continent, setContinent] = useState<ContinentGroup>('europe');
   const [seed, setSeed] = useState(() => `admin-${new Date().toISOString().slice(0, 10)}-${Math.random().toString(36).slice(2, 7)}`);
@@ -36,11 +38,16 @@ export function GeneratorPage() {
       // A seed can lead to no valid sequence (the pool is small and the rules are strict). Without a fixed hidden
       // country, try two derived seeds before reporting a failure; the seed actually used is shown and kept.
       const seeds = hidden ? [seed] : [seed, `${seed}-2`, `${seed}-3`];
+      // New hidden country whenever possible: hidden countries of the 30 latest challenges in this pool are tried last.
+      const recentHidden = (existing.data ?? [])
+        .filter((c) => c.mode === mode && (mode === 'world' || c.continent === continent))
+        .slice(0, 30)
+        .map((c) => c.hidden_country_id);
       let res = null;
       let used = seed;
       for (const s of seeds) {
         used = s;
-        res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), ...params, seed: s, preferences });
+        res = await runEngine({ questions: pool.data, usage: usageOf(pool.data), recentHidden, ...params, seed: s, preferences });
         if (res.result.ok) break;
       }
       setOut(res);
@@ -129,10 +136,10 @@ export function GeneratorPage() {
               {[1, 2, 3, 4].map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
           </Labeled>
-          <Labeled label="Rounds" hint={mode === 'world' ? 'World: 8 to 10' : 'Continent: 5 to 7'}>
+          <Labeled label="Rounds" hint={`${mode === 'world' ? 'World' : 'Continent'}: ${DEFAULT_CONFIG.modes[mode].minRounds} to ${DEFAULT_CONFIG.modes[mode].maxRounds}`}>
             <select className={inputCls} value={rounds} onChange={(e) => setRounds(Number(e.target.value))}>
               <option value={0}>Engine chooses</option>
-              {(mode === 'world' ? [8, 9, 10] : [5, 6, 7]).map((n) => <option key={n} value={n}>{n}</option>)}
+              {Array.from({ length: DEFAULT_CONFIG.modes[mode].maxRounds - DEFAULT_CONFIG.modes[mode].minRounds + 1 }, (_, i) => DEFAULT_CONFIG.modes[mode].minRounds + i).map((n) => <option key={n} value={n}>{n}</option>)}
             </select>
           </Labeled>
         </div>
@@ -140,6 +147,21 @@ export function GeneratorPage() {
         <div className="flex gap-2">
           <Button onClick={generate} disabled={busy || !pool.data} data-testid="gen-run">{busy ? 'Working…' : 'Generate preview'}</Button>
           {out?.result.ok && <Button variant="secondary" onClick={save} disabled={busy} data-testid="gen-save">Save challenge</Button>}
+          <Button
+            variant="secondary"
+            disabled={!pool.data}
+            title="Save the pool as JSON for pnpm questions:gaps"
+            onClick={() => {
+              const url = URL.createObjectURL(new Blob([JSON.stringify(pool.data)], { type: 'application/json' }));
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'pool.json';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Download pool
+          </Button>
         </div>
         <Msg m={msg} />
       </Card>

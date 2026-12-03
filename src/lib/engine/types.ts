@@ -52,6 +52,12 @@ export interface EngineQuestion {
   sourceQuality: number; // 1 (weak) .. 3 (official statistics)
   matching: CountryId[];
   unknown: CountryId[];
+  /**
+   * For questions built from a numeric rule (gt, gte, lt, lte, between): the countries whose value is within the
+   * borderline share (5%) of a cutoff. Filled when questions are loaded; a round may not use the question while any of
+   * them is still in play.
+   */
+  borderline?: CountryId[];
   /** Category group from the data-driven taxonomy (falls back to the category). Used for variety. */
   group?: string;
   /** Admin's interest rating 1..5 (secondary ranking signal, never a fact). */
@@ -60,6 +66,8 @@ export interface EngineQuestion {
   reports?: number;
   /** Curated final-round pools (World, and per continent). Undefined = no pool data (treated as a candidate). */
   finalWorld?: boolean;
+  /** Big question (21 to 35 answers) used only in World; its region parts serve Continents (2026-12-03). */
+  worldOnly?: boolean;
   finalContinents?: ContinentGroup[];
 }
 

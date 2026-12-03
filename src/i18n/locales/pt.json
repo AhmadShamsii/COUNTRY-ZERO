@@ -66,7 +66,7 @@
     "playDaily": "Jogar o desafio diário",
     "resume": "Retomar desafio",
     "viewArchive": "Ver arquivo",
-    "todaysSet": "Desafios de hoje",
+    "todaysSet": "Quebra-cabeça de hoje",
     "challengeN": "Desafio {{n}}",
     "noChallengesToday": "Ainda não há desafios agendados para hoje. Experimente o arquivo.",
     "allDoneToday": "Você terminou os desafios de hoje. Recupere dias perdidos pelo arquivo.",
@@ -82,16 +82,17 @@
     "signInToPlay": "Entre para jogar os desafios diários oficiais e manter seu progresso.",
     "featureMap": "Mapa-múndi interativo",
     "featureMapBody": "Clique nos países do mapa ou escolha-os na lista com busca.",
-    "featureDaily": "Três desafios por dia",
+    "featureDaily": "Um quebra-cabeça por dia",
     "featureDailyBody": "Vença para liberar o próximo. Perdeu um dia? Recupere-o em até sete dias.",
     "featureFair": "Justo e verificado",
     "featureFairBody": "Cada afirmação usa conjuntos de dados citados e é verificada no servidor.",
-    "dailyRules": "Os mesmos 3 puzzles para todos, em qualquer ordem",
+    "dailyRules": "O mesmo quebra-cabeça para todos, um novo todos os dias",
     "nextPuzzle": "Novos puzzles em",
     "freezeReady": "proteção pronta",
     "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
-    "streak_other": "Sequência de {{count}} dias"
+    "streak_other": "Sequência de {{count}} dias",
+    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!"
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -157,7 +158,7 @@
     "mapLoading": "Carregando mapa…",
     "loadingChallenge": "Carregando desafio…",
     "networkError": "Problema de conexão. Sua seleção foi mantida — tente enviar de novo.",
-    "recovery": "Recuperação do arquivo",
+    "recovery": "Treino",
     "remainingTitle": "Países restantes",
     "roundN": "Rodada {{n}}",
     "finalRound": "Rodada final",
@@ -223,7 +224,7 @@
     "bandLost": "derrota",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Jogar {{mode}} de novo",
-    "continentNote": "As partidas de Continentes não têm pausa e não aparecem no ranking.",
+    "continentNote": "Partidas de treino ficam no seu histórico, mas não contam no ranking.",
     "breakdownHint": "Selecione uma rodada para ver todos os países, a explicação e a fonte.",
     "roundPct": "{{pct}}% dos jogadores acertaram esta rodada",
     "roundPctLow": "Só {{pct}}% acertaram esta rodada",
@@ -275,7 +276,7 @@
       "not_published": "Indisponível",
       "resume": "Em andamento"
     },
-    "recoveryNote": "Desafios recuperados contam para seu histórico e suas estatísticas."
+    "recoveryNote": "Quebra-cabeças perdidos dos últimos 7 dias podem ser jogados como Treino. Partidas de treino ficam no seu histórico, mas não contam para o ranking, sequências, medalhas ou estatísticas."
   },
   "leaderboard": {
     "title": "Classificação",
@@ -330,7 +331,9 @@
     "chooseAvatar": "Escolha o seu avatar",
     "prevPage": "Anterior",
     "nextPage": "Seguinte",
-    "pageOf": "Página {{page}} de {{pages}}"
+    "pageOf": "Página {{page}} de {{pages}}",
+    "dailyPuzzle": "Diário · {{place}}",
+    "retired": "Quebra-cabeça expirado"
   },
   "howto": {
     "title": "Como jogar",
@@ -348,12 +351,12 @@
     "s6": "Na rodada final sua seleção deve deixar exatamente um país. Se deixar nenhum ou vários, nada é enviado e você pode revisar a seleção sem perder pontos.",
     "s7t": "Vencer e perder",
     "s7": "Você vence quando o único país restante é o oculto. Você perde se seus pontos chegarem a zero, ou se o país que deixar na rodada final não for o oculto.",
-    "s8t": "Mundo diário",
-    "s8": "Cada dia tem três desafios de Mundo. O desafio 2 é liberado quando você termina o desafio 1, e o desafio 3 quando termina o desafio 2. Ganhando ou perdendo, você pode jogar os três.",
+    "s8t": "O quebra-cabeça diário",
+    "s8": "Cada dia tem um quebra-cabeça: segunda Europa, terça África, quarta Ásia, quinta Américas e Oceania, e uma surpresa no fim de semana. Todos jogam o mesmo quebra-cabeça.",
     "s9t": "Novos desafios",
-    "s9": "Todos os dias à meia-noite no seu horário chegam três novos desafios World, os mesmos para todos nessa data. Jogue-os em qualquer ordem e volte para os próximos.",
+    "s9": "Um novo quebra-cabeça chega todos os dias à meia-noite no seu horário. Cada um tem um número, para comparar resultados com amigos.",
     "s10t": "O arquivo de sete dias",
-    "s10": "Perdeu um dia? Você pode jogar os desafios de Mundo dele em até sete dias corridos (hoje e os seis anteriores), em ordem. Cada desafio pode ser jogado uma vez.",
+    "s10": "Perdeu um dia? Você pode jogar qualquer quebra-cabeça dos últimos sete dias no arquivo. Os que você já jogou podem ser revistos, não jogados de novo.",
     "gotIt": "Entendi, vamos jogar",
     "s11t": "Continentes",
     "s11": "Escolha África, Américas, Ásia e Oceania ou Europa e jogue quantas vezes quiser. Não há pausa, e essas partidas não contam no ranking diário.",
@@ -371,15 +374,14 @@
       "s4t": "Proteja seus pontos",
       "s4": "Seleções erradas e países correspondentes esquecidos custam pontos.",
       "s5t": "Encontre o último país",
-      "s5": "Deixe exatamente um país restante para vencer.",
-      "worldT": "Mundo diário:",
-      "world": "três desafios diários ({{world}} pontos cada), novos todos os dias à meia-noite no seu horário.",
-      "continentsT": "Continentes:",
-      "continents": "desafios continentais ilimitados ({{continent}} pontos cada), sem pausa."
+      "s5": "Deixe exatamente um país restante para vencer."
     },
-    "v3": {
-      "world": "três desafios diários, 100 pontos cada, novos todos os dias à meia-noite no seu horário.",
-      "continents": "desafios continentais ilimitados, 25 pontos cada, sem pausa."
+    "v4": {
+      "dailyT": "Desafio do dia:",
+      "daily": "um desafio por dia, o mesmo para todos, novo à meia-noite no seu horário.",
+      "archiveT": "Perdeu um dia?",
+      "archive": "jogue qualquer um dos últimos sete dias no arquivo.",
+      "weekT": "Desafios da semana"
     }
   },
   "errors": {
@@ -416,7 +418,9 @@
     "achievement_locked": "Desbloqueie este emblema primeiro.",
     "invalid_country": "Escolha um país da lista.",
     "player_not_found": "Este jogador não foi encontrado.",
-    "invalid_avatar": "Esse avatar não está disponível."
+    "invalid_avatar": "Esse avatar não está disponível.",
+    "puzzle_retired": "Este link expirou. Jogue o quebra-cabeça de hoje!",
+    "mode_unavailable": "O modo Continentes agora faz parte do quebra-cabeça diário."
   },
   "sound": {
     "mute": "Desligar som",
@@ -426,7 +430,7 @@
     "headline": "Você consegue encontrar o último país de pé?",
     "intro": "Um jogo de geografia diário e gratuito: elimine países rodada a rodada no mapa-múndi.",
     "body": "Cada rodada indica um grupo de países para eliminar. Tire-os do mapa, proteja o país oculto e termine com exatamente um país restante. As partidas de Mundo começam com {{world}} pontos; cada omissão e cada erro custa um.",
-    "playDaily": "Jogar o desafio diário",
+    "playDaily": "Jogar o desafio de hoje",
     "playContinents": "Jogar Continentes",
     "mapLabel": "Explorar o mapa-múndi",
     "mapHint": "Arraste para mover, role ou faça pinça para ampliar, passe o cursor para ver nomes",
@@ -605,7 +609,7 @@
     "final": "Rodada final: elimine todos menos um. O que sobrar deve ser o país escondido.",
     "wonTitle": "Você pegou o jeito!",
     "lostTitle": "Você entendeu a ideia!",
-    "doneBody": "Esse é o jogo todo. O puzzle de hoje tem 10 rodadas com o mundo inteiro, e todos jogam o mesmo.",
+    "doneBody": "Esse é o jogo todo. Todos recebem o mesmo quebra-cabeça diário, e um novo chega todos os dias à meia-noite.",
     "playDaily": "Jogar o puzzle de hoje"
   },
   "compare": {
@@ -691,11 +695,11 @@
       },
       "triple_triumph": {
         "name": "Triplo triunfo",
-        "desc": "Vença os três desafios diários de um mesmo dia."
+        "desc": "Vença um quebra-cabeça diário nas quatro regiões."
       },
       "triple_crown": {
         "name": "Coroa tripla",
-        "desc": "Vença os três desafios diários em 7 dias diferentes."
+        "desc": "Vença 30 quebra-cabeças diários."
       },
       "asia_conqueror": {
         "name": "Conquistador da Ásia",
@@ -829,5 +833,27 @@
     "sun": "Sol",
     "rocket": "Foguete",
     "island": "Ilha"
+  },
+  "daily": {
+    "mystery": "Continente mistério"
+  },
+  "reminder": {
+    "title": "Lembrete diário",
+    "button": "Lembrar-me amanhã",
+    "on": "Lembrete ativo: todos os dias às {{time}}, no seu horário.",
+    "off": "Receba um lembrete todos os dias às {{time}}, no seu horário, quando o novo desafio estiver pronto.",
+    "change": "Alterar",
+    "emailHint": "Enviaremos um e-mail às {{time}}, no seu horário. Desative quando quiser no seu perfil.",
+    "pushHint": "Enviaremos uma notificação do navegador às {{time}}, no seu horário.",
+    "orEmail": "Prefere e-mail? Entre na sua conta.",
+    "signIn": "Entre para receber um e-mail às {{time}}",
+    "emailOn": "Os e-mails vão para o e-mail da sua conta.",
+    "pushOn_one": "Notificações ativas ({{count}} dispositivo).",
+    "pushOn_other": "Notificações ativas ({{count}} dispositivos).",
+    "pushOff": "As notificações estão desativadas neste dispositivo.",
+    "pushButton": "Ativar notificações do navegador",
+    "turnOff": "Desativar lembretes",
+    "denied": "As notificações estão bloqueadas neste navegador. Permita-as nas configurações do site e tente de novo.",
+    "failed": "Não foi possível salvar o lembrete. Tente de novo."
   }
 }

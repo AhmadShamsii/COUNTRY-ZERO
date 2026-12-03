@@ -1,11 +1,12 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api, type DayData } from '@/services/api';
-import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
+import { Badge, Button, Card, ErrorBox, PageSpinner, RETIRED_URL } from '@/components/ui';
 import { formatDate } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { dateEligibility } from '@/lib/engine/progression';
+import { placeLabel } from '@/features/daily/label';
 
 type DaySlot = DayData['slots'][number];
 
@@ -24,7 +25,7 @@ export function daySlotReason(d: DayData, i: number, activeId: string | undefine
   return null;
 }
 
-/** One archive date: its three World challenges, personal results and what can be played. */
+/** One archive date: its daily puzzle, the personal result and whether it can still be played. */
 export function DayDetail({ date, onBack }: { date: string; onBack?: () => void }) {
   const { t, i18n } = useTranslation();
   const valid = /^\d{4}-\d{2}-\d{2}$/.test(date);
@@ -35,6 +36,8 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
   if (q.isLoading) return <PageSpinner />;
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
+  // Days before puzzle #1 belonged to the old three-challenge format and were retired.
+  if (d.puzzle_no != null && d.puzzle_no < 1) return <Navigate to={RETIRED_URL} replace />;
   const el = dateEligibility(d.date, d.today);
   const activeId = home.data?.active_attempt?.id;
   return (
@@ -58,17 +61,20 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
       {!d.published || d.slots.length === 0 ? (
         <p className="text-[var(--muted)]">{t('archive.noSchedule')}</p>
       ) : (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3">
           {d.slots.map((s, i) => {
             const at = s.attempt;
             const reason = daySlotReason(d, i, activeId);
             return (
               <Card key={s.slot} className="flex flex-col gap-2 p-4" data-testid={`day-slot-${s.slot}`}>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{t('home.challengeN', { n: s.slot })}</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">{(s.puzzle_no ?? d.puzzle_no) ? `#${s.puzzle_no ?? d.puzzle_no}` : t('home.challengeN', { n: s.slot })}</span>
                   {at && <Badge tone={at.status === 'won' ? 'good' : at.status === 'lost' ? 'bad' : 'warn'}>{t(`home.status.${at.status}`)}</Badge>}
                 </div>
-                <p className="font-display text-lg">{modeLabel(t, s.mode, s.continent)}</p>
+                {/* get_day sends puzzle_no and the mystery flag for the day, not per slot. */}
+                <p className="font-display text-lg">
+                  {(s.mystery ?? d.due?.mystery) ? placeLabel(t, { ...s, mystery: true }, !!at && at.status !== 'in_progress') : modeLabel(t, s.mode, s.continent)}
+                </p>
                 <p className="text-xs text-[var(--muted)]">
                   {t('common.countries', { count: s.initial_count })} · {t('common.rounds', { count: s.round_count })}
                 </p>

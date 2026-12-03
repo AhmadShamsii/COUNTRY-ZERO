@@ -1,0 +1,110 @@
+# Keeps the STAGING database (Supabase project kliminate-staging) in step with the `staging` branch.
+# - Applies every migration in supabase/migrations that staging has not had yet (tracked in staging_meta.applied).
+# - On the first run only (staging has no questions yet), copies the question library from live, read-only:
+#   countries, facts, sources, categories, questions and their versions/evidence, plus game settings and the
+#   existing challenges/schedule. No player data (accounts, attempts, profiles) is ever copied.
+# Live is only read with pg_dump; this workflow never writes to the live database.
+# Secrets, read fresh on every run (GitHub > Settings > Secrets and variables > Actions): STAGING_DB_URL, PROD_DB_URL (session pooler URIs).
+name: Staging database
+on:
+  push:
+    branches: [staging]
+    paths: ['supabase/migrations/**', 'supabase/staging/**', '.github/workflows/staging-db.yml', 'scripts/auto-daily.ts', 'scripts/send-reminders.ts', 'src/lib/engine/**']
+concurrency: staging-db
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    env:
+      STAGING_DB_URL: ${{ secrets.STAGING_DB_URL }}
+      PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - name: Check secrets and connections
+        run: |
+          test -n "$STAGING_DB_URL" || { echo "::error::STAGING_DB_URL secret is missing"; exit 1; }
+          for v in STAGING_DB_URL PROD_DB_URL; do
+            url="${!v}"; [ -z "$url" ] && continue
+            host=$(echo "$url" | sed -E 's#^[a-z]+://[^@]*@([^/:]+).*#\1#')
+            user=$(echo "$url" | sed -E 's#^[a-z]+://([^:@]*).*#\1#')
+            pw=$(echo "$url" | sed -E 's#^[a-z]+://[^:]*:(.*)@[^@]*$#\1#')
+            hint="user=$user, password length ${#pw}"
+            case "$pw" in *[\[\]]*) hint="$hint, password still has [ ] brackets";; esac
+            case "$pw" in *[@#/?%:]*) hint="$hint, password has a symbol that must be removed";; esac
+            echo "$v: $hint"
+            out=$(psql "$url" -tAc "select 'ok'" 2>&1) || { echo "::error::$v connection to $host failed ($hint): $(echo "$out" | tr '\n' ' ' | cut -c1-200)"; exit 1; }
+            echo "$v connection to $host: ok"
+          done
+      - name: Apply new migrations
+        run: |
+          psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -c "create schema if not exists staging_meta; create table if not exists staging_meta.applied (name text primary key, applied_at timestamptz not null default now());"
+          for f in supabase/migrations/*.sql; do
+            n=$(basename "$f")
+            done_already=$(psql "$STAGING_DB_URL" -tAc "select 1 from staging_meta.applied where name = '$n'")
+            if [ "$done_already" != "1" ]; then
+              echo "Applying $n"
+              if ! err=$(psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f" 2>&1 > /dev/null); then echo "::error::$n failed: $(echo "$err" | tr '\n' ' ' | cut -c1-600)"; exit 1; fi
+              psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -c "insert into staging_meta.applied (name) values ('$n')"
+            fi
+          done
+          psql "$STAGING_DB_URL" -q -c "notify pgrst, 'reload schema'"
+      - name: First run only, copy the question library from live (read-only)
+        run: |
+          has=$(psql "$STAGING_DB_URL" -tAc "select count(*) from public.questions")
+          if [ "$has" != "0" ]; then echo "Staging already has $has questions: no copy."; exit 0; fi
+          test -n "$PROD_DB_URL" || { echo "PROD_DB_URL secret is missing"; exit 1; }
+          TABLES="countries country_name_forms data_sources fact_attributes country_facts question_category_groups question_categories question_topics question_batches questions question_versions question_evidence question_checks game_config achievements challenges challenge_rounds schedule_days schedule_slots"
+          ARGS=""; for t in $TABLES; do ARGS="$ARGS --table=public.$t"; done
+          pg_dump "$PROD_DB_URL" --data-only --no-owner --no-privileges $ARGS -f library.sql
+          echo "Dumped $(wc -c < library.sql) bytes"
+          LIST=""; for t in $TABLES; do LIST="$LIST${LIST:+, }public.$t"; done
+          psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q <<SQL
+          begin;
+          set local session_replication_role = replica;
+          truncate $LIST cascade;
+          \i library.sql
+          commit;
+          SQL
+          psql "$STAGING_DB_URL" -tAc "select 'questions: ' || count(*) from public.questions union all select 'published: ' || count(*) from public.questions where status = 'published' union all select 'challenges: ' || count(*) from public.challenges"
+          # Re-apply the newer migrations' data changes on top of the copied rows (live has not had them yet).
+          for f in supabase/migrations/*.sql; do
+            n=$(basename "$f")
+            if [ "$n" \> "20261203" ]; then echo "Re-applying $n on the copied data"; if ! err=$(psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f" 2>&1 > /dev/null); then echo "::error::$n failed: $(echo "$err" | tr '\n' ' ' | cut -c1-600)"; exit 1; fi; fi
+          done
+          psql "$STAGING_DB_URL" -q -c "notify pgrst, 'reload schema'"
+      - name: Staging-only data (admins)
+        run: |
+          for f in supabase/staging/*.sql; do
+            if ! err=$(psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f" 2>&1 > /dev/null); then echo "::error::$f failed: $(echo "$err" | tr '\n' ' ' | cut -c1-600)"; exit 1; fi
+          done
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Generate missing puzzles for tomorrow and the day after (scripts/auto-daily.ts)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -s auto:daily
+      - name: Check the reminder settings (scripts/send-reminders.ts, dry run, sends nothing)
+        env:
+          DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          VAPID_PUBLIC_KEY: ${{ secrets.VAPID_PUBLIC_KEY }}
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
+        run: |
+          for v in RESEND_API_KEY VAPID_PUBLIC_KEY VAPID_PRIVATE_KEY VAPID_SUBJECT; do
+            if [ -n "${!v}" ]; then echo "::notice::$v is set"; else echo "::warning::$v is missing"; fi
+          done
+          case "$RESEND_API_KEY" in re_*) echo "::notice::RESEND_API_KEY looks like a Resend key";; "") ;; *) echo "::warning::RESEND_API_KEY does not start with re_";; esac
+          if [ -n "$VAPID_PUBLIC_KEY" ] && [ "$VAPID_PUBLIC_KEY" != "BDfS4x0kpqcR7-ADOLASWEag0CV3oP_qJ6hpTa7Cq1-DhvKjyWzpx0uDPS1bGpPLt7K07PgqrxeEbxX0QvIIz5U" ]; then echo "::warning::VAPID_PUBLIC_KEY is not the key given in the project thread"; fi
+          if out=$(pnpm -s reminders:send --dry-run 2>&1); then echo "::notice::reminder dry run ok: $(echo "$out" | tr '\n' ' ')"; else echo "::error::reminder dry run failed: $(echo "$out" | tr '\n' ' ' | cut -c1-500)"; exit 1; fi

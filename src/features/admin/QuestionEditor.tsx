@@ -191,8 +191,8 @@ export function QuestionEditor() {
         <div className="grid gap-3 sm:grid-cols-4">
           <Labeled label="Category">
             <select className={inputCls} value={f.category_id ?? ''} onChange={(e) => set('category_id', e.target.value)} disabled={readOnly}>
-              {(cats.data ?? []).map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
+              {(cats.data ?? []).filter((c) => c.enabled || c.id === f.category_id).map((c) => (
+                <option key={c.id} value={c.id} title={c.description}>{c.name}</option>
               ))}
             </select>
           </Labeled>

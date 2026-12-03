@@ -1,10 +1,10 @@
 import { useEffect } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { track } from '@/lib/analytics';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { Button, buttonClass, Card, ErrorBox, PageSpinner } from '@/components/ui';
+import { Button, buttonClass, Card, ErrorBox, PageSpinner, RETIRED_URL } from '@/components/ui';
 import { squares } from '@/features/game/shareCard';
 import { modeLabel, usePlayGate } from './shared';
 
@@ -32,10 +32,11 @@ export default function ChallengeLinkPage() {
         </Link>
       </Card>
     );
+  if ('retired' in q.data) return <Navigate to={RETIRED_URL} replace />;
   const c = q.data;
   const s = c.sharer;
   const mode = modeLabel(t, c.mode, c.continent);
-  const head = c.kind === 'daily' && c.puzzle_no ? `Kliminate #${c.puzzle_no} · ${mode} ${c.slot ?? 1}/${c.last_slot || 3}` : `Kliminate · ${mode}`;
+  const head = c.kind === 'daily' && c.puzzle_no ? `Kliminate #${c.puzzle_no} · ${mode}` : `Kliminate · ${mode}`;
   const who = s?.name || t('link.friend');
   const teaser = !s
     ? t('link.teaserNoScore', { rounds: c.round_count })

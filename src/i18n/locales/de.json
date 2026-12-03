@@ -66,7 +66,7 @@
     "playDaily": "Tägliche Challenge spielen",
     "resume": "Challenge fortsetzen",
     "viewArchive": "Archiv ansehen",
-    "todaysSet": "Heutige Challenges",
+    "todaysSet": "Das heutige Rätsel",
     "challengeN": "Challenge {{n}}",
     "noChallengesToday": "Für heute sind noch keine Challenges geplant. Schau ins Archiv.",
     "allDoneToday": "Du hast die heutigen Challenges abgeschlossen. Hole verpasste Tage im Archiv nach.",
@@ -82,16 +82,17 @@
     "signInToPlay": "Melde dich an, um offizielle tägliche Challenges zu spielen und deinen Fortschritt zu speichern.",
     "featureMap": "Interaktive Weltkarte",
     "featureMapBody": "Klicke Länder auf der Karte an oder wähle sie aus der durchsuchbaren Liste.",
-    "featureDaily": "Drei Challenges pro Tag",
+    "featureDaily": "Ein Rätsel pro Tag",
     "featureDailyBody": "Gewinne, um die nächste freizuschalten. Einen Tag verpasst? Hole ihn innerhalb von sieben Tagen nach.",
     "featureFair": "Fair und geprüft",
     "featureFairBody": "Jede Aussage beruht auf zitierten Datensätzen und wird auf dem Server geprüft.",
-    "dailyRules": "Dieselben 3 Rätsel für alle, in beliebiger Reihenfolge",
+    "dailyRules": "Dasselbe Rätsel für alle, jeden Tag ein neues",
     "nextPuzzle": "Neue Rätsel in",
     "freezeReady": "Joker bereit",
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
-    "streak_other": "{{count}} Tage in Folge"
+    "streak_other": "{{count}} Tage in Folge",
+    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!"
   },
   "auth": {
     "loginTitle": "Willkommen zurück",
@@ -157,7 +158,7 @@
     "mapLoading": "Karte wird geladen…",
     "loadingChallenge": "Challenge wird geladen…",
     "networkError": "Verbindungsproblem. Deine Auswahl bleibt erhalten – versuche es erneut.",
-    "recovery": "Archiv-Nachholung",
+    "recovery": "Übung",
     "remainingTitle": "Verbleibende Länder",
     "roundN": "Runde {{n}}",
     "finalRound": "Letzte Runde",
@@ -223,7 +224,7 @@
     "bandLost": "verloren",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "{{mode}} noch einmal spielen",
-    "continentNote": "Kontinente-Spiele haben keine Pause und erscheinen nicht in der Rangliste.",
+    "continentNote": "Übungsspiele bleiben in deinem Verlauf, zählen aber nicht für die Rangliste.",
     "breakdownHint": "Wähle eine Runde, um alle Länder, die Erklärung und die Quelle zu sehen.",
     "roundPct": "{{pct}}% der Spieler schafften diese Runde",
     "roundPctLow": "Nur {{pct}}% schafften diese Runde",
@@ -275,7 +276,7 @@
       "not_published": "Nicht verfügbar",
       "resume": "Läuft"
     },
-    "recoveryNote": "Nachgeholte Challenges zählen zu deinem Verlauf und deinen Statistiken."
+    "recoveryNote": "Verpasste Rätsel der letzten 7 Tage kannst du als Übung spielen. Übungsspiele bleiben in deinem Verlauf, zählen aber nicht für Bestenliste, Serien, Abzeichen oder Statistiken."
   },
   "leaderboard": {
     "title": "Bestenliste",
@@ -330,7 +331,9 @@
     "chooseAvatar": "Wähle deinen Avatar",
     "prevPage": "Zurück",
     "nextPage": "Weiter",
-    "pageOf": "Seite {{page}} von {{pages}}"
+    "pageOf": "Seite {{page}} von {{pages}}",
+    "dailyPuzzle": "Täglich · {{place}}",
+    "retired": "Abgelaufenes Rätsel"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -348,12 +351,12 @@
     "s6": "In der letzten Runde muss deine Auswahl genau ein Land übrig lassen. Würde sie keines oder mehrere übrig lassen, wird nichts gesendet und du kannst deine Auswahl ohne Punktverlust prüfen.",
     "s7t": "Gewinnen und verlieren",
     "s7": "Du gewinnst, wenn das letzte Land das versteckte ist. Du verlierst, wenn deine Punkte null erreichen oder das Land, das du in der letzten Runde übrig lässt, nicht das versteckte ist.",
-    "s8t": "Welt täglich",
-    "s8": "Jeden Tag gibt es drei Welt-Challenges. Challenge 2 wird freigeschaltet, sobald du Challenge 1 beendet hast, Challenge 3, sobald du Challenge 2 beendet hast. Ob Sieg oder Niederlage, du kannst alle drei spielen.",
+    "s8t": "Das Tagesrätsel",
+    "s8": "Jeder Tag hat ein Rätsel: Montag Europa, Dienstag Afrika, Mittwoch Asien, Donnerstag Amerika & Ozeanien und am Wochenende eine Überraschung. Alle spielen dasselbe Rätsel.",
     "s9t": "Neue Rätsel",
-    "s9": "Jeden Tag um Mitternacht deiner Zeit kommen drei neue World-Challenges, für alle am selben Datum dieselben. Spiele sie in beliebiger Reihenfolge und komm dann für die nächsten wieder.",
+    "s9": "Jeden Tag um Mitternacht deiner Zeit kommt ein neues Rätsel. Jedes hat eine Nummer, damit du Ergebnisse mit Freunden vergleichen kannst.",
     "s10t": "Das Sieben-Tage-Archiv",
-    "s10": "Einen Tag verpasst? Du kannst seine Welt-Challenges innerhalb von sieben Kalendertagen (heute und die sechs Tage davor) der Reihe nach spielen. Jede Challenge kann einmal gespielt werden.",
+    "s10": "Einen Tag verpasst? Im Archiv kannst du jedes Rätsel der letzten sieben Tage spielen. Bereits gespielte Rätsel kannst du ansehen, aber nicht erneut spielen.",
     "gotIt": "Verstanden, los geht’s",
     "s11t": "Kontinente",
     "s11": "Wähle Afrika, Amerika, Asien & Ozeanien oder Europa und spiele so oft du willst. Es gibt keine Pause, und diese Spiele zählen nicht für die Tagesrangliste.",
@@ -371,15 +374,14 @@
       "s4t": "Schütze deine Punkte",
       "s4": "Falsche Auswahl und übersehene passende Länder kosten Punkte.",
       "s5t": "Finde das letzte Land",
-      "s5": "Lass genau ein Land übrig, um zu gewinnen.",
-      "worldT": "Welt täglich:",
-      "world": "drei tägliche Challenges (je {{world}} Punkte), jeden Tag neu um Mitternacht deiner Zeit.",
-      "continentsT": "Kontinente:",
-      "continents": "unbegrenzte Kontinent-Herausforderungen (je {{continent}} Punkte), ohne Pause."
+      "s5": "Lass genau ein Land übrig, um zu gewinnen."
     },
-    "v3": {
-      "world": "drei tägliche Challenges, je 100 Punkte, jeden Tag neu um Mitternacht deiner Zeit.",
-      "continents": "unbegrenzte Kontinent-Challenges mit je 25 Punkten, ohne Pause."
+    "v4": {
+      "dailyT": "Tagesrätsel:",
+      "daily": "ein Rätsel pro Tag, für alle gleich, neu um Mitternacht deiner Zeit.",
+      "archiveT": "Einen Tag verpasst?",
+      "archive": "spiele jeden der letzten sieben Tage im Archiv.",
+      "weekT": "Die Rätsel der Woche"
     }
   },
   "errors": {
@@ -416,7 +418,9 @@
     "achievement_locked": "Schalte dieses Abzeichen zuerst frei.",
     "invalid_country": "Wähle ein Land aus der Liste.",
     "player_not_found": "Dieser Spieler wurde nicht gefunden.",
-    "invalid_avatar": "Dieser Avatar ist nicht verfügbar."
+    "invalid_avatar": "Dieser Avatar ist nicht verfügbar.",
+    "puzzle_retired": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!",
+    "mode_unavailable": "Kontinente gibt es jetzt im täglichen Rätsel."
   },
   "sound": {
     "mute": "Ton aus",
@@ -426,7 +430,7 @@
     "headline": "Findest du das letzte verbleibende Land?",
     "intro": "Ein kostenloses tägliches Geografie-Spiel: Eliminiere Runde für Runde Länder auf der Weltkarte.",
     "body": "Jede Runde nennt eine Gruppe von Ländern, die du eliminieren sollst. Entferne sie von der Karte, schütze das versteckte Land und behalte am Ende genau ein Land übrig. Welt-Spiele beginnen mit {{world}} Punkten; jedes übersehene und jedes falsch gewählte Land kostet einen Punkt.",
-    "playDaily": "Tägliche Challenge spielen",
+    "playDaily": "Heutige Challenge spielen",
     "playContinents": "Kontinente spielen",
     "mapLabel": "Weltkarte erkunden",
     "mapHint": "Ziehen zum Verschieben, scrollen oder zoomen mit zwei Fingern, für Namen darüberfahren",
@@ -605,7 +609,7 @@
     "final": "Finale: Eliminiere alle bis auf eins. Das letzte Land muss das versteckte sein.",
     "wonTitle": "Du hast es drauf!",
     "lostTitle": "Du hast das Prinzip verstanden!",
-    "doneBody": "Das ist das ganze Spiel. Das heutige Rätsel hat 10 Runden mit der ganzen Welt, und alle spielen dasselbe.",
+    "doneBody": "Das ist das ganze Spiel. Alle bekommen dasselbe Tagesrätsel, und jeden Tag um Mitternacht kommt ein neues.",
     "playDaily": "Heutiges Rätsel spielen"
   },
   "compare": {
@@ -691,11 +695,11 @@
       },
       "triple_triumph": {
         "name": "Dreifacher Triumph",
-        "desc": "Gewinne alle drei Tagesherausforderungen eines Tages."
+        "desc": "Gewinne ein Tagesrätsel in allen vier Regionen."
       },
       "triple_crown": {
         "name": "Dreifache Krone",
-        "desc": "Gewinne alle drei Tagesherausforderungen an 7 verschiedenen Tagen."
+        "desc": "Gewinne 30 Tagesrätsel."
       },
       "asia_conqueror": {
         "name": "Eroberer Asiens",
@@ -829,5 +833,27 @@
     "sun": "Sonne",
     "rocket": "Rakete",
     "island": "Insel"
+  },
+  "daily": {
+    "mystery": "Geheimer Kontinent"
+  },
+  "reminder": {
+    "title": "Tägliche Erinnerung",
+    "button": "Morgen erinnern",
+    "on": "Erinnerung an: jeden Tag um {{time}} deiner Zeit.",
+    "off": "Erhalte jeden Tag um {{time}} deiner Zeit eine Erinnerung, wenn das neue Rätsel bereit ist.",
+    "change": "Ändern",
+    "emailHint": "Wir schreiben dir um {{time}} deiner Zeit. Du kannst das jederzeit im Profil ausschalten.",
+    "pushHint": "Wir senden um {{time}} deiner Zeit eine Browser-Benachrichtigung.",
+    "orEmail": "Lieber per E-Mail? Melde dich an.",
+    "signIn": "Melde dich an, um um {{time}} eine E-Mail zu bekommen",
+    "emailOn": "E-Mails gehen an die E-Mail-Adresse deines Kontos.",
+    "pushOn_one": "Browser-Benachrichtigungen an ({{count}} Gerät).",
+    "pushOn_other": "Browser-Benachrichtigungen an ({{count}} Geräte).",
+    "pushOff": "Browser-Benachrichtigungen sind auf diesem Gerät aus.",
+    "pushButton": "Browser-Benachrichtigungen einschalten",
+    "turnOff": "Erinnerungen ausschalten",
+    "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlaube sie in den Website-Einstellungen und versuche es erneut.",
+    "failed": "Die Erinnerung konnte nicht gespeichert werden. Bitte versuche es erneut."
   }
 }

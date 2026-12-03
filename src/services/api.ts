@@ -73,6 +73,8 @@ export const attemptSchema = z.object({
   end_reason: z.enum(['won', 'out_of_points', 'wrong_final_country', 'lost']).nullable().optional(),
   final_country_id: z.string().nullable().optional(),
   last_slot: z.number().nullable().optional(),
+  puzzle_no: z.number().nullable().optional(),
+  mystery: z.boolean().optional().catch(false),
   server_now: z.string(),
 });
 export type AttemptView = z.infer<typeof attemptSchema>;
@@ -102,7 +104,11 @@ const slotSchema = z.object({
   attempt_id: z.string().nullable().optional(),
   score: z.number().nullable().optional(),
   block_reason: z.string().nullable(),
+  puzzle_no: z.number().nullable().optional(),
+  mystery: z.boolean().optional().catch(false),
 });
+const dueSchema = z.object({ mode: z.enum(['world', 'continent']), continent: z.string().nullable(), mystery: z.boolean() });
+export type DailyDue = z.infer<typeof dueSchema>;
 export const homeSchema = z.object({
   server_now: z.string(),
   today: z.string(),
@@ -117,13 +123,15 @@ export const homeSchema = z.object({
   is_guest: z.boolean().catch(false),
   signin_prompt_due: z.boolean().catch(false),
   budgets: z.object({ world: z.number(), continent_divisor: z.number().optional(), continents: z.record(z.string(), z.number()) }).nullable().catch(null),
+  puzzle_no: z.number().nullable().optional(),
+  due: dueSchema.nullable().optional().catch(null),
 });
 export type HomeData = z.infer<typeof homeSchema>;
 
 export const calendarSchema = z.object({
   today: z.string(),
   recovery_days: z.number(),
-  days: z.array(z.object({ date: z.string(), challenge_count: z.number(), attempts: z.array(z.object({ slot: z.number(), status: z.enum(['in_progress', 'won', 'lost']), score: z.number().nullable() })) })),
+  days: z.array(z.object({ date: z.string(), challenge_count: z.number(), puzzle_no: z.number().nullable().optional(), mode: z.string().nullable().optional(), continent: z.string().nullable().optional(), attempts: z.array(z.object({ slot: z.number(), status: z.enum(['in_progress', 'won', 'lost']), score: z.number().nullable() })) })),
 });
 export type CalendarData = z.infer<typeof calendarSchema>;
 
@@ -131,6 +139,8 @@ export const daySchema = z.object({
   date: z.string(),
   today: z.string(),
   published: z.boolean(),
+  puzzle_no: z.number().nullable().optional(),
+  due: dueSchema.nullable().optional().catch(null),
   cooldown_until: z.string().nullable().optional(),
   slots: z.array(
     slotSchema.omit({ attempt_status: true, attempt_id: true, score: true }).extend({
@@ -150,6 +160,10 @@ export const leaderboardSchema = z.object({
     z.object({ rank: z.number(), display_name: z.string(), player_id: z.string(), country: z.string().nullable(), avatar: z.string().nullable().catch(null), wins: z.number(), accuracy: z.number(), played: z.number(), is_me: z.boolean() }),
   ),
   me: z.object({ rank: z.number(), wins: z.number(), accuracy: z.number(), played: z.number() }).nullable(),
+  /** Hidden until min_players have played that day (weekly: that week). */
+  locked: z.boolean().optional().catch(false),
+  players: z.number().optional(),
+  min_players: z.number().optional(),
 });
 export type LeaderboardData = z.infer<typeof leaderboardSchema>;
 
@@ -194,6 +208,8 @@ export const historyItemSchema = z.object({
   score: z.number().nullable(),
   starting_points: z.number(),
   finished_at: z.string().nullable(),
+  retired: z.boolean().optional(),
+  practice: z.boolean().optional(),
 });
 export const historyPageSchema = z.object({ total: z.number(), items: z.array(historyItemSchema) });
 export type HistoryPage = z.infer<typeof historyPageSchema>;
@@ -292,11 +308,17 @@ export async function rpc<T>(fn: string, args: Record<string, unknown>, schema: 
 }
 
 export const api = {
-  home: () => rpc('get_home', {}, homeSchema),
+  home: async () => {
+    // A day nobody scheduled picks its own puzzle the first time anyone opens Home that day.
+    await supabase.rpc('ensure_today').then(
+      () => undefined,
+      () => undefined,
+    );
+    return rpc('get_home', {}, homeSchema);
+  },
   calendar: (from: string, to: string) => rpc('get_calendar', { p_from: from, p_to: to }, calendarSchema),
   day: (date: string) => rpc('get_day', { p_date: date }, daySchema),
   startAttempt: (challengeId: string) => rpc('start_attempt', { p_challenge_id: challengeId }, attemptSchema),
-  startContinent: (continent: string) => rpc('start_continent_attempt', { p_continent: continent }, attemptSchema),
   dismissSigninPrompt: () => rpc('dismiss_signin_prompt', {}, z.unknown()),
   createGuestClaim: () => rpc('create_guest_claim', {}, z.string().regex(/^[0-9a-f]{64}$/)),
   claimGuestProgress: (token: string) => rpc('claim_guest_progress', { p_token: token }, z.object({ moved: z.number() }).passthrough()),
@@ -309,13 +331,18 @@ export const api = {
   attempt: (id: string) => rpc('get_attempt', { p_attempt_id: id }, attemptSchema),
   submitRound: (attemptId: string, roundNo: number, selected: string[], requestId: string) =>
     rpc('submit_round', { p_attempt_id: attemptId, p_round_no: roundNo, p_selected: selected, p_request_id: requestId }, submitSchema),
+  /** Today's puzzle for a visitor without a session yet (number and continent only). */
+  publicToday: (date: string) =>
+    rpc('public_today', { p_date: date }, z.object({ date: z.string(), puzzle_no: z.number().nullable(), due: z.object({ mode: z.string(), continent: z.string().nullable(), mystery: z.boolean().nullable().optional() }) })),
+  /** Which boards have 20 players: today (daily) and this week (weekly). */
+  leaderboardOpen: (date: string) => rpc('leaderboard_open', { p_date: date }, z.object({ daily: z.boolean(), weekly: z.boolean() })),
   leaderboard: (kind: 'daily' | 'weekly', date: string) => rpc('get_leaderboard', { p_kind: kind, p_date: date }, leaderboardSchema),
   myStats: () => rpc('get_my_stats', {}, statsSchema),
   challengePublic: (id: string) =>
     rpc('get_challenge_public', { p_id: id }, z.object({ challenge_id: z.string(), schedule_date: z.string(), slot: z.number(), mode: z.string(), continent: z.string().nullable(), round_count: z.number(), initial_count: z.number() }).nullable()),
   shareAttempt: (attemptId: string) =>
     rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number(), beat_pct: z.number().nullable().optional(), round_pct: z.record(z.string(), z.number()).nullable().optional() })),
-  sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, sharePublicSchema.nullable()),
+  sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, z.union([z.object({ retired: z.literal(true) }), sharePublicSchema]).nullable()),
   startLink: (id: string) => rpc('start_link_attempt', { p_id: id }, attemptSchema),
   achievements: () => rpc('get_my_achievements', {}, achievementsSchema),
   markAchievementsSeen: (ids: string[]) => rpc('mark_achievements_seen', { p_ids: ids }, z.number()),

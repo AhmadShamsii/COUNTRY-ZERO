@@ -25,8 +25,9 @@ export function useFriendResult(a: AttemptView) {
     enabled: !!shareId,
     staleTime: 60_000,
   });
-  const s = q.data?.sharer;
-  return s && q.data?.challenge_id === a.challenge_id ? s : null;
+  const d = q.data && !('retired' in q.data) ? q.data : null;
+  const s = d?.sharer;
+  return s && d?.challenge_id === a.challenge_id ? s : null;
 }
 
 export function FriendCompare({ a }: { a: AttemptView }) {

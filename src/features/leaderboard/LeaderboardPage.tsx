@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
+import { useLeaderboardOpen } from './useLeaderboardOpen';
 import { Flag } from '@/components/Flag';
 import { Avatar } from '@/features/avatars/Avatar';
 import { useTranslation } from 'react-i18next';
@@ -13,13 +14,18 @@ import { formatDate } from '@/utils/format';
 
 export default function LeaderboardPage() {
   const { t, i18n } = useTranslation();
-  const [kind, setKind] = useState<'daily' | 'weekly'>('daily');
+  const open = useLeaderboardOpen();
+  // Only boards with 20 players are shown (Ahmad 2026-12-03): Weekly once the week has 20, Daily once today has 20.
+  const kinds = (['daily', 'weekly'] as const).filter((k) => open[k]);
+  const [picked, setKind] = useState<'daily' | 'weekly'>('daily');
+  const kind = open[picked] ? picked : (kinds[0] ?? 'weekly');
   const [offset, setOffset] = useState(0);
   const home = useQuery({ queryKey: ['home'], queryFn: api.home });
   const today = home.data?.today;
   const date = today ? addDays(today, kind === 'daily' ? offset : offset * 7) : null;
-  const q = useQuery({ queryKey: ['leaderboard', kind, date], enabled: !!date, queryFn: () => api.leaderboard(kind, date!) });
-  if (home.isLoading) return <PageSpinner />;
+  const q = useQuery({ queryKey: ['leaderboard', kind, date], enabled: !!date && open.any, queryFn: () => api.leaderboard(kind, date!) });
+  if (home.isLoading || open.isLoading) return <PageSpinner />;
+  if (!open.any) return <Navigate to="/" replace />;
   if (home.error) return <ErrorBox error={home.error} onRetry={() => home.refetch()} />;
   const lb = q.data;
   const range = lb ? (lb.from === lb.to ? formatDate(lb.from, i18n.language) : `${formatDate(lb.from, i18n.language)} – ${formatDate(lb.to, i18n.language)}`) : '';
@@ -28,7 +34,7 @@ export default function LeaderboardPage() {
       <h1 className="font-display text-3xl">{t('leaderboard.title')}</h1>
       <Tabs.Root value={kind} onValueChange={(v) => { setKind(v as 'daily' | 'weekly'); setOffset(0); }}>
         <Tabs.List className="inline-flex rounded-xl bg-fg/5 p-1" aria-label={t('leaderboard.title')}>
-          {(['daily', 'weekly'] as const).map((k) => (
+          {kinds.map((k) => (
             <Tabs.Trigger key={k} value={k} className="rounded-lg px-4 py-1.5 text-sm data-[state=active]:bg-[var(--primary)] data-[state=active]:font-bold data-[state=active]:text-[var(--primary-ink)]">
               {t(`leaderboard.${k}`)}
             </Tabs.Trigger>
@@ -49,7 +55,7 @@ export default function LeaderboardPage() {
           <PageSpinner />
         ) : q.error ? (
           <ErrorBox error={q.error} onRetry={() => q.refetch()} />
-        ) : !lb?.rows.length ? (
+        ) : lb?.locked || !lb?.rows.length ? (
           <p className="py-8 text-center text-[var(--muted)]">{t('leaderboard.empty')}</p>
         ) : (
           <div className="overflow-x-auto">

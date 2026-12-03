@@ -183,6 +183,7 @@ export interface LibraryListRow {
   updated_at: string;
   revision: number;
   glossary?: GlossaryEntry[];
+  removed_reason?: string | null;
 }
 
 export interface LibraryFilters {

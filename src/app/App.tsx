@@ -79,7 +79,7 @@ export function App() {
                     {/* Crawlable landing pages (rendered by Pages Functions); in the app they lead into the game. */}
                     <Route path="how-to-play" element={<OpenHowToPlay />} />
                     <Route path="daily" element={<Navigate to="/" replace />} />
-                    <Route path="continents/:name" element={<Navigate to="/?play=continents" replace />} />
+                    <Route path="continents/:name" element={<Navigate to="/" replace />} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>

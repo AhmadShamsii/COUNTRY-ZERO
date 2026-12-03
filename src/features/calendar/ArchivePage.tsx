@@ -85,7 +85,7 @@ export function ArchiveCalendar({ onPick }: { onPick?: (date: string) => void })
               const st = today ? dayStatus(d, today, byDate.get(d)) : 'none';
               const isToday = d === today;
               const info = byDate.get(d);
-              const label = `${new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))}${st !== 'none' && st !== 'future' ? ` — ${t(`archive.legend.${st}`)}` : ''}`;
+              const label = `${info?.puzzle_no ? `#${info.puzzle_no} · ` : ''}${new Intl.DateTimeFormat(lang, { dateStyle: 'full', timeZone: 'UTC' }).format(new Date(`${d}T00:00:00Z`))}${st !== 'none' && st !== 'future' ? ` — ${t(`archive.legend.${st}`)}` : ''}`;
               const body = (
                 <>
                   <span className="text-sm font-bold tabular-nums">{Number(d.slice(8))}</span>

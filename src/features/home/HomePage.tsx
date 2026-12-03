@@ -1,3 +1,5 @@
+import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
+import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -12,7 +14,8 @@ import { formatDuration, nextMidnight } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
-import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './LobbyDialogs';
+import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
+import { RemindButton } from '@/features/reminders/RemindButton';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
 
@@ -47,21 +50,23 @@ function useAfterLoad() {
   return ready;
 }
 
-type Modal = null | 'archive' | 'continents' | 'about' | 'feedback' | 'contact';
+type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
 
 /** The lobby: headline, the four main actions, an explorable world map and the footer. */
 export default function HomePage() {
   const { t } = useTranslation();
+  const boards = useLeaderboardOpen();
   const mapReady = useAfterLoad();
   const { session, loading, isGuest, claimedCount, ensureSession } = useAuth();
   const qc = useQueryClient();
   const howto = useHowToPlay();
   const gate = usePlayGate();
   const [params, setParams] = useSearchParams();
-  const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'continents' ? 'continents' : null));
+  const [retired, setRetired] = useState(() => params.get('retired') === '1');
+  const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'archive' ? 'archive' : null));
   useEffect(() => {
-    // "Play Continents" from a results screen lands here with ?play=continents; clean the URL afterwards.
-    if (params.get('play')) setParams({}, { replace: true });
+    // "View archive" from a results screen lands here with ?play=archive; clean the URL afterwards.
+    if (params.get('play') || params.get('retired')) setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const homeQ = useQuery({ queryKey: ['home'], queryFn: api.home, enabled: !!session, refetchOnWindowFocus: true });
@@ -84,7 +89,6 @@ export default function HomePage() {
   const skipTutorial = () => {
     setTutorialStatus('skipped');
     setWelcome(false);
-    howto.open();
   };
 
   useEffect(() => {
@@ -120,6 +124,17 @@ export default function HomePage() {
           <div className="h-full bg-[var(--ocean)]" />
         )}
       </section>
+      {retired && (
+        <button
+          type="button"
+          onClick={() => setRetired(false)}
+          className="absolute inset-x-0 top-3 z-20 mx-auto w-fit max-w-[92%] rounded-xl bg-[var(--panel-solid)] px-4 py-2 text-sm shadow-lg ring-1 ring-fg/10"
+          role="status"
+          data-testid="retired-notice"
+        >
+          {t('home.retiredNotice')} <span aria-hidden>✕</span>
+        </button>
+      )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
 
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-3 pt-8 sm:px-6 sm:pb-4 sm:pt-[34vh] lg:justify-center lg:pt-6">
@@ -133,7 +148,8 @@ export default function HomePage() {
           <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6 sm:gap-3">
             {h?.active_attempt ? (
               <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'col-span-2')} data-testid="resume-btn">
-                {t('home.resume')} · {t('home.challengeN', { n: h.active_attempt.slot })}
+                {t('home.resume')}
+                {h.active_attempt.schedule_date === h.today && h.puzzle_no ? ` · #${h.puzzle_no}` : ''}
               </Link>
             ) : (
               <Button
@@ -145,19 +161,24 @@ export default function HomePage() {
               >
                 {gate.busy ? <span className="cz-spinner" aria-hidden /> : <GlobeIcon />}
                 {t('lobby.playDaily')}
-                {h?.next && !h.cooldown_until && <span className="text-base opacity-75">· {t('home.challengeN', { n: h.next.slot })}</span>}
+                {h?.next && !h.cooldown_until && (h.next.puzzle_no ?? h.puzzle_no) && <span className="text-base opacity-75">· #{h.next.puzzle_no ?? h.puzzle_no}</span>}
               </Button>
             )}
-            <Button size="lg" variant="gold" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('continents')} data-testid="play-continents">
-              <CompassIcon /> {t('lobby.playContinents')}
-            </Button>
+            {h?.active_continent_attempt && !h.active_attempt && (
+              <Link to={`/play/${h.active_continent_attempt.id}`} className={buttonClass('secondary', 'lg', 'col-span-2')} data-testid="resume-continent">
+                {t('home.resume')} · {t(`modes.${h.active_continent_attempt.continent}`)}
+              </Link>
+            )}
             <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
               <CalendarIcon /> {t('home.viewArchive')}
             </Button>
+            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => howto.open()} data-testid="open-howto">
+              <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
+            </Button>
           </div>
-          <Button variant="ghost" className="mt-1 w-full sm:mt-2 sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
-            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
-          </Button>
+          {!!h?.today_slots.length && !h.active_attempt && h.today_slots.every((s) => s.attempt_status && s.attempt_status !== 'in_progress') && (
+            <RemindButton className="mt-3 text-sm" />
+          )}
           {gate.error && !modal && (
             <p role="alert" className="mt-3 text-sm font-semibold text-[var(--danger)]">
               {gate.error}
@@ -175,9 +196,11 @@ export default function HomePage() {
             <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
             <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
             <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
-            <Link to="/leaderboard" className="hover:text-[var(--text)]">
-              {t('nav.leaderboard')}
-            </Link>
+            {boards.any && (
+              <Link to="/leaderboard" className="hover:text-[var(--text)]">
+                {t('nav.leaderboard')}
+              </Link>
+            )}
             <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
             <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
             <Link to="/privacy" className="hover:text-[var(--text)]">
@@ -199,7 +222,6 @@ export default function HomePage() {
         </div>
       </Dialog>
       <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
-      <ContinentDialog open={modal === 'continents'} onOpenChange={(o) => setModal(o ? 'continents' : null)} />
       <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
       <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
     </div>
@@ -212,14 +234,6 @@ function GlobeIcon() {
     <svg {...iconProps} width={26} height={26}>
       <circle cx="12" cy="12" r="9.5" />
       <path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19" />
-    </svg>
-  );
-}
-function CompassIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </svg>
   );
 }
@@ -240,9 +254,12 @@ function FooterButton({ onClick, children }: { onClick: () => void; children: Re
   );
 }
 
-/** Today's three World challenges as three compact pills, plus the cooldown when one is running. */
+/** Today's puzzle ("#21 · Africa · Tuesday") as one pill with its status, plus the cooldown when one is running. */
 function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: () => void; onPlay: (challengeId: string) => void }) {
   const { t, i18n } = useTranslation();
+  // A visitor without a session yet has no Home data: show today's puzzle from the public endpoint instead.
+  const localToday = new Intl.DateTimeFormat('en-CA').format(new Date());
+  const pub = useQuery({ queryKey: ['public-today', localToday], queryFn: () => api.publicToday(localToday), enabled: !h, staleTime: 5 * 60_000 });
   const stats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
   const now = useNow(1000);
   const nextAt = h ? nextMidnight(h.today, h.timezone) : 0;
@@ -252,10 +269,20 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
     if (resetPassed) onDone();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [resetPassed]);
-  if (!h) return null;
+  if (!h)
+    return pub.data ? (
+      <p className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--panel-solid)] px-3 py-1 font-game text-sm font-extrabold ring-2 ring-[var(--primary)]/60" data-testid="today-due">
+        {dailyLabel(t, i18n.language, { ...pub.data.due, puzzle_no: pub.data.puzzle_no, date: pub.data.date })}
+      </p>
+    ) : null;
   const streak = stats.data?.streak ?? 0;
   return (
     <div className="mt-5 space-y-3">
+      {h.today_slots.length === 0 && h.due && (
+        <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--panel-solid)] px-3 py-1 font-game text-sm font-extrabold ring-2 ring-[var(--primary)]/60" data-testid="today-due">
+          {dailyLabel(t, i18n.language, { ...h.due, puzzle_no: h.puzzle_no, date: h.today })}
+        </p>
+      )}
       {h.today_slots.length > 0 && (
         <ol className="flex flex-wrap gap-2" aria-label={t('home.todaysSet')} data-testid="today-strip">
           {h.today_slots.map((s) => {
@@ -280,9 +307,9 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
                   st === 'locked' && 'bg-[var(--panel-solid)]/70 text-[var(--muted)] ring-fg/10',
                 )}
               >
-                <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : s.slot}</span>
-                <span className="sr-only">{t('home.challengeN', { n: s.slot })}: </span>
-                <span>{t(`home.status.${st}`)}</span>
+                <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : '▶'}</span>
+                <span data-testid="today-label">{dailyLabel(t, i18n.language, { ...s, date: h.today }, !!s.attempt_status)}</span>
+                <span className="opacity-80">· {t(`home.status.${st}`)}</span>
                 {s.score != null && <span className="opacity-80">· {s.score}</span>}
               </li>
             );
@@ -298,17 +325,12 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
             <span className="cz-num text-[var(--text)]" data-testid="next-puzzle">{formatDuration(Math.max(0, nextAt - now), i18n.language)}</span>
           </>
         )}
-        {streak > 0 && (
-          <>
-            {' '}· <span className="text-[var(--gold)]" data-testid="streak">🔥 {t('home.streak', { count: streak })}</span>
-            {stats.data?.freeze_available && (
-              <span className="text-[var(--muted)]" title={t('home.freezeHint')} data-testid="streak-freeze">
-                {' '}❄️ {t('home.freezeReady')}
-              </span>
-            )}
-          </>
-        )}
       </p>
+      {streak > 0 && (
+        <p className="font-game text-sm font-extrabold text-[var(--gold)]" data-testid="streak">
+          🔥 {t('home.streak', { count: streak })}
+        </p>
+      )}
       {h.cooldown_until && !h.active_attempt && (
         <div className="rounded-2xl bg-[var(--panel-solid)]/90 px-4 py-3 ring-2 ring-[var(--gold)]/50" role="status" data-testid="cooldown">
           <p className="font-game font-extrabold">

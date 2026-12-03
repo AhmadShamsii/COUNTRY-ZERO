@@ -5,13 +5,13 @@
  */
 import regions from './regions.json';
 
-export const FIRST_PUZZLE = '2026-11-22'; // Kliminate #1
+/** Published daily dates still in the archive window, with their puzzle number. Retired (pre-rework) days are never published. */
+export type Published = Map<string, number>;
 export const ARCHIVE_DAYS = 7;
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const dayMs = 86_400_000;
 export const isoDate = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-export const puzzleNo = (date: string) => Math.round((Date.parse(date) - Date.parse(FIRST_PUZZLE)) / dayMs) + 1;
 export const prettyDate = (date: string) => new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { timeZone: 'UTC', year: 'numeric', month: 'long', day: 'numeric' });
 
 export const REGION_SLUGS: Record<string, { key: keyof typeof regions; name: string }> = {
@@ -51,7 +51,7 @@ export function howToPlayPage(): Page {
       'How to play Kliminate',
       `<p>Kliminate is a free daily geography game. Each challenge hides one country. Eliminate every other country, round by round, until only the hidden one is left.</p><ol>${steps
         .map(([t, d]) => `<li><strong>${esc(t)}.</strong> ${esc(d)}</li>`)
-        .join('')}</ol><h2>Daily puzzles</h2><p>Three new World challenges arrive every day at midnight your time, the same for everyone on that date. Play them in any order. Missed a day? Each puzzle stays playable for ${ARCHIVE_DAYS} days in the archive.</p><h2>Continents</h2><p>Play Europe, Africa, Asia or the Americas &amp; Oceania as often as you like, with 25 points per game.</p>`,
+        .join('')}</ol><h2>Daily puzzles</h2><p>One new puzzle arrives every day at midnight your time, the same for everyone: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas &amp; Oceania and a surprise at the weekend. Missed a day? Each puzzle stays playable for ${ARCHIVE_DAYS} days in the archive.</p><h2>Continents</h2><p>Play Europe, Africa, Asia or the Americas &amp; Oceania as often as you like, with 25 points per game.</p>`,
     ),
   };
 }
@@ -60,17 +60,17 @@ export function howToPlayPage(): Page {
  * Today's date depends on the player's timezone, so this page never names a puzzle number or date
  * for "today"; it only links the recent archive days.
  */
-export function dailyPage(today: string, published: Set<string> | null): Page {
+export function dailyPage(today: string, published: Published | null): Page {
   const recent = archiveDates(today, published);
   return {
     path: '/daily',
     title: "Kliminate daily puzzle: today's geography challenges",
-    description: 'Play today’s Kliminate: three new World challenges every day at midnight your time. Eliminate countries round by round and find the last country standing.',
+    description: 'Play today’s Kliminate: one new geography puzzle every day at midnight your time. Eliminate countries round by round and find the last country standing.',
     body: wrap(
       "Today's Kliminate puzzle",
-      `<p>Every day at midnight your time, Kliminate has three new World challenges with up to 10 rounds each. Start with 100 points, eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
+      `<p>Every day at midnight your time, Kliminate has one new puzzle. Eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
         recent.length
-          ? `<h2>Recent puzzles</h2><ul>${recent.map((d) => `<li><a href="/archive/${d}">Kliminate #${puzzleNo(d)}, ${prettyDate(d)}</a></li>`).join('')}</ul>`
+          ? `<h2>Recent puzzles</h2><ul>${recent.map((d) => `<li><a href="/archive/${d}">Kliminate #${published?.get(d)}, ${prettyDate(d)}</a></li>`).join('')}</ul>`
           : ''
       }`,
     ),
@@ -78,29 +78,29 @@ export function dailyPage(today: string, published: Set<string> | null): Page {
 }
 
 /** Published dates still playable in the archive, newest first, excluding today (none if unknown). */
-export function archiveDates(today: string, published: Set<string> | null): string[] {
+export function archiveDates(today: string, published: Published | null): string[] {
   if (!published) return [];
   const out: string[] = [];
   for (let i = 1; i < ARCHIVE_DAYS; i++) {
     const d = isoDate(Date.parse(today) - i * dayMs);
-    if (d >= FIRST_PUZZLE && published.has(d)) out.push(d);
+    if (published.has(d)) out.push(d);
   }
   return out;
 }
 
 /** Null for invalid or unpublished dates (the app shell handles those). */
-export function archivePage(date: string, today: string, published: Set<string> | null): Page | null {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < FIRST_PUZZLE || date > today || Number.isNaN(Date.parse(date))) return null;
+export function archivePage(date: string, today: string, published: Published | null): Page | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date > today || Number.isNaN(Date.parse(date))) return null;
   if (!published?.has(date)) return null;
-  const n = puzzleNo(date);
+  const n = published.get(date)!;
   const open = date >= isoDate(Date.parse(today) - (ARCHIVE_DAYS - 1) * dayMs);
   return {
     path: `/archive/${date}`,
     title: `Kliminate #${n} (${prettyDate(date)}): daily geography puzzle`,
-    description: `Kliminate #${n} from ${prettyDate(date)}: three World geography challenges. ${open ? 'Still playable in the archive.' : 'Play today’s puzzle instead.'}`,
+    description: `Kliminate #${n} from ${prettyDate(date)}: the daily geography puzzle. ${open ? 'Still playable in the archive.' : 'Play today’s puzzle instead.'}`,
     body: wrap(
       `Kliminate #${n}, ${prettyDate(date)}`,
-      `<p>Kliminate #${n} was the daily geography puzzle for ${prettyDate(date)}: three World challenges where you eliminate countries round by round to find the hidden one.</p><p>${
+      `<p>Kliminate #${n} was the daily geography puzzle for ${prettyDate(date)}, where you eliminate countries round by round to find the hidden one.</p><p>${
         open ? `It is still in the ${ARCHIVE_DAYS}-day archive. <a href="/archive/${date}">Play Kliminate #${n}</a>.` : `It has left the ${ARCHIVE_DAYS}-day archive. <a href="/">Play today's puzzle</a>.`
       }</p>`,
     ),
@@ -125,7 +125,7 @@ export function continentPage(slug: string): Page | null {
 
 export const todayUtc = () => isoDate(Date.now());
 
-export function sitemap(today: string, published: Set<string> | null): string {
+export function sitemap(today: string, published: Published | null): string {
   const urls: [string, string, string][] = [
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],

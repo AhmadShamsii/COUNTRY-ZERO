@@ -72,11 +72,6 @@ test('E2E-16 losing ends the game and reveals the country only after the end; th
   await expect(page.getByTestId('cooldown')).toHaveCount(0);
   await expect(page.getByTestId('play-daily')).toBeEnabled();
   await expect(page.getByTestId('slot-2')).toHaveAttribute('data-status', 'available');
-  // Continents stays playable.
-  await page.getByTestId('play-continents').click();
-  await page.getByTestId('continent-europe').click();
-  await page.waitForURL(/\/play\//);
-  await expect(page.getByTestId('hud')).toContainText('Europe');
 });
 
 test('E2E-17 archive modal: calendar shows recoverable days and a past challenge can be started as recovery', async ({ page }) => {

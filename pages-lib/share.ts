@@ -37,24 +37,25 @@ export async function fetchShare(env: Env, id: string): Promise<SharePublic | nu
       body: JSON.stringify({ p_id: id }),
     });
     if (!r.ok) return null;
-    return (await r.json()) as SharePublic | null;
+    const j = (await r.json()) as (SharePublic & { retired?: boolean }) | null;
+    return j && !j.retired ? j : null; // a retired puzzle gets the generic preview
   } catch {
     return null;
   }
 }
 
-/** Published daily dates in [from, to], or null when the lookup fails (callers then list none). */
-export async function fetchPublishedDates(env: Env, from: string, to: string): Promise<Set<string> | null> {
+/** Published daily dates in [from, to] with their puzzle numbers, or null when the lookup fails (callers then list none). */
+export async function fetchPublishedDates(env: Env, from: string, to: string): Promise<Map<string, number> | null> {
   const url = (env.VITE_SUPABASE_URL || SUPABASE_URL).replace(/\/$/, '');
   const key = env.VITE_SUPABASE_ANON_KEY || SUPABASE_KEY;
   try {
-    const r = await fetch(`${url}/rest/v1/rpc/public_published_dates`, {
+    const r = await fetch(`${url}/rest/v1/rpc/public_published_days`, {
       method: 'POST',
       headers: { apikey: key, 'content-type': 'application/json' },
       body: JSON.stringify({ p_from: from, p_to: to }),
     });
     if (!r.ok) return null;
-    return new Set((await r.json()) as string[]);
+    return new Map(Object.entries((await r.json()) as Record<string, number>));
   } catch {
     return null;
   }
@@ -66,7 +67,7 @@ export function modeName(s: SharePublic): string {
 
 export function headLine(s: SharePublic): string {
   const mode = modeName(s);
-  return s.kind === 'daily' && s.puzzle_no ? `#${s.puzzle_no} · ${mode} ${s.slot ?? 1}/${s.last_slot || 3}` : mode;
+  return s.kind === 'daily' && s.puzzle_no ? `#${s.puzzle_no} · ${mode}` : mode;
 }
 
 export function squareCodes(s: SharePublic): ('g' | 'y' | 'r' | 'n')[] {

@@ -1,3 +1,4 @@
+import { ReminderSettings } from '@/features/reminders/ReminderSettings';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -127,6 +128,7 @@ export default function ProfilePage() {
       </Card>
 
       {!isGuest && <SettingsForm />}
+      <ReminderSettings />
     </div>
   );
 }
@@ -162,11 +164,13 @@ export function History({ items }: { items: HistoryItem[] }) {
     <ul className="divide-y divide-fg/10" data-testid="game-history">
       {items.map((h, i) => {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
-        const what = h.mode === 'world' ? (h.slot ? t('profile.worldChallenge', { slot: h.slot }) : t('modes.world')) : t(`modes.${h.continent ?? 'continent'}`);
+        const place = h.mode === 'world' ? t('modes.world') : t(`modes.${h.continent ?? 'continent'}`);
+        const what = h.retired ? t('profile.retired') : h.kind === 'daily' ? t('profile.dailyPuzzle', { place }) : place;
+        const label = h.practice && !h.retired ? `${what} · ${t('game.recovery')}` : what;
         const row = (
           <>
             <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>
-            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{what}</span>
+            <span className="min-w-0 flex-1 truncate text-sm font-semibold">{label}</span>
             <Badge tone={h.status === 'won' ? 'good' : 'bad'}>{t(h.status === 'won' ? 'profile.outcomeWon' : 'profile.outcomeLost')}</Badge>
             <span className="cz-num w-16 text-end text-sm">
               {h.score ?? 0}/{h.starting_points}
@@ -176,7 +180,7 @@ export function History({ items }: { items: HistoryItem[] }) {
         // Another player's history has no attempt ids, so it is not clickable.
         return (
           <li key={h.attempt_id ?? `${h.finished_at}-${i}`}>
-            {h.attempt_id ? (
+            {h.attempt_id && !h.retired ? (
               <Link to={`/results/${h.attempt_id}`} className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-fg/5">{row}</Link>
             ) : (
               <div className="flex items-center gap-3 px-1 py-2.5">{row}</div>

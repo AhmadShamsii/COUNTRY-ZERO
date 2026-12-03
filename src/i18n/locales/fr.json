@@ -66,7 +66,7 @@
     "playDaily": "Jouer le défi du jour",
     "resume": "Reprendre le défi",
     "viewArchive": "Voir les archives",
-    "todaysSet": "Défis du jour",
+    "todaysSet": "Le puzzle du jour",
     "challengeN": "Défi {{n}}",
     "noChallengesToday": "Aucun défi n’est encore programmé aujourd’hui. Essayez les archives.",
     "allDoneToday": "Vous avez terminé les défis du jour. Rattrapez les jours manqués depuis les archives.",
@@ -82,16 +82,17 @@
     "signInToPlay": "Connectez-vous pour jouer aux défis quotidiens officiels et conserver votre progression.",
     "featureMap": "Carte du monde interactive",
     "featureMapBody": "Cliquez sur les pays de la carte ou choisissez-les dans la liste avec recherche.",
-    "featureDaily": "Trois défis par jour",
+    "featureDaily": "Un puzzle par jour",
     "featureDailyBody": "Gagnez pour débloquer le suivant. Un jour manqué ? Rattrapez-le sous sept jours.",
     "featureFair": "Équitable et vérifié",
     "featureFairBody": "Chaque énoncé repose sur des données citées et est vérifié sur le serveur.",
-    "dailyRules": "Les 3 mêmes puzzles pour tous, dans l’ordre de ton choix",
+    "dailyRules": "Le même puzzle pour tous, un nouveau chaque jour",
     "nextPuzzle": "Nouveaux puzzles dans",
     "freezeReady": "joker prêt",
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
-    "streak_other": "Série de {{count}} jours"
+    "streak_other": "Série de {{count}} jours",
+    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !"
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -157,7 +158,7 @@
     "mapLoading": "Chargement de la carte…",
     "loadingChallenge": "Chargement du défi…",
     "networkError": "Problème de connexion. Votre sélection est conservée : réessayez de valider.",
-    "recovery": "Rattrapage d’archive",
+    "recovery": "Entraînement",
     "remainingTitle": "Pays restants",
     "roundN": "Manche {{n}}",
     "finalRound": "Dernière manche",
@@ -223,7 +224,7 @@
     "bandLost": "défaite",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Rejouer {{mode}}",
-    "continentNote": "Les parties Continents n’ont pas de pause et ne figurent pas au classement.",
+    "continentNote": "Les parties d’entraînement restent dans votre historique mais ne comptent pas au classement.",
     "breakdownHint": "Sélectionnez une manche pour voir chaque pays, l’explication et la source.",
     "roundPct": "{{pct}} % des joueurs ont réussi cette manche",
     "roundPctLow": "Seulement {{pct}} % ont réussi cette manche",
@@ -275,7 +276,7 @@
       "not_published": "Indisponible",
       "resume": "En cours"
     },
-    "recoveryNote": "Les défis rattrapés comptent dans votre historique et vos statistiques."
+    "recoveryNote": "Les puzzles manqués des 7 derniers jours se jouent en Entraînement. Ces parties restent dans votre historique mais ne comptent ni pour le classement, ni pour les séries, les badges ou les statistiques."
   },
   "leaderboard": {
     "title": "Classement",
@@ -330,7 +331,9 @@
     "chooseAvatar": "Choisissez votre avatar",
     "prevPage": "Précédent",
     "nextPage": "Suivant",
-    "pageOf": "Page {{page}} sur {{pages}}"
+    "pageOf": "Page {{page}} sur {{pages}}",
+    "dailyPuzzle": "Du jour · {{place}}",
+    "retired": "Puzzle expiré"
   },
   "howto": {
     "title": "Comment jouer",
@@ -348,12 +351,12 @@
     "s6": "Lors de la dernière manche, votre sélection doit laisser exactement un pays. Si elle n’en laisse aucun ou plusieurs, rien n’est envoyé et vous pouvez revoir votre sélection sans perdre de points.",
     "s7t": "Gagner et perdre",
     "s7": "Vous gagnez quand le seul pays restant est le pays caché. Vous perdez si vos points tombent à zéro, ou si le pays laissé à la dernière manche n’est pas le pays caché.",
-    "s8t": "Monde quotidien",
-    "s8": "Chaque jour propose trois défis Monde. Le défi 2 se débloque une fois le défi 1 terminé, et le défi 3 une fois le défi 2 terminé. Victoire ou défaite, vous pouvez jouer les trois.",
+    "s8t": "Le puzzle du jour",
+    "s8": "Chaque jour a un puzzle : lundi l’Europe, mardi l’Afrique, mercredi l’Asie, jeudi les Amériques et l’Océanie, et une surprise le week-end. Tout le monde joue le même puzzle.",
     "s9t": "Nouveaux défis",
-    "s9": "Chaque jour à minuit, heure locale, trois nouveaux défis World arrivent, les mêmes pour tous à cette date. Joue-les dans l’ordre que tu veux, puis reviens pour les suivants.",
+    "s9": "Un nouveau puzzle arrive chaque jour à minuit, heure locale. Chacun a un numéro pour comparer vos résultats avec vos amis.",
     "s10t": "Les archives sur sept jours",
-    "s10": "Vous avez manqué un jour ? Vous pouvez jouer ses défis Monde pendant sept jours calendaires (aujourd’hui et les six jours précédents), dans l’ordre. Chaque défi ne se joue qu’une fois.",
+    "s10": "Vous avez manqué un jour ? Vous pouvez jouer tout puzzle des sept derniers jours dans les archives. Les puzzles déjà joués peuvent être revus, pas rejoués.",
     "gotIt": "Compris, on joue",
     "s11t": "Continents",
     "s11": "Choisissez l’Afrique, les Amériques, l’Asie et l’Océanie ou l’Europe et jouez autant que vous voulez. Il n’y a pas de pause et ces parties ne comptent pas au classement du jour.",
@@ -371,15 +374,14 @@
       "s4t": "Protégez vos points",
       "s4": "Les mauvaises sélections et les pays concernés oubliés coûtent des points.",
       "s5t": "Trouvez le dernier pays",
-      "s5": "Laissez exactement un pays en jeu pour gagner.",
-      "worldT": "Monde quotidien :",
-      "world": "trois défis quotidiens ({{world}} points chacun), nouveaux chaque jour à minuit, heure locale.",
-      "continentsT": "Continents :",
-      "continents": "défis continentaux illimités ({{continent}} points chacun), sans pause."
+      "s5": "Laissez exactement un pays en jeu pour gagner."
     },
-    "v3": {
-      "world": "trois défis quotidiens, 100 points chacun, nouveaux chaque jour à minuit, heure locale.",
-      "continents": "défis continentaux illimités, 25 points chacun, sans pause."
+    "v4": {
+      "dailyT": "Puzzle du jour :",
+      "daily": "un puzzle par jour, le même pour tous, nouveau à minuit chez vous.",
+      "archiveT": "Un jour manqué ?",
+      "archive": "jouez n’importe lequel des sept derniers jours depuis les archives.",
+      "weekT": "Les puzzles de la semaine"
     }
   },
   "errors": {
@@ -416,7 +418,9 @@
     "achievement_locked": "Débloquez d’abord ce badge.",
     "invalid_country": "Choisissez un pays dans la liste.",
     "player_not_found": "Ce joueur est introuvable.",
-    "invalid_avatar": "Cet avatar n’est pas disponible."
+    "invalid_avatar": "Cet avatar n’est pas disponible.",
+    "puzzle_retired": "Ce lien a expiré. Jouez au puzzle du jour !",
+    "mode_unavailable": "Le mode Continents fait désormais partie du puzzle du jour."
   },
   "sound": {
     "mute": "Couper le son",
@@ -426,7 +430,7 @@
     "headline": "Trouverez-vous le dernier pays en lice ?",
     "intro": "Un jeu de géographie quotidien et gratuit : éliminez des pays manche après manche sur la carte du monde.",
     "body": "Chaque manche désigne un groupe de pays à éliminer. Retirez-les de la carte, protégez le pays caché et terminez avec un seul pays restant. Les parties Monde commencent avec {{world}} points ; chaque oubli et chaque erreur coûte un point.",
-    "playDaily": "Jouer le défi du jour",
+    "playDaily": "Jouer au défi du jour",
     "playContinents": "Jouer Continents",
     "mapLabel": "Explorer la carte du monde",
     "mapHint": "Glissez pour vous déplacer, faites défiler ou pincez pour zoomer, survolez pour voir les noms",
@@ -605,7 +609,7 @@
     "final": "Manche finale : élimine tous sauf un. Le dernier doit être le pays caché.",
     "wonTitle": "Tu as compris !",
     "lostTitle": "Tu as saisi le principe !",
-    "doneBody": "C’est tout le jeu. Le puzzle du jour a 10 manches sur le monde entier, et tout le monde joue le même.",
+    "doneBody": "C’est tout le jeu. Tout le monde a le même puzzle du jour, et un nouveau arrive chaque jour à minuit.",
     "playDaily": "Jouer le puzzle du jour"
   },
   "compare": {
@@ -691,11 +695,11 @@
       },
       "triple_triumph": {
         "name": "Triple triomphe",
-        "desc": "Gagnez les trois défis quotidiens d’une même journée."
+        "desc": "Gagnez un puzzle du jour dans les quatre régions."
       },
       "triple_crown": {
         "name": "Triple couronne",
-        "desc": "Gagnez les trois défis quotidiens sur 7 jours différents."
+        "desc": "Gagnez 30 puzzles du jour."
       },
       "asia_conqueror": {
         "name": "Conquérant de l’Asie",
@@ -829,5 +833,27 @@
     "sun": "Soleil",
     "rocket": "Fusée",
     "island": "Île"
+  },
+  "daily": {
+    "mystery": "Continent mystère"
+  },
+  "reminder": {
+    "title": "Rappel quotidien",
+    "button": "Me le rappeler demain",
+    "on": "Rappel activé : chaque jour à {{time}}, votre heure.",
+    "off": "Recevez un rappel chaque jour à {{time}}, votre heure, quand le nouveau puzzle est prêt.",
+    "change": "Modifier",
+    "emailHint": "Nous vous écrirons à {{time}}, votre heure. Désactivez-le à tout moment dans votre profil.",
+    "pushHint": "Nous enverrons une notification du navigateur à {{time}}, votre heure.",
+    "orEmail": "Vous préférez un e-mail ? Connectez-vous.",
+    "signIn": "Connectez-vous pour recevoir un e-mail à {{time}}",
+    "emailOn": "Les e-mails sont envoyés à l'adresse de votre compte.",
+    "pushOn_one": "Notifications activées ({{count}} appareil).",
+    "pushOn_other": "Notifications activées ({{count}} appareils).",
+    "pushOff": "Les notifications sont désactivées sur cet appareil.",
+    "pushButton": "Activer les notifications",
+    "turnOff": "Désactiver les rappels",
+    "denied": "Les notifications sont bloquées dans ce navigateur. Autorisez-les dans les réglages du site et réessayez.",
+    "failed": "Impossible d'enregistrer le rappel. Réessayez."
   }
 }

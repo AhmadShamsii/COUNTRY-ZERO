@@ -317,7 +317,7 @@ function EditDialog({ q, busy, onClose, onSave }: { q: LibraryQuestion; busy: bo
         <div className="grid gap-3 sm:grid-cols-2">
           <Labeled label="Category">
             <select className={inputCls} value={d.category_id} onChange={(e) => set('category_id', e.target.value)}>
-              {(cats.data ?? []).map((c) => (
+              {(cats.data ?? []).filter((c) => c.enabled || c.id === d.category_id).map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>

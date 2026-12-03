@@ -17,10 +17,13 @@ export function SchedulePage() {
   const from = addDays(todayUtc(), -7);
   const to = addDays(todayUtc(), 30);
   const days = useQuery({ queryKey: ['admin', 'schedule', from, to], queryFn: () => adminApi.scheduleDays(from, to) });
+  const dueList = useQuery({ queryKey: ['admin', 'schedule-due', from, addDays(todayUtc(), 60)], queryFn: () => adminApi.scheduleDue(from, addDays(todayUtc(), 60)) });
+  const dueOf = (d: string) => dueList.data?.find((x) => x.date === d);
+  const due = dueOf(date)?.due;
   const chal = useQuery({ queryKey: ['admin', 'challenges'], queryFn: adminApi.challenges });
   const placed = useQuery({ queryKey: ['admin', 'scheduled-slots'], queryFn: adminApi.scheduledSlots });
   const day = days.data?.find((d) => d.schedule_date === date);
-  const [slots, setSlots] = useState<string[]>(['', '', '']);
+  const [slots, setSlots] = useState<string[]>(['']);
   const [notes, setNotes] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [shown, setShown] = useState(0);
@@ -33,8 +36,8 @@ export function SchedulePage() {
   }, [chal.data]);
 
   useEffect(() => {
-    const s = ['', '', ''];
-    for (const x of day?.schedule_slots ?? []) s[x.slot - 1] = rootOf(x.challenge_id);
+    const s = [''];
+    for (const x of day?.schedule_slots ?? []) if (x.slot === 1) s[0] = rootOf(x.challenge_id);
     setSlots(s);
     setNotes(day?.notes ?? '');
   }, [day, date, rootOf]);
@@ -51,8 +54,9 @@ export function SchedulePage() {
     }
     return m;
   }, [placed.data, rootOf]);
-  // Only World challenges go on the daily schedule.
-  const options = (chal.data ?? []).filter((c) => c.mode === 'world' && c.status !== 'archived' && !c.reused_from);
+  // The puzzle due on the date (weekday rule) is listed; other challenges show under "Other" with a warning.
+  const fits = (c: { mode: string; continent: string | null }) => !!due && c.mode === due.mode && (c.continent ?? null) === (due.continent ?? null);
+  const options = (chal.data ?? []).filter((c) => c.status !== 'archived' && !c.reused_from);
   const label = (id: string) => {
     const c = chal.data?.find((x) => x.id === id);
     if (!c) return id.slice(0, 8);
@@ -61,15 +65,16 @@ export function SchedulePage() {
     const tag = !u
       ? '🆕 NEW'
       : [`published ${u.published}×`, u.dates.includes(date) ? 'on this date' : '', others.length ? `last ${others[others.length - 1]}` : ''].filter(Boolean).join(' · ');
-    return `${tag} · ${c.round_count}r · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}`;
+    return `${tag} · ${placeName(c.mode, c.continent)} · ${c.round_count}r · hidden ${countryName(c.hidden_country_id, 'en')} · ${c.id.slice(0, 8)}`;
   };
-  const usedHere = (id: string, i: number) => slots.some((x, j) => j !== i && x === id);
   // NEW first, then the least-published ones.
   const sorted = [...options].sort((a, b) => {
     const ua = uses.get(a.id), ub = uses.get(b.id);
     return Number(!!ua) - Number(!!ub) || (ua?.published ?? 0) - (ub?.published ?? 0) || (ua?.dates.length ?? 0) - (ub?.dates.length ?? 0);
   });
-  const newCount = options.filter((c) => !uses.has(c.id)).length;
+  const newCount = options.filter((c) => fits(c) && !uses.has(c.id)).length;
+  const picked = chal.data?.find((c) => c.id === slots[0]);
+  const mismatch = !!picked && !!due && !fits(picked);
 
   const run = async (text: string, fn: () => Promise<unknown>) => {
     try {
@@ -92,15 +97,31 @@ export function SchedulePage() {
           </Labeled>
           {day && <Badge tone={published ? 'good' : 'warn'}>{day.status}</Badge>}
         </div>
-        {[0, 1, 2].map((i) => (
-          <Labeled key={i} label={`Challenge ${i + 1}`}>
-            <select className={inputCls} value={slots[i]} disabled={published} onFocus={() => slots[i] && setShown(i)} onChange={(e) => { setSlots((s) => s.map((x, j) => (j === i ? e.target.value : x))); if (e.target.value) setShown(i); }}>
-              <option value="">— empty —</option>
-              {slots[i] && !options.some((o) => o.id === slots[i]) && <option value={slots[i]}>{label(slots[i])}</option>}
-              {sorted.map((c) => (
-                <option key={c.id} value={c.id} disabled={c.id !== slots[i] && usedHere(c.id, i)}>{label(c.id)}</option>
-              ))}
+        {due && (
+          <p className="text-sm" data-testid="schedule-due">
+            Puzzle #{dueOf(date)?.puzzle_no} · due: <b>{dueText(due)}</b>
+          </p>
+        )}
+        {[0].map((i) => (
+          <Labeled key={i} label="Puzzle">
+            <select className={inputCls} value={slots[i]} disabled={published} onChange={(e) => setSlots([e.target.value])}>
+              <option value="">— empty (picks itself on the day) —</option>
+              <optgroup label={due ? `Due: ${dueText(due)}` : 'Due'}>
+                {sorted.filter(fits).map((c) => (
+                  <option key={c.id} value={c.id}>{label(c.id)}</option>
+                ))}
+              </optgroup>
+              <optgroup label="Other (does not match the weekday)">
+                {sorted.filter((c) => !fits(c)).map((c) => (
+                  <option key={c.id} value={c.id}>{label(c.id)}</option>
+                ))}
+              </optgroup>
             </select>
+            {mismatch && (
+              <span className="mt-1 block text-xs font-semibold text-[var(--danger)]" data-testid="schedule-mismatch">
+                ⚠ This is {placeName(picked!.mode, picked!.continent)}, but {dueText(due!)} is due on this date.
+              </span>
+            )}
             {slots[i] && (
               <span className="mt-1 flex gap-2 text-xs">
                 {uses.get(slots[i]) ? (
@@ -120,8 +141,8 @@ export function SchedulePage() {
           <Button variant="secondary" disabled={published || !day} onClick={() => run('Schedule published', () => adminApi.publishSchedule(date))}>Publish day</Button>
           <Button variant="danger" disabled={!published} onClick={() => run('Schedule unpublished', () => adminApi.unpublishSchedule(date))}>Unpublish</Button>
         </div>
-        <p className="text-xs text-[var(--muted)]">Only World challenges are listed. {newCount} have never been scheduled (marked NEW, listed first). Used ones show how many times they've been published and can be picked again for a new date (they're listed after NEW, least used first).</p>
-        <p className="text-xs text-[var(--muted)]">Up to three challenges per date. A published day cannot be edited; unpublishing is blocked once players have started it.</p>
+        <p className="text-xs text-[var(--muted)]">One puzzle per date. Weekly plan: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas & Oceania, Friday and Saturday a mystery continent, Sunday per the sunday_mode setting. {newCount} due challenges have never been scheduled (NEW, listed first). A day left empty picks its own puzzle the first time a player opens the game that day.</p>
+        <p className="text-xs text-[var(--muted)]">You can also fill the 7 days before launch so players have an archive on day one. A published day cannot be edited; unpublishing is blocked once players have started it.</p>
         <Msg m={msg} />
       </Card>
       <SelectedDetails slots={slots} shown={slots[shown] ? shown : slots.findIndex(Boolean)} onShow={setShown} uses={uses} />
@@ -131,7 +152,9 @@ export function SchedulePage() {
           {(days.data ?? []).map((d) => (
             <li key={d.schedule_date}>
               <button type="button" className="hover:underline" onClick={() => setDate(d.schedule_date)}>{d.schedule_date}</button>{' '}
-              <span className={d.status === 'published' ? 'text-[var(--teal)]' : 'text-[var(--gold)]'}>{d.status}</span> · {d.schedule_slots.length}/3
+              <span className={d.status === 'published' ? 'text-[var(--teal)]' : 'text-[var(--gold)]'}>{d.status}</span>
+              {dueOf(d.schedule_date) && <> · #{dueOf(d.schedule_date)!.puzzle_no} · {dueText(dueOf(d.schedule_date)!.due)}</>}
+              {dueOf(d.schedule_date)?.mismatch && <span className="text-[var(--danger)]"> · ⚠ mismatch</span>}
             </li>
           ))}
         </ul>
@@ -139,6 +162,10 @@ export function SchedulePage() {
     </div>
   );
 }
+
+const PLACE: Record<string, string> = { europe: 'Europe', africa: 'Africa', asia: 'Asia', americas_oceania: 'Americas & Oceania' };
+const placeName = (mode: string, continent: string | null) => (mode === 'world' ? 'World' : PLACE[continent ?? ''] ?? continent ?? '?');
+const dueText = (d: { mode: string; continent: string | null; mystery: boolean }) => `${placeName(d.mode, d.continent)}${d.mystery ? ' (mystery)' : ''}`;
 
 type Uses = Map<string, { dates: string[]; published: number }>;
 

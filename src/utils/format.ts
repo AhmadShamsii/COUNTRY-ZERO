@@ -29,10 +29,17 @@ export function nextMidnight(today: string, tz: string): number {
   const [y, m, d] = today.split('-').map(Number);
   const guess = Date.UTC(y, m - 1, d + 1);
   try {
-    const parts = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' }).formatToParts(new Date(guess));
-    const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
-    const asUtc = Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
-    return guess - (asUtc - guess);
+    const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+    // The zone's offset at an instant, in ms (local wall clock minus UTC).
+    const offset = (t: number) => {
+      const parts = fmt.formatToParts(new Date(t));
+      const get = (k: string) => Number(parts.find((p) => p.type === k)?.value);
+      return Date.UTC(get('year'), get('month') - 1, get('day'), get('hour'), get('minute')) - Math.floor(t / 60_000) * 60_000;
+    };
+    // Two passes, so a daylight-saving change between UTC midnight and local midnight is still exact.
+    let at = guess - offset(guess);
+    at = guess - offset(at);
+    return at;
   } catch {
     return guess;
   }

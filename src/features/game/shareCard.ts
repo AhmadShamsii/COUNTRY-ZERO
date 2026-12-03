@@ -48,21 +48,32 @@ export function rareRound(a: AttemptView, pct: Record<string, number> | null | u
 
 export const shareUrl = (shareId: string) => `${shareOrigin()}/c/${shareId}?ref=share`;
 
+/** Globe emoji for a place: 🌍 Europe and Africa, 🌏 Asia, 🌎 the Americas & Oceania, 🌐 World. */
+export function placeEmoji(mode: string, continent: string | null): string {
+  if (mode === 'world') return '🌐';
+  return continent === 'asia' ? '🌏' : continent === 'americas_oceania' ? '🌎' : '🌍';
+}
+
+/** The result line: survived with the score, or why the game was lost. */
+export function outcomeLine(a: AttemptView): string {
+  if (a.status === 'won') return `🛡️ Hidden country survived · ${a.score ?? 0}/${a.starting_points}`;
+  if (a.end_reason === 'wrong_final_country') return '❌ Wrong country left in the final round';
+  return `💀 Out of points in round ${Math.max(1, a.history.length)}`;
+}
+
 /**
- * Kliminate #42 · World 1/3
- * 🟩🟩🟨🟩🟥🟩🟩🟩🟩🟩 87/100 🔥5
+ * Kliminate #21 🌍 Africa
+ * 🟩🟩🟨🟩🟥🟩
+ * 🛡️ Hidden country survived · 21/25 · 🔥3
  * https://kliminate.com/c/<id>?ref=share
  * Never names the hidden country.
  */
 export function shareText(a: AttemptView, info: ShareInfo | null, mode: string): string {
-  const head =
-    a.kind === 'daily'
-      ? `Kliminate${info?.puzzle_no ? ` #${info.puzzle_no}` : ''} · ${mode} ${a.slot ?? 1}/${info?.last_slot || a.last_slot || 3}`
-      : `Kliminate · ${mode}`;
-  const streak = info && info.streak > 0 ? ` 🔥${info.streak}` : '';
-  const line = `${roundStrip(a)} ${a.score ?? 0}/${a.starting_points}${streak}`;
+  const no = info?.puzzle_no ?? a.puzzle_no;
+  const head = a.kind === 'daily' ? `Kliminate${no ? ` #${no}` : ''} ${placeEmoji(a.mode, a.continent)} ${mode}` : `Kliminate ${placeEmoji(a.mode, a.continent)} ${mode}`;
+  const streak = info && info.streak > 0 ? ` · 🔥${info.streak}` : '';
   const brag = rareRound(a, info?.round_pct);
-  return [head, line, ...(brag ? [`Aced round ${brag.round} (only ${brag.pct}% did)`] : []), info ? shareUrl(info.share_id) : shareOrigin()].join('\n');
+  return [head, roundStrip(a), `${outcomeLine(a)}${streak}`, ...(brag ? [`Aced round ${brag.round} (only ${brag.pct}% did)`] : []), info ? shareUrl(info.share_id) : shareOrigin()].join('\n');
 }
 
 /** Renders a 1200×630 PNG result card on a canvas. Contains no hidden-country information on a loss. */

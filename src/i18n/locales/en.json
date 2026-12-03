@@ -66,7 +66,7 @@
     "playDaily": "Play daily challenge",
     "resume": "Resume challenge",
     "viewArchive": "View archive",
-    "todaysSet": "Today's challenges",
+    "todaysSet": "Today's puzzle",
     "challengeN": "Challenge {{n}}",
     "noChallengesToday": "No challenges are scheduled for today yet. Try the archive.",
     "allDoneToday": "You have finished today's challenges. Recover missed days from the archive.",
@@ -82,16 +82,17 @@
     "signInToPlay": "Sign in to play official daily challenges and keep your progress.",
     "featureMap": "Interactive world map",
     "featureMapBody": "Click countries on the map or pick them from the searchable list.",
-    "featureDaily": "Three challenges a day",
+    "featureDaily": "One puzzle a day",
     "featureDailyBody": "Win to unlock the next one. Missed a day? Recover it within seven days.",
     "featureFair": "Fair and verified",
     "featureFairBody": "Every statement is built from cited datasets and checked on the server.",
-    "dailyRules": "Same 3 puzzles for everyone, play in any order",
+    "dailyRules": "Same puzzle for everyone, a new one every day",
     "nextPuzzle": "New puzzles in",
     "freezeReady": "freeze ready",
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
-    "streak_other": "{{count}} day streak"
+    "streak_other": "{{count}} day streak",
+    "retiredNotice": "This link has expired. Play today's puzzle!"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -157,7 +158,7 @@
     "mapLoading": "Loading map…",
     "loadingChallenge": "Loading challenge…",
     "networkError": "Connection problem. Your selection is kept — try submitting again.",
-    "recovery": "Archive recovery",
+    "recovery": "Practice",
     "remainingTitle": "Remaining Countries",
     "roundN": "Round {{n}}",
     "finalRound": "Final round",
@@ -223,7 +224,7 @@
     "bandLost": "lost",
     "shareTextContinent": "Kliminate · {{mode}} · {{result}} · {{score}}/{{max}}",
     "playAgain": "Play {{mode}} again",
-    "continentNote": "Continents games have no cooldown and are not on the leaderboard.",
+    "continentNote": "Practice games stay in your history but do not count on the leaderboard.",
     "breakdownHint": "Select a round to see every country, the explanation and the source.",
     "roundPct": "{{pct}}% of players got this round",
     "roundPctLow": "Only {{pct}}% got this round",
@@ -275,7 +276,7 @@
       "not_published": "Not available",
       "resume": "In progress"
     },
-    "recoveryNote": "Recovered challenges count toward your history and statistics."
+    "recoveryNote": "Missed puzzles from the last 7 days can be played as Practice. Practice games stay in your history but don't count toward the leaderboard, streaks, badges or stats."
   },
   "leaderboard": {
     "title": "Leaderboard",
@@ -330,7 +331,9 @@
     "chooseAvatar": "Choose your avatar",
     "prevPage": "Previous",
     "nextPage": "Next",
-    "pageOf": "Page {{page}} of {{pages}}"
+    "pageOf": "Page {{page}} of {{pages}}",
+    "dailyPuzzle": "Daily · {{place}}",
+    "retired": "Expired puzzle"
   },
   "howto": {
     "title": "How to play",
@@ -348,12 +351,12 @@
     "s6": "In the final round your selection must leave exactly one country. If it would leave none or several, nothing is submitted and you can review your selection without losing points.",
     "s7t": "Winning and losing",
     "s7": "You win when the one country left is the hidden country. You lose if your points reach zero, or if the country you leave in the final round is not the hidden one.",
-    "s8t": "World Daily",
-    "s8": "Each day has three World challenges. Challenge 2 unlocks once you finish Challenge 1, and Challenge 3 once you finish Challenge 2. Win or lose, you can play all three.",
+    "s8t": "The daily puzzle",
+    "s8": "Each day has one puzzle: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas & Oceania, and a surprise at the weekend. Everyone plays the same puzzle.",
     "s9t": "New puzzles",
-    "s9": "A new set of three World challenges arrives every day at midnight your time, the same puzzles for everyone on that date. Play them in any order, then come back for the next set.",
+    "s9": "A new puzzle arrives every day at midnight your time. Each one has a number, so you can compare results with friends.",
     "s10t": "The seven-day archive",
-    "s10": "Missed a day? You can play its World challenges within seven calendar days (today and the six days before), in order. Each challenge can be played once.",
+    "s10": "Missed a day? You can play any puzzle from the last seven days in the archive. Puzzles you already played can be reviewed, not replayed.",
     "gotIt": "Got it, let’s play",
     "s11t": "Continents",
     "s11": "Pick Africa, the Americas, Asia & Oceania or Europe and play as often as you like. There is no cooldown, and these games do not count on the daily leaderboard.",
@@ -371,15 +374,14 @@
       "s4t": "Protect your points",
       "s4": "Wrong selections and missed matching countries cost points.",
       "s5t": "Find the last country",
-      "s5": "Leave exactly one country remaining to win.",
-      "worldT": "World Daily:",
-      "world": "three daily challenges ({{world}} points each), new every day at midnight your time.",
-      "continentsT": "Continents:",
-      "continents": "unlimited continent challenges ({{continent}} points each), no cooldown."
+      "s5": "Leave exactly one country remaining to win."
     },
-    "v3": {
-      "world": "three daily challenges, 100 points each, new every day at midnight your time.",
-      "continents": "unlimited continent challenges, 25 points each, no cooldown."
+    "v4": {
+      "dailyT": "Daily puzzle:",
+      "daily": "one puzzle a day, the same for everyone, new at midnight your time.",
+      "archiveT": "Missed a day?",
+      "archive": "play any of the last seven days from the archive.",
+      "weekT": "This week's puzzles"
     }
   },
   "errors": {
@@ -416,7 +418,9 @@
     "achievement_locked": "Unlock this badge first.",
     "invalid_country": "Choose a country from the list.",
     "player_not_found": "This player could not be found.",
-    "invalid_avatar": "That avatar isn’t available."
+    "invalid_avatar": "That avatar isn’t available.",
+    "puzzle_retired": "This link has expired. Play today's puzzle!",
+    "mode_unavailable": "Continents play is now part of the daily puzzle."
   },
   "sound": {
     "mute": "Turn sound off",
@@ -426,7 +430,7 @@
     "headline": "Can you find the last country standing?",
     "intro": "A free daily geography game and brain teaser: eliminate countries round by round on the world map.",
     "body": "Each round names a group of countries to eliminate. Clear them from the map, protect the hidden country, and finish with exactly one country left. World games start with {{world}} points; every miss and every wrong pick costs one.",
-    "playDaily": "Play Daily Challenge",
+    "playDaily": "Play Today's Challenge",
     "playContinents": "Play Continents",
     "mapLabel": "Explore the world map",
     "mapHint": "Drag to pan, scroll or pinch to zoom, hover for names",
@@ -605,7 +609,7 @@
     "final": "Final round: eliminate all but one. The one left standing must be the hidden country.",
     "wonTitle": "You've got it!",
     "lostTitle": "You've got the idea!",
-    "doneBody": "That's the whole game. Today's puzzle has 10 rounds and the whole world, and everyone gets the same one.",
+    "doneBody": "That's the whole game. Everyone gets the same daily puzzle, and a new one arrives every day at midnight.",
     "playDaily": "Play today's puzzle"
   },
   "compare": {
@@ -691,11 +695,11 @@
       },
       "triple_triumph": {
         "name": "Triple Triumph",
-        "desc": "Win all three daily challenges of one day."
+        "desc": "Win a daily puzzle in all four regions."
       },
       "triple_crown": {
         "name": "Triple Crown",
-        "desc": "Win all three daily challenges on 7 different days."
+        "desc": "Win 30 daily puzzles."
       },
       "asia_conqueror": {
         "name": "Asia Conqueror",
@@ -829,5 +833,27 @@
     "sun": "Sun",
     "rocket": "Rocket",
     "island": "Island"
+  },
+  "daily": {
+    "mystery": "Mystery continent"
+  },
+  "reminder": {
+    "title": "Daily reminder",
+    "button": "Remind me tomorrow",
+    "on": "Reminder on: every day at {{time}} your time.",
+    "off": "Get a reminder every day at {{time}} your time when the new puzzle is ready.",
+    "change": "Change",
+    "emailHint": "We'll email you at {{time}} your time. Turn it off any time in your profile.",
+    "pushHint": "We'll send a browser notification at {{time}} your time.",
+    "orEmail": "Prefer email? Sign in.",
+    "signIn": "Sign in to get an email at {{time}}",
+    "emailOn": "Emails go to your account email.",
+    "pushOn_one": "Browser notifications on ({{count}} device).",
+    "pushOn_other": "Browser notifications on ({{count}} devices).",
+    "pushOff": "Browser notifications are off on this device.",
+    "pushButton": "Turn on browser notifications",
+    "turnOff": "Turn reminders off",
+    "denied": "Notifications are blocked in this browser. Allow them in the site settings and try again.",
+    "failed": "Could not save the reminder. Please try again."
   }
 }

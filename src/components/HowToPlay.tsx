@@ -64,12 +64,13 @@ export function HowToPlayProvider({ children }: { children: ReactNode }) {
         </ol>
         <ul className="mt-4 grid gap-2 text-sm sm:grid-cols-2" data-testid="howto-notes">
           <li className="rounded-2xl bg-[var(--chip)] p-3">
-            <span className="font-game font-extrabold">{t('howto.v2.worldT')}</span> <span className="text-[var(--muted)]">{t('howto.v3.world')}</span>
+            <span className="font-game font-extrabold">{t('howto.v4.dailyT')}</span> <span className="text-[var(--muted)]">{t('howto.v4.daily')}</span>
           </li>
           <li className="rounded-2xl bg-[var(--chip)] p-3">
-            <span className="font-game font-extrabold">{t('howto.v2.continentsT')}</span> <span className="text-[var(--muted)]">{t('howto.v3.continents')}</span>
+            <span className="font-game font-extrabold">{t('howto.v4.archiveT')}</span> <span className="text-[var(--muted)]">{t('howto.v4.archive')}</span>
           </li>
         </ul>
+        <WeekSchedule />
         <div className={`mt-4 rounded-3xl p-1 ${section === 'scoring' ? 'ring-2 ring-[var(--primary)]/50' : ''}`} data-section="scoring-guide">
           <ScoringGuide />
         </div>
@@ -80,5 +81,35 @@ export function HowToPlayProvider({ children }: { children: ReactNode }) {
         </div>
       </Dialog>
     </Ctx.Provider>
+  );
+}
+
+/** Monday 2026-11-30 + i: only used to print localized weekday names. */
+const WEEK: { label: string; world?: boolean }[] = [
+  { label: 'modes.europe' },
+  { label: 'modes.africa' },
+  { label: 'modes.asia' },
+  { label: 'modes.americas_oceania' },
+  { label: 'daily.mystery' },
+  { label: 'daily.mystery' },
+  { label: 'modes.world', world: true },
+];
+
+/** The weekly schedule: one continent Monday to Thursday, a mystery continent Friday and Saturday, World on Sunday. */
+function WeekSchedule() {
+  const { t, i18n } = useTranslation();
+  const day = new Intl.DateTimeFormat(i18n.language, { weekday: 'long', timeZone: 'UTC' });
+  return (
+    <div className="mt-2 rounded-2xl bg-[var(--chip)] p-3 text-sm" data-testid="howto-week">
+      <p className="font-game font-extrabold">{t('howto.v4.weekT')}</p>
+      <ul className="mt-2 grid grid-cols-1 gap-x-4 gap-y-1 sm:grid-cols-2">
+        {WEEK.map((d, i) => (
+          <li key={i} className="flex justify-between gap-3">
+            <span className="text-[var(--muted)]">{day.format(new Date(Date.UTC(2026, 10, 30 + i)))}</span>
+            <span className={d.world ? 'font-bold text-[var(--primary)]' : 'font-semibold'}>{t(d.label)}</span>
+          </li>
+        ))}
+      </ul>
+    </div>
   );
 }

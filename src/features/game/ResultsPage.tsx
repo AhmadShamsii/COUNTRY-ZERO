@@ -58,7 +58,7 @@ export default function ResultsPage() {
   const mode = modeLabel(t, a.mode, a.continent);
   const cooldown = home.data?.cooldown_until;
   const subtitle = daily
-    ? `${a.schedule_date ? formatDate(a.schedule_date, lang) : ''} · ${t('home.challengeN', { n: a.slot })} · ${mode}`
+    ? `${a.puzzle_no ? `#${a.puzzle_no} · ` : ''}${mode} · ${a.schedule_date ? formatDate(a.schedule_date, lang) : ''}`
     : `${t('modes.continent')} · ${mode}`;
 
   const download = async () => {
@@ -75,7 +75,7 @@ export default function ResultsPage() {
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = daily ? `kliminate-${a.schedule_date}-${a.slot}.png` : `kliminate-${a.continent}.png`;
+    link.download = daily ? `kliminate-${a.puzzle_no ?? a.schedule_date}.png` : `kliminate-${a.continent}.png`;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 2000);
     track('result_shared', { method: 'image', status: a.status });
