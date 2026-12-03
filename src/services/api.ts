@@ -331,6 +331,9 @@ export const api = {
   attempt: (id: string) => rpc('get_attempt', { p_attempt_id: id }, attemptSchema),
   submitRound: (attemptId: string, roundNo: number, selected: string[], requestId: string) =>
     rpc('submit_round', { p_attempt_id: attemptId, p_round_no: roundNo, p_selected: selected, p_request_id: requestId }, submitSchema),
+  /** Today's puzzle for a visitor without a session yet (number and continent only). */
+  publicToday: (date: string) =>
+    rpc('public_today', { p_date: date }, z.object({ date: z.string(), puzzle_no: z.number().nullable(), due: z.object({ mode: z.string(), continent: z.string().nullable(), mystery: z.boolean().nullable().optional() }) })),
   leaderboard: (kind: 'daily' | 'weekly', date: string) => rpc('get_leaderboard', { p_kind: kind, p_date: date }, leaderboardSchema),
   myStats: () => rpc('get_my_stats', {}, statsSchema),
   challengePublic: (id: string) =>
