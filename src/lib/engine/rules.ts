@@ -74,3 +74,23 @@ export function resolveAttributeRule(rule: AttributeRule, countryIds: readonly C
 export function resolveExplicitSet(ids: readonly CountryId[]): ResolvedAnswer {
   return { matching: [...new Set(ids)].sort(), unknown: [] };
 }
+
+export const NUMERIC_CUTOFF_OPERATORS = ['gt', 'gte', 'lt', 'lte', 'between'] as const;
+
+/** Whether a value is within `share` of a cutoff (|v - c| <= share * |c|; a cutoff of 0 only matches 0 exactly). */
+export const nearCutoff = (v: number, cutoff: number, share: number) => Math.abs(v - cutoff) <= share * Math.abs(cutoff);
+
+/**
+ * Borderline rule: the countries whose value is within `share` (default 5%) of a numeric rule's cutoff, so the
+ * question is too close to call while they are still in play. Non-numeric rules have no borderline countries.
+ */
+export function borderlineCountries(rule: AttributeRule | null | undefined, countryIds: readonly CountryId[], facts: FactTable, share = 0.05): CountryId[] {
+  if (!rule || !(NUMERIC_CUTOFF_OPERATORS as readonly string[]).includes(rule.operator) || typeof rule.value !== 'number') return [];
+  const cutoffs = rule.operator === 'between' && typeof rule.value2 === 'number' ? [rule.value, rule.value2] : [rule.value];
+  return countryIds
+    .filter((id) => {
+      const v = facts[id]?.[rule.attribute]?.v;
+      return typeof v === 'number' && cutoffs.some((c) => nearCutoff(v, c, share));
+    })
+    .sort();
+}

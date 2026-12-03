@@ -144,10 +144,10 @@ export function AlgorithmPage() {
             </select>
           </Labeled>
           <Labeled label="Min elimination % per round" hint="Blank = stage defaults">
-            <input className={inputCls} type="number" min={0} max={100} value={minPct} onChange={(e) => setMinPct(e.target.value)} placeholder={`${cfg.stages[0].minPct}`} />
+            <input className={inputCls} type="number" min={0} max={100} value={minPct} onChange={(e) => setMinPct(e.target.value)} placeholder="any" />
           </Labeled>
           <Labeled label="Max elimination % per round" hint="Blank = stage defaults">
-            <input className={inputCls} type="number" min={0} max={100} value={maxPct} onChange={(e) => setMaxPct(e.target.value)} placeholder={`${cfg.stages[cfg.stages.length - 1].maxPct}`} />
+            <input className={inputCls} type="number" min={0} max={100} value={maxPct} onChange={(e) => setMaxPct(e.target.value)} placeholder="any" />
           </Labeled>
           <Labeled label={`Category variety (${variety})`} hint="How strongly repeats are avoided">
             <input type="range" min={0} max={2} step={0.5} value={variety} onChange={(e) => setVariety(Number(e.target.value))} className="w-full accent-[var(--primary)]" />
@@ -197,6 +197,12 @@ export function AlgorithmPage() {
               <li key={x}>{engineText(x)}</li>
             ))}
           </ul>
+          {r.report.exhausted && (
+            <p className="mt-2 text-sm" data-testid="algo-exhausted">
+              Ran out at round {r.report.exhausted.round} of {r.report.exhausted.plannedRounds} (tier {r.report.exhausted.tier}) in the {r.report.exhausted.pool.replace(/_/g, ' ')} pool:{' '}
+              {r.report.exhausted.usable} published question(s) fit that tier.
+            </p>
+          )}
           {r.report.failures.length > 0 && (
             <ul className="mt-2 space-y-0.5 text-xs">
               {r.report.failures.slice(0, 20).map((f) => (
@@ -311,7 +317,7 @@ function RoundCard({ t, gName }: { t: TraceRound; gName: (g: string) => string }
           {t.isFinal ? ' · final' : ''}
         </H1>
         <span className="text-xs text-[var(--muted)]">
-          {t.activeBefore} active → {t.remaining} left · target difficulty {t.targetDifficulty}
+          {t.activeBefore} active → {t.remaining} left · tier {t.tier} (max {t.cap} countries)
           {!t.isFinal ? ` · ideal ${t.idealPct}%` : ''}
         </span>
       </div>

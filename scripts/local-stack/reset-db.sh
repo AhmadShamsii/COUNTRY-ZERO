@@ -16,6 +16,10 @@ for f in "$ROOT"/supabase/migrations/*.sql; do psql "$DB_URL" -q -v ON_ERROR_STO
 psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/seed.sql" >/dev/null
 # Local-only fixture questions (never applied to the hosted project).
 [ -f "$ROOT/supabase/dev-fixtures.sql" ] && psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/dev-fixtures.sql" >/dev/null
-[ -f "$ROOT/supabase/seed-challenges.sql" ] && psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/seed-challenges.sql" >/dev/null
+# The old development schedule predates the 2026-12 tier rules, so the server refuses it; a fresh one comes with the
+# phase 4 switch-over. Keep going without it instead of failing the reset.
+if [ -f "$ROOT/supabase/seed-challenges.sql" ]; then
+  psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f "$ROOT/supabase/seed-challenges.sql" >/dev/null 2>&1 || echo "Note: development challenges skipped (they break the 2026-12 tier rules)"
+fi
 psql "$DB_URL" -q -c "notify pgrst, 'reload schema'"
 echo "Database reset with migrations + seed"

@@ -1,7 +1,7 @@
 /** Helpers shared by build scripts and tests: load registry/facts and resolve seed questions. */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { resolveAttributeRule, resolveExplicitSet } from '../../src/lib/engine/rules';
+import { borderlineCountries, resolveAttributeRule, resolveExplicitSet } from '../../src/lib/engine/rules';
 import type { EngineQuestion, FactTable, RegistryCountry } from '../../src/lib/engine/types';
 import { SEED_QUESTIONS, type SeedQuestion } from '../../data/questions/seed-questions';
 import { LIBRARY_QUESTIONS } from '../../data/questions/library-questions';
@@ -11,11 +11,11 @@ export const loadRegistry = (): any[] => JSON.parse(readFileSync(resolve(ROOT, '
 export const loadFacts = (): { facts: FactTable; sources: any[]; attributes: any[]; retrievedAt: string } =>
   JSON.parse(readFileSync(resolve(ROOT, 'data/generated/facts.json'), 'utf8'));
 
-/** Pre-v2 categories mapped onto the 16 library categories (local fixtures only). */
+/** Pre-v2 categories mapped onto the 2026-12 allowed categories (local fixtures only). */
 export const FIXTURE_CATEGORY: Record<string, string> = {
-  geography: 'geography', history: 'history', politics: 'organizations', economy: 'economy', culture: 'culture_heritage',
-  science_nature: 'energy', organizations: 'organizations', brands: 'technology', transportation: 'transport', climate: 'energy',
-  demographics: 'unusual', other: 'landmarks',
+  geography: 'geography', history: 'government_history', politics: 'government_history', economy: 'economy', culture: 'everyday_life',
+  science_nature: 'waters_mountains', organizations: 'alliances', brands: 'economy', transportation: 'everyday_life', climate: 'globe_lines',
+  demographics: 'size_bands', other: 'borders',
 };
 /** Old 1..5 difficulty to the four levels (1, 2, 2, 3, 4), so the old first-round and final-round rules map onto the new ones. */
 export const fixtureDifficulty = (d: number) => [1, 1, 2, 2, 3, 4][Math.min(5, Math.max(1, d))];
@@ -61,6 +61,7 @@ export function engineQuestionsFromSeed(opts: { includeLibrary?: boolean } = {})
       sourceQuality: SOURCE_QUALITY[q.sourceId] ?? 1,
       matching: res.matching,
       unknown: res.unknown,
+      borderline: borderlineCountries(q.rule, playable, facts),
     };
   });
   return { questions, registry: reg.map((c) => ({ id: c.id, name: c.name, continent: c.continent, playable: c.playable })) };
