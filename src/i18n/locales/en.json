@@ -92,7 +92,14 @@
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak",
-    "retiredNotice": "This link has expired. Play today's puzzle!"
+    "retiredNotice": "This link has expired. Play today's puzzle!",
+    "demo": {
+      "label": "How a game works: each round names countries to eliminate, and the last country standing is the hidden one.",
+      "round": "Round {{n}}",
+      "q1": "Eliminate all island countries",
+      "q2": "Eliminate all countries in Africa",
+      "win": "Last country standing!"
+    }
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -295,7 +302,9 @@
     "noBadges": "No badges yet.",
     "recentGames": "Recent games",
     "stats": "Statistics",
-    "badges": "Badges"
+    "badges": "Badges",
+    "lockedDaily": "The daily leaderboard opens once {{min}} players have played that day. So far: {{count}}.",
+    "lockedWeekly": "The weekly leaderboard opens once {{min}} players have played that week. So far: {{count}}."
   },
   "profile": {
     "title": "Profile",

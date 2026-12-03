@@ -160,6 +160,10 @@ export const leaderboardSchema = z.object({
     z.object({ rank: z.number(), display_name: z.string(), player_id: z.string(), country: z.string().nullable(), avatar: z.string().nullable().catch(null), wins: z.number(), accuracy: z.number(), played: z.number(), is_me: z.boolean() }),
   ),
   me: z.object({ rank: z.number(), wins: z.number(), accuracy: z.number(), played: z.number() }).nullable(),
+  /** Hidden until min_players have played that day (weekly: that week). */
+  locked: z.boolean().optional().catch(false),
+  players: z.number().optional(),
+  min_players: z.number().optional(),
 });
 export type LeaderboardData = z.infer<typeof leaderboardSchema>;
 

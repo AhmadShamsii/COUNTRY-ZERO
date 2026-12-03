@@ -49,6 +49,10 @@ export default function LeaderboardPage() {
           <PageSpinner />
         ) : q.error ? (
           <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+        ) : lb?.locked ? (
+          <p className="py-8 text-center text-[var(--muted)]" data-testid="leaderboard-locked">
+            {t(kind === 'daily' ? 'leaderboard.lockedDaily' : 'leaderboard.lockedWeekly', { min: lb.min_players ?? 20, count: lb.players ?? 0 })}
+          </p>
         ) : !lb?.rows.length ? (
           <p className="py-8 text-center text-[var(--muted)]">{t('leaderboard.empty')}</p>
         ) : (

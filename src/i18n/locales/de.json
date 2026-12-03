@@ -92,7 +92,14 @@
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
     "streak_other": "{{count}} Tage in Folge",
-    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!"
+    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!",
+    "demo": {
+      "label": "So läuft ein Spiel: Jede Runde nennt Länder zum Eliminieren, und das letzte verbleibende Land ist das versteckte.",
+      "round": "Runde {{n}}",
+      "q1": "Eliminiere alle Inselstaaten",
+      "q2": "Eliminiere alle Länder in Afrika",
+      "win": "Das letzte Land steht!"
+    }
   },
   "auth": {
     "loginTitle": "Willkommen zurück",
@@ -295,7 +302,9 @@
     "noBadges": "Noch keine Abzeichen.",
     "recentGames": "Letzte Spiele",
     "stats": "Statistiken",
-    "badges": "Abzeichen"
+    "badges": "Abzeichen",
+    "lockedDaily": "Die Tagesrangliste öffnet, sobald {{min}} Spieler an diesem Tag gespielt haben. Bisher: {{count}}.",
+    "lockedWeekly": "Die Wochenrangliste öffnet, sobald {{min}} Spieler in dieser Woche gespielt haben. Bisher: {{count}}."
   },
   "profile": {
     "title": "Profil",
