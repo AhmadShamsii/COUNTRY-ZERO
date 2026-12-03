@@ -40,7 +40,7 @@ import { windowPool } from './syntheticPool';
 
 const seed = engineQuestionsFromSeed();
 // Continents use the fixture library; World uses the synthetic window pool (the fixtures have too few small questions
-// for the 2026-12 World tier caps of 20/25/30/30).
+// for the 2026-12 World tier caps of 20/25/35/35).
 const lib = engineQuestionsFromSeed({ includeLibrary: true });
 const worldQs = windowPool(seed.registry);
 let worldCache: ReturnType<typeof generateChallenge> | null = null;
@@ -143,13 +143,13 @@ describe('ENG-GEN challenge generator', () => {
   const run = (mode: 'world' | 'continent', continent: any, s: string) =>
     mode === 'world' ? worldRun() : generateChallenge({ registry: lib.registry, questions: lib.questions, mode, continent, seed: s });
 
-  it('ENG-GEN-01 generates a valid World challenge (10–12 rounds, final 5–8, ends with only the hidden country)', () => {
+  it('ENG-GEN-01 generates a valid World challenge (10–15 rounds, final 5–8, ends with only the hidden country)', () => {
     const r = run('world', null, 'unit-1');
     expect(r.ok).toBe(true);
     if (!r.ok) return;
     const s = r.snapshot;
     expect(s.rounds.length).toBeGreaterThanOrEqual(10);
-    expect(s.rounds.length).toBeLessThanOrEqual(12);
+    expect(s.rounds.length).toBeLessThanOrEqual(15);
     const final = s.rounds[s.rounds.length - 1];
     expect(final.activeBefore.length).toBeGreaterThanOrEqual(5);
     expect(final.activeBefore.length).toBeLessThanOrEqual(8);
@@ -269,8 +269,8 @@ describe('ENG-SNAP snapshot validation edge cases', () => {
     expect(validateSnapshot(snap('A', [['all', all, all]]), allq, registry, cfg)).toEqual(expect.arrayContaining(['round_1_eliminates_hidden', 'final_not_single_hidden']));
   });
   it('ENG-SNAP-08 difficulty progression', () => {
-    // 4 rounds = tiers 1, 1, 2, 4
-    const w = DEFAULT_CONFIG.modes.world;
+    // 4 rounds with the midpoint split (Continents) = tiers 1, 1, 2, 4
+    const w = DEFAULT_CONFIG.modes.continent;
     expect(difficultyProgressionOk([1, 2, 2, 4], w)).toBe(true);
     expect(difficultyProgressionOk([1, 1, 2, 3], w)).toBe(true); // hard final is enough
     expect(difficultyProgressionOk([4, 4, 4, 4], w)).toBe(false); // first round too hard for tier 1

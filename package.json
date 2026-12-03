@@ -23,6 +23,7 @@
     "challenges:generate": "tsx scripts/generate-challenges.ts",
     "engine:simulate": "tsx scripts/simulate-engine.ts",
     "questions:gaps": "tsx scripts/question-gaps.ts",
+    "world:diagnostics": "tsx scripts/world-diagnostics.ts",
     "emails:build": "tsx scripts/build-email-templates.ts",
     "local:setup": "bash scripts/local-stack/setup.sh",
     "local:start": "bash scripts/local-stack/start.sh",

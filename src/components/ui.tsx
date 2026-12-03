@@ -6,7 +6,7 @@ import clsx from 'clsx';
 import { Navigate } from 'react-router-dom';
 import { toAppError } from '@/lib/errors';
 
-/** Where old links to a retired (pre-rework) puzzle land: Home with "This puzzle was retired. Try today's!". */
+/** Where old links to a retired (pre-rework) puzzle land: Home with "This link has expired. Play today's puzzle!". */
 export const RETIRED_URL = '/?retired=1';
 
 export type ButtonVariant = 'primary' | 'gold' | 'secondary' | 'outline' | 'ghost' | 'danger';

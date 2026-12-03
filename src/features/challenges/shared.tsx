@@ -11,13 +11,12 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { SaveProgressDialog } from '@/features/auth/SaveProgressDialog';
 import { track } from '@/lib/analytics';
 
-type Action = { kind: 'daily'; challengeId: string } | { kind: 'continent'; continent: string } | { kind: 'link'; id: string };
+type Action = { kind: 'daily'; challengeId: string } | { kind: 'link'; id: string };
 
 interface PlayGate {
   /** Starts (or resumes) an official World challenge. */
   startDaily: (challengeId: string) => Promise<void>;
   /** Starts (or resumes) a Continents game. */
-  startContinent: (continent: string) => Promise<void>;
   /** Starts the challenge behind a shared link (share id or old challenge uuid). Never prompts. */
   startLink: (id: string) => Promise<void>;
   busy: string | null;
@@ -46,15 +45,15 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
     async (a: Action) => {
       if (running.current) return;
       running.current = true;
-      setBusy(a.kind === 'daily' ? a.challengeId : a.kind === 'link' ? a.id : a.continent);
+      setBusy(a.kind === 'daily' ? a.challengeId : a.id);
       setError(null);
       try {
         let v: AttemptView;
         if (a.kind === 'daily') v = await api.startAttempt(a.challengeId);
-        else if (a.kind === 'link') {
+        else {
           v = await api.startLink(a.id);
           rememberLinkPlay(v.id, a.id);
-        } else v = await api.startContinent(a.continent);
+        }
         qc.setQueryData(['attempt', v.id], v);
         void qc.invalidateQueries({ queryKey: ['home'] });
         track('game_started', { kind: v.kind, mode: v.mode, from_link: a.kind === 'link' });
@@ -90,8 +89,7 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         /* the start call reports any real problem */
       }
       // Resuming the same game is not "starting the next challenge", so it never prompts.
-      const resuming =
-        a.kind === 'continent' ? home?.active_continent_attempt?.continent === a.continent : home?.active_attempt?.challenge_id === a.challengeId;
+      const resuming = home?.active_attempt?.challenge_id === a.challengeId;
       const cooling = a.kind === 'daily' && !!home?.cooldown_until;
       if (home?.is_guest && home.signin_prompt_due && !resuming && !cooling) {
         setPrompt(a);
@@ -118,7 +116,6 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
 
   const value: PlayGate = {
     startDaily: (challengeId) => begin({ kind: 'daily', challengeId }),
-    startContinent: (continent) => begin({ kind: 'continent', continent }),
     startLink: (id) => begin({ kind: 'link', id }),
     busy,
     error,

@@ -205,6 +205,7 @@ export const historyItemSchema = z.object({
   starting_points: z.number(),
   finished_at: z.string().nullable(),
   retired: z.boolean().optional(),
+  practice: z.boolean().optional(),
 });
 export const historyPageSchema = z.object({ total: z.number(), items: z.array(historyItemSchema) });
 export type HistoryPage = z.infer<typeof historyPageSchema>;
@@ -314,7 +315,6 @@ export const api = {
   calendar: (from: string, to: string) => rpc('get_calendar', { p_from: from, p_to: to }, calendarSchema),
   day: (date: string) => rpc('get_day', { p_date: date }, daySchema),
   startAttempt: (challengeId: string) => rpc('start_attempt', { p_challenge_id: challengeId }, attemptSchema),
-  startContinent: (continent: string) => rpc('start_continent_attempt', { p_continent: continent }, attemptSchema),
   dismissSigninPrompt: () => rpc('dismiss_signin_prompt', {}, z.unknown()),
   createGuestClaim: () => rpc('create_guest_claim', {}, z.string().regex(/^[0-9a-f]{64}$/)),
   claimGuestProgress: (token: string) => rpc('claim_guest_progress', { p_token: token }, z.object({ moved: z.number() }).passthrough()),

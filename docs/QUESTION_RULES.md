@@ -54,20 +54,22 @@ in `game_config`). A question in any other category is rejected with `category_n
 
 ## 4. How the generator uses difficulty
 
-A puzzle is split into four tiers by the middle of each round: the first 40% of rounds are tier 1, the next 30%
-tier 2, the next 20% tier 3 and the last 10% (always including the final round) tier 4.
+A puzzle is split into four tiers: about the first 40% of rounds are tier 1, the next 30% tier 2, the next 20% tier 3
+and the last 10% (always including the final round) tier 4. Continents split by the middle of each round. World splits
+proportionally (largest share first, ties to the harder tier): 10 rounds = 4/3/2/1, 12 = 5/4/2/1, 15 = 6/4/3/2.
 
 | Tier | Difficulty allowed | World cap | Continents cap |
 | --- | --- | --- | --- |
 | 1 | Easy (Medium allowed) | 20 | 8 |
 | 2 | Medium (Easy allowed) | 25 | 12 |
-| 3 | Hard (Medium allowed) | 30 | 15 |
-| 4 | Expert or Hard (final round) | 30 | 20 |
+| 3 | Hard (Medium allowed) | 35 | 15 |
+| 4 | Expert or Hard (final round) | 35 | 20 |
 
 - A round never uses a question harder than its tier, and one level easier is allowed.
 - Difficulty never drops more than one level from one round to the next.
-- The cap is the most countries a round may remove, counted against the countries still on the map.
-- World puzzles have 10 to 12 rounds and Continents puzzles 5 to 7. With these caps World is in practice 12 rounds.
+- The cap is the most countries a round may remove. In Continents it counts the countries still on the map; in World
+  it counts the question's complete answer set.
+- World puzzles have 10 to 15 rounds (the shortest valid length is used) and Continents puzzles 5 to 7.
 - The final round must leave the hidden country alone and be difficulty 3 or 4.
 
 If the library runs out, the generator stops and says which tier and pool ran out

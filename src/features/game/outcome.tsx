@@ -45,7 +45,7 @@ export function endReasonKey(a: AttemptView): string {
 
 /**
  * "Play another challenge": the next World challenge of the day when one is open, otherwise another
- * game on the same continent, otherwise the Continents picker in the lobby (World is on cooldown).
+ * the archive of the last 7 days (unlimited Continents play was removed).
  */
 export function usePlayAnother(a: AttemptView | null) {
   const { t } = useTranslation();
@@ -62,14 +62,11 @@ export function usePlayAnother(a: AttemptView | null) {
   const cooldown = home.data?.cooldown_until;
   if (!a) return { label: '', run: () => undefined, busy: false, error: null as string | null, ready: false };
   const fresh = !home.isFetching && !!home.data;
-  if (a.kind === 'continent' && a.continent) {
-    return { label: t('outcome.playAgainContinent', { mode: modeLabel(t, a.mode, a.continent) }), run: () => void gate.startContinent(a.continent!), busy: !!gate.busy, error: gate.error, ready: true };
-  }
   if (!fresh) return { label: t('common.loading'), run: () => undefined, busy: false, error: gate.error, ready: false };
   if (next && !next.block_reason && !cooldown) {
     return { label: `${t('outcome.nextChallenge')}${next.puzzle_no ? ` · #${next.puzzle_no}` : ''}`, run: () => void gate.startDaily(next.challenge_id), busy: !!gate.busy, error: gate.error, ready: true };
   }
-  return { label: t('outcome.playContinents'), run: () => nav('/?play=continents'), busy: false, error: gate.error, ready: true };
+  return { label: t('home.viewArchive'), run: () => nav('/?play=archive'), busy: false, error: gate.error, ready: true };
 }
 
 const CONFETTI = ['var(--primary)', 'var(--gold)', 'var(--res-incorrect)', '#4cc9f0', '#f72585', '#ffd166'];
@@ -96,7 +93,6 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
       trackOnce(`fin:${a.id}`, 'game_finished', { kind: a.kind, mode: a.mode, status: a.status, score: a.score ?? 0, rounds: a.history.length, from_link: !!linkPlayOf(a.id) });
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once per finished attempt
   }, [a.id, a.kind, a.status]);
-  const nav = useNavigate();
   const pieces = useMemo(
     () =>
       Array.from({ length: 70 }, (_, i) => ({
@@ -198,7 +194,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
           <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
           <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
             {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
-            {another.label || t('outcome.playContinents')}
+            {another.label || t('home.viewArchive')}
           </Button>
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={onDetails} data-testid="outcome-details">
@@ -208,11 +204,6 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               {t('outcome.home')}
             </Button>
           </div>
-          {!won && a.kind === 'daily' && another.label !== t('outcome.playContinents') && (
-            <Button variant="gold" onClick={() => onPlayAnother(() => nav('/?play=continents'))} data-testid="outcome-try-continents">
-              {t('outcome.tryContinents')}
-            </Button>
-          )}
           {a.kind === 'daily' && (
             <>
               <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />

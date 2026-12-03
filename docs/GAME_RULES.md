@@ -15,7 +15,7 @@ These are the rules as the server enforces them (`supabase/migrations/2026111900
 
 | Mode | Starting points | Rounds |
 |---|---|---|
-| World (Daily Challenge) | 100 | 10 to 12 |
+| World (Daily Challenge) | 100 | 10 to 15 |
 | Continents (Asia, Europe, Africa, Americas & Oceania) | 25 each | 5 to 7 |
 
 The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it, and changing the values later never rescores games that already started (fixed values since 2026-11-25).
@@ -42,19 +42,22 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 - During the cooldown no new World or archive challenge can start. An unfinished game can still be resumed.
 - "Today" comes from the server clock and the player's stored timezone. A player can change their timezone at most once every 24 hours.
 
-## Archive
+## Archive (Practice)
 
-- Today and the previous 6 days can be played as recovery.
-- Recovery games follow the same unlock order and cooldown rules.
-- Older days are view-only.
+- Today and the previous 6 days are in the archive. Older days are expired and view-only.
+- A missed puzzle from those days can be played as **Practice**. A finished puzzle is review-only.
+- Practice games stay in the player's history (marked Practice) but never count toward leaderboards, streaks, achievements, profile statistics or the daily percentages shown to other players.
 
-## Continents mode
+## Share links
 
-- Pick one of four regions: Asia, Europe, Africa, Americas & Oceania. Oceania plays with the Americas (since 2026-11-25). Every playable country is in exactly one region (`countries.continent`).
-- Games start with 25 points and draw from a pool of published continent challenges. The least-played challenge for that player comes first.
-- Play is unlimited. There is no cooldown, and the World cooldown does not block Continents.
-- Only one Continents game can be in progress at a time. Starting the same region again resumes it; starting a different region ends the unfinished game as lost.
-- Continents games do not count toward the leaderboards.
+- Only daily puzzles from the last 7 days can be shared and played from a link.
+- Links to retired pre-rework puzzles, to old unlimited Continents games and to older days say "This link has expired".
+
+## Continents
+
+- Unlimited Continents play was removed in the 2026-12 rework (`start_continent_attempt` answers `mode_unavailable`). Finished Continents games, their stats and badges are kept; a game already in progress can be finished.
+- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 25 points. Sunday is a mystery continent until World mode passes validation.
+- Regions: Asia, Europe, Africa, Americas & Oceania. Every playable country is in exactly one region (`countries.continent`).
 
 ## Results and bands
 
@@ -83,7 +86,7 @@ After a round, **Should something else count?** lets a player suggest countries 
 
 - Each round gets a tier from its position: the first 40% of rounds are tier 1 (easy), the next 30% tier 2 (medium), the next 20% tier 3 (hard) and the last 10%, always including the final round, tier 4 (extra hard). For 6 rounds that is 1, 1, 2, 2, 3, 4.
 - A round never uses a question harder than its tier, and at most one level easier. Tier 1 may use easy or medium questions. The final round uses hard or extra-hard questions.
-- Caps by tier, counted against the countries still in play: Continents 8 / 12 / 15 / 20, World 20 / 25 / 30 / 30.
+- Caps by tier: Continents 8 / 12 / 15 / 20 (counted against the countries still in play), World 20 / 25 / 35 / 35 (counted on the question's complete answer set).
 - Only allowed categories are used (`ALLOWED_CATEGORIES` in `src/lib/engine/config.ts`, mirrored in `game_config.allowed_categories`).
 - Number questions are not used while a country still in play is within 5% of the cutoff.
 - Nothing is relaxed: if no puzzle fits, the generator says which tier and pool ran out of questions.

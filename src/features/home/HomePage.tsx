@@ -13,7 +13,7 @@ import { formatDuration, nextMidnight } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
-import { AboutDialog, ArchiveDialog, ContinentDialog, FeedbackDialog } from './LobbyDialogs';
+import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
 
@@ -48,7 +48,7 @@ function useAfterLoad() {
   return ready;
 }
 
-type Modal = null | 'archive' | 'continents' | 'about' | 'feedback' | 'contact';
+type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
 
 /** The lobby: headline, the four main actions, an explorable world map and the footer. */
 export default function HomePage() {
@@ -60,9 +60,9 @@ export default function HomePage() {
   const gate = usePlayGate();
   const [params, setParams] = useSearchParams();
   const [retired, setRetired] = useState(() => params.get('retired') === '1');
-  const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'continents' ? 'continents' : null));
+  const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'archive' ? 'archive' : null));
   useEffect(() => {
-    // "Play Continents" from a results screen lands here with ?play=continents; clean the URL afterwards.
+    // "View archive" from a results screen lands here with ?play=archive; clean the URL afterwards.
     if (params.get('play') || params.get('retired')) setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -162,10 +162,12 @@ export default function HomePage() {
                 {h?.next && !h.cooldown_until && (h.next.puzzle_no ?? h.puzzle_no) && <span className="text-base opacity-75">· #{h.next.puzzle_no ?? h.puzzle_no}</span>}
               </Button>
             )}
-            <Button size="lg" variant="gold" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('continents')} data-testid="play-continents">
-              <CompassIcon /> {t('lobby.playContinents')}
-            </Button>
-            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
+            {h?.active_continent_attempt && !h.active_attempt && (
+              <Link to={`/play/${h.active_continent_attempt.id}`} className={buttonClass('secondary', 'lg', 'col-span-2')} data-testid="resume-continent">
+                {t('home.resume')} · {t(`modes.${h.active_continent_attempt.continent}`)}
+              </Link>
+            )}
+            <Button size="lg" variant="secondary" className="col-span-2 whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
               <CalendarIcon /> {t('home.viewArchive')}
             </Button>
           </div>
@@ -213,7 +215,6 @@ export default function HomePage() {
         </div>
       </Dialog>
       <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
-      <ContinentDialog open={modal === 'continents'} onOpenChange={(o) => setModal(o ? 'continents' : null)} />
       <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
       <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
     </div>
@@ -226,14 +227,6 @@ function GlobeIcon() {
     <svg {...iconProps} width={26} height={26}>
       <circle cx="12" cy="12" r="9.5" />
       <path d="M2.5 12h19M12 2.5c2.8 3 2.8 16 0 19M12 2.5c-2.8 3-2.8 16 0 19" />
-    </svg>
-  );
-}
-function CompassIcon() {
-  return (
-    <svg {...iconProps}>
-      <circle cx="12" cy="12" r="9.5" />
-      <path d="m15.5 8.5-2 5-5 2 2-5z" />
     </svg>
   );
 }
