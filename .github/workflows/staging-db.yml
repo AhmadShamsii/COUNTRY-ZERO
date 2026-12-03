@@ -9,7 +9,7 @@ name: Staging database
 on:
   push:
     branches: [staging]
-    paths: ['supabase/migrations/**', '.github/workflows/staging-db.yml']
+    paths: ['supabase/migrations/**', 'supabase/staging/**', '.github/workflows/staging-db.yml']
 concurrency: staging-db
 jobs:
   migrate:
@@ -78,3 +78,8 @@ jobs:
             if [ "$n" \> "20261203" ]; then echo "Re-applying $n on the copied data"; if ! err=$(psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f" 2>&1 > /dev/null); then echo "::error::$n failed: $(echo "$err" | tr '\n' ' ' | cut -c1-600)"; exit 1; fi; fi
           done
           psql "$STAGING_DB_URL" -q -c "notify pgrst, 'reload schema'"
+      - name: Staging-only data (admins)
+        run: |
+          for f in supabase/staging/*.sql; do
+            if ! err=$(psql "$STAGING_DB_URL" -v ON_ERROR_STOP=1 -q -1 -f "$f" 2>&1 > /dev/null); then echo "::error::$f failed: $(echo "$err" | tr '\n' ' ' | cut -c1-600)"; exit 1; fi
+          done
