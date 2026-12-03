@@ -1,5 +1,5 @@
 import { BitSet } from './bitset';
-import { DEFAULT_CONFIG, difficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier, type TierSplit } from './config';
+import { DEFAULT_CONFIG, difficultyAllowed, finalDifficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier, type TierSplit } from './config';
 import { createRng, shuffle } from './prng';
 import { COUNTRY_AREA } from './areas';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from './scoring';
@@ -374,7 +374,7 @@ export function finalGroup(mode: GameMode, country: { id: string; continent: str
 function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet, hidden: number): RejectReason | null {
   if (hiddenStandsOut(x.groupOf, target.indices(), hidden)) return 'final_hidden_stands_out';
   if (!inFinalPool(pq.q, x.mode, x.continent)) return 'not_in_final_pool';
-  if (!difficultyAllowed(x.cfg, 4, pq.q.difficulty)) return 'final_difficulty_too_low';
+  if (!finalDifficultyAllowed(x.cfg, pq.q.difficulty)) return 'final_difficulty_too_low';
   if (x.families.has(pq.q.family)) return 'family_already_used';
   if ((x.cats.get(pq.q.category) ?? 0) >= x.cfg.maxPerCategory) return 'category_limit_reached';
   if (x.prevDifficulty !== null && pq.q.difficulty < x.prevDifficulty - 1) return 'difficulty_drops_too_much';
@@ -568,7 +568,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     report.hiddenTried++;
     const h = index.get(hidden)!;
     const allQs = prepared.filter((pq) => !pq.match.has(h) && !pq.unknown.has(h));
-    const allFinals = allQs.filter((pq) => difficultyAllowed(cfg, 4, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null));
+    const allFinals = allQs.filter((pq) => finalDifficultyAllowed(cfg, pq.q.difficulty) && inFinalPool(pq.q, input.mode, input.continent ?? null));
     const qs = allQs;
     const finals = allFinals;
     lastFinals = allFinals.length;
@@ -1010,6 +1010,7 @@ export function validateSnapshot(
     const tier = tierFor(i, s.rounds.length, cfg.tierSplit);
     const tr = tierReason(cfg, tier, q.difficulty);
     if (tr) errors.push(`round_${i + 1}_${tr}`);
+    if (i === s.rounds.length - 1 && !tr && !finalDifficultyAllowed(cfg, q.difficulty)) errors.push(`round_${i + 1}_tier_too_easy`);
     if ((q.borderline ?? []).some((id) => active.has(id))) errors.push(`round_${i + 1}_borderline_value`);
     if (families.has(q.family)) errors.push(`round_${i + 1}_family_repeated`);
     families.add(q.family);

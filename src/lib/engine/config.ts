@@ -54,6 +54,8 @@ export interface ModeConfig {
    * except tier 1, which may also use medium questions (Ahmad, 2026-12-02). A question at exactly the tier ranks higher.
    */
   tierDifficulties: [number[], number[], number[], number[]];
+  /** Difficulties the final round may use; defaults to tier 4's. World: Expert (4) only, so the last round is never a giveaway. */
+  finalDifficulties?: number[];
   /** Fewest countries a non-final round may eliminate. */
   minCount: number;
   maxPerCategory: number;
@@ -111,6 +113,7 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       tierSplit: 'proportional',
       capOnFullSet: true,
       tierDifficulties: TIER_DIFFICULTIES,
+      finalDifficulties: [4],
       minCount: 3,
       maxPerCategory: 3,
       allowMediumLeakage: true,
@@ -191,3 +194,5 @@ export const tierCap = (cfg: ModeConfig, tier: Tier) => cfg.tierCaps[tier - 1];
 
 /** Whether a question difficulty may be used in a round of this tier. */
 export const difficultyAllowed = (cfg: ModeConfig, tier: Tier, difficulty: number) => cfg.tierDifficulties[tier - 1].includes(difficulty);
+/** Difficulty the final round may have: finalDifficulties when set (World: Expert only), else tier 4's. */
+export const finalDifficultyAllowed = (cfg: ModeConfig, difficulty: number) => (cfg.finalDifficulties ?? cfg.tierDifficulties[3]).includes(difficulty);
