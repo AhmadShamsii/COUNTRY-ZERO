@@ -1,3 +1,4 @@
+import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
@@ -93,6 +94,7 @@ const itemCls = 'flex cursor-pointer items-center gap-2 rounded-lg px-3 py-2 tex
 
 function AccountMenu() {
   const { t } = useTranslation();
+  const boards = useLeaderboardOpen();
   const { session, isAdmin, isGuest, profile } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();
@@ -135,9 +137,11 @@ function AccountMenu() {
               <DropdownMenu.Separator className="my-1 h-px bg-fg/10" />
             </>
           )}
-          <DropdownMenu.Item className={itemCls} onSelect={() => nav('/leaderboard')} data-testid="menu-leaderboard">
-            {t('nav.leaderboard')}
-          </DropdownMenu.Item>
+          {boards.any && (
+            <DropdownMenu.Item className={itemCls} onSelect={() => nav('/leaderboard')} data-testid="menu-leaderboard">
+              {t('nav.leaderboard')}
+            </DropdownMenu.Item>
+          )}
           {!!session && (
             <DropdownMenu.Item className={itemCls} onSelect={() => nav('/profile')} data-testid="menu-profile">
               {t('nav.profile')}

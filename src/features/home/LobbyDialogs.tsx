@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { FeedbackError, sendFeedback, type FeedbackCategory } from '@/services/feedback';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -182,14 +181,5 @@ export function FeedbackDialog({ open, onOpenChange, kind }: { open: boolean; on
         </form>
       )}
     </Dialog>
-  );
-}
-
-export function LeaderboardLink({ className }: { className?: string }) {
-  const { t } = useTranslation();
-  return (
-    <Link to="/leaderboard" className={className}>
-      {t('nav.leaderboard')}
-    </Link>
   );
 }

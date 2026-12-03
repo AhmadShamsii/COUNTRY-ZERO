@@ -295,9 +295,7 @@
     "noBadges": "No badges yet.",
     "recentGames": "Recent games",
     "stats": "Statistics",
-    "badges": "Badges",
-    "lockedDaily": "The daily leaderboard opens once {{min}} players have played that day. So far: {{count}}.",
-    "lockedWeekly": "The weekly leaderboard opens once {{min}} players have played that week. So far: {{count}}."
+    "badges": "Badges"
   },
   "profile": {
     "title": "Profile",

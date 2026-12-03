@@ -295,9 +295,7 @@
     "noBadges": "Pas encore de badges.",
     "recentGames": "Parties récentes",
     "stats": "Statistiques",
-    "badges": "Badges",
-    "lockedDaily": "Le classement du jour s’ouvre dès que {{min}} joueurs ont joué ce jour-là. Pour l’instant : {{count}}.",
-    "lockedWeekly": "Le classement de la semaine s’ouvre dès que {{min}} joueurs ont joué cette semaine. Pour l’instant : {{count}}."
+    "badges": "Badges"
   },
   "profile": {
     "title": "Profil",

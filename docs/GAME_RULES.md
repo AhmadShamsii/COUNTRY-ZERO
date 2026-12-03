@@ -64,7 +64,7 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 - Score is the points left on a win, and 0 on a loss.
 - The band is based on the share of starting points kept, so both modes read the same: Cartographer (95% or more), Navigator (85%), Explorer (70%), Voyager (50%), Wanderer (any win below that), Stranded (loss).
 - Daily and weekly leaderboards count World games only, ranked by total score and then wins.
-- Leaderboards stay hidden until 20 players have played that day (weekly: that week). "You got further than X% of players" appears only once 20 players have finished the puzzle.
+- The Leaderboard link is hidden until a board has 20 players. Weekly appears once 20 players have played that week, and Daily once 20 have played that day; there is no "opens once" message. "You got further than X% of players" appears only once 20 players have finished the puzzle.
 
 ## Daily reminder
 

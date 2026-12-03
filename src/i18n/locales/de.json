@@ -295,9 +295,7 @@
     "noBadges": "Noch keine Abzeichen.",
     "recentGames": "Letzte Spiele",
     "stats": "Statistiken",
-    "badges": "Abzeichen",
-    "lockedDaily": "Die Tagesrangliste öffnet, sobald {{min}} Spieler an diesem Tag gespielt haben. Bisher: {{count}}.",
-    "lockedWeekly": "Die Wochenrangliste öffnet, sobald {{min}} Spieler in dieser Woche gespielt haben. Bisher: {{count}}."
+    "badges": "Abzeichen"
   },
   "profile": {
     "title": "Profil",

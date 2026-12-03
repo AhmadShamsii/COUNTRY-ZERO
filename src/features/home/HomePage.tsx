@@ -1,3 +1,4 @@
+import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
 import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
@@ -54,6 +55,7 @@ type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
 /** The lobby: headline, the four main actions, an explorable world map and the footer. */
 export default function HomePage() {
   const { t } = useTranslation();
+  const boards = useLeaderboardOpen();
   const mapReady = useAfterLoad();
   const { session, loading, isGuest, claimedCount, ensureSession } = useAuth();
   const qc = useQueryClient();
@@ -194,9 +196,11 @@ export default function HomePage() {
             <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
             <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
             <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
-            <Link to="/leaderboard" className="hover:text-[var(--text)]">
-              {t('nav.leaderboard')}
-            </Link>
+            {boards.any && (
+              <Link to="/leaderboard" className="hover:text-[var(--text)]">
+                {t('nav.leaderboard')}
+              </Link>
+            )}
             <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
             <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
             <Link to="/privacy" className="hover:text-[var(--text)]">

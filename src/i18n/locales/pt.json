@@ -295,9 +295,7 @@
     "noBadges": "Ainda sem emblemas.",
     "recentGames": "Jogos recentes",
     "stats": "Estatísticas",
-    "badges": "Emblemas",
-    "lockedDaily": "O ranking diário abre quando {{min}} jogadores tiverem jogado nesse dia. Até agora: {{count}}.",
-    "lockedWeekly": "O ranking semanal abre quando {{min}} jogadores tiverem jogado nessa semana. Até agora: {{count}}."
+    "badges": "Emblemas"
   },
   "profile": {
     "title": "Perfil",

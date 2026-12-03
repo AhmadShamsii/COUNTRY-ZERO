@@ -334,6 +334,8 @@ export const api = {
   /** Today's puzzle for a visitor without a session yet (number and continent only). */
   publicToday: (date: string) =>
     rpc('public_today', { p_date: date }, z.object({ date: z.string(), puzzle_no: z.number().nullable(), due: z.object({ mode: z.string(), continent: z.string().nullable(), mystery: z.boolean().nullable().optional() }) })),
+  /** Which boards have 20 players: today (daily) and this week (weekly). */
+  leaderboardOpen: (date: string) => rpc('leaderboard_open', { p_date: date }, z.object({ daily: z.boolean(), weekly: z.boolean() })),
   leaderboard: (kind: 'daily' | 'weekly', date: string) => rpc('get_leaderboard', { p_kind: kind, p_date: date }, leaderboardSchema),
   myStats: () => rpc('get_my_stats', {}, statsSchema),
   challengePublic: (id: string) =>
