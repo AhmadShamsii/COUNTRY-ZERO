@@ -295,9 +295,7 @@
     "noBadges": "Aún sin insignias.",
     "recentGames": "Partidas recientes",
     "stats": "Estadísticas",
-    "badges": "Insignias",
-    "lockedDaily": "La clasificación diaria se abre cuando {{min}} jugadores hayan jugado ese día. Hasta ahora: {{count}}.",
-    "lockedWeekly": "La clasificación semanal se abre cuando {{min}} jugadores hayan jugado esa semana. Hasta ahora: {{count}}."
+    "badges": "Insignias"
   },
   "profile": {
     "title": "Perfil",
