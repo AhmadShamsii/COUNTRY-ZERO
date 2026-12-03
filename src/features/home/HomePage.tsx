@@ -14,7 +14,6 @@ import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
 import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
-import { HomeDemo } from './HomeDemo';
 import { RemindButton } from '@/features/reminders/RemindButton';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
@@ -142,8 +141,6 @@ export default function HomePage() {
           <h1 className="font-display text-[2.1rem] leading-[0.98] min-[400px]:text-[2.4rem] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
             {t('lobby.headline')}
           </h1>
-
-          <HomeDemo />
 
           <DailyStatus h={h} onDone={() => void qc.invalidateQueries({ queryKey: ['home'] })} onPlay={(id) => void gate.startDaily(id)} />
 

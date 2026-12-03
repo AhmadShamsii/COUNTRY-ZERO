@@ -92,14 +92,7 @@
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
     "streak_other": "{{count}} day streak",
-    "retiredNotice": "This link has expired. Play today's puzzle!",
-    "demo": {
-      "label": "How a game works: each round names countries to eliminate, and the last country standing is the hidden one.",
-      "round": "Round {{n}}",
-      "q1": "Eliminate all island countries",
-      "q2": "Eliminate all countries in Africa",
-      "win": "Last country standing!"
-    }
+    "retiredNotice": "This link has expired. Play today's puzzle!"
   },
   "auth": {
     "loginTitle": "Welcome back",
