@@ -17,15 +17,17 @@ export interface LibraryCategory {
   target_share: number | null;
   batch_target: number | null;
   sort_order: number;
+  enabled?: boolean;
+  description?: string;
 }
 
-/** The 16 library categories (those with a batch target), in display order. */
+/** The library categories (those with a batch target), in display order. Disabled ones stay for old questions. */
 export function useLibraryCategories() {
   return useQuery({
     queryKey: ['admin', 'library-categories'],
     queryFn: () =>
       select<LibraryCategory[]>(
-        supabase.from('question_categories').select('id, name, color, target_share, batch_target, sort_order').not('batch_target', 'is', null).order('sort_order'),
+        supabase.from('question_categories').select('id, name, color, target_share, batch_target, sort_order, enabled, description').not('batch_target', 'is', null).order('sort_order'),
       ),
     staleTime: 5 * 60_000,
   });
@@ -368,7 +370,7 @@ function NewBatchDialog({ open, busy, onClose, onStart }: { open: boolean; busy:
   const [diff, setDiff] = useState<Record<string, number>>({ 1: 15, 2: 35, 3: 35, 4: 15 });
   const [finalPct, setFinalPct] = useState(50);
   const [notes, setNotes] = useState('');
-  const list = cats.data ?? [];
+  const list = (cats.data ?? []).filter((c) => c.enabled !== false);
   // Default mix = each category's fixed target share.
   const w = weights ?? Object.fromEntries(list.map((c) => [c.id, c.target_share ?? c.batch_target ?? 0]));
   const total = Object.values(w).reduce((n, v) => n + (Number(v) || 0), 0);
@@ -758,6 +760,7 @@ export function NewlyAddedPage() {
               {LIBRARY_STATUS_LABEL[s]}
             </option>
           ))}
+          <option value="rework">Rework review (taken off in the clean-up)</option>
         </select>
         <select className={inputCls} value={get('difficulty')} onChange={(e) => setP('difficulty', e.target.value)} aria-label="Difficulty">
           <option value="">Any difficulty</option>
@@ -812,7 +815,7 @@ export function NewlyAddedPage() {
             {total > pageIds.length && !allMatchingPicked && (
               <Button size="sm" variant="secondary" disabled={bulkBusy} onClick={() => void selectAllMatching()} data-testid="select-all-matching">
                 Select all {Math.min(total, 2000)}
-                {filters.status ? ` ${LIBRARY_STATUS_LABEL[filters.status as LibraryStatus]?.toLowerCase() ?? ''}` : ''} questions
+                {filters.status === 'rework' ? ' rework review' : filters.status ? ` ${LIBRARY_STATUS_LABEL[filters.status as LibraryStatus]?.toLowerCase() ?? ''}` : ''} questions
               </Button>
             )}
             {picked.size > 0 && (
@@ -864,6 +867,11 @@ export function NewlyAddedPage() {
                       {r.statement}
                     </Link>
                     {!r.checks_passed && r.status !== 'discarded' && <span className="ml-1 text-xs text-[var(--danger)]">· checks failing</span>}
+                    {r.removed_reason && r.status !== 'published' && (
+                      <div className="text-xs text-[var(--muted)]" data-testid="row-removed-reason">
+                        Why: {r.removed_reason.replace(/^rework: /, '')}
+                      </div>
+                    )}
                     {(r.glossary?.length ?? 0) > 0 && (
                       <div className="text-xs text-[var(--muted)]" data-testid="row-explained">
                         Explained: {r.glossary!.map((g) => g.term).join(', ')}
