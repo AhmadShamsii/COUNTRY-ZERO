@@ -1,5 +1,5 @@
 # LIVE database (kliminate.com), go-live 2026-12-03 (approved by Ahmad). Run by hand only:
-# Actions > Live database > Run workflow, "Use workflow from" = staging, then pick a mode:
+# Actions > Live database > Run workflow, "Use workflow from" = staging (other branches are skipped), then pick a mode:
 # - rehearsal: applies every new migration to live inside ONE transaction and rolls it back, so nothing is kept; it
 #   only proves the changes work on the real data. Also builds one sample puzzle on staging.
 # - apply: backs up the live public schema (artifact, kept 14 days), applies the new migrations in ONE transaction
@@ -19,6 +19,8 @@ on:
 concurrency: live-db
 jobs:
   live:
+    # Only from the staging branch (checked by GitHub, no shell interpolation of the ref).
+    if: github.ref_name == 'staging'
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
@@ -26,9 +28,6 @@ jobs:
       MODE: ${{ inputs.mode }}
     steps:
       - uses: actions/checkout@v4
-      - name: Use the staging branch
-        run: |
-          [ "${{ github.ref_name }}" = "staging" ] || { echo "::error::Pick 'staging' under 'Use workflow from' (this ran from ${{ github.ref_name }})"; exit 1; }
       - name: Install PostgreSQL 17 client
         run: |
           sudo install -d /usr/share/postgresql-common/pgdg
