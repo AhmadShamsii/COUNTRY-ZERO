@@ -1364,7 +1364,13 @@ select id, 'rework_split_part', jsonb_build_object('parent', parent, 'region', r
 update public.questions q
 set status = 'suspended'::public.question_status,
     removed_reason = 'rework: split into ' || x.n || ' region parts of 20 or fewer answers',
-    removed_by = null, removed_at = now(), updated_at = now()
+    removed_by = null, removed_at = now(), updated_at = now(),
+    -- A copied database may lack these users; a row changed twice in one transaction re-checks its foreign keys.
+    approved_by = (select u.id from auth.users u where u.id = q.approved_by),
+    verified_by = (select u.id from auth.users u where u.id = q.verified_by),
+    created_by = (select u.id from auth.users u where u.id = q.created_by),
+    updated_by = (select u.id from auth.users u where u.id = q.updated_by),
+    last_reviewed_by = (select u.id from auth.users u where u.id = q.last_reviewed_by)
 from (select parent, count(*) n from rw_parts group by parent) x
 where x.parent = q.id and q.status::text = 'published';
 
