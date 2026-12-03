@@ -167,16 +167,16 @@ export default function HomePage() {
                 {t('home.resume')} · {t(`modes.${h.active_continent_attempt.continent}`)}
               </Link>
             )}
-            <Button size="lg" variant="secondary" className="col-span-2 whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
+            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
               <CalendarIcon /> {t('home.viewArchive')}
+            </Button>
+            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => howto.open()} data-testid="open-howto">
+              <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
             </Button>
           </div>
           {!!h?.today_slots.length && !h.active_attempt && h.today_slots.every((s) => s.attempt_status && s.attempt_status !== 'in_progress') && (
             <RemindButton className="mt-3 text-sm" />
           )}
-          <Button variant="ghost" className="mt-1 w-full sm:mt-2 sm:w-auto" onClick={() => howto.open()} data-testid="open-howto">
-            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
-          </Button>
           {gate.error && !modal && (
             <p role="alert" className="mt-3 text-sm font-semibold text-[var(--danger)]">
               {gate.error}
@@ -267,7 +267,7 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   }, [resetPassed]);
   if (!h)
     return pub.data ? (
-      <p className="mt-5 font-game text-sm font-extrabold" data-testid="today-due">
+      <p className="mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--panel-solid)] px-3 py-1 font-game text-sm font-extrabold ring-2 ring-[var(--primary)]/60" data-testid="today-due">
         {dailyLabel(t, i18n.language, { ...pub.data.due, puzzle_no: pub.data.puzzle_no, date: pub.data.date })}
       </p>
     ) : null;
@@ -275,7 +275,7 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
   return (
     <div className="mt-5 space-y-3">
       {h.today_slots.length === 0 && h.due && (
-        <p className="font-game text-sm font-extrabold" data-testid="today-due">
+        <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--panel-solid)] px-3 py-1 font-game text-sm font-extrabold ring-2 ring-[var(--primary)]/60" data-testid="today-due">
           {dailyLabel(t, i18n.language, { ...h.due, puzzle_no: h.puzzle_no, date: h.today })}
         </p>
       )}
