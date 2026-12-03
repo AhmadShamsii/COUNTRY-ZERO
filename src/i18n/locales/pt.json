@@ -91,7 +91,8 @@
     "freezeReady": "proteção pronta",
     "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
-    "streak_other": "Sequência de {{count}} dias"
+    "streak_other": "Sequência de {{count}} dias",
+    "retiredNotice": "Este quebra-cabeça foi retirado. Tente o de hoje!"
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -331,7 +332,8 @@
     "prevPage": "Anterior",
     "nextPage": "Seguinte",
     "pageOf": "Página {{page}} de {{pages}}",
-    "dailyPuzzle": "Diário · {{place}}"
+    "dailyPuzzle": "Diário · {{place}}",
+    "retired": "Quebra-cabeça retirado"
   },
   "howto": {
     "title": "Como jogar",
@@ -417,7 +419,8 @@
     "achievement_locked": "Desbloqueie este emblema primeiro.",
     "invalid_country": "Escolha um país da lista.",
     "player_not_found": "Este jogador não foi encontrado.",
-    "invalid_avatar": "Esse avatar não está disponível."
+    "invalid_avatar": "Esse avatar não está disponível.",
+    "puzzle_retired": "Este quebra-cabeça foi retirado. Tente o de hoje!"
   },
   "sound": {
     "mute": "Desligar som",

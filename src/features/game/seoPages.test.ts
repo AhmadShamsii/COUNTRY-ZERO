@@ -1,12 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { archiveDates, archivePage, continentPage, dailyPage, howToPlayPage, puzzleNo, sitemap } from '../../../pages-lib/seo';
+import { archiveDates, archivePage, continentPage, dailyPage, howToPlayPage, sitemap } from '../../../pages-lib/seo';
 
 describe('crawlable SEO pages', () => {
-  it('numbers puzzles from 2026-11-22 = #1', () => {
-    expect(puzzleNo('2026-11-22')).toBe(1);
-    expect(puzzleNo('2026-11-27')).toBe(6);
-  });
-  const pub = new Set(['2026-11-26', '2026-11-25', '2026-11-22']);
+  const pub = new Map([['2026-11-26', 5], ['2026-11-25', 4], ['2026-11-22', 1]]);
   it('builds the daily, archive, continent and how-to pages', () => {
     expect(dailyPage('2026-11-27', pub).title).not.toContain('#');
     expect(dailyPage('2026-11-27', pub).body).toContain('/archive/2026-11-25');

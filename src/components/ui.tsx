@@ -3,7 +3,11 @@ import { sfx } from '@/lib/audio';
 import * as RDialog from '@radix-ui/react-dialog';
 import { useTranslation } from 'react-i18next';
 import clsx from 'clsx';
+import { Navigate } from 'react-router-dom';
 import { toAppError } from '@/lib/errors';
+
+/** Where old links to a retired (pre-rework) puzzle land: Home with "This puzzle was retired. Try today's!". */
+export const RETIRED_URL = '/?retired=1';
 
 export type ButtonVariant = 'primary' | 'gold' | 'secondary' | 'outline' | 'ghost' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -80,6 +84,7 @@ export function PageSpinner({ label }: { label?: string }) {
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const { t } = useTranslation();
   const code = toAppError(error).code;
+  if (code === 'puzzle_retired') return <Navigate to={RETIRED_URL} replace />;
   return (
     <div role="alert" className="rounded-xl border border-[var(--danger)]/40 bg-[var(--danger)]/10 p-4 text-sm text-[var(--text)]">
       <p>{t(`errors.${code}`, { defaultValue: t('errors.unknown') })}</p>

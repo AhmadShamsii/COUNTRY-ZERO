@@ -59,10 +59,11 @@ export default function HomePage() {
   const howto = useHowToPlay();
   const gate = usePlayGate();
   const [params, setParams] = useSearchParams();
+  const [retired, setRetired] = useState(() => params.get('retired') === '1');
   const [modal, setModal] = useState<Modal>(() => (params.get('play') === 'continents' ? 'continents' : null));
   useEffect(() => {
     // "Play Continents" from a results screen lands here with ?play=continents; clean the URL afterwards.
-    if (params.get('play')) setParams({}, { replace: true });
+    if (params.get('play') || params.get('retired')) setParams({}, { replace: true });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const homeQ = useQuery({ queryKey: ['home'], queryFn: api.home, enabled: !!session, refetchOnWindowFocus: true });
@@ -121,6 +122,17 @@ export default function HomePage() {
           <div className="h-full bg-[var(--ocean)]" />
         )}
       </section>
+      {retired && (
+        <button
+          type="button"
+          onClick={() => setRetired(false)}
+          className="absolute inset-x-0 top-3 z-20 mx-auto w-fit max-w-[92%] rounded-xl bg-[var(--panel-solid)] px-4 py-2 text-sm shadow-lg ring-1 ring-fg/10"
+          role="status"
+          data-testid="retired-notice"
+        >
+          {t('home.retiredNotice')} <span aria-hidden>✕</span>
+        </button>
+      )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
 
       <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-3 pt-8 sm:px-6 sm:pb-4 sm:pt-[34vh] lg:justify-center lg:pt-6">

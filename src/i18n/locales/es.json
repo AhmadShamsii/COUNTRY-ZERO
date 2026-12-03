@@ -91,7 +91,8 @@
     "freezeReady": "comodín listo",
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
     "streak_one": "Racha de {{count}} día",
-    "streak_other": "Racha de {{count}} días"
+    "streak_other": "Racha de {{count}} días",
+    "retiredNotice": "Este reto se ha retirado. ¡Prueba el de hoy!"
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",
@@ -331,7 +332,8 @@
     "prevPage": "Anterior",
     "nextPage": "Siguiente",
     "pageOf": "Página {{page}} de {{pages}}",
-    "dailyPuzzle": "Diario · {{place}}"
+    "dailyPuzzle": "Diario · {{place}}",
+    "retired": "Reto retirado"
   },
   "howto": {
     "title": "Cómo jugar",
@@ -417,7 +419,8 @@
     "achievement_locked": "Primero desbloquea esta insignia.",
     "invalid_country": "Elige un país de la lista.",
     "player_not_found": "No se encontró a este jugador.",
-    "invalid_avatar": "Ese avatar no está disponible."
+    "invalid_avatar": "Ese avatar no está disponible.",
+    "puzzle_retired": "Este reto se ha retirado. ¡Prueba el de hoy!"
   },
   "sound": {
     "mute": "Desactivar sonido",

@@ -103,7 +103,8 @@
     "freezeReady": "التجميد جاهز",
     "freezeHint": "يمكنك تفويت يوم واحد أسبوعيًا دون أن تنقطع سلسلتك.",
     "streak_one": "سلسلة {{count}} يوم",
-    "streak_other": "سلسلة {{count}} أيام"
+    "streak_other": "سلسلة {{count}} أيام",
+    "retiredNotice": "تم سحب هذا اللغز. جرّب لغز اليوم!"
   },
   "auth": {
     "loginTitle": "مرحبًا بعودتك",
@@ -355,7 +356,8 @@
     "prevPage": "السابق",
     "nextPage": "التالي",
     "pageOf": "صفحة {{page}} من {{pages}}",
-    "dailyPuzzle": "يومي · {{place}}"
+    "dailyPuzzle": "يومي · {{place}}",
+    "retired": "لغز مسحوب"
   },
   "howto": {
     "title": "طريقة اللعب",
@@ -441,7 +443,8 @@
     "achievement_locked": "افتح هذه الشارة أولًا.",
     "invalid_country": "اختر دولة من القائمة.",
     "player_not_found": "تعذر العثور على هذا اللاعب.",
-    "invalid_avatar": "هذه الصورة الرمزية غير متاحة."
+    "invalid_avatar": "هذه الصورة الرمزية غير متاحة.",
+    "puzzle_retired": "تم سحب هذا اللغز. جرّب لغز اليوم!"
   },
   "sound": {
     "mute": "إيقاف الصوت",

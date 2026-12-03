@@ -204,6 +204,7 @@ export const historyItemSchema = z.object({
   score: z.number().nullable(),
   starting_points: z.number(),
   finished_at: z.string().nullable(),
+  retired: z.boolean().optional(),
 });
 export const historyPageSchema = z.object({ total: z.number(), items: z.array(historyItemSchema) });
 export type HistoryPage = z.infer<typeof historyPageSchema>;
@@ -332,7 +333,7 @@ export const api = {
     rpc('get_challenge_public', { p_id: id }, z.object({ challenge_id: z.string(), schedule_date: z.string(), slot: z.number(), mode: z.string(), continent: z.string().nullable(), round_count: z.number(), initial_count: z.number() }).nullable()),
   shareAttempt: (attemptId: string) =>
     rpc('share_attempt', { p_attempt_id: attemptId }, z.object({ share_id: z.string(), puzzle_no: z.number().nullable(), last_slot: z.number(), streak: z.number(), beat_pct: z.number().nullable().optional(), round_pct: z.record(z.string(), z.number()).nullable().optional() })),
-  sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, sharePublicSchema.nullable()),
+  sharePublic: (id: string) => rpc('get_share_public', { p_id: id }, z.union([z.object({ retired: z.literal(true) }), sharePublicSchema]).nullable()),
   startLink: (id: string) => rpc('start_link_attempt', { p_id: id }, attemptSchema),
   achievements: () => rpc('get_my_achievements', {}, achievementsSchema),
   markAchievementsSeen: (ids: string[]) => rpc('mark_achievements_seen', { p_ids: ids }, z.number()),

@@ -91,7 +91,8 @@
     "freezeReady": "Joker bereit",
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
-    "streak_other": "{{count}} Tage in Folge"
+    "streak_other": "{{count}} Tage in Folge",
+    "retiredNotice": "Dieses Rätsel gibt es nicht mehr. Probier das heutige!"
   },
   "auth": {
     "loginTitle": "Willkommen zurück",
@@ -331,7 +332,8 @@
     "prevPage": "Zurück",
     "nextPage": "Weiter",
     "pageOf": "Seite {{page}} von {{pages}}",
-    "dailyPuzzle": "Täglich · {{place}}"
+    "dailyPuzzle": "Täglich · {{place}}",
+    "retired": "Ausgemustertes Rätsel"
   },
   "howto": {
     "title": "Spielanleitung",
@@ -417,7 +419,8 @@
     "achievement_locked": "Schalte dieses Abzeichen zuerst frei.",
     "invalid_country": "Wähle ein Land aus der Liste.",
     "player_not_found": "Dieser Spieler wurde nicht gefunden.",
-    "invalid_avatar": "Dieser Avatar ist nicht verfügbar."
+    "invalid_avatar": "Dieser Avatar ist nicht verfügbar.",
+    "puzzle_retired": "Dieses Rätsel gibt es nicht mehr. Probier das heutige!"
   },
   "sound": {
     "mute": "Ton aus",

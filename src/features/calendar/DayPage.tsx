@@ -1,8 +1,8 @@
-import { Link, useParams } from 'react-router-dom';
+import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api, type DayData } from '@/services/api';
-import { Badge, Button, Card, ErrorBox, PageSpinner } from '@/components/ui';
+import { Badge, Button, Card, ErrorBox, PageSpinner, RETIRED_URL } from '@/components/ui';
 import { formatDate } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { dateEligibility } from '@/lib/engine/progression';
@@ -36,6 +36,8 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
   if (q.isLoading) return <PageSpinner />;
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
+  // Days before puzzle #1 belonged to the old three-challenge format and were retired.
+  if (d.puzzle_no != null && d.puzzle_no < 1) return <Navigate to={RETIRED_URL} replace />;
   const el = dateEligibility(d.date, d.today);
   const activeId = home.data?.active_attempt?.id;
   return (
