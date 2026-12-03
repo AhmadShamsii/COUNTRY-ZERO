@@ -92,7 +92,8 @@
     "freezeHint": "Faltar um dia por semana não quebra a sua sequência.",
     "streak_one": "Sequência de {{count}} dia",
     "streak_other": "Sequência de {{count}} dias",
-    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!"
+    "retiredNotice": "Este link expirou. Jogue o quebra-cabeça de hoje!",
+    "reviewToday": "Rever o desafio de hoje"
   },
   "auth": {
     "loginTitle": "Bem-vindo de volta",
@@ -484,7 +485,7 @@
     "body": "Escolha um continente. As partidas de Continentes começam com {{points}} pontos, podem ser jogadas quantas vezes quiser e não têm pausa.",
     "resume": "Retomar rodada {{current}} de {{total}}",
     "note": "Os resultados de Continentes contam no seu histórico, mas não no ranking diário.",
-    "body2": "Escolha uma região. Cada região começa com 25 pontos. Jogue quanto quiser, sem pausa."
+    "body2": "Escolha uma região. Cada região começa com 30 pontos. Jogue quanto quiser, sem pausa."
   },
   "guest": {
     "guest": "Convidado",
@@ -571,7 +572,7 @@
     "title": "Como funciona a pontuação",
     "startT": "Seus pontos iniciais",
     "world": "Modo Mundo",
-    "continents": "Cada região começa com 25 pontos.",
+    "continents": "Cada região começa com 30 pontos.",
     "pointsShort": "pontos",
     "roundT": "Em cada rodada",
     "correct": "Seleção correta: sem desconto",

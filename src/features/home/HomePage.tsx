@@ -96,6 +96,7 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  const playedToday = h?.today_slots.find((s) => s.attempt_status === 'won' || s.attempt_status === 'lost');
   const playDaily = async () => {
     let data = h;
     if (!data) {
@@ -150,6 +151,12 @@ export default function HomePage() {
               <Link to={`/play/${h.active_attempt.id}`} className={buttonClass('primary', 'xl', 'col-span-2')} data-testid="resume-btn">
                 {t('home.resume')}
                 {h.active_attempt.schedule_date === h.today && h.puzzle_no ? ` · #${h.puzzle_no}` : ''}
+              </Link>
+            ) : playedToday?.attempt_id ? (
+              // Today's puzzle is finished: the main button opens its round-by-round result (Ahmad 2026-12-04).
+              <Link to={`/results/${playedToday.attempt_id}`} className={buttonClass('primary', 'xl', 'col-span-2')} data-testid="review-today">
+                {t('home.reviewToday')}
+                {h?.puzzle_no ? <span className="text-base opacity-75">· #{h.puzzle_no}</span> : null}
               </Link>
             ) : (
               <Button
@@ -308,9 +315,12 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
                 )}
               >
                 <span aria-hidden>{st === 'won' ? '✓' : st === 'lost' ? '✕' : st === 'locked' ? '🔒' : '▶'}</span>
-                <span data-testid="today-label">{dailyLabel(t, i18n.language, { ...s, date: h.today }, !!s.attempt_status)}</span>
+                {/* Home sends the puzzle number and the mystery flag for the day, not per slot (Ahmad 2026-12-04). */}
+                <span data-testid="today-label">
+                  {dailyLabel(t, i18n.language, { ...s, mystery: s.mystery || !!h.due?.mystery, puzzle_no: s.puzzle_no ?? h.puzzle_no, date: h.today }, !!s.attempt_status && s.attempt_status !== 'in_progress')}
+                </span>
                 <span className="opacity-80">· {t(`home.status.${st}`)}</span>
-                {s.score != null && <span className="opacity-80">· {s.score}</span>}
+                {s.attempt_id && (st === 'won' || st === 'lost') && <SlotAccuracy attemptId={s.attempt_id} />}
               </li>
             );
           })}
@@ -341,4 +351,13 @@ function DailyStatus({ h, onDone, onPlay }: { h: HomeData | undefined; onDone: (
       )}
     </div>
   );
+}
+
+/** Accuracy of a finished daily game: correct picks out of all picks and misses, as on the leaderboard. */
+function SlotAccuracy({ attemptId }: { attemptId: string }) {
+  const q = useQuery({ queryKey: ['attempt', attemptId], queryFn: () => api.attempt(attemptId), staleTime: Infinity });
+  const a = q.data;
+  if (!a) return null;
+  const total = a.correct_count + a.missed_count + a.incorrect_count;
+  return <span className="opacity-80" data-testid="today-accuracy">· {total ? Math.round((100 * a.correct_count) / total) : 0}%</span>;
 }

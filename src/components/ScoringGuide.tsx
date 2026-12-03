@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { CONTINENT_ORDER } from '@/features/countries/registry';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from '@/lib/engine/scoring';
 
-/** Starting points per region (fixed: 25 each). Fallback label only; the server value is authoritative. */
+/** Starting points per region (fixed: 30 each). Fallback label only; the server value is authoritative. */
 export function continentPointsFromRegistry(): Record<string, number> {
   return Object.fromEntries(CONTINENT_ORDER.map((c) => [c, continentStartingPoints()]));
 }
