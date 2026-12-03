@@ -1341,6 +1341,7 @@ select (jsonb_populate_record(null::public.questions, to_jsonb(q) || jsonb_build
   'replaces_question_id', q.id,
   'final_continents', case when p.region = any (q.final_continents) and cardinality(p.ids) >= 4 then jsonb_build_array(p.region) else '[]'::jsonb end,
   'removed_reason', null, 'removed_by', null, 'removed_at', null,
+  'approved_by', null, 'verified_by', null, 'created_by', null, 'updated_by', null, 'last_reviewed_by', null,
   'created_at', now(), 'updated_at', now(), 'first_published_at', now(),
   'verification_notes', trim(q.verification_notes || ' Split from question ' || q.id || ' for ' || p.region || ' (rework 2026-12).')
 ))).*
