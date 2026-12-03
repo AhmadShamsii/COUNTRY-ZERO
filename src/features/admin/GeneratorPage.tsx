@@ -147,6 +147,21 @@ export function GeneratorPage() {
         <div className="flex gap-2">
           <Button onClick={generate} disabled={busy || !pool.data} data-testid="gen-run">{busy ? 'Working…' : 'Generate preview'}</Button>
           {out?.result.ok && <Button variant="secondary" onClick={save} disabled={busy} data-testid="gen-save">Save challenge</Button>}
+          <Button
+            variant="secondary"
+            disabled={!pool.data}
+            title="Save the pool as JSON for pnpm questions:gaps"
+            onClick={() => {
+              const url = URL.createObjectURL(new Blob([JSON.stringify(pool.data)], { type: 'application/json' }));
+              const a = document.createElement('a');
+              a.href = url;
+              a.download = 'pool.json';
+              a.click();
+              URL.revokeObjectURL(url);
+            }}
+          >
+            Download pool
+          </Button>
         </div>
         <Msg m={msg} />
       </Card>
