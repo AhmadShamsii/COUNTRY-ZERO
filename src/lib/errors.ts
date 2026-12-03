@@ -5,7 +5,7 @@ export const KNOWN_ERRORS = [
   'not_found', 'timezone_change_too_soon', 'timezone_invalid', 'display_name_invalid',
   'final_must_leave_one', 'continent_invalid', 'no_challenge_available',
   'claim_invalid', 'still_guest', 'not_guest', 'already_reported', 'report_invalid', 'report_explanation_invalid',
-  'report_url_invalid', 'feedback_invalid',
+  'report_url_invalid', 'feedback_invalid', 'puzzle_retired',
 ] as const;
 export type ErrorCode = (typeof KNOWN_ERRORS)[number] | 'network' | 'unknown';
 

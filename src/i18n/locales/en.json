@@ -91,7 +91,8 @@
     "freezeReady": "freeze ready",
     "freezeHint": "Miss one day a week and your streak is kept.",
     "streak_one": "{{count}} day streak",
-    "streak_other": "{{count}} day streak"
+    "streak_other": "{{count}} day streak",
+    "retiredNotice": "This puzzle was retired. Try today's!"
   },
   "auth": {
     "loginTitle": "Welcome back",
@@ -331,7 +332,8 @@
     "prevPage": "Previous",
     "nextPage": "Next",
     "pageOf": "Page {{page}} of {{pages}}",
-    "dailyPuzzle": "Daily · {{place}}"
+    "dailyPuzzle": "Daily · {{place}}",
+    "retired": "Retired puzzle"
   },
   "howto": {
     "title": "How to play",
@@ -417,7 +419,8 @@
     "achievement_locked": "Unlock this badge first.",
     "invalid_country": "Choose a country from the list.",
     "player_not_found": "This player could not be found.",
-    "invalid_avatar": "That avatar isn’t available."
+    "invalid_avatar": "That avatar isn’t available.",
+    "puzzle_retired": "This puzzle was retired. Try today's!"
   },
   "sound": {
     "mute": "Turn sound off",

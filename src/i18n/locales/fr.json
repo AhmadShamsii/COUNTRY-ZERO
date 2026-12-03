@@ -91,7 +91,8 @@
     "freezeReady": "joker prêt",
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
-    "streak_other": "Série de {{count}} jours"
+    "streak_other": "Série de {{count}} jours",
+    "retiredNotice": "Ce puzzle a été retiré. Essayez celui du jour !"
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -331,7 +332,8 @@
     "prevPage": "Précédent",
     "nextPage": "Suivant",
     "pageOf": "Page {{page}} sur {{pages}}",
-    "dailyPuzzle": "Du jour · {{place}}"
+    "dailyPuzzle": "Du jour · {{place}}",
+    "retired": "Puzzle retiré"
   },
   "howto": {
     "title": "Comment jouer",
@@ -417,7 +419,8 @@
     "achievement_locked": "Débloquez d’abord ce badge.",
     "invalid_country": "Choisissez un pays dans la liste.",
     "player_not_found": "Ce joueur est introuvable.",
-    "invalid_avatar": "Cet avatar n’est pas disponible."
+    "invalid_avatar": "Cet avatar n’est pas disponible.",
+    "puzzle_retired": "Ce puzzle a été retiré. Essayez celui du jour !"
   },
   "sound": {
     "mute": "Couper le son",

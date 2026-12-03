@@ -163,7 +163,7 @@ export function History({ items }: { items: HistoryItem[] }) {
       {items.map((h, i) => {
         const date = h.schedule_date ?? h.finished_at?.slice(0, 10);
         const place = h.mode === 'world' ? t('modes.world') : t(`modes.${h.continent ?? 'continent'}`);
-        const what = h.kind === 'daily' ? t('profile.dailyPuzzle', { place }) : place;
+        const what = h.retired ? t('profile.retired') : h.kind === 'daily' ? t('profile.dailyPuzzle', { place }) : place;
         const row = (
           <>
             <span className="w-24 shrink-0 text-xs text-[var(--muted)]">{date ? formatDate(date, i18n.language) : '—'}</span>
@@ -177,7 +177,7 @@ export function History({ items }: { items: HistoryItem[] }) {
         // Another player's history has no attempt ids, so it is not clickable.
         return (
           <li key={h.attempt_id ?? `${h.finished_at}-${i}`}>
-            {h.attempt_id ? (
+            {h.attempt_id && !h.retired ? (
               <Link to={`/results/${h.attempt_id}`} className="flex items-center gap-3 rounded-lg px-1 py-2.5 hover:bg-fg/5">{row}</Link>
             ) : (
               <div className="flex items-center gap-3 px-1 py-2.5">{row}</div>
