@@ -92,14 +92,7 @@
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
     "streak_other": "{{count}} Tage in Folge",
-    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!",
-    "demo": {
-      "label": "So läuft ein Spiel: Jede Runde nennt Länder zum Eliminieren, und das letzte verbleibende Land ist das versteckte.",
-      "round": "Runde {{n}}",
-      "q1": "Eliminiere alle Inselstaaten",
-      "q2": "Eliminiere alle Länder in Afrika",
-      "win": "Das letzte Land steht!"
-    }
+    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!"
   },
   "auth": {
     "loginTitle": "Willkommen zurück",

@@ -92,14 +92,7 @@
     "freezeHint": "Si faltas un día a la semana, tu racha se mantiene.",
     "streak_one": "Racha de {{count}} día",
     "streak_other": "Racha de {{count}} días",
-    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!",
-    "demo": {
-      "label": "Así funciona una partida: cada ronda nombra países para eliminar, y el último país en pie es el oculto.",
-      "round": "Ronda {{n}}",
-      "q1": "Elimina todos los países insulares",
-      "q2": "Elimina todos los países de África",
-      "win": "¡Último país en pie!"
-    }
+    "retiredNotice": "Este enlace ha caducado. ¡Juega el reto de hoy!"
   },
   "auth": {
     "loginTitle": "Bienvenido de nuevo",

@@ -92,14 +92,7 @@
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
     "streak_other": "Série de {{count}} jours",
-    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !",
-    "demo": {
-      "label": "Comment se joue une partie : chaque manche nomme des pays à éliminer, et le dernier pays restant est le pays caché.",
-      "round": "Manche {{n}}",
-      "q1": "Éliminez tous les pays insulaires",
-      "q2": "Éliminez tous les pays d'Afrique",
-      "win": "Dernier pays debout !"
-    }
+    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !"
   },
   "auth": {
     "loginTitle": "Bon retour",
