@@ -92,7 +92,8 @@
     "freezeHint": "Ein verpasster Tag pro Woche beendet deine Serie nicht.",
     "streak_one": "{{count}} Tag in Folge",
     "streak_other": "{{count}} Tage in Folge",
-    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!"
+    "retiredNotice": "Dieser Link ist abgelaufen. Spiel das heutige Rätsel!",
+    "reviewToday": "Heutige Herausforderung ansehen"
   },
   "auth": {
     "loginTitle": "Willkommen zurück",
@@ -484,7 +485,7 @@
     "body": "Wähle einen Kontinent. Kontinente-Spiele beginnen mit {{points}} Punkten, können beliebig oft gespielt werden und haben keine Pause.",
     "resume": "Runde {{current}} von {{total}} fortsetzen",
     "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste.",
-    "body2": "Wähle eine Region. Jede Region beginnt mit 25 Punkten. Spiele so oft du willst, ohne Pause."
+    "body2": "Wähle eine Region. Jede Region beginnt mit 30 Punkten. Spiele so oft du willst, ohne Pause."
   },
   "guest": {
     "guest": "Gast",
@@ -571,7 +572,7 @@
     "title": "So funktioniert die Wertung",
     "startT": "Deine Startpunkte",
     "world": "Weltmodus",
-    "continents": "Jede Region beginnt mit 25 Punkten.",
+    "continents": "Jede Region beginnt mit 30 Punkten.",
     "pointsShort": "Punkte",
     "roundT": "In jeder Runde",
     "correct": "Richtige Auswahl: kein Abzug",

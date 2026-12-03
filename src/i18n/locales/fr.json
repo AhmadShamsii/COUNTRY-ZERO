@@ -92,7 +92,8 @@
     "freezeHint": "Un jour manqué par semaine ne casse pas ta série.",
     "streak_one": "Série de {{count}} jour",
     "streak_other": "Série de {{count}} jours",
-    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !"
+    "retiredNotice": "Ce lien a expiré. Jouez au puzzle du jour !",
+    "reviewToday": "Revoir le défi du jour"
   },
   "auth": {
     "loginTitle": "Bon retour",
@@ -484,7 +485,7 @@
     "body": "Choisissez un continent. Les parties Continents commencent avec {{points}} points, se jouent autant de fois que vous voulez et n’ont pas de pause.",
     "resume": "Reprendre la manche {{current}} sur {{total}}",
     "note": "Les résultats Continents comptent dans votre historique, mais pas dans le classement du jour.",
-    "body2": "Choisissez une région. Chaque région commence avec 25 points. Jouez autant que vous voulez, sans pause."
+    "body2": "Choisissez une région. Chaque région commence avec 30 points. Jouez autant que vous voulez, sans pause."
   },
   "guest": {
     "guest": "Invité",
@@ -571,7 +572,7 @@
     "title": "Comment fonctionne le score",
     "startT": "Vos points de départ",
     "world": "Mode Monde",
-    "continents": "Chaque région commence avec 25 points.",
+    "continents": "Chaque région commence avec 30 points.",
     "pointsShort": "points",
     "roundT": "À chaque manche",
     "correct": "Bonne sélection : aucune pénalité",

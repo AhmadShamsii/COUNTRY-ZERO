@@ -15,8 +15,8 @@ These are the rules as the server enforces them (`supabase/migrations/2026111900
 
 | Mode | Starting points | Rounds |
 |---|---|---|
-| World (Daily Challenge) | 100 | 10 to 15 |
-| Continents (Asia, Europe, Africa, Americas & Oceania) | 25 each | 5 to 7 |
+| World (Sunday daily puzzle) | 80 | 10 to 15 |
+| Continents (Asia, Europe, Africa, Americas & Oceania) | 30 each | 5 to 7 |
 
 The values live in `game_config` (`world_mistake_budget`, `continent_mistake_budget`). The server copies the value into each attempt when it starts, so clients cannot change it, and changing the values later never rescores games that already started (fixed values since 2026-11-25).
 
@@ -56,7 +56,7 @@ The values live in `game_config` (`world_mistake_budget`, `continent_mistake_bud
 ## Continents
 
 - Unlimited Continents play was removed in the 2026-12 rework (`start_continent_attempt` answers `mode_unavailable`). Finished Continents games, their stats and badges are kept; a game already in progress can be finished.
-- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 25 points. Weekly schedule: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas & Oceania, Friday and Saturday a mystery continent, Sunday World (staging; live keeps a mystery continent on Sunday until Ahmad turns World on). Puzzles of the same continent use a different final question whenever the library allows, and mostly new questions.
+- Continents appear as scheduled daily puzzles: 5 to 7 rounds, caps 8/12/15/20, 30 points. Weekly schedule: Monday Europe, Tuesday Africa, Wednesday Asia, Thursday the Americas & Oceania, Friday and Saturday a mystery continent, Sunday World. Puzzles of the same continent use a different final question whenever the library allows, and mostly new questions.
 - Regions: Asia, Europe, Africa, Americas & Oceania. Every playable country is in exactly one region (`countries.continent`).
 
 ## Results and bands
