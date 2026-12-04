@@ -428,7 +428,7 @@
     "unmute": "Ton an"
   },
   "lobby": {
-    "headline": "Findest du das letzte verbleibende Land?",
+    "headline": "Ein verstecktes Land. Eliminiere den Rest.",
     "intro": "Ein kostenloses tägliches Geografie-Spiel: Eliminiere Runde für Runde Länder auf der Weltkarte.",
     "body": "Jede Runde nennt eine Gruppe von Ländern, die du eliminieren sollst. Entferne sie von der Karte, schütze das versteckte Land und behalte am Ende genau ein Land übrig. Welt-Spiele beginnen mit {{world}} Punkten; jedes übersehene und jedes falsch gewählte Land kostet einen Punkt.",
     "playDaily": "Heutige Challenge spielen",
@@ -855,6 +855,8 @@
     "pushButton": "Browser-Benachrichtigungen einschalten",
     "turnOff": "Erinnerungen ausschalten",
     "denied": "Benachrichtigungen sind in diesem Browser blockiert. Erlaube sie in den Website-Einstellungen und versuche es erneut.",
-    "failed": "Die Erinnerung konnte nicht gespeichert werden. Bitte versuche es erneut."
+    "failed": "Die Erinnerung konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "tomorrow": "Morgen: {{place}}. Lass dich erinnern, damit du es nicht verpasst.",
+    "tomorrowOn": "Morgen: {{place}}."
   }
 }

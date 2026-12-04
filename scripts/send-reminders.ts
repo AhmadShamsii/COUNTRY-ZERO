@@ -57,6 +57,9 @@ let failed = 0;
 try {
   const due = (await db.query<Due>('select user_id, email, language, local_date::text, push from public.reminders_due_internal($1)', [now.toISOString()])).rows;
   console.log(`${due.length} player(s) due at ${now.toISOString()}${dry ? ' (dry run)' : ''}`);
+  // Annotations show on the run page without opening the log (Ahmad 2026-12-04: reminders were not arriving).
+  if (!resendKey) console.log('::warning::RESEND_API_KEY secret is missing: no reminder emails are sent');
+  if (!vapid) console.log('::warning::VAPID_PUBLIC_KEY / VAPID_PRIVATE_KEY secrets are missing: no browser notifications are sent');
   for (const d of due) {
     const lang = (d.language ?? 'en').slice(0, 2);
     const t = TEXT[lang] ?? TEXT.en;
@@ -96,7 +99,8 @@ try {
     }
     if (sent && !dry) await db.query('select public.mark_reminded_internal($1, $2)', [d.user_id, d.local_date]);
   }
-  console.log(`sent ${emails} email(s), ${pushes} push notification(s), ${failed} failure(s)`);
+  const on = (await db.query<{ n: number; p: number }>("select (select count(*)::int from public.profiles where remind_daily) n, (select count(*)::int from public.push_subscriptions) p")).rows[0];
+  console.log(`::notice::${due.length} due this hour; sent ${emails} email(s), ${pushes} push notification(s), ${failed} failure(s). Reminders on: ${on?.n ?? '?'}, browser subscriptions: ${on?.p ?? '?'}`);
 } finally {
   await db.end();
 }

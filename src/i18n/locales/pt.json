@@ -428,7 +428,7 @@
     "unmute": "Ligar som"
   },
   "lobby": {
-    "headline": "Você consegue encontrar o último país de pé?",
+    "headline": "Um país escondido. Elimine o resto.",
     "intro": "Um jogo de geografia diário e gratuito: elimine países rodada a rodada no mapa-múndi.",
     "body": "Cada rodada indica um grupo de países para eliminar. Tire-os do mapa, proteja o país oculto e termine com exatamente um país restante. As partidas de Mundo começam com {{world}} pontos; cada omissão e cada erro custa um.",
     "playDaily": "Jogar o desafio de hoje",
@@ -855,6 +855,8 @@
     "pushButton": "Ativar notificações do navegador",
     "turnOff": "Desativar lembretes",
     "denied": "As notificações estão bloqueadas neste navegador. Permita-as nas configurações do site e tente de novo.",
-    "failed": "Não foi possível salvar o lembrete. Tente de novo."
+    "failed": "Não foi possível salvar o lembrete. Tente de novo.",
+    "tomorrow": "Amanhã: {{place}}. Ative um lembrete para não perder.",
+    "tomorrowOn": "Amanhã: {{place}}."
   }
 }

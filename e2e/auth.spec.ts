@@ -3,7 +3,7 @@ import { login, newUser, PASSWORD } from './helpers';
 
 test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Play modal', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByTestId('lobby-headline')).toHaveText('Can you find the last country standing?');
+  await expect(page.getByTestId('lobby-headline')).toHaveText('One hidden country. Eliminate the rest.');
   for (const id of ['play-daily', 'open-archive', 'open-howto']) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByTestId('top-controls')).toBeVisible();

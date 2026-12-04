@@ -3,7 +3,7 @@ import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQueries, useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api, type HomeData } from '@/services/api';
@@ -15,7 +15,8 @@ import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
 import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
-import { RemindButton } from '@/features/reminders/RemindButton';
+import { RemindButton, useTomorrow } from '@/features/reminders/RemindButton';
+import { reminderApi } from '@/features/reminders/reminders';
 
 const LobbyMap = lazy(() => import('./LobbyMap').then((m) => ({ default: m.LobbyMap })));
 
@@ -50,6 +51,33 @@ function useAfterLoad() {
   return ready;
 }
 
+/** Web fonts loaded (or 2.5 s passed), so the headline never swaps font after it shows. */
+function useFontsReady() {
+  const [ready, setReady] = useState(() => typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded');
+  useEffect(() => {
+    if (ready) return;
+    let gone = false;
+    const done = () => !gone && setReady(true);
+    void document.fonts.ready.then(done);
+    const t = window.setTimeout(done, 2500);
+    return () => {
+      gone = true;
+      window.clearTimeout(t);
+    };
+  }, [ready]);
+  return ready;
+}
+
+/** True after a few seconds, so a slow request can never keep the home page hidden. */
+function useGiveUp(ms: number) {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    const t = window.setTimeout(() => setOver(true), ms);
+    return () => window.clearTimeout(t);
+  }, [ms]);
+  return over;
+}
+
 type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
 
 /** The lobby: headline, the four main actions, an explorable world map and the footer. */
@@ -75,7 +103,27 @@ export default function HomePage() {
   // First visit: offer the 30-second practice game. Skipping it opens How to play instead.
   // With a session, only once we know the player has never played: otherwise it flashed on every reload for returning players.
   const [welcome, setWelcome] = useState(() => tutorialStatus() === null);
-  const myStats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: welcome && !!h, staleTime: 60_000 });
+  const myStats = useQuery({ queryKey: ['my-stats'], queryFn: api.myStats, enabled: !!h, staleTime: 60_000 });
+  // Everything Home shows is fetched first, then the page appears in one go instead of piece by piece (Ahmad 2026-12-04).
+  const localToday = new Intl.DateTimeFormat('en-CA').format(new Date());
+  const pub = useQuery({ queryKey: ['public-today', localToday], queryFn: () => api.publicToday(localToday), enabled: !loading && !session, staleTime: 5 * 60_000 });
+  const reminderQ = useQuery({ queryKey: ['reminder'], queryFn: reminderApi.get, enabled: !!session, staleTime: 60_000 });
+  const tomorrowQ = useTomorrow(reminderQ.data?.timezone);
+  const finished = (h?.today_slots ?? []).filter((s) => s.attempt_id && (s.attempt_status === 'won' || s.attempt_status === 'lost'));
+  const accuracyQs = useQueries({ queries: finished.map((s) => ({ queryKey: ['attempt', s.attempt_id], queryFn: () => api.attempt(s.attempt_id!), staleTime: Infinity })) });
+  const fontsReady = useFontsReady();
+  const gaveUp = useGiveUp(6000);
+  const ready =
+    gaveUp ||
+    (fontsReady &&
+      !loading &&
+      !homeQ.isLoading &&
+      !myStats.isLoading &&
+      !pub.isLoading &&
+      !reminderQ.isLoading &&
+      !tomorrowQ.isLoading &&
+      !boards.isLoading &&
+      accuracyQs.every((q) => !q.isLoading));
   const played = !!h?.active_attempt || !!h?.today_slots.some((s) => s.attempt_status) || (myStats.data?.played ?? 0) > 0;
   useEffect(() => {
     if (welcome && played) {
@@ -85,7 +133,7 @@ export default function HomePage() {
   }, [welcome, played]);
   // A brand-new visitor has no session yet (the guest session is created on Play), so there is no Home data
   // to wait for: show the welcome as soon as auth has settled. With a session, wait for the stats check.
-  const firstVisit = welcome && !loading && (!session || (!!h && myStats.isSuccess && !played));
+  const firstVisit = ready && welcome && !loading && (!session || (!!h && myStats.isSuccess && !played));
   const skipTutorial = () => {
     setTutorialStatus('skipped');
     setWelcome(false);
@@ -114,7 +162,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col cz-fade" data-testid="lobby">
+    <div className="relative flex min-h-0 flex-1 flex-col" data-testid="lobby">
       {/* The world map is the backdrop of the lobby; the panel floats over it and never blocks the controls. */}
       <section aria-label={t('lobby.mapLabel')} className="absolute inset-0">
         {mapReady ? (
@@ -136,9 +184,21 @@ export default function HomePage() {
           {t('home.retiredNotice')} <span aria-hidden>✕</span>
         </button>
       )}
+      {!ready && (
+        <div className="absolute inset-0 z-30 grid place-items-center" role="status" aria-label={t('common.loading')} data-testid="lobby-loading">
+          <span className="cz-spinner !h-9 !w-9 !border-[3px]" aria-hidden />
+        </div>
+      )}
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[var(--bg)] via-[var(--bg)]/70 to-transparent lg:bg-gradient-to-r lg:from-[var(--bg)] lg:via-[var(--bg)]/75 lg:to-transparent rtl:lg:bg-gradient-to-l" aria-hidden />
 
-      <div className="pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-3 pt-8 sm:px-6 sm:pb-4 sm:pt-[34vh] lg:justify-center lg:pt-6">
+      <div
+        aria-hidden={!ready || undefined}
+        className={clsx(
+          'pointer-events-none relative z-10 mx-auto flex w-full max-w-7xl flex-1 flex-col justify-end px-4 pb-3 pt-8 sm:px-6 sm:pb-4 sm:pt-[34vh] lg:justify-center lg:pt-6',
+          ready ? 'cz-fade' : 'invisible',
+        )}
+        data-ready={ready}
+      >
         <section className="pointer-events-auto w-full max-w-xl">
           <h1 className="font-display text-[2.1rem] leading-[0.98] min-[400px]:text-[2.4rem] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
             {t('lobby.headline')}
