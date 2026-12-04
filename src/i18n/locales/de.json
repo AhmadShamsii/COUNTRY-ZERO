@@ -485,7 +485,7 @@
     "body": "Wähle einen Kontinent. Kontinente-Spiele beginnen mit {{points}} Punkten, können beliebig oft gespielt werden und haben keine Pause.",
     "resume": "Runde {{current}} von {{total}} fortsetzen",
     "note": "Kontinente-Ergebnisse zählen für deinen Verlauf, aber nicht für die Tagesrangliste.",
-    "body2": "Wähle eine Region. Jede Region beginnt mit 30 Punkten. Spiele so oft du willst, ohne Pause."
+    "body2": "Wähle eine Region. Jede Region beginnt mit 20 Punkten. Spiele so oft du willst, ohne Pause."
   },
   "guest": {
     "guest": "Gast",
@@ -572,7 +572,7 @@
     "title": "So funktioniert die Wertung",
     "startT": "Deine Startpunkte",
     "world": "Weltmodus",
-    "continents": "Jede Region beginnt mit 30 Punkten.",
+    "continents": "Jede Region beginnt mit 20 Punkten.",
     "pointsShort": "Punkte",
     "roundT": "In jeder Runde",
     "correct": "Richtige Auswahl: kein Abzug",
