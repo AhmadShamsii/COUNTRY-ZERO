@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Badge, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
-import { adminApi, type PlayerDetail } from './adminApi';
+import { adminApi, type DailyStats, type PlayerDetail, type PlayerReminder } from './adminApi';
 import { inputCls } from './common';
 
 /* ------------------------------------------------------------------ helpers */
@@ -36,7 +36,25 @@ const ago = (t: string | null | undefined) => {
   return `${Math.round(m / 1440)} days ago`;
 };
 const country = (c: string | null | undefined) => (c && c !== '—' ? countryName(c, 'en') : 'Not set');
-const MODE: Record<string, string> = { daily: 'Daily World', continent: 'Continent', world: 'World' };
+const MODE: Record<string, string> = {
+  daily: 'Daily puzzle', continent: 'Continent', world: 'World',
+  daily_world: 'Daily World (Sunday)', daily_continent: 'Daily Continents', archive: 'Archive (practice)',
+  old_daily: 'Old daily format', old_continent: 'Old Continents (unlimited)', old_world: 'Old World', old_share: 'Old shared links',
+};
+/** "Email + browser", "Email", "Browser (2)" or "Off". */
+function reminderText(r: PlayerReminder | undefined) {
+  if (!r?.on) return 'Off';
+  const parts = [r.email ? 'Email' : null, r.push ? `Browser${r.push > 1 ? ` (${r.push})` : ''}` : null].filter(Boolean);
+  return parts.length ? parts.join(' + ') : 'On (no channel yet)';
+}
+function ReminderBadge({ r }: { r: PlayerReminder | undefined }) {
+  return <Badge tone={r?.on ? 'good' : 'neutral'}>{reminderText(r)}</Badge>;
+}
+function placeText(d: DailyStats['days'][number]['due']) {
+  if (d.mode === 'world') return 'World';
+  const c = d.continent ? CONTINENT[d.continent] ?? d.continent : 'Continent';
+  return d.mystery ? `${c} (mystery)` : c;
+}
 const CONTINENT: Record<string, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 const SOURCE: Record<string, string> = { direct: 'Direct / unknown', share: 'Shared result links' };
 const C1 = 'var(--chart-1)', C2 = 'var(--chart-2)', C3 = 'var(--chart-3)';
@@ -218,6 +236,12 @@ export default function StatsPage() {
     queryFn: () => adminApi.liveStats(range[0], range[1], tz),
     refetchInterval: 30_000,
   });
+  const dq = useQuery({
+    queryKey: ['admin', 'daily-stats', range[0], range[1]],
+    queryFn: () => adminApi.dailyStats(range[0], range[1], tz),
+    refetchInterval: 60_000,
+  });
+  const ds = dq.data;
   const s = q.data;
   const players = useMemo(() => (s?.recent_players ?? []).filter((p) => filter === 'all' || p.kind === filter), [s, filter]);
 
@@ -277,6 +301,43 @@ export default function StatsPage() {
         <Kpi label="Shares" value={num(k.shares)} sub={`shared links opened ${num(k.link_opens)}×`} />
       </div>
 
+      {ds && (
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="reminder-kpis">
+          <Kpi label="Daily reminders on" value={num(ds.reminders.on)} sub={`${num(ds.reminders.browsers)} browsers signed up`}
+            help="Players with the daily reminder turned on (11 AM their time, only if they haven't played yet). Not limited to the date range." />
+          <Kpi label="Email only" value={num(ds.reminders.email_only)} help="Reminder on, sent by email only." />
+          <Kpi label="Browser only" value={num(ds.reminders.push_only)} help="Reminder on, browser notifications only (usually guests)." />
+          <Kpi label="Email + browser" value={num(ds.reminders.both)} help="Reminder on with both an email and browser notifications." />
+        </div>
+      )}
+
+      {ds && (
+        <Panel title="Daily puzzles" note="One puzzle a day: Mon Europe, Tue Africa, Wed Asia, Thu Americas & Oceania, Fri/Sat mystery continent, Sun World. Archive replays are not counted here. Accuracy = correct picks out of all picks and misses in finished games.">
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm" data-testid="daily-puzzles">
+              <thead className="text-xs text-[var(--muted)]">
+                <tr>{['Puzzle', 'Day', 'Challenge', 'Players', 'Finished', 'Won', 'Win rate', 'Accuracy'].map((h) => <th key={h} className="px-2 py-1 text-start font-semibold">{h}</th>)}</tr>
+              </thead>
+              <tbody>
+                {ds.days.map((d) => (
+                  <tr key={d.date} className="border-t border-fg/5">
+                    <td className="px-2 py-1.5 font-semibold tabular-nums">{d.puzzle_no ? `#${d.puzzle_no}` : '—'}</td>
+                    <td className="px-2">{new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
+                    <td className="px-2">{placeText(d.due)}</td>
+                    <td className="px-2 tabular-nums">{num(d.players)}</td>
+                    <td className="px-2 tabular-nums">{num(d.finished)}</td>
+                    <td className="px-2 tabular-nums">{num(d.won)}</td>
+                    <td className="px-2 tabular-nums">{pct(d.won, d.finished)}</td>
+                    <td className="px-2 tabular-nums">{d.accuracy == null ? '—' : `${d.accuracy}%`}</td>
+                  </tr>
+                ))}
+                {!ds.days.length && <tr><td colSpan={8} className="px-2 py-4 text-[var(--muted)]">No daily puzzles played in this range.</td></tr>}
+              </tbody>
+            </table>
+          </div>
+        </Panel>
+      )}
+
       <Panel title="Visitors and players per day" note="Hover or tap a day for exact numbers. Click a legend item to hide it.">
         <DailyChart label="Visitors and players per day" rows={s.daily}
           series={[{ key: 'visitors', label: 'Visitors', color: C1 }, { key: 'active_players', label: 'Players', color: C2 }, { key: 'new_guests', label: 'New guests', color: C3 }]} />
@@ -299,8 +360,8 @@ export default function StatsPage() {
         <Panel title="Time on site per visit" note="From the 29 Nov 2026 update onwards.">
           <HBars rows={s.session_lengths.map((b) => ({ label: b.bucket, value: b.sessions }))} color={C1} />
         </Panel>
-        <Panel title="Game modes">
-          <HBars rows={s.modes.map((m) => ({ label: MODE[m.mode] ?? m.mode, value: m.games, hint: `${m.players} players · ${m.won} won of ${m.finished} finished` }))} color={C3} />
+        <Panel title="Game modes" note="Daily puzzles, archive replays (practice) and games from the older formats.">
+          <HBars rows={(ds?.modes ?? s.modes).map((m) => ({ label: MODE[m.mode] ?? m.mode, value: m.games, hint: `${m.players} players · ${m.won} won of ${m.finished} finished` }))} color={C3} />
         </Panel>
       </div>
 
@@ -349,7 +410,7 @@ export default function StatsPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-[var(--muted)]">
-              <tr>{['Player', 'Type', 'Country', 'Source', 'Games', 'Won', 'First seen', 'Last active'].map((h) => <th key={h} className="px-2 py-1 text-start font-semibold">{h}</th>)}</tr>
+              <tr>{['Player', 'Type', 'Country', 'Source', 'Games', 'Won', 'Reminder', 'First seen', 'Last active'].map((h) => <th key={h} className="px-2 py-1 text-start font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody>
               {players.map((p) => (
@@ -361,30 +422,31 @@ export default function StatsPage() {
                   <td className="px-2">{SOURCE[p.source ?? 'direct'] ?? p.source}</td>
                   <td className="px-2 tabular-nums">{p.games}</td>
                   <td className="px-2 tabular-nums">{p.won}</td>
+                  <td className="px-2"><ReminderBadge r={ds?.players[p.user_id]} /></td>
                   <td className="px-2 text-xs">{when(p.joined_at)}</td>
                   <td className="px-2 text-xs">{ago(p.last_active)}</td>
                 </tr>
               ))}
-              {!players.length && <tr><td colSpan={8} className="px-2 py-4 text-[var(--muted)]">No players in this range.</td></tr>}
+              {!players.length && <tr><td colSpan={9} className="px-2 py-4 text-[var(--muted)]">No players in this range.</td></tr>}
             </tbody>
           </table>
         </div>
       </Card>
 
-      {open && <PlayerDialog userId={open} onClose={() => setOpen(null)} />}
+      {open && <PlayerDialog userId={open} reminder={ds?.players[open]} onClose={() => setOpen(null)} />}
     </div>
   );
 }
 
 /* ------------------------------------------------------------------ player detail */
-function PlayerDialog({ userId, onClose }: { userId: string; onClose: () => void }) {
+function PlayerDialog({ userId, reminder, onClose }: { userId: string; reminder: PlayerReminder | undefined; onClose: () => void }) {
   const q = useQuery({ queryKey: ['admin', 'player-detail', userId], queryFn: () => adminApi.playerDetail(userId) });
   const d = q.data;
   return (
     <Dialog open onOpenChange={(o) => { if (!o) onClose(); }} title={d?.profile?.display_name ?? 'Player'} wide="xl" testId="player-detail">
       {q.isLoading && <PageSpinner />}
       {q.error && <ErrorBox error={q.error} onRetry={() => q.refetch()} />}
-      {d && <PlayerBody d={d} />}
+      {d && <PlayerBody d={d} reminder={reminder} />}
     </Dialog>
   );
 }
@@ -393,7 +455,7 @@ function Row({ k, v }: { k: string; v: ReactNode }) {
   return <div className="flex justify-between gap-3 border-b border-fg/5 py-1.5 text-sm"><span className="text-[var(--muted)]">{k}</span><span className="text-end font-semibold">{v}</span></div>;
 }
 
-function PlayerBody({ d }: { d: PlayerDetail }) {
+function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder | undefined }) {
   const st = d.stats;
   const p = d.profile;
   const finished = st.won + st.lost;
@@ -417,6 +479,7 @@ function PlayerBody({ d }: { d: PlayerDetail }) {
           <Row k="Country" v={country(p?.country)} />
           <Row k="Language" v={p?.language ?? '—'} />
           <Row k="Time zone" v={p?.timezone ?? '—'} />
+          <Row k="Daily reminder" v={<ReminderBadge r={reminder} />} />
           <Row k="Avatar" v={p?.avatar ?? '—'} />
           <Row k="Account created" v={when(d.joined_at)} />
           <Row k="Came from" v={SOURCE[d.source ?? "direct"] ?? d.source} />
