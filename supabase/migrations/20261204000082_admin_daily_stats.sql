@@ -30,6 +30,7 @@ begin
   select jsonb_build_object(
     'modes', (select coalesce(jsonb_agg(x order by x.games desc), '[]') from (
         select case when is_recovery then 'archive'
+                    when kind = 'daily' and public.puzzle_number(schedule_date) is null then 'old_daily'
                     when kind = 'daily' and cmode = 'world' then 'daily_world'
                     when kind = 'daily' and cmode = 'continent' then 'daily_continent'
                     else 'old_' || kind end mode,
