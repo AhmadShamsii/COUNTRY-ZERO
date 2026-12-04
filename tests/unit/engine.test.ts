@@ -321,12 +321,12 @@ describe('ENG-SCORE scoring', () => {
     expect(competitiveScore(true, 90, 25)).toBe(25);
   });
   it('UNIT-SCORE-10 World starts at 80 (Ahmad 2026-12-04); band floors scale with the starting points', () => {
-    expect(STARTING_POINTS).toEqual({ world: 80, continent: 30 });
+    expect(STARTING_POINTS).toEqual({ world: 80, continent: 20 });
     expect(bandFloors(50)).toEqual({ cartographer: 48, navigator: 43, explorer: 35, voyager: 25, wanderer: 1 });
     expect(bandFloors(25).cartographer).toBe(24);
   });
-  it('UNIT-SCORE-12 every Continents region starts with a fixed 30 points; regions come from the playable registry', () => {
-    expect(continentStartingPoints()).toBe(30);
+  it('UNIT-SCORE-12 every Continents region starts with a fixed 20 points; regions come from the playable registry', () => {
+    expect(continentStartingPoints()).toBe(20);
     const reg = JSON.parse(readFileSync('src/data/countries.json', 'utf8')) as { id: string; continent: string; playable: boolean }[];
     const count = (c: string, onlyPlayable = true) => reg.filter((x) => x.continent === c && (!onlyPlayable || x.playable)).length;
     // Oceania plays with the Americas (2026-11-25).

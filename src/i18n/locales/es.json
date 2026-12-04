@@ -485,7 +485,7 @@
     "body": "Elige un continente. Las partidas de Continentes empiezan con {{points}} puntos, se pueden jugar tantas veces como quieras y no tienen pausa.",
     "resume": "Reanudar ronda {{current}} de {{total}}",
     "note": "Los resultados de Continentes cuentan en tu historial, pero no en la clasificación diaria.",
-    "body2": "Elige una región. Cada región empieza con 30 puntos. Juega tanto como quieras, sin espera."
+    "body2": "Elige una región. Cada región empieza con 20 puntos. Juega tanto como quieras, sin espera."
   },
   "guest": {
     "guest": "Invitado",
@@ -572,7 +572,7 @@
     "title": "Cómo funciona la puntuación",
     "startT": "Tus puntos iniciales",
     "world": "Modo Mundo",
-    "continents": "Cada región empieza con 30 puntos.",
+    "continents": "Cada región empieza con 20 puntos.",
     "pointsShort": "puntos",
     "roundT": "En cada ronda",
     "correct": "Selección correcta: sin descuento",
