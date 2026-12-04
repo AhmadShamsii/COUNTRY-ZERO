@@ -1,13 +1,13 @@
 import type { CountryId, GameMode } from './types';
 
 /**
- * Starting points (fixed). World starts with 80 and every Continents region with 30 (Ahmad 2026-12-04; were 100 and 25).
+ * Starting points (fixed). World starts with 80 and every Continents region with 20 (Ahmad 2026-12-04; were 100 and 25, briefly 30).
  * The server (game_config world_mistake_budget and continent_mistake_budget, public.continent_starting_points)
  * is authoritative and stores the value on the attempt when it starts, so finished and running games keep the
  * points they started with. These constants only label the UI and drive the generator's point-budget checks.
  */
 export const WORLD_STARTING_POINTS = 80;
-export const CONTINENT_STARTING_POINTS = 30;
+export const CONTINENT_STARTING_POINTS = 20;
 export function continentStartingPoints(): number {
   return CONTINENT_STARTING_POINTS;
 }

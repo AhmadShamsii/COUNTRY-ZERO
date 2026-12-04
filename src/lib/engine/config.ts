@@ -136,8 +136,8 @@ export const DEFAULT_CONFIG: GeneratorConfig = {
       allowMediumLeakage: true,
       allowedCategories: ALLOWED_CATEGORIES,
       borderlineShare: 0.05,
-      // Shares of 30 points: the same absolute caps as before (20 and 15 matches per round).
-      pointBudget: { maxRoundShare: 20 / 30, softRoundShare: 15 / 30, maxTypicalLossShare: 0.85 },
+      // Shares of 20 points (Ahmad 2026-12-04): the same absolute caps as before (20 and 15 matches per round).
+      pointBudget: { maxRoundShare: 20 / 20, softRoundShare: 15 / 20, maxTypicalLossShare: 0.85 },
     },
   },
   neverHidden: ['ISR'],
