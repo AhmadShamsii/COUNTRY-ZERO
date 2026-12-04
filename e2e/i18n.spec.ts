@@ -8,7 +8,7 @@ test('E2E-19 switching to Arabic flips to RTL, translates the UI and persists', 
   await page.locator('[data-lang="ar"]').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
-  await expect(page.getByTestId('lobby-headline')).toHaveText('هل يمكنك العثور على آخر دولة صامدة؟');
+  await expect(page.getByTestId('lobby-headline')).toHaveText('دولة واحدة مخفية. أقصِ البقية.');
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect.poll(async () => (await q(`select language from public.profiles where user_id = $1`, [u.id]))[0].language).toBe('ar');
