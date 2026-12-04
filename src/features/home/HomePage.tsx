@@ -108,7 +108,7 @@ export default function HomePage() {
   const localToday = new Intl.DateTimeFormat('en-CA').format(new Date());
   const pub = useQuery({ queryKey: ['public-today', localToday], queryFn: () => api.publicToday(localToday), enabled: !loading && !session, staleTime: 5 * 60_000 });
   const reminderQ = useQuery({ queryKey: ['reminder'], queryFn: reminderApi.get, enabled: !!session, staleTime: 60_000 });
-  const tomorrowQ = useTomorrow();
+  const tomorrowQ = useTomorrow(reminderQ.data?.timezone);
   const finished = (h?.today_slots ?? []).filter((s) => s.attempt_id && (s.attempt_status === 'won' || s.attempt_status === 'lost'));
   const accuracyQs = useQueries({ queries: finished.map((s) => ({ queryKey: ['attempt', s.attempt_id], queryFn: () => api.attempt(s.attempt_id!), staleTime: Infinity })) });
   const fontsReady = useFontsReady();

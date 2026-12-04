@@ -8,16 +8,22 @@ import { api } from '@/services/api';
 import { placeLabel } from '@/features/daily/label';
 import { enablePush, pushSupported, reminderApi, type Reminder } from './reminders';
 
-/** The player's local date of tomorrow (YYYY-MM-DD). */
-function localTomorrow() {
-  const d = new Date();
-  d.setDate(d.getDate() + 1);
-  return new Intl.DateTimeFormat('en-CA').format(d);
+/** Tomorrow's date (YYYY-MM-DD) in the reminder's saved time zone, or the browser's when none is saved. */
+function localTomorrow(timeZone?: string | null) {
+  let today: string;
+  try {
+    today = new Intl.DateTimeFormat('en-CA', timeZone ? { timeZone } : undefined).format(new Date());
+  } catch {
+    today = new Intl.DateTimeFormat('en-CA').format(new Date());
+  }
+  const d = new Date(`${today}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toISOString().slice(0, 10);
 }
 
 /** Which challenge is due tomorrow (World, a continent, or a mystery continent), from the public schedule. */
-export function useTomorrow() {
-  const date = localTomorrow();
+export function useTomorrow(timeZone?: string | null) {
+  const date = localTomorrow(timeZone);
   const q = useQuery({ queryKey: ['public-today', date], queryFn: () => api.publicToday(date), staleTime: 10 * 60_000 });
   // The server clamps the date to one day around its own; a different date back means tomorrow is not known yet.
   return { data: q.data?.date === date ? q.data : undefined, isLoading: q.isLoading };
@@ -45,7 +51,7 @@ export function RemindButton({ className }: { className?: string }) {
   const { session, isGuest } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['reminder'], queryFn: reminderApi.get, enabled: !!session, staleTime: 60_000 });
-  const tomorrowQ = useTomorrow();
+  const tomorrowQ = useTomorrow(q.data?.timezone);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const r = q.data;
