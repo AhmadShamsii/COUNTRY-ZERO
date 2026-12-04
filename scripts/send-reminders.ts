@@ -13,6 +13,9 @@ import webpush from 'web-push';
 
 const argv = process.argv.slice(2);
 const dry = argv.includes('--dry-run');
+// --test <account email>: send one reminder to that account right now, whatever the time or played state, and
+// don't count it as today's reminder (Ahmad 2026-12-04, to check email and browser notifications end to end).
+const testEmail = argv.includes('--test') ? (argv[argv.indexOf('--test') + 1] ?? '').trim().toLowerCase() : '';
 const now = argv.includes('--now') ? new Date(argv[argv.indexOf('--now') + 1]) : new Date();
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is missing');
@@ -55,7 +58,17 @@ let emails = 0;
 let pushes = 0;
 let failed = 0;
 try {
-  const due = (await db.query<Due>('select user_id, email, language, local_date::text, push from public.reminders_due_internal($1)', [now.toISOString()])).rows;
+  const due = testEmail
+    ? (
+        await db.query<Due>(
+          `select u.id user_id, u.email, p.language, current_date::text local_date,
+             coalesce((select jsonb_agg(jsonb_build_object('endpoint', s.endpoint, 'p256dh', s.p256dh, 'auth', s.auth)) from public.push_subscriptions s where s.user_id = u.id), '[]') push
+           from auth.users u left join public.profiles p on p.user_id = u.id where lower(u.email) = $1`,
+          [testEmail],
+        )
+      ).rows
+    : (await db.query<Due>('select user_id, email, language, local_date::text, push from public.reminders_due_internal($1)', [now.toISOString()])).rows;
+  if (testEmail) console.log(due.length ? `::notice::Test reminder for one account: ${due[0].push.length} browser subscription(s)` : '::warning::Test: no account has that email');
   console.log(`${due.length} player(s) due at ${now.toISOString()}${dry ? ' (dry run)' : ''}`);
   // Annotations show on the run page without opening the log (Ahmad 2026-12-04: reminders were not arriving).
   if (!resendKey) console.log('::warning::RESEND_API_KEY secret is missing: no reminder emails are sent');
@@ -97,7 +110,7 @@ try {
         }
       }
     }
-    if (sent && !dry) await db.query('select public.mark_reminded_internal($1, $2)', [d.user_id, d.local_date]);
+    if (sent && !dry && !testEmail) await db.query('select public.mark_reminded_internal($1, $2)', [d.user_id, d.local_date]);
   }
   const on = (await db.query<{ n: number; p: number }>("select (select count(*)::int from public.profiles where remind_daily) n, (select count(*)::int from public.push_subscriptions) p")).rows[0];
   console.log(`::notice::${due.length} due this hour; sent ${emails} email(s), ${pushes} push notification(s), ${failed} failure(s). Reminders on: ${on?.n ?? '?'}, browser subscriptions: ${on?.p ?? '?'}`);

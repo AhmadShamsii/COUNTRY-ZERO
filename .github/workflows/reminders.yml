@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: '5 * * * *'
   workflow_dispatch:
+    inputs:
+      test_email:
+        description: 'Send a test reminder now to this account email only (leave empty for the normal hourly run)'
+        required: false
+        default: ''
 concurrency: reminders
 jobs:
   send:
@@ -20,6 +25,7 @@ jobs:
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       SITE_URL: https://kliminate.com
+      TEST_EMAIL: ${{ inputs.test_email }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -33,4 +39,4 @@ jobs:
       - name: Send reminders that are due this hour
         run: |
           test -n "$DATABASE_URL" || { echo "::error::PROD_DB_URL secret is missing"; exit 1; }
-          pnpm -s reminders:send
+          if [ -n "$TEST_EMAIL" ]; then echo "::add-mask::$TEST_EMAIL"; pnpm -s reminders:send --test "$TEST_EMAIL"; else pnpm -s reminders:send; fi
