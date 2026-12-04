@@ -4,7 +4,24 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { api } from '@/services/api';
+import { placeLabel } from '@/features/daily/label';
 import { enablePush, pushSupported, reminderApi, type Reminder } from './reminders';
+
+/** The player's local date of tomorrow (YYYY-MM-DD). */
+function localTomorrow() {
+  const d = new Date();
+  d.setDate(d.getDate() + 1);
+  return new Intl.DateTimeFormat('en-CA').format(d);
+}
+
+/** Which challenge is due tomorrow (World, a continent, or a mystery continent), from the public schedule. */
+export function useTomorrow() {
+  const date = localTomorrow();
+  const q = useQuery({ queryKey: ['public-today', date], queryFn: () => api.publicToday(date), staleTime: 10 * 60_000 });
+  // The server clamps the date to one day around its own; a different date back means tomorrow is not known yet.
+  return { data: q.data?.date === date ? q.data : undefined, isLoading: q.isLoading };
+}
 
 /** Local clock time of the reminder hour ("11:00 AM"), in the player's language. */
 export function reminderTime(hour: number, lang: string) {
@@ -28,10 +45,19 @@ export function RemindButton({ className }: { className?: string }) {
   const { session, isGuest } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['reminder'], queryFn: reminderApi.get, enabled: !!session, staleTime: 60_000 });
+  const tomorrowQ = useTomorrow();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const r = q.data;
   if (!session || !r) return null;
+  // "Tomorrow: Asia." so players know what they would be reminded about (Ahmad 2026-12-04).
+  const place = tomorrowQ.data ? placeLabel(t, tomorrowQ.data.due) : null;
+  const tomorrow = (on: boolean) =>
+    place ? (
+      <span className="font-semibold text-[var(--text)]" data-testid="reminder-tomorrow">
+        {t(on ? 'reminder.tomorrowOn' : 'reminder.tomorrow', { place })}{' '}
+      </span>
+    ) : null;
   const time = reminderTime(r.hour, i18n.language);
   const canPush = pushSupported();
   const canEmail = r.email && !isGuest;
@@ -39,7 +65,8 @@ export function RemindButton({ className }: { className?: string }) {
   if (r.on && (canEmail || r.push > 0))
     return (
       <p className={className} data-testid="reminder-on">
-        🔔 {t('reminder.on', { time })}{' '}
+        🔔 {tomorrow(true)}
+        {t('reminder.on', { time })}{' '}
         <Link to="/profile#reminders" className="underline">
           {t('reminder.change')}
         </Link>
@@ -48,7 +75,7 @@ export function RemindButton({ className }: { className?: string }) {
   if (!canEmail && !canPush)
     return (
       <p className={className} data-testid="reminder-signin">
-        🔔{' '}
+        🔔 {tomorrow(false)}
         <Link to={`/login?next=${encodeURIComponent('/profile#reminders')}`} className="underline">
           {t('reminder.signIn', { time })}
         </Link>
@@ -69,6 +96,11 @@ export function RemindButton({ className }: { className?: string }) {
   };
   return (
     <div className={className}>
+      {place && (
+        <p className="mb-1.5 font-game font-extrabold" data-testid="reminder-tomorrow">
+          {t('reminder.tomorrow', { place })}
+        </p>
+      )}
       <Button variant="outline" className="w-full" onClick={() => void turnOn()} disabled={busy} data-testid="remind-me">
         {busy ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🔔</span>} {t('reminder.button')}
       </Button>

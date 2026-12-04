@@ -428,7 +428,7 @@
     "unmute": "Turn sound on"
   },
   "lobby": {
-    "headline": "Can you find the last country standing?",
+    "headline": "One hidden country. Eliminate the rest.",
     "intro": "A free daily geography game and brain teaser: eliminate countries round by round on the world map.",
     "body": "Each round names a group of countries to eliminate. Clear them from the map, protect the hidden country, and finish with exactly one country left. World games start with {{world}} points; every miss and every wrong pick costs one.",
     "playDaily": "Play Today's Challenge",
@@ -855,6 +855,8 @@
     "pushButton": "Turn on browser notifications",
     "turnOff": "Turn reminders off",
     "denied": "Notifications are blocked in this browser. Allow them in the site settings and try again.",
-    "failed": "Could not save the reminder. Please try again."
+    "failed": "Could not save the reminder. Please try again.",
+    "tomorrow": "Tomorrow: {{place}}. Get a reminder so you don't miss it.",
+    "tomorrowOn": "Tomorrow: {{place}}."
   }
 }
