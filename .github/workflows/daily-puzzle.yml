@@ -1,10 +1,10 @@
 # Generates a puzzle two days ahead whenever a day has nothing scheduled (2026-12, Ahmad). See scripts/auto-daily.ts.
-# Runs against the LIVE database (secret PROD_DB_URL, go-live 2026-12-03, approved by Ahmad), every day at 06:00 UTC
+# Runs against the LIVE database (secret PROD_DB_URL, go-live 2026-12-03, approved by Ahmad), every day at 06:10 UTC
 # and on demand (Actions > Daily puzzle > Run workflow). Staging gets the same script after every push to staging.
 name: Daily puzzle
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '10 6 * * *'
   workflow_dispatch:
 concurrency: daily-puzzle
 jobs:
