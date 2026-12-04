@@ -19,7 +19,9 @@ begin
     where t.started_at >= v_from and t.started_at < v_to),
   datt as (
     select t.* from public.attempts t join aud a on a.user_id = t.user_id
-    where t.kind = 'daily' and not t.is_recovery and t.schedule_date between p_from and p_to),
+    -- Only the one-puzzle-a-day format (puzzle #1 onwards); older days had up to three daily puzzles.
+    where t.kind = 'daily' and not t.is_recovery and t.schedule_date between p_from and p_to
+      and public.puzzle_number(t.schedule_date) is not null),
   rem as (
     select p.user_id, p.remind_daily on_,
       exists (select 1 from auth.users u where u.id = p.user_id and u.email is not null and not coalesce(u.is_anonymous, false)) has_email,
