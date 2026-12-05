@@ -4,6 +4,7 @@
  * them, at every offset that is a multiple of 5, so a sequence can always tile the pool down to the 5-country block
  * that holds the hidden country. Every country also gets an extra-hard final question that eliminates the rest of its 5-country block.
  */
+import { COUNTRY_AREA } from '../../src/lib/engine/areas';
 import { ALLOWED_CATEGORIES } from '../../src/lib/engine/config';
 import type { EngineQuestion, RegistryCountry } from '../../src/lib/engine/types';
 
@@ -11,7 +12,8 @@ export function windowPool(registry: readonly RegistryCountry[], opts: { contine
   const ids = registry
     .filter((c) => c.playable && (!opts.continent || c.continent === opts.continent))
     .map((c) => c.id)
-    .sort();
+    // By area, then id: the 5-country blocks stay inside one area, as the World final-round cluster rule needs.
+    .sort((a, b) => (COUNTRY_AREA[a] ?? '').localeCompare(COUNTRY_AREA[b] ?? '') || a.localeCompare(b));
   // [window size, difficulty]
   const sizes = opts.sizes ?? [[5, 1], [10, 1], [15, 1], [10, 2], [15, 2], [20, 2], [15, 3], [20, 3], [25, 3]];
   const qs: EngineQuestion[] = [];
