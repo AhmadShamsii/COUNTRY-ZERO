@@ -32,7 +32,7 @@ try {
       const mode = due.mode;
       const continent = mode === 'world' ? null : due.continent;
       let saved: string | null = null;
-      for (let k = 0; k < 5 && !saved; k++) {
+      for (let k = 0; k < (mode === 'world' ? 12 : 5) && !saved; k++) { // World builds ~40% of seeds since the final-cluster rule (2026-12-05)
         const seed = `auto-${date}-${k}`;
         const r = (mode === 'world' ? generateChallenge : generateChallengeVaried)({ registry, questions: pool, mode, continent, seed, usage, recentHidden });
         if (!r.ok) {

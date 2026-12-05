@@ -89,3 +89,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
         run: pnpm -s tsx scripts/live-puzzles.ts --per 15 --world 8 --prefix live1
+      - name: World puzzles with clustered final rounds (Ahmad 2026-12-05, migration 083)
+        if: env.MODE == 'apply'
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DB_URL }}
+        run: pnpm -s tsx scripts/live-puzzles.ts --per 0 --world 12 --prefix live2
