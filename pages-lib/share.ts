@@ -1,8 +1,8 @@
 /** Server-side helpers for shared links (Cloudflare Pages Functions). Public data only. */
 
 // Public by design (the same values ship in the browser bundle). Pages env vars override them.
-const SUPABASE_URL = 'https://rpfjxndnedltqajxoweu.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_ereKyjpZN8ExFEASe34Orw_pcGg-pyL';
+export const SUPABASE_URL = 'https://rpfjxndnedltqajxoweu.supabase.co';
+export const SUPABASE_KEY = 'sb_publishable_ereKyjpZN8ExFEASe34Orw_pcGg-pyL';
 
 export interface Env {
   ASSETS: { fetch: (req: Request | string) => Promise<Response> };
