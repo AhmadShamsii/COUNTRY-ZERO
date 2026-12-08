@@ -845,6 +845,7 @@
     "off": "Receba um lembrete todos os dias às {{time}}, no seu horário, quando o novo desafio estiver pronto.",
     "change": "Alterar",
     "emailHint": "Enviaremos um e-mail às {{time}}, no seu horário. Desative quando quiser no seu perfil.",
+    "bothHint": "Vamos enviar um e-mail e uma notificação do navegador às {{time}} no seu horário. Desative quando quiser no seu perfil.",
     "pushHint": "Enviaremos uma notificação do navegador às {{time}}, no seu horário.",
     "orEmail": "Prefere e-mail? Entre na sua conta.",
     "signIn": "Entre para receber um e-mail às {{time}}",

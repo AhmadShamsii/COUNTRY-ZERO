@@ -3,6 +3,9 @@
  * local time is the reminder hour (game_config reminder_hour, 11 AM) and who have not played today, then sends an
  * email (accounts with an email, through Resend) and a browser push notification (every saved subscription).
  * Each player gets at most one reminder per local day; turning the reminder off in the profile stops it.
+ * Since 2026-12-08 the main sender is the send-reminders Edge Function, called on time by pg_cron (GitHub drops most
+ * hourly scheduled runs). This script is the backup, and on every run it copies the sender keys into Supabase Vault
+ * for the Edge Function. Both claim a reminder atomically before sending, so nobody gets two.
  *
  * Usage: DATABASE_URL=postgres://... tsx scripts/send-reminders.ts [--dry-run] [--now 2026-12-04T06:00:00Z]
  * Env: RESEND_API_KEY, REMINDER_FROM (default "Kliminate <noreply@kliminate.com>"), VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY,
@@ -10,6 +13,7 @@
  */
 import pg from 'pg';
 import webpush from 'web-push';
+import { TEXT, sendEmail as sendEmailWith } from '../supabase/functions/_shared/reminder-text.ts';
 
 const argv = process.argv.slice(2);
 const dry = argv.includes('--dry-run');
@@ -25,31 +29,7 @@ const from = process.env.REMINDER_FROM || 'Kliminate <noreply@kliminate.com>';
 const vapid = process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY;
 if (vapid) webpush.setVapidDetails(process.env.VAPID_SUBJECT || site, process.env.VAPID_PUBLIC_KEY!, process.env.VAPID_PRIVATE_KEY!);
 
-const TEXT: Record<string, { subject: string; body: string; button: string; off: string }> = {
-  en: { subject: "Today's Kliminate puzzle is ready", body: "A new daily puzzle is waiting. Can you find the last country standing?", button: 'Play now', off: 'Turn reminders off in your profile' },
-  fr: { subject: 'Le puzzle Kliminate du jour est prêt', body: 'Un nouveau puzzle vous attend. Trouverez-vous le dernier pays debout ?', button: 'Jouer', off: 'Désactiver les rappels dans votre profil' },
-  pt: { subject: 'O quebra-cabeça Kliminate de hoje está pronto', body: 'Um novo desafio diário está esperando. Consegue encontrar o último país em pé?', button: 'Jogar agora', off: 'Desative os lembretes no seu perfil' },
-  de: { subject: 'Das heutige Kliminate-Rätsel ist da', body: 'Ein neues Tagesrätsel wartet. Findest du das letzte verbleibende Land?', button: 'Jetzt spielen', off: 'Erinnerungen im Profil ausschalten' },
-  es: { subject: 'El reto de Kliminate de hoy está listo', body: 'Te espera un nuevo reto diario. ¿Encontrarás el último país en pie?', button: 'Jugar ahora', off: 'Desactiva los recordatorios en tu perfil' },
-  ar: { subject: 'لغز Kliminate اليومي جاهز', body: 'لغز يومي جديد بانتظارك. هل تجد آخر دولة صامدة؟', button: 'العب الآن', off: 'أوقف التذكيرات من ملفك الشخصي' },
-};
-
-const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-async function sendEmail(to: string, lang: string) {
-  const t = TEXT[lang] ?? TEXT.en;
-  const dir = lang === 'ar' ? 'rtl' : 'ltr';
-  const html = `<div dir="${dir}" style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;color:#1b2a3a">
-<h1 style="font-size:22px;margin:0 0 12px">${esc(t.subject)}</h1><p style="font-size:16px;line-height:1.5">${esc(t.body)}</p>
-<p style="margin:24px 0"><a href="${site}/?utm_source=reminder&utm_medium=email" style="background:#0f9b77;color:#fff;padding:12px 22px;border-radius:12px;text-decoration:none;font-weight:700">${esc(t.button)}</a></p>
-<p style="font-size:12px;color:#6b7785"><a href="${site}/profile#reminders" style="color:#6b7785">${esc(t.off)}</a></p></div>`;
-  const res = await fetch('https://api.resend.com/emails', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${resendKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from, to: [to], subject: t.subject, html, text: `${t.body}\n\n${site}\n\n${t.off}: ${site}/profile#reminders`, headers: { 'List-Unsubscribe': `<${site}/profile#reminders>` } }),
-  });
-  if (!res.ok) throw new Error(`resend ${res.status}: ${(await res.text()).slice(0, 200)}`);
-}
+const sendEmail = (to: string, lang: string) => sendEmailWith(to, lang, site, from, resendKey!);
 
 const db = new pg.Client({ connectionString: url, ssl: url.includes('127.0.0.1') || url.includes('localhost') ? false : { rejectUnauthorized: false } });
 await db.connect();
@@ -58,6 +38,21 @@ let emails = 0;
 let pushes = 0;
 let failed = 0;
 try {
+  // Keys for the Edge Function (migration 084). Values never leave the database connection.
+  if (!dry && !testEmail) {
+    const keys: Record<string, string | undefined> = {
+      reminder_vapid_public: process.env.VAPID_PUBLIC_KEY,
+      reminder_vapid_private: process.env.VAPID_PRIVATE_KEY,
+      reminder_vapid_subject: process.env.VAPID_SUBJECT || site,
+      reminder_resend_key: resendKey,
+      reminder_from: from,
+    };
+    try {
+      for (const [k, v] of Object.entries(keys)) if (v) await db.query('select public.set_reminder_key_internal($1, $2)', [k, v]);
+    } catch (e) {
+      console.log(`::warning::could not copy reminder keys to Vault: ${(e as Error).message.slice(0, 200)}`);
+    }
+  }
   const due = testEmail
     ? (
         await db.query<Due>(
@@ -76,6 +71,8 @@ try {
   for (const d of due) {
     const lang = (d.language ?? 'en').slice(0, 2);
     const t = TEXT[lang] ?? TEXT.en;
+    // Take the reminder first so the Edge Function cannot send it too; give it back if nothing was sent.
+    if (!dry && !testEmail && !(await db.query<{ ok: boolean }>('select public.claim_reminder_internal($1, $2) ok', [d.user_id, d.local_date])).rows[0]?.ok) continue;
     let sent = false;
     if (d.email && resendKey) {
       if (dry) sent = true;
@@ -110,7 +107,7 @@ try {
         }
       }
     }
-    if (sent && !dry && !testEmail) await db.query('select public.mark_reminded_internal($1, $2)', [d.user_id, d.local_date]);
+    if (!sent && !dry && !testEmail) await db.query('select public.unclaim_reminder_internal($1, $2)', [d.user_id, d.local_date]);
   }
   const on = (await db.query<{ n: number; p: number }>("select (select count(*)::int from public.profiles where remind_daily) n, (select count(*)::int from public.push_subscriptions) p")).rows[0];
   console.log(`::notice::${due.length} due this hour; sent ${emails} email(s), ${pushes} push notification(s), ${failed} failure(s). Reminders on: ${on?.n ?? '?'}, browser subscriptions: ${on?.p ?? '?'}`);

@@ -845,6 +845,7 @@
     "off": "Get a reminder every day at {{time}} your time when the new puzzle is ready.",
     "change": "Change",
     "emailHint": "We'll email you at {{time}} your time. Turn it off any time in your profile.",
+    "bothHint": "We'll email you and send a browser notification at {{time}} your time. Turn it off any time in your profile.",
     "pushHint": "We'll send a browser notification at {{time}} your time.",
     "orEmail": "Prefer email? Sign in.",
     "signIn": "Sign in to get an email at {{time}}",

@@ -3,6 +3,8 @@
 # GitHub runs schedules only from the default branch (main).
 # Optional secrets: RESEND_API_KEY + REMINDER_FROM (email), VAPID_PUBLIC_KEY + VAPID_PRIVATE_KEY (browser push).
 # A channel whose secrets are missing is skipped.
+# Since 2026-12-08 this is the BACKUP sender: GitHub drops most hourly scheduled runs, so pg_cron calls the
+# send-reminders Edge Function on time (migration 084). Each run copies the keys above into Supabase Vault for it.
 name: Reminders
 on:
   schedule:
@@ -28,8 +30,6 @@ jobs:
       TEST_EMAIL: ${{ inputs.test_email }}
     steps:
       - uses: actions/checkout@v4
-        with:
-          ref: main
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
         with:
