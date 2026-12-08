@@ -28,7 +28,7 @@ export interface Page {
   body: string;
 }
 
-const nav = `<nav style="margin:24px 0;display:flex;flex-wrap:wrap;gap:12px"><a href="/">Play today's puzzle</a><a href="/how-to-play">How to play</a><a href="/daily">Daily puzzle</a>${Object.entries(REGION_SLUGS)
+const nav = `<nav style="margin:24px 0;display:flex;flex-wrap:wrap;gap:12px"><a href="/">Play today's puzzle</a><a href="/how-to-play">How to play</a><a href="/daily">Daily puzzle</a><a href="/quiz">Geography quizzes</a>${Object.entries(REGION_SLUGS)
   .map(([slug, r]) => `<a href="/continents/${slug}">${esc(r.name.replace(/^the /, ''))}</a>`)
   .join('')}</nav>`;
 
@@ -125,13 +125,15 @@ export function continentPage(slug: string): Page | null {
 
 export const todayUtc = () => isoDate(Date.now());
 
-export function sitemap(today: string, published: Published | null): string {
+export function sitemap(today: string, published: Published | null, quizSlugs: string[] = []): string {
   const urls: [string, string, string][] = [
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],
     ['/how-to-play', 'monthly', '0.8'],
     ...Object.keys(REGION_SLUGS).map((s): [string, string, string] => [`/continents/${s}`, 'monthly', '0.7']),
     ...archiveDates(today, published).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
+    ...(quizSlugs.length ? [['/quiz', 'weekly', '0.7'] as [string, string, string]] : []),
+    ...quizSlugs.map((s): [string, string, string] => [`/quiz/${s}`, 'monthly', '0.6']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map(([p, f, pr]) => `  <url><loc>https://kliminate.com${p}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${pr}</priority></url>`)
