@@ -46,6 +46,7 @@ try {
       reminder_vapid_subject: process.env.VAPID_SUBJECT || site,
       reminder_resend_key: resendKey,
       reminder_from: from,
+      reminder_function_url: process.env.REMINDER_FUNCTION_URL,
     };
     try {
       for (const [k, v] of Object.entries(keys)) if (v) await db.query('select public.set_reminder_key_internal($1, $2)', [k, v]);

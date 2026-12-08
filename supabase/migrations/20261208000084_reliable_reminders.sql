@@ -8,7 +8,8 @@
 --  3. claim_reminder_internal marks a player as reminded atomically before sending, so the Edge Function and the
 --     GitHub workflow (kept as a backup) never both send the same reminder.
 --  4. The sender keys (VAPID for browser push, Resend for email) live in Supabase Vault. The GitHub workflow copies
---     them there from its secrets on every run; the function URL is set once per project. Idempotent.
+--     them there from its secrets on every run; the function URL (reminder_function_url)
+--     comes from the same workflow (REMINDER_FUNCTION_URL). Idempotent.
 
 create extension if not exists pg_net;
 

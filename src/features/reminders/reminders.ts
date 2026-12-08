@@ -64,6 +64,9 @@ export async function refreshPush(r: Reminder): Promise<Reminder | null> {
     return null;
   }
   try {
+    // Check the saved setting first: saving a subscription turns the reminder on, so a stale "on" must not undo an
+    // opt-out made in another tab.
+    if (!(await reminderApi.get()).on) return null;
     return await enablePush();
   } catch {
     return null;

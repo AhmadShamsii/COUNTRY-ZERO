@@ -27,6 +27,8 @@ jobs:
       VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
       VAPID_SUBJECT: ${{ secrets.VAPID_SUBJECT }}
       SITE_URL: https://kliminate.com
+      # Copied to Vault so pg_cron knows where the live send-reminders Edge Function is.
+      REMINDER_FUNCTION_URL: https://rpfjxndnedltqajxoweu.supabase.co/functions/v1/send-reminders
       TEST_EMAIL: ${{ inputs.test_email }}
     steps:
       - uses: actions/checkout@v4

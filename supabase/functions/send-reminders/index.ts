@@ -2,7 +2,8 @@
 // (public.trigger_reminders_internal, migration 084) with the x-cron-secret header; GitHub's hourly schedule was
 // dropping most runs, so reminders were never sent at 11 AM (Ahmad 2026-12-08).
 // Keys come from Supabase Vault (reminder_* names), copied there by the GitHub Reminders workflow.
-// verify_jwt is off: the cron secret is the authentication. Body {"dry": true} lists who is due without sending.
+// Deploy with JWT verification OFF (MCP deploy verify_jwt=false, or `supabase functions deploy send-reminders
+// --no-verify-jwt`; this repo has no supabase/config.toml): the cron secret is the authentication. Body {"dry": true} lists who is due without sending.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { TEXT, sendEmail } from '../_shared/reminder-text.ts';
