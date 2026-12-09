@@ -43,6 +43,36 @@ export async function enablePush(): Promise<Reminder> {
   return rpc('save_push_subscription', { p_endpoint: j.endpoint, p_p256dh: j.keys?.p256dh, p_auth: j.keys?.auth, p_timezone: tz() }, reminderSchema);
 }
 
+/** 'granted', 'denied', 'default', or 'unsupported' when this browser cannot get push reminders. */
+export function pushPermission(): NotificationPermission | 'unsupported' {
+  return pushSupported() ? Notification.permission : 'unsupported';
+}
+
+/**
+ * Keeps this browser's push subscription saved while the reminder is on (Ahmad 2026-12-08). Browsers rotate or drop
+ * subscriptions, and a subscription the server dropped (404/410) is gone for good, so once a day, when permission is
+ * already granted, subscribe again if needed and save it. Never asks for permission.
+ */
+export async function refreshPush(r: Reminder): Promise<Reminder | null> {
+  if (!r.on || pushPermission() !== 'granted') return null;
+  const day = new Date().toISOString().slice(0, 10);
+  const key = 'kz-push-refresh';
+  try {
+    if (localStorage.getItem(key) === day) return null;
+    localStorage.setItem(key, day);
+  } catch {
+    return null;
+  }
+  try {
+    // Check the saved setting first: saving a subscription turns the reminder on, so a stale "on" must not undo an
+    // opt-out made in another tab.
+    if (!(await reminderApi.get()).on) return null;
+    return await enablePush();
+  } catch {
+    return null;
+  }
+}
+
 /** Turns reminders off everywhere and removes this browser's subscription. */
 export async function disableReminders(): Promise<Reminder> {
   try {

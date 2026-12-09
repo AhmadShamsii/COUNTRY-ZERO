@@ -193,6 +193,8 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
 
         <div className="relative mt-4 grid gap-2">
           <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
+          {/* Right under Share, where players look after a daily game (Ahmad 2026-12-08: get more players to turn it on). */}
+          {a.kind === 'daily' && <RemindButton className="text-sm" />}
           <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
             {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
             {another.label || t('home.viewArchive')}
@@ -208,7 +210,6 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
           {a.kind === 'daily' && (
             <>
               <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />
-              <RemindButton className="text-sm" />
               <InstallPrompt />
             </>
           )}

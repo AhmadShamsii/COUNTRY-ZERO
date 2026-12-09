@@ -845,6 +845,7 @@
     "off": "Recevez un rappel chaque jour à {{time}}, votre heure, quand le nouveau puzzle est prêt.",
     "change": "Modifier",
     "emailHint": "Nous vous écrirons à {{time}}, votre heure. Désactivez-le à tout moment dans votre profil.",
+    "bothHint": "Nous vous enverrons un e-mail et une notification du navigateur à {{time}}, heure locale. Désactivable à tout moment dans votre profil.",
     "pushHint": "Nous enverrons une notification du navigateur à {{time}}, votre heure.",
     "orEmail": "Vous préférez un e-mail ? Connectez-vous.",
     "signIn": "Connectez-vous pour recevoir un e-mail à {{time}}",

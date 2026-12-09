@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { disableReminders, enablePush, pushSupported, reminderApi, type Reminder } from './reminders';
+import { disableReminders, enablePush, pushPermission, pushSupported, reminderApi, type Reminder } from './reminders';
 import { reminderError, reminderTime } from './RemindButton';
 
 /** Profile card: the daily reminder at 11 AM local time, its channels and the opt-out. */
@@ -42,7 +42,11 @@ export function ReminderSettings() {
         <li>
           ✉️ {canEmail ? t('reminder.emailOn') : <Link to={`/login?next=${encodeURIComponent('/profile#reminders')}`} className="underline">{t('reminder.signIn', { time })}</Link>}
         </li>
-        {pushSupported() && <li>🔔 {r.push > 0 ? t('reminder.pushOn', { count: r.push }) : t('reminder.pushOff')}</li>}
+        {pushSupported() && (
+          <li data-testid="reminder-push-state">
+            🔔 {pushPermission() === 'denied' ? t('reminder.denied') : r.push > 0 ? t('reminder.pushOn', { count: r.push }) : t('reminder.pushOff')}
+          </li>
+        )}
       </ul>
       <div className="mt-3 flex flex-wrap gap-2">
         {r.on ? (
@@ -56,7 +60,7 @@ export function ReminderSettings() {
             </Button>
           )
         )}
-        {pushSupported() && r.push === 0 && (
+        {pushSupported() && pushPermission() !== 'denied' && (r.push === 0 || Notification.permission !== 'granted') && (
           <Button variant={canEmail ? 'outline' : 'primary'} onClick={() => void run(enablePush)} disabled={busy} data-testid="reminder-push-on">
             {t('reminder.pushButton')}
           </Button>

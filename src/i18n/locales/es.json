@@ -845,6 +845,7 @@
     "off": "Recibe un recordatorio cada día a las {{time}}, tu hora, cuando el nuevo reto esté listo.",
     "change": "Cambiar",
     "emailHint": "Te escribiremos a las {{time}}, tu hora. Desactívalo cuando quieras en tu perfil.",
+    "bothHint": "Te enviaremos un correo y una notificación del navegador a las {{time}} de tu hora. Desactívalo cuando quieras en tu perfil.",
     "pushHint": "Enviaremos una notificación del navegador a las {{time}}, tu hora.",
     "orEmail": "¿Prefieres correo? Inicia sesión.",
     "signIn": "Inicia sesión para recibir un correo a las {{time}}",

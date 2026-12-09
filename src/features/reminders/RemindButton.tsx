@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -6,7 +6,7 @@ import { Button } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { api } from '@/services/api';
 import { placeLabel } from '@/features/daily/label';
-import { enablePush, pushSupported, reminderApi, type Reminder } from './reminders';
+import { enablePush, pushPermission, pushSupported, refreshPush, reminderApi, type Reminder } from './reminders';
 
 /** Tomorrow's date (YYYY-MM-DD) in the reminder's saved time zone, or the browser's when none is saved. */
 function localTomorrow(timeZone?: string | null) {
@@ -55,6 +55,9 @@ export function RemindButton({ className }: { className?: string }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const r = q.data;
+  useEffect(() => {
+    if (r) void refreshPush(r).then((next) => next && qc.setQueryData(['reminder'], next));
+  }, [r, qc]);
   if (!session || !r) return null;
   // "Tomorrow: Asia." so players know what they would be reminded about (Ahmad 2026-12-04).
   const place = tomorrowQ.data ? placeLabel(t, tomorrowQ.data.due) : null;
@@ -65,7 +68,7 @@ export function RemindButton({ className }: { className?: string }) {
       </span>
     ) : null;
   const time = reminderTime(r.hour, i18n.language);
-  const canPush = pushSupported();
+  const canPush = pushSupported() && pushPermission() !== 'denied';
   const canEmail = r.email && !isGuest;
 
   if (r.on && (canEmail || r.push > 0))
@@ -92,7 +95,12 @@ export function RemindButton({ className }: { className?: string }) {
     setBusy(true);
     setError(null);
     try {
-      const next: Reminder = canEmail ? await reminderApi.set(true) : await enablePush();
+      let next: Reminder;
+      if (canEmail) {
+        next = await reminderApi.set(true);
+        // One tap turns on both: the email, and a browser notification where the browser allows it (Ahmad 2026-12-08).
+        if (canPush) next = await enablePush().catch(() => next);
+      } else next = await enablePush();
       qc.setQueryData(['reminder'], next);
     } catch (e) {
       setError(reminderError(t, e));
@@ -111,7 +119,7 @@ export function RemindButton({ className }: { className?: string }) {
         {busy ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🔔</span>} {t('reminder.button')}
       </Button>
       <p className="mt-1 text-xs text-[var(--muted)]">
-        {canEmail ? t('reminder.emailHint', { time }) : t('reminder.pushHint', { time })}
+        {canEmail ? t(canPush ? 'reminder.bothHint' : 'reminder.emailHint', { time }) : t('reminder.pushHint', { time })}
         {!canEmail && (
           <>
             {' '}

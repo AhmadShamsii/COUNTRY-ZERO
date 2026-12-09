@@ -845,6 +845,7 @@
     "off": "Erhalte jeden Tag um {{time}} deiner Zeit eine Erinnerung, wenn das neue Rätsel bereit ist.",
     "change": "Ändern",
     "emailHint": "Wir schreiben dir um {{time}} deiner Zeit. Du kannst das jederzeit im Profil ausschalten.",
+    "bothHint": "Wir schicken dir um {{time}} deiner Zeit eine E-Mail und eine Browser-Benachrichtigung. Jederzeit im Profil abschaltbar.",
     "pushHint": "Wir senden um {{time}} deiner Zeit eine Browser-Benachrichtigung.",
     "orEmail": "Lieber per E-Mail? Melde dich an.",
     "signIn": "Melde dich an, um um {{time}} eine E-Mail zu bekommen",
