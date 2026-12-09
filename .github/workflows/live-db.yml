@@ -89,8 +89,8 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
         # 2026-12-09 (Ahmad): new batch after the sub-region questions came out (migrations 085-086). Seeds are
-        # idempotent, so a later apply run only tops up live3 puzzles that are missing.
-        run: pnpm -s tsx scripts/live-puzzles.ts --per 25 --world 12 --prefix live3
+        # idempotent, so a later apply run only tops up live3 puzzles that are missing. Raised to 40/18 after round 2 (migration 087).
+        run: pnpm -s tsx scripts/live-puzzles.ts --per 40 --world 18 --prefix live3
       - name: World puzzles with clustered final rounds (Ahmad 2026-12-05, migration 083)
         if: env.MODE == 'apply'
         env:
