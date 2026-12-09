@@ -84,11 +84,13 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
         run: pnpm -s tsx scripts/live-puzzles.ts --per 1 --world 1 --prefix rehearsal --no-schedule
-      - name: Build and schedule the first new-format puzzles on live
+      - name: Build and schedule new puzzles on live
         if: env.MODE == 'apply'
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
-        run: pnpm -s tsx scripts/live-puzzles.ts --per 15 --world 8 --prefix live1
+        # 2026-12-09 (Ahmad): new batch after the sub-region questions came out (migrations 085-086). Seeds are
+        # idempotent, so a later apply run only tops up live3 puzzles that are missing.
+        run: pnpm -s tsx scripts/live-puzzles.ts --per 25 --world 12 --prefix live3
       - name: World puzzles with clustered final rounds (Ahmad 2026-12-05, migration 083)
         if: env.MODE == 'apply'
         env:
