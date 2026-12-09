@@ -1,7 +1,7 @@
 import { BitSet } from './bitset';
 import { DEFAULT_CONFIG, difficultyAllowed, finalDifficultyAllowed, tierCap, tierFor, type GeneratorConfig, type ModeConfig, type Tier, type TierSplit } from './config';
 import { createRng, shuffle } from './prng';
-import { COUNTRY_AREA } from './areas';
+import { AREA_ZONE, COUNTRY_AREA, worldFinalScattered } from './areas';
 import { continentStartingPoints, WORLD_STARTING_POINTS } from './scoring';
 import { expectedRoundLoss, PLAYER_MODELS } from './simulation';
 import type {
@@ -125,7 +125,8 @@ export type RejectReason =
   | 'final_difficulty_too_low'
   | 'not_in_final_pool'
   | 'does_not_leave_only_hidden'
-  | 'final_hidden_stands_out';
+  | 'final_hidden_stands_out'
+  | 'final_pool_scattered';
 
 export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   leakage_high: 'High leakage risk: never used.',
@@ -157,6 +158,7 @@ export const REJECT_REASON_TEXT: Record<RejectReason, string> = {
   not_in_final_pool: 'Not a curated final-round candidate for this mode.',
   does_not_leave_only_hidden: 'As a final question it would not leave exactly the hidden country.',
   final_hidden_stands_out: 'The hidden country would be the only one from its area in the final round (its continent in World), so it would be obvious.',
+  final_pool_scattered: 'World final round: the countries left must all be from one part of the world, each beside another from its own area, so the hidden country is not the odd one out.',
 };
 
 export interface TraceCandidate {
@@ -320,6 +322,8 @@ interface CheckCtx {
   continent: ContinentGroup | null;
   /** Area (Continents) or continent (World) of each pool country, by index. */
   groupOf: (string | null)[];
+  /** Country id of each pool index. */
+  ids: string[];
 }
 
 /**
@@ -378,6 +382,7 @@ export function finalGroup(mode: GameMode, country: { id: string; continent: str
 
 function checkFinal(pq: PreparedQuestion, x: CheckCtx, target: BitSet, hidden: number): RejectReason | null {
   if (hiddenStandsOut(x.groupOf, target.indices(), hidden)) return 'final_hidden_stands_out';
+  if (x.mode === 'world' && worldFinalScattered([...target.indices(), hidden].map((i) => x.ids[i]), x.ids[hidden])) return 'final_pool_scattered';
   if (!inFinalPool(pq.q, x.mode, x.continent)) return 'not_in_final_pool';
   if (!finalDifficultyAllowed(x.cfg, pq.q.difficulty)) return 'final_difficulty_too_low';
   if (x.families.has(pq.q.family)) return 'family_already_used';
@@ -557,7 +562,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
     const tier = tierFor(r, planned, cfg.tierSplit);
     return {
       size, cfg, active, round: r, planned, tier, cap: tierCap(cfg, tier), prevDifficulty: prevD, families, cats,
-      minPct: prefs.minPct ?? null, maxPct: prefs.maxPct ?? null, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null, groupOf: groupOfIdx,
+      minPct: prefs.minPct ?? null, maxPct: prefs.maxPct ?? null, maxRoundPenalty, mode: input.mode, continent: input.continent ?? null, groupOf: groupOfIdx, ids,
     };
   };
 
@@ -701,9 +706,14 @@ function generateOnce(input: GenerateInput): GenerateResult {
      */
     const coverWorld = (f: PreparedQuestion, hIdx: number, planned: number): PreparedQuestion[] | null => {
       if (f.match.count() > tierCap(cfg, 4) || f.unknown.intersects(full) || f.borderline.intersects(full)) return null;
-      const fIdx = membersOf(f);
-      // The final pool must not leave the hidden country alone from its continent.
-      if (!fIdx.some((i) => groupOfIdx[i] === groupOfIdx[hIdx])) return null;
+      // Only countries of f from the hidden country's zone may stay for the final round (worldFinalScattered); the
+      // rest of f is removed by earlier rounds like any other country.
+      const zone = AREA_ZONE[COUNTRY_AREA[ids[hIdx]] ?? ''];
+      if (!zone) return null;
+      const fIdx = membersOf(f).filter((i) => AREA_ZONE[COUNTRY_AREA[ids[i]] ?? ''] === zone);
+      if (fIdx.length < cfg.finalPoolMin - 1) return null;
+      // The hidden country needs at least one country of its own area among them.
+      if (!fIdx.some((i) => COUNTRY_AREA[ids[i]] === COUNTRY_AREA[ids[hIdx]])) return null;
       const tiers = Array.from({ length: planned - 1 }, (_, r) => tierFor(r, planned, cfg.tierSplit));
       const slots = tiers.map((t) => worldSlotQs(t).filter((pq) => pq.q.family !== f.q.family));
       if (slots.some((x) => !x.length)) return null;
@@ -739,7 +749,7 @@ function generateOnce(input: GenerateInput): GenerateResult {
       for (let it = 0; it < WORLD_COVER_ITERATIONS; it++) {
         if (c === 0) {
           const decoys = fIdx.filter((i) => cover[i] === 0);
-          if (!hiddenStandsOut(groupOfIdx, decoys, hIdx)) return [...sel];
+          if (!hiddenStandsOut(groupOfIdx, decoys, hIdx) && !worldFinalScattered([...decoys, hIdx].map((i) => ids[i]), ids[hIdx])) return [...sel];
         }
         const k = Math.floor(rng() * sel.length);
         const old = sel[k];
@@ -1041,6 +1051,7 @@ export function validateSnapshot(
       const grp = (id: string) => (byId.has(id) ? finalGroup(s.mode, byId.get(id)!) : null);
       const g = grp(s.hiddenCountryId);
       if (g && !before.some((id) => id !== s.hiddenCountryId && grp(id) === g)) errors.push('final_hidden_stands_out');
+      if (s.mode === 'world' && worldFinalScattered(before, s.hiddenCountryId)) errors.push('final_pool_scattered');
       if (before.length < cfg.finalPoolMin) errors.push('final_pool_too_small');
       if (before.length > cfg.finalPoolMax) errors.push('final_pool_too_large');
     }

@@ -220,3 +220,30 @@ export const COUNTRY_AREA: Record<string, string> = {
   VAT: 'south_europe',
   PSE: 'west_asia',
 };
+
+/** Wider zone of each area for the World final round (Americas and Oceania are separate here). */
+export const AREA_ZONE: Record<string, string> = {
+  north_europe: 'europe', west_europe: 'europe', south_europe: 'europe', east_europe: 'europe',
+  north_africa: 'africa', west_africa: 'africa', central_africa: 'africa', east_africa: 'africa', southern_africa: 'africa',
+  west_asia: 'asia', south_asia: 'asia', southeast_asia: 'asia', central_east_asia: 'asia',
+  caribbean: 'americas', north_central_america: 'americas', south_america: 'americas',
+  oceania: 'oceania',
+};
+
+/**
+ * World final round (Ahmad 2026-12-05): the countries left for the last question must be one confusable cluster, so
+ * the hidden country is never the odd one out (for example Bangladesh left with seven European countries).
+ * Scattered when any country in the final pool (hidden one included) is from another zone than the hidden country,
+ * or when any of them has no other country of its own area beside it. Countries without an area count as scattered.
+ */
+export function worldFinalScattered(poolIds: readonly string[], hiddenId: string): boolean {
+  const zone = AREA_ZONE[COUNTRY_AREA[hiddenId] ?? ''];
+  if (!zone || !poolIds.includes(hiddenId)) return true;
+  const count = new Map<string, number>();
+  for (const id of poolIds) {
+    const a = COUNTRY_AREA[id];
+    if (!a || AREA_ZONE[a] !== zone) return true;
+    count.set(a, (count.get(a) ?? 0) + 1);
+  }
+  return [...count.values()].some((n) => n < 2);
+}
