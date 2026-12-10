@@ -891,5 +891,9 @@
     "pushOn_two": "إشعارات المتصفح مفعّلة ({{count}} أجهزة).",
     "pushOn_few": "إشعارات المتصفح مفعّلة ({{count}} أجهزة).",
     "pushOn_many": "إشعارات المتصفح مفعّلة ({{count}} أجهزة)."
+  },
+  "discord": {
+    "add": "أضف Kliminate إلى Discord الخاص بك",
+    "footer": "بوت Discord"
   }
 }

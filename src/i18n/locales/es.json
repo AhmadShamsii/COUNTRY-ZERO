@@ -859,5 +859,9 @@
     "failed": "No se pudo guardar el recordatorio. Inténtalo de nuevo.",
     "tomorrow": "Mañana: {{place}}. Activa un recordatorio para no perdértelo.",
     "tomorrowOn": "Mañana: {{place}}."
+  },
+  "discord": {
+    "add": "Añade Kliminate a tu Discord",
+    "footer": "Bot de Discord"
   }
 }

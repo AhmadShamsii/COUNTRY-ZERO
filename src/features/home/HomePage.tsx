@@ -1,3 +1,4 @@
+import { DiscordInvite } from '@/components/DiscordInvite';
 import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
 import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -270,6 +271,7 @@ export default function HomePage() {
             )}
             <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
             <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
+            <DiscordInvite className="hover:text-[var(--text)]" label={t('discord.footer')} />
             <Link to="/privacy" className="hover:text-[var(--text)]">
               {t('footer.privacy')}
             </Link>

@@ -859,5 +859,9 @@
     "failed": "Não foi possível salvar o lembrete. Tente de novo.",
     "tomorrow": "Amanhã: {{place}}. Ative um lembrete para não perder.",
     "tomorrowOn": "Amanhã: {{place}}."
+  },
+  "discord": {
+    "add": "Adicione o Kliminate ao seu Discord",
+    "footer": "Bot do Discord"
   }
 }
