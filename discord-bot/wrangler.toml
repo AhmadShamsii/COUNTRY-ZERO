@@ -1,0 +1,14 @@
+# Kliminate Discord companion bot. Setup steps: discord-bot/README.md
+name = "kliminate-discord"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "kliminate-discord"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[triggers]
+crons = ["5 * * * *"]
+
+# Secrets (not in this file): npx wrangler secret put DISCORD_PUBLIC_KEY / DISCORD_BOT_TOKEN
