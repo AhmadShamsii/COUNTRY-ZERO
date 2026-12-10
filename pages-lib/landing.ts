@@ -5,6 +5,7 @@
  * different game by a different maker, and it never uses Krillion's name as if it were ours.
  */
 import regions from './regions.json';
+import { CONTINENT_STARTING_POINTS as CP } from '../src/lib/engine/scoring';
 import { doc, esc, REGION_INFO, slugify, type Quiz, type RegionKey } from './quiz';
 
 const ORDER: RegionKey[] = ['europe', 'africa', 'asia', 'americas_oceania'];
@@ -64,7 +65,7 @@ ${cta('elimination')}
 <h2>How a round works</h2>
 <ol><li><strong>Read the clue.</strong> It only applies to countries still on the map.</li><li><strong>Tap the countries that match.</strong> Use the map or the country list.</li><li><strong>Eliminate.</strong> Every matching country is erased, including the ones you missed, and each miss or wrong tap costs a point.</li><li><strong>Keep the hidden country.</strong> In the last round, leave exactly one country standing.</li></ol>
 <h2>Erase one continent at a time</h2>
-<p>Want a shorter game? Continents mode puts a single region on the map, with 25 points to protect and as many games as you like.</p>
+<p>Want a shorter game? Continents mode puts a single region on the map, with ${CP} points to protect and as many games as you like.</p>
 ${regionLinks()}
 ${ex.length ? `<h2>Clues you might get</h2><p>Every clue in Kliminate is a real geography list. Here are a few, each with the full answer:</p>${exampleList(ex)}<p><a href="/quiz">See all geography quizzes with answers</a>.</p>` : ''}
 <h2>Questions</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
@@ -132,7 +133,7 @@ ${cta('es-juego', 'Jugar gratis en español →', 'es')}
 <h2>Cómo se juega</h2>
 <ol><li><strong>Lee la pista.</strong> Solo se aplica a los países que siguen en el mapa.</li><li><strong>Toca los países que la cumplen</strong>, en el mapa o en la lista.</li><li><strong>Elimina.</strong> Todos los países que cumplen la pista desaparecen, también los que no tocaste, y cada fallo cuesta un punto.</li><li><strong>Protege el país oculto.</strong> En la última ronda, deja un solo país en pie.</li></ol>
 <h2>Juega por continentes</h2>
-<p>El modo Continentes pone una sola región en el mapa, con 25 puntos y partidas ilimitadas: Europa (${regions.europe.length} países), África (${regions.africa.length}), Asia (${regions.asia.length}) y <a href="/es/juego-paises-america">América y Oceanía (${regions.americas_oceania.length})</a>.</p>
+<p>El modo Continentes pone una sola región en el mapa, con ${CP} puntos y partidas ilimitadas: Europa (${regions.europe.length} países), África (${regions.africa.length}), Asia (${regions.asia.length}) y <a href="/es/juego-paises-america">América y Oceanía (${regions.americas_oceania.length})</a>.</p>
 <h2>Preguntas frecuentes</h2>${qa.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}
 ${cta('es-juego', 'Jugar el reto de hoy →', 'es')}`,
     jsonLd: { '@context': 'https://schema.org', '@graph': [game('es'), faq(qa)] },
@@ -152,7 +153,7 @@ export function spanishAmericasPage(): string {
     description: `Juego de geografía de América gratis y en español. Elimina del mapa los países de América y Oceanía que cumplen cada pista hasta encontrar el último país en pie. ${am.length} países, partidas ilimitadas.`,
     footer: ES_FOOTER,
     body: `<h1>Juego de países de América</h1>
-<p>¿Sabes qué países de América usan el dólar, cuáles no tienen salida al mar o cuáles tienen frontera con Brasil? En el modo <strong>América y Oceanía</strong> de Kliminate, cada ronda te da una pista y tú eliminas del mapa todos los países que la cumplen. El último país en pie es el país oculto. Cada partida empieza con 25 puntos y cada fallo cuesta uno.</p>
+<p>¿Sabes qué países de América usan el dólar, cuáles no tienen salida al mar o cuáles tienen frontera con Brasil? En el modo <strong>América y Oceanía</strong> de Kliminate, cada ronda te da una pista y tú eliminas del mapa todos los países que la cumplen. El último país en pie es el país oculto. Cada partida empieza con ${CP} puntos y cada fallo cuesta uno.</p>
 ${cta('es-america', 'Jugar América gratis →', 'es')}
 <h2>Los ${am.length} países en juego</h2>
 <p>${am.map(esc).join(', ')}.</p>
