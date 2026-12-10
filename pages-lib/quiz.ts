@@ -34,8 +34,10 @@ export interface Quiz extends QuizRow {
   topic: string;
 }
 
+import regions from './regions.json';
+
 const SITE = 'https://kliminate.com';
-const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 /** "Eliminate all 6 countries that ..." -> "all 6 countries that ..." (no trailing full stop). */
@@ -94,17 +96,17 @@ ul.countries li{display:flex;align-items:center;gap:8px}ul.countries img{width:2
 .cta{display:block;text-align:center;background:#ff6a3d;color:#fff;font-weight:800;text-decoration:none;border-radius:999px;padding:14px 18px;margin:22px 0;font-size:1.1rem;box-shadow:0 4px 0 #0c1726}
 .muted{color:#4b5565;font-size:.92rem}ul.related{padding-left:1.1em}ul.related li{margin:.25em 0}footer{max-width:760px;margin:0 auto;padding:0 16px 40px}`;
 
-function doc(opts: { path: string; title: string; description: string; body: string; jsonLd?: unknown }): string {
+export function doc(opts: { path: string; title: string; description: string; body: string; jsonLd?: unknown; lang?: string; footer?: string; noindex?: boolean }): string {
   const url = `${SITE}${opts.path}`;
   const ld = opts.jsonLd ? `<script type="application/ld+json">${JSON.stringify(opts.jsonLd).replace(/</g, '\\u003c')}</script>` : '';
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  return `<!doctype html><html lang="${opts.lang ?? 'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(opts.title)}</title><meta name="description" content="${esc(opts.description)}"><link rel="canonical" href="${url}">
-<meta name="robots" content="index, follow, max-image-preview:large"><meta name="theme-color" content="#0c1726"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta name="robots" content="${opts.noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large'}"><meta name="theme-color" content="#0c1726"><link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta property="og:type" content="article"><meta property="og:site_name" content="Kliminate"><meta property="og:url" content="${url}">
 <meta property="og:title" content="${esc(opts.title)}"><meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image">${ld}
 <style>${STYLE}</style></head><body><header><a href="/">KLI<span>MINATE</span></a></header><main>${opts.body}</main>
-<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a></footer></body></html>`;
+${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a></footer>`}</body></html>`;
 }
 
 const cta = (q?: Quiz) =>
@@ -130,6 +132,71 @@ export function quizDescription(q: Quiz): string {
   return `${q.heading}: ${list}. ${q.x ? `${q.x} ` : ''}Then test yourself in Kliminate, the free daily geography game.`.slice(0, 300);
 }
 
+export type RegionKey = keyof typeof regions;
+
+/** The four Continents-mode regions, with the /continents/<slug> page each one has. */
+export const REGION_INFO: Record<RegionKey, { name: string; short: string; slug: string }> = {
+  europe: { name: 'Europe', short: 'Europe', slug: 'europe' },
+  africa: { name: 'Africa', short: 'Africa', slug: 'africa' },
+  asia: { name: 'Asia', short: 'Asia', slug: 'asia' },
+  americas_oceania: { name: 'the Americas & Oceania', short: 'Americas & Oceania', slug: 'americas-oceania' },
+};
+const REGION_ORDER: RegionKey[] = ['europe', 'africa', 'asia', 'americas_oceania'];
+const REGION_BY_SLUG = new Map<string, RegionKey>();
+for (const k of REGION_ORDER) for (const n of regions[k]) REGION_BY_SLUG.set(slugify(n), k);
+
+/** The Continents-mode region a country belongs to (matched by slug, so curly apostrophes and accents don't matter). */
+export const regionOf = (name: string): RegionKey | null => REGION_BY_SLUG.get(slugify(name)) ?? null;
+
+/** Answer countries grouped by region, biggest group first; countries with no region last under null. */
+export function byRegion(names: string[]): [RegionKey | null, string[]][] {
+  const m = new Map<RegionKey | null, string[]>();
+  for (const n of names) {
+    const r = regionOf(n);
+    if (!m.has(r)) m.set(r, []);
+    m.get(r)!.push(n);
+  }
+  return [...m.entries()].sort(([ra, a], [rb, b]) => (ra === null ? 1 : rb === null ? -1 : b.length - a.length || REGION_ORDER.indexOf(ra) - REGION_ORDER.indexOf(rb)));
+}
+
+const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
+const stableHash = (s: string) => {
+  let h = 0;
+  for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+};
+const crumbs = (items: [string, string][]) => ({
+  '@type': 'BreadcrumbList',
+  itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${path}` })),
+});
+
+/** Other quizzes whose answers share at least two countries with this one, most shared first. */
+export function overlapping(q: Quiz, all: Quiz[], max = 6): { quiz: Quiz; shared: number }[] {
+  const mine = new Set(q.n.map(slugify));
+  const h = stableHash(q.slug);
+  return all
+    .filter((o) => o.slug !== q.slug)
+    .map((o) => ({ quiz: o, shared: o.n.reduce((k, n) => k + (mine.has(slugify(n)) ? 1 : 0), 0) }))
+    .filter((x) => x.shared >= 2)
+    .sort((a, b) => b.shared - a.shared || ((stableHash(a.quiz.slug) ^ h) >>> 0) - ((stableHash(b.quiz.slug) ^ h) >>> 0))
+    .slice(0, max);
+}
+
+/** "4 in Africa (Algeria, Chad, Egypt and Niger) and 2 in Asia (...)" as HTML, with links to the continent games. */
+function regionSentence(names: string[]): string {
+  const groups = byRegion(names);
+  const list = (ns: string[]) => (ns.length === 1 ? esc(ns[0]) : `${ns.slice(0, -1).map(esc).join(', ')} and ${esc(ns[ns.length - 1])}`);
+  if (groups.length === 1 && groups[0][0]) {
+    const r = REGION_INFO[groups[0][0]];
+    return `<p>All ${names.length} are in ${esc(r.name)}. Think you could find them on a blank map? <a href="/continents/${r.slug}">Try the ${esc(r.short)} geography game</a>.</p>`;
+  }
+  const parts = groups.map(([r, ns]) => `${ns.length} ${r ? `in ${esc(REGION_INFO[r].name)}` : 'elsewhere'} (${list(ns)})`);
+  const top = groups[0][0];
+  return `<p>${parts.length > 1 ? `${parts.slice(0, -1).join('; ')}; and ${parts[parts.length - 1]}` : parts[0]}.${
+    top ? ` The biggest group is in ${esc(REGION_INFO[top].name)}: <a href="/continents/${REGION_INFO[top].slug}">play the ${esc(REGION_INFO[top].short)} game</a>.` : ''
+  }</p>`;
+}
+
 export function quizPage(q: Quiz, all: Quiz[]): string {
   const flags = q.n
     .map((name, i) => {
@@ -138,16 +205,22 @@ export function quizPage(q: Quiz, all: Quiz[]): string {
     })
     .join('');
   const source = q.su && /^https?:\/\//.test(q.su) ? `<p class="muted">Source: <a href="${esc(q.su)}" rel="nofollow noopener">${esc(q.sn || q.su)}</a></p>` : q.sn ? `<p class="muted">Source: ${esc(q.sn)}</p>` : '';
-  const rel = related(q, all);
+  const sim = overlapping(q, all);
+  const simSlugs = new Set(sim.map((x) => x.quiz.slug));
+  const rel = related(q, all).filter((o) => !simSlugs.has(o.slug));
+  const topic = lowerFirst(q.topic);
   const body = `<p class="muted"><a href="/quiz">Geography quizzes</a>${q.c ? ` › ${esc(q.c)}` : ''}</p>
 <h1>${esc(q.heading)}</h1>
 <div class="answer"><strong>Answer: ${q.n.length} countries.</strong><ul class="countries">${flags}</ul></div>
 ${q.x ? `<h2>Did you know?</h2><p>${esc(q.x)}</p>` : ''}
 ${q.d ? `<h2>What counts</h2><p>${esc(q.d)}</p>` : ''}
 ${source}
+<h2>Where they are</h2>
+${regionSentence(q.n)}
 <h2>Could you find them all on a map?</h2>
-<p>This list is one of the clues in <strong>Kliminate</strong>, a free daily geography game. Each round gives you a clue like this one; you tap every matching country on the world map to eliminate it, and the last country standing is the hidden one. A new puzzle every day, no sign-up.</p>
+<p>This list is one of the clues in <strong>Kliminate</strong>, a free daily geography game. Each round gives you a clue like this one; you tap every matching country on the world map to eliminate it, and the last country standing is the hidden one. Miss a country or tap a wrong one and you lose a point. A new puzzle every day, no sign-up.</p>
 ${cta(q)}
+${sim.length ? `<h2>Lists with the same countries</h2><ul class="related">${sim.map(({ quiz: o, shared }) => `<li><a href="/quiz/${o.slug}">${esc(o.topic)}</a> <span class="muted">(${shared} of the same countries)</span></li>`).join('')}</ul>` : ''}
 ${rel.length ? `<h2>More geography quizzes</h2><ul class="related">${rel.map((o) => `<li><a href="/quiz/${o.slug}">${esc(o.topic)}</a></li>`).join('')}</ul>` : ''}`;
   return doc({
     path: `/quiz/${q.slug}`,
@@ -156,13 +229,26 @@ ${rel.length ? `<h2>More geography quizzes</h2><ul class="related">${rel.map((o)
     body,
     jsonLd: {
       '@context': 'https://schema.org',
-      '@type': 'FAQPage',
-      mainEntity: [
+      '@graph': [
         {
-          '@type': 'Question',
-          name: `Which are the ${q.topic.charAt(0).toLowerCase()}${q.topic.slice(1)}?`,
-          acceptedAnswer: { '@type': 'Answer', text: `${q.heading}: ${q.n.join(', ')}.${q.x ? ` ${q.x}` : ''}` },
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: `Which are the ${topic}?`,
+              acceptedAnswer: { '@type': 'Answer', text: `${q.heading}: ${q.n.join(', ')}.${q.x ? ` ${q.x}` : ''}` },
+            },
+            {
+              '@type': 'Question',
+              name: /^countries that /i.test(topic) ? `How many countries ${topic.replace(/^countries that /i, '')}?` : `How many ${topic} are there?`,
+              acceptedAnswer: { '@type': 'Answer', text: `There are ${q.n.length}. ${byRegion(q.n).map(([r, ns]) => `${ns.length} ${r ? `in ${REGION_INFO[r].name}` : 'elsewhere'}`).join(', ')}.` },
+            },
+          ],
         },
+        crumbs([
+          ['Geography quizzes', '/quiz'],
+          [q.topic, `/quiz/${q.slug}`],
+        ]),
       ],
     },
   });
@@ -175,11 +261,12 @@ export function quizIndexPage(all: Quiz[]): string {
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(q);
   }
-  const sections = [...groups.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
+  const sorted = [...groups.entries()].sort(([a], [b]) => a.localeCompare(b));
+  const toc = `<p class="muted">${sorted.map(([c, qs]) => `<a href="#${slugify(c)}">${esc(c)}</a> (${qs.length})`).join(' · ')}</p>`;
+  const sections = sorted
     .map(
       ([c, qs]) =>
-        `<h2>${esc(c)}</h2><ul class="related">${qs
+        `<h2 id="${slugify(c)}">${esc(c)}</h2><ul class="related">${qs
           .sort((a, b) => a.topic.localeCompare(b.topic))
           .map((q) => `<li><a href="/quiz/${q.slug}">${esc(q.topic)}</a> <span class="muted">(${q.n.length})</span></li>`)
           .join('')}</ul>`,
@@ -189,7 +276,7 @@ export function quizIndexPage(all: Quiz[]): string {
     path: '/quiz',
     title: `${all.length} geography quizzes with answers: which countries...? | Kliminate`,
     description: 'Which countries border Libya, use the dinar or have won the World Cup? Hundreds of geography lists with answers, fun facts and sources, from the clues in Kliminate, the free daily geography game.',
-    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact and the source.</p>${cta()}${sections}`,
+    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact, the source and where the countries are. Prefer to start from a country? Browse <a href="/country">countries A-Z</a>.</p>${cta()}${toc}${sections}`,
   });
 }
 
@@ -214,26 +301,88 @@ export function buildCountries(all: Quiz[]): CountryHub[] {
   return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
 
+/**
+ * A hub with a single list is a thin page (one link and a sentence), which is what Google leaves
+ * "crawled, not indexed". Those stay reachable but ask not to be indexed and stay out of the sitemap.
+ */
+export const MIN_HUB_QUIZZES = 2;
+export const indexableHub = (c: CountryHub) => c.quizzes.length >= MIN_HUB_QUIZZES;
+
+/** Countries that share the most lists with this one, most first. */
+export function companions(c: CountryHub, max = 8): { name: string; slug: string; shared: number }[] {
+  const m = new Map<string, { name: string; slug: string; shared: number }>();
+  for (const q of c.quizzes)
+    for (const n of q.n) {
+      const s = slugify(n);
+      if (!s || s === c.slug) continue;
+      if (!m.has(s)) m.set(s, { name: n, slug: s, shared: 0 });
+      m.get(s)!.shared++;
+    }
+  return [...m.values()].filter((x) => x.shared >= 2).sort((a, b) => b.shared - a.shared || a.name.localeCompare(b.name)).slice(0, max);
+}
+
 export function countryTitle(c: CountryHub): string {
   return `${c.name} geography quiz: ${c.quizzes.length} facts and lists | Kliminate`;
 }
 
 export function countryPage(c: CountryHub): string {
   const flag = c.iso2 ? `<img src="/flags/${c.iso2}.svg" alt="Flag of ${esc(c.name)}" width="72" height="54" style="border-radius:6px;box-shadow:0 0 0 1px #0002">` : '';
-  const items = [...c.quizzes]
-    .sort((a, b) => a.n.length - b.n.length || a.topic.localeCompare(b.topic))
-    .map((q) => `<li><a href="/quiz/${q.slug}">${esc(q.heading)}</a>${q.x ? `<br><span class="muted">${esc(q.x)}</span>` : ''}</li>`)
+  const cats = new Map<string, Quiz[]>();
+  for (const q of c.quizzes) {
+    const k = q.c || 'More';
+    if (!cats.has(k)) cats.set(k, []);
+    cats.get(k)!.push(q);
+  }
+  const catList = [...cats.entries()].sort(([a, qa], [b, qb]) => qb.length - qa.length || a.localeCompare(b));
+  const sections = catList
+    .map(
+      ([cat, qs]) =>
+        `<h3>${esc(cat)}</h3><ul class="related">${qs
+          .sort((a, b) => a.n.length - b.n.length || a.topic.localeCompare(b.topic))
+          .map((q) => `<li><a href="/quiz/${q.slug}">${esc(q.heading)}</a>${q.x ? `<br><span class="muted">${esc(q.x)}</span>` : ''}</li>`)
+          .join('')}</ul>`,
+    )
     .join('');
-  const sample = c.quizzes.slice(0, 3).map((q) => q.topic.charAt(0).toLowerCase() + q.topic.slice(1));
+  const region = regionOf(c.name);
+  const r = region ? REGION_INFO[region] : null;
+  const smallest = [...c.quizzes].sort((a, b) => a.n.length - b.n.length)[0];
+  const pals = companions(c);
+  const sample = c.quizzes.slice(0, 3).map((q) => lowerFirst(q.topic));
+  const n = c.quizzes.length;
+  const intro = `<p>${esc(c.name)}${r ? `, in ${esc(r.name)},` : ''} is the answer to <strong>${n}</strong> clue${n === 1 ? '' : 's'} in Kliminate, the free daily geography game where you eliminate countries on the world map round by round. ${
+    catList.length > 1 ? `They cover ${catList.length} topics: ${catList.map(([cat, qs]) => `${esc(lowerFirst(cat))} (${qs.length})`).join(', ')}.` : ''
+  }${smallest && smallest.n.length <= 6 ? ` Its most exclusive list is <a href="/quiz/${smallest.slug}">${esc(lowerFirst(smallest.topic))}</a>, with only ${smallest.n.length} countries.` : ''}</p>`;
   return doc({
     path: `/country/${c.slug}`,
     title: countryTitle(c),
-    description: `How well do you know ${c.name}? It belongs to ${c.quizzes.length} geography lists in Kliminate, such as ${sample.join('; ')}. Answers, fun facts and a free daily map game.`.slice(0, 300),
-    body: `<p class="muted"><a href="/country">Countries A-Z</a> › ${esc(c.name)}</p>${flag}
+    description: `How well do you know ${c.name}? It belongs to ${n} geography lists in Kliminate, such as ${sample.join('; ')}. Answers, fun facts and a free daily map game.`.slice(0, 300),
+    noindex: !indexableHub(c),
+    body: `<p class="muted"><a href="/country">Countries A-Z</a>${r ? ` › <a href="/continents/${r.slug}">${esc(r.short)}</a>` : ''} › ${esc(c.name)}</p>${flag}
 <h1>${esc(c.name)} geography quiz</h1>
-<p>${esc(c.name)} is the answer to <strong>${c.quizzes.length}</strong> clue${c.quizzes.length === 1 ? '' : 's'} in Kliminate, the free daily geography game where you eliminate countries on the world map round by round. Here is every list it belongs to, with the full answers and a fun fact.</p>
+${intro}
 ${cta()}
-<h2>Lists that include ${esc(c.name)}</h2><ul class="related">${items}</ul>`,
+<h2>Lists that include ${esc(c.name)}</h2>${sections}
+${pals.length ? `<h2>Countries that share the most lists with ${esc(c.name)}</h2><ul class="related">${pals.map((p) => `<li><a href="/country/${p.slug}">${esc(p.name)}</a> <span class="muted">(${p.shared} lists)</span></li>`).join('')}</ul>` : ''}
+${r ? `<p>Want to test yourself on ${esc(c.name)}'s neighbourhood? <a href="/continents/${r.slug}">Play the ${esc(r.short)} geography game</a>, free and unlimited.</p>` : ''}`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@graph': [
+        {
+          '@type': 'FAQPage',
+          mainEntity: [
+            {
+              '@type': 'Question',
+              name: `Which geography lists include ${c.name}?`,
+              acceptedAnswer: { '@type': 'Answer', text: `${c.name} is in ${n} Kliminate list${n === 1 ? '' : 's'}: ${c.quizzes.map((q) => lowerFirst(q.topic)).join('; ')}.` },
+            },
+          ],
+        },
+        crumbs([
+          ['Countries A-Z', '/country'],
+          [c.name, `/country/${c.slug}`],
+        ]),
+      ],
+    },
   });
 }
 

@@ -28,7 +28,7 @@ export interface Page {
   body: string;
 }
 
-const nav = `<nav style="margin:24px 0;display:flex;flex-wrap:wrap;gap:12px"><a href="/">Play today's puzzle</a><a href="/how-to-play">How to play</a><a href="/daily">Daily puzzle</a><a href="/quiz">Geography quizzes</a>${Object.entries(REGION_SLUGS)
+const nav = `<nav style="margin:24px 0;display:flex;flex-wrap:wrap;gap:12px"><a href="/">Play today's puzzle</a><a href="/how-to-play">How to play</a><a href="/daily">Daily puzzle</a><a href="/quiz">Geography quizzes</a><a href="/country">Countries A-Z</a><a href="/elimination-geography-game">Erase countries game</a><a href="/games-like-krillion">Similar games</a><a href="/es/juego-de-geografia" hreflang="es">Español</a>${Object.entries(REGION_SLUGS)
   .map(([slug, r]) => `<a href="/continents/${slug}">${esc(r.name.replace(/^the /, ''))}</a>`)
   .join('')}</nav>`;
 
@@ -107,30 +107,43 @@ export function archivePage(date: string, today: string, published: Published | 
   };
 }
 
+const slugOf = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+
 export function continentPage(slug: string): Page | null {
   const r = REGION_SLUGS[slug];
   if (!r) return null;
   const names = regions[r.key];
   const title = r.name.replace(/^the /, '');
+  const others = Object.entries(REGION_SLUGS).filter(([s]) => s !== slug);
   return {
     path: `/continents/${slug}`,
-    title: `${title} geography game: eliminate ${names.length} countries | Kliminate`,
-    description: `Test your geography of ${r.name}. Eliminate countries round by round from ${names.length} countries and find the last one standing. Free, unlimited, no sign-up.`,
+    title: `${title} geography game: erase all ${names.length} countries | Kliminate`,
+    description: `Erase ${title} from the map, one clue at a time. Eliminate the countries of ${r.name} that match each clue and find the last one standing. ${names.length} countries, free, unlimited, no sign-up.`,
     body: wrap(
       `${title} geography game`,
-      `<p>Kliminate Continents puts ${names.length} countries of ${esc(r.name)} on the map. Each round gives a clue; eliminate every matching country and keep the hidden one until the end. Every game starts with 25 points, and you can play as often as you like.</p><p><a href="/?play=continents">Play ${esc(title)} now</a></p><h2>Countries in play</h2><p>${names.map(esc).join(', ')}</p>`,
+      `<p>Kliminate Continents puts the ${names.length} countries of ${esc(r.name)} on the map. Each round gives a clue, such as which countries border one another, share a currency or are landlocked. Eliminate every matching country and keep the hidden one until it is the last country standing. Every game starts with 25 points, each miss or wrong tap costs one, and you can play as often as you like.</p><p><a href="/">Play ${esc(title)} now</a>: open Kliminate and choose Continents.</p><h2>The ${names.length} countries in play</h2><p>Tap a country to see every geography list it belongs to.</p><p>${names
+        .map((n) => `<a href="/country/${slugOf(n)}">${esc(n)}</a>`)
+        .join(', ')}</p><h2>Other continents</h2><p>${others.map(([s, o]) => `<a href="/continents/${s}">Erase ${esc(o.name.replace(/^the /, ''))}</a>`).join(' · ')}</p>`,
     ),
   };
 }
 
 export const todayUtc = () => isoDate(Date.now());
 
-export function sitemap(today: string, published: Published | null, quizSlugs: string[] = [], countrySlugs: string[] = []): string {
+export function sitemap(today: string, published: Published | null, quizSlugs: string[] = [], countrySlugs: string[] = [], landingPaths: string[] = []): string {
   const urls: [string, string, string][] = [
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],
     ['/how-to-play', 'monthly', '0.8'],
     ...Object.keys(REGION_SLUGS).map((s): [string, string, string] => [`/continents/${s}`, 'monthly', '0.7']),
+    ...landingPaths.map((p): [string, string, string] => [p, 'monthly', '0.7']),
     ...archiveDates(today, published).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
     ...(quizSlugs.length ? [['/quiz', 'weekly', '0.7'] as [string, string, string]] : []),
     ...quizSlugs.map((s): [string, string, string] => [`/quiz/${s}`, 'monthly', '0.6']),
