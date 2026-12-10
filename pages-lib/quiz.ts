@@ -267,3 +267,29 @@ export async function fetchQuizzes(env: { VITE_SUPABASE_URL?: string; VITE_SUPAB
 
 export const html = (body: string, status = 200) =>
   new Response(body, { status, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' } });
+
+/** The free printable pack in public/teachers/ (built from published clues, 10 warm-ups + answer keys). */
+export const TEACHER_PACK = '/teachers/kliminate-geography-warmups.pdf';
+
+/** /teachers: how to use Kliminate in class, with the free printable warm-up pack (Ahmad 2026-12-10). */
+export function teachersPage(): string {
+  const utm = 'utm_source=teachers&amp;utm_medium=page';
+  return doc({
+    path: '/teachers',
+    title: 'Free geography warm-ups for the classroom | Kliminate for teachers',
+    description: 'A free printable pack of 10 five-minute geography warm-ups with answer keys, plus a daily world-map puzzle you can play with the whole class. No sign-up, works on the board.',
+    body: `<h1>Kliminate for teachers</h1>
+<p><strong>Kliminate</strong> is a free daily geography puzzle. Each round gives a clue, like "countries that border the Caspian Sea", and the class eliminates every country that fits. One hidden country survives to the end. It takes about five minutes, works on a projector, and needs no accounts.</p>
+<p><a class="cta" href="${TEACHER_PACK}" download>Download the free warm-up pack (PDF, 13 pages) →</a></p>
+<h2>What's in the pack</h2>
+<ul><li>10 one-page warm-ups, three clues each, with a word bank to circle</li><li>Answer keys with a fun fact and the source for every answer</li><li>Topics: borders and coastlines, rivers and mountains, international organisations, money, languages and history</li></ul>
+<h2>Three ways to use it in class</h2>
+<ol><li><strong>Starter.</strong> Print or project one warm-up at the start of the lesson. Pairs argue for each pick, then reveal the key.</li>
+<li><strong>Play together.</strong> Open <a href="/daily?${utm}">today's puzzle</a> on the board and let the class vote on each round. A wrong pick costs points, so students have to justify their answers.</li>
+<li><strong>Homework or early finishers.</strong> Students play the daily puzzle at home and compare results the next day with the Share button, which shows only coloured squares, not the answers.</li></ol>
+<h2>More lists with answers</h2>
+<p>Every clue in the game has its own answer page: <a href="/quiz">all geography quizzes</a> and <a href="/country">quizzes by country</a>. Use them to set your own questions.</p>
+<p class="muted">Spotted a disputed answer or want a pack on a topic you're teaching? Use Feedback on <a href="/?${utm}">kliminate.com</a>.</p>
+<a class="cta" href="/daily?${utm}">Play today's Kliminate puzzle, free →</a>`,
+  });
+}

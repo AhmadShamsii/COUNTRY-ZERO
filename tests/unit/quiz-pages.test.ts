@@ -91,3 +91,15 @@ describe('quiz pages', () => {
     expect(xml).toContain('https://kliminate.com/country/niger</loc>');
   });
 });
+
+describe('teachers page', () => {
+  it('links the printable pack and the daily puzzle, and is in the sitemap', async () => {
+    const { teachersPage, TEACHER_PACK } = await import('../../pages-lib/quiz');
+    const { sitemap } = await import('../../pages-lib/seo');
+    const page = teachersPage();
+    expect(page).toContain(`href="${TEACHER_PACK}" download`);
+    expect(page).toContain('<link rel="canonical" href="https://kliminate.com/teachers">');
+    expect(page).toContain('/daily?utm_source=teachers');
+    expect(sitemap('2026-12-10', null)).toContain('<loc>https://kliminate.com/teachers</loc>');
+  });
+});
