@@ -859,5 +859,9 @@
     "failed": "Impossible d'enregistrer le rappel. Réessayez.",
     "tomorrow": "Demain : {{place}}. Activez un rappel pour ne pas le manquer.",
     "tomorrowOn": "Demain : {{place}}."
+  },
+  "discord": {
+    "add": "Ajoutez Kliminate à votre Discord",
+    "footer": "Bot Discord"
   }
 }

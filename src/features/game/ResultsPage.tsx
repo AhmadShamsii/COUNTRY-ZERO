@@ -14,6 +14,7 @@ import { modeLabel } from '@/features/challenges/shared';
 import { endReasonKey, gameStats, usePlayAnother } from './outcome';
 import { renderCard, roundStrip } from './shareCard';
 import { FriendCompare, RematchShareButton } from './FriendCompare';
+import { DiscordInvite } from '@/components/DiscordInvite';
 import { NextPuzzle } from './NextPuzzle';
 import { CountryGroup, RoundFacts } from './ReviewPanel';
 import { ReportDialog } from './ReportDialog';
@@ -182,6 +183,7 @@ export default function ResultsPage() {
           <Button size="sm" variant="ghost" onClick={download}>
             {t('results.downloadCard')}
           </Button>
+          {daily && <DiscordInvite className={buttonClass('ghost', 'sm')} />}
         </div>
         {daily && cooldown && home.data && (
           <p className="relative mt-3 text-sm font-semibold text-[var(--gold)]" data-testid="cooldown-note">

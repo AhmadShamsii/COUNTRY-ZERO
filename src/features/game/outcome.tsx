@@ -13,6 +13,7 @@ import { linkPlayOf, modeLabel, usePlayGate } from '@/features/challenges/shared
 import { sfx } from '@/lib/audio';
 import { trackOnce } from '@/lib/analytics';
 import { ShareButton } from './ShareButton';
+import { DiscordInvite } from '@/components/DiscordInvite';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { NextPuzzle } from './NextPuzzle';
 import { RemindButton } from '@/features/reminders/RemindButton';
@@ -211,6 +212,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
             <>
               <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />
               <InstallPrompt />
+              <DiscordInvite className="text-center text-sm font-semibold text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" />
             </>
           )}
           {another.error && (

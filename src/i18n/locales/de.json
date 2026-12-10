@@ -859,5 +859,9 @@
     "failed": "Die Erinnerung konnte nicht gespeichert werden. Bitte versuche es erneut.",
     "tomorrow": "Morgen: {{place}}. Lass dich erinnern, damit du es nicht verpasst.",
     "tomorrowOn": "Morgen: {{place}}."
+  },
+  "discord": {
+    "add": "Kliminate zu deinem Discord hinzufügen",
+    "footer": "Discord-Bot"
   }
 }

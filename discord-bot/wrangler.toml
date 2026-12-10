@@ -6,7 +6,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "kliminate-discord"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+database_id = "a0520762-4016-4182-a64e-d655cbdea48c"
 
 [triggers]
 crons = ["5 * * * *"]
