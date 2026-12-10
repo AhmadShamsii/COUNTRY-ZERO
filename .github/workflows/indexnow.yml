@@ -1,0 +1,27 @@
+# Tells Bing, Yandex, Seznam and Naver (and through Bing, DuckDuckGo and Yahoo) about every URL in the
+# live sitemap, so new /quiz and /country pages get crawled within days (2026-12, Ahmad; see PR "IndexNow").
+# Google does not use IndexNow: resubmit the sitemap in Search Console for Google.
+# Key file: public/5187233738d9d8e8553a1667563a5861.txt. Weekly on Monday 05:20 UTC, and on demand (Actions > IndexNow > Run workflow).
+name: IndexNow
+on:
+  schedule:
+    - cron: '20 5 * * 1'
+  workflow_dispatch:
+concurrency: indexnow
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Submit sitemap URLs
+        env:
+          KEY: 5187233738d9d8e8553a1667563a5861
+        run: |
+          set -euo pipefail
+          curl -fsS https://kliminate.com/sitemap.xml -o sitemap.xml
+          grep -o '<loc>[^<]*</loc>' sitemap.xml | sed 's/<[^>]*>//g' > urls.txt
+          echo "URLs: $(wc -l < urls.txt)"
+          test -s urls.txt
+          jq -Rn --arg key "$KEY" '{host:"kliminate.com", key:$key, keyLocation:("https://kliminate.com/"+$key+".txt"), urlList:[inputs | select(length>0)]}' < urls.txt > body.json
+          code=$(curl -sS -o resp.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'content-type: application/json; charset=utf-8' --data @body.json)
+          echo "IndexNow answered HTTP $code"; cat resp.txt || true
+          case "$code" in 200|202) ;; *) echo "::error::IndexNow returned $code"; exit 1;; esac

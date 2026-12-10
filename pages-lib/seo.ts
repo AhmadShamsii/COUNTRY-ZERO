@@ -125,7 +125,7 @@ export function continentPage(slug: string): Page | null {
 
 export const todayUtc = () => isoDate(Date.now());
 
-export function sitemap(today: string, published: Published | null, quizSlugs: string[] = []): string {
+export function sitemap(today: string, published: Published | null, quizSlugs: string[] = [], countrySlugs: string[] = []): string {
   const urls: [string, string, string][] = [
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],
@@ -134,6 +134,8 @@ export function sitemap(today: string, published: Published | null, quizSlugs: s
     ...archiveDates(today, published).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
     ...(quizSlugs.length ? [['/quiz', 'weekly', '0.7'] as [string, string, string]] : []),
     ...quizSlugs.map((s): [string, string, string] => [`/quiz/${s}`, 'monthly', '0.6']),
+    ...(countrySlugs.length ? [['/country', 'weekly', '0.6'] as [string, string, string]] : []),
+    ...countrySlugs.map((s): [string, string, string] => [`/country/${s}`, 'monthly', '0.5']),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls
     .map(([p, f, pr]) => `  <url><loc>https://kliminate.com${p}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${pr}</priority></url>`)

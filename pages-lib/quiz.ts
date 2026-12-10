@@ -104,7 +104,7 @@ function doc(opts: { path: string; title: string; description: string; body: str
 <meta property="og:title" content="${esc(opts.title)}"><meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image">${ld}
 <style>${STYLE}</style></head><body><header><a href="/">KLI<span>MINATE</span></a></header><main>${opts.body}</main>
-<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a></footer></body></html>`;
+<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a></footer></body></html>`;
 }
 
 const cta = (q?: Quiz) =>
@@ -134,7 +134,7 @@ export function quizPage(q: Quiz, all: Quiz[]): string {
   const flags = q.n
     .map((name, i) => {
       const iso = /^[a-z]{2}$/.test(q.f[i] ?? '') ? q.f[i] : '';
-      return `<li>${iso ? `<img src="/flags/${iso}.svg" alt="" loading="lazy" width="24" height="18">` : ''}${esc(name)}</li>`;
+      return `<li>${iso ? `<img src="/flags/${iso}.svg" alt="" loading="lazy" width="24" height="18">` : ''}<a href="/country/${slugify(name)}">${esc(name)}</a></li>`;
     })
     .join('');
   const source = q.su && /^https?:\/\//.test(q.su) ? `<p class="muted">Source: <a href="${esc(q.su)}" rel="nofollow noopener">${esc(q.sn || q.su)}</a></p>` : q.sn ? `<p class="muted">Source: ${esc(q.sn)}</p>` : '';
@@ -190,6 +190,61 @@ export function quizIndexPage(all: Quiz[]): string {
     title: `${all.length} geography quizzes with answers: which countries...? | Kliminate`,
     description: 'Which countries border Libya, use the dinar or have won the World Cup? Hundreds of geography lists with answers, fun facts and sources, from the clues in Kliminate, the free daily geography game.',
     body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact and the source.</p>${cta()}${sections}`,
+  });
+}
+
+export interface CountryHub {
+  slug: string;
+  name: string;
+  iso2: string;
+  quizzes: Quiz[];
+}
+
+/** One hub per country that appears in at least one quiz, sorted by name. */
+export function buildCountries(all: Quiz[]): CountryHub[] {
+  const map = new Map<string, CountryHub>();
+  for (const q of all) {
+    q.n.forEach((name, i) => {
+      const slug = slugify(name);
+      if (!slug) return;
+      if (!map.has(slug)) map.set(slug, { slug, name, iso2: /^[a-z]{2}$/.test(q.f[i] ?? '') ? q.f[i] : '', quizzes: [] });
+      map.get(slug)!.quizzes.push(q);
+    });
+  }
+  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+export function countryTitle(c: CountryHub): string {
+  return `${c.name} geography quiz: ${c.quizzes.length} facts and lists | Kliminate`;
+}
+
+export function countryPage(c: CountryHub): string {
+  const flag = c.iso2 ? `<img src="/flags/${c.iso2}.svg" alt="Flag of ${esc(c.name)}" width="72" height="54" style="border-radius:6px;box-shadow:0 0 0 1px #0002">` : '';
+  const items = [...c.quizzes]
+    .sort((a, b) => a.n.length - b.n.length || a.topic.localeCompare(b.topic))
+    .map((q) => `<li><a href="/quiz/${q.slug}">${esc(q.heading)}</a>${q.x ? `<br><span class="muted">${esc(q.x)}</span>` : ''}</li>`)
+    .join('');
+  const sample = c.quizzes.slice(0, 3).map((q) => q.topic.charAt(0).toLowerCase() + q.topic.slice(1));
+  return doc({
+    path: `/country/${c.slug}`,
+    title: countryTitle(c),
+    description: `How well do you know ${c.name}? It belongs to ${c.quizzes.length} geography lists in Kliminate, such as ${sample.join('; ')}. Answers, fun facts and a free daily map game.`.slice(0, 300),
+    body: `<p class="muted"><a href="/country">Countries A-Z</a> › ${esc(c.name)}</p>${flag}
+<h1>${esc(c.name)} geography quiz</h1>
+<p>${esc(c.name)} is the answer to <strong>${c.quizzes.length}</strong> clue${c.quizzes.length === 1 ? '' : 's'} in Kliminate, the free daily geography game where you eliminate countries on the world map round by round. Here is every list it belongs to, with the full answers and a fun fact.</p>
+${cta()}
+<h2>Lists that include ${esc(c.name)}</h2><ul class="related">${items}</ul>`,
+  });
+}
+
+export function countryIndexPage(hubs: CountryHub[]): string {
+  return doc({
+    path: '/country',
+    title: `Geography quizzes for ${hubs.length} countries, A-Z | Kliminate`,
+    description: 'Pick a country and see every geography list it belongs to: borders, currencies, rivers, sports and more, with answers and fun facts. From Kliminate, the free daily geography game.',
+    body: `<h1>Countries A-Z</h1><p>Every country below appears in at least one Kliminate clue. Open one to see all the lists it belongs to.</p>${cta()}<ul class="countries">${hubs
+      .map((c) => `<li>${c.iso2 ? `<img src="/flags/${c.iso2}.svg" alt="" loading="lazy" width="24" height="18">` : ''}<a href="/country/${c.slug}">${esc(c.name)}</a> <span class="muted">(${c.quizzes.length})</span></li>`)
+      .join('')}</ul>`,
   });
 }
 
