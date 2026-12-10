@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildQuizzes, clueBody, quizDescription, quizIndexPage, quizPage, quizTitle, related, slugify, topicOf, type QuizRow } from '../../pages-lib/quiz';
+import { buildCountries, buildQuizzes, clueBody, countryIndexPage, countryPage, countryTitle, quizDescription, quizIndexPage, quizPage, quizTitle, related, slugify, topicOf, type QuizRow } from '../../pages-lib/quiz';
 import { sitemap } from '../../pages-lib/seo';
 
 const row = (s: string, n: string[], extra: Partial<QuizRow> = {}): QuizRow => ({
@@ -68,5 +68,26 @@ describe('quiz pages', () => {
     expect(xml).toContain('https://kliminate.com/quiz</loc>');
     expect(xml).toContain('https://kliminate.com/quiz/countries-that-border-mali</loc>');
     expect(sitemap('2026-12-08', null)).not.toContain('/quiz');
+  });
+
+  it('builds country hubs from quiz answers and links them both ways', () => {
+    const all = buildQuizzes([
+      row('Eliminate all 2 countries that border Mali.', ['Algeria', 'Niger'], { f: ['dz', 'ne'] }),
+      row('Eliminate all 2 countries that use the CFA franc.', ['Côte d’Ivoire', 'Niger'], { f: ['ci', 'ne'] }),
+    ]);
+    const hubs = buildCountries(all);
+    expect(hubs.map((c) => c.slug)).toEqual(['algeria', 'cote-d-ivoire', 'niger']);
+    const niger = hubs.find((c) => c.slug === 'niger')!;
+    expect(niger.quizzes).toHaveLength(2);
+    expect(niger.iso2).toBe('ne');
+    expect(countryTitle(niger)).toBe('Niger geography quiz: 2 facts and lists | Kliminate');
+    const page = countryPage(niger);
+    expect(page).toContain('href="/quiz/countries-that-border-mali"');
+    expect(page).toContain('<link rel="canonical" href="https://kliminate.com/country/niger">');
+    expect(quizPage(all[0], all)).toContain('href="/country/niger"');
+    expect(countryIndexPage(hubs)).toContain('href="/country/cote-d-ivoire"');
+    const xml = sitemap('2026-12-10', null, ['countries-that-border-mali'], ['niger']);
+    expect(xml).toContain('https://kliminate.com/country</loc>');
+    expect(xml).toContain('https://kliminate.com/country/niger</loc>');
   });
 });
