@@ -4,7 +4,7 @@
  * - An hourly cron posts the day's puzzle in every server whose chosen UTC hour it is.
  * It reads only public Kliminate data and stores only what people post with /kliminate score.
  */
-import { verifySignature, postMessage, say, json, InteractionType, Reply } from './discord';
+import { verifySignature, postMessage, say, json, completeDeferred, InteractionType, Reply, EPHEMERAL, type Answer } from './discord';
 import { fetchShared, fetchToday, placeName, playUrl, shareIdFrom, strip } from './kliminate';
 import { dailyPost, dayBoard, streaks, weekBoard } from './logic';
 import { guildsDue, markPosted, removeChannel, resultsBetween, saveResult, setChannel, type D1 } from './db';
@@ -27,13 +27,15 @@ interface Option {
 }
 interface Interaction {
   type: number;
+  application_id?: string;
+  token?: string;
   guild_id?: string;
   member?: { permissions?: string; user?: { id: string } };
   user?: { id: string };
   data?: { name: string; options?: Option[] };
 }
 
-export async function handleCommand(i: Interaction, env: Env, fetcher: typeof fetch = fetch): Promise<Response> {
+export async function handleCommand(i: Interaction, env: Env, fetcher: typeof fetch = fetch): Promise<Answer> {
   const sub = i.data?.options?.[0];
   const opt = (name: string) => sub?.options?.find((o) => o.name === name)?.value;
   const guild = i.guild_id;
@@ -105,6 +107,9 @@ export async function handleCommand(i: Interaction, env: Env, fetcher: typeof fe
   return say('Unknown command.', { private: true });
 }
 
+/** Setup and stop only ever answer the person who ran them. */
+export const isPrivateCommand = (i: Interaction) => ['setup', 'stop'].includes(i.data?.options?.[0]?.name ?? '');
+
 /** Hourly: post today's puzzle in every server whose hour it is and that hasn't had today's post. */
 export async function postDaily(env: Env, now = new Date(), fetcher: typeof fetch = fetch): Promise<number> {
   const today = utcDate(now);
@@ -128,15 +133,24 @@ export async function postDaily(env: Env, now = new Date(), fetcher: typeof fetc
 }
 
 export default {
-  async fetch(req: Request, env: Env): Promise<Response> {
+  async fetch(req: Request, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<Response> {
     if (req.method !== 'POST') return new Response('Kliminate Discord bot', { status: 200 });
     const body = await req.text();
     const ok = await verifySignature(env.DISCORD_PUBLIC_KEY, req.headers.get('x-signature-ed25519') ?? '', req.headers.get('x-signature-timestamp') ?? '', body);
     if (!ok) return new Response('bad signature', { status: 401 });
     const i = JSON.parse(body) as Interaction;
     if (i.type === InteractionType.PING) return json({ type: Reply.PONG });
-    if (i.type === InteractionType.COMMAND && i.data?.name === 'kliminate') return handleCommand(i, env);
-    return say('Unknown command.', { private: true });
+    if (i.type === InteractionType.COMMAND && i.data?.name === 'kliminate' && i.application_id && i.token) {
+      // Answer "thinking…" at once and finish in the background: Supabase and D1 can take longer than Discord's 3 seconds.
+      const privately = isPrivateCommand(i);
+      ctx.waitUntil(
+        handleCommand(i, env)
+          .catch(() => say('Something went wrong. Try again in a minute.', { private: true }))
+          .then((a) => completeDeferred(i.application_id!, i.token!, a, privately)),
+      );
+      return json({ type: Reply.DEFERRED, ...(privately ? { data: { flags: EPHEMERAL } } : {}) });
+    }
+    return json({ type: Reply.MESSAGE, data: { content: 'Unknown command.', flags: EPHEMERAL } });
   },
   async scheduled(_event: unknown, env: Env, ctx: { waitUntil(p: Promise<unknown>): void }): Promise<void> {
     ctx.waitUntil(postDaily(env));

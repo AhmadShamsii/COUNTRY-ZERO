@@ -4,8 +4,9 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { shareIdFrom, strip, placeName, type SharedResult } from '../../discord-bot/src/kliminate';
 import { compare, dayBoard, streaks, weekBoard, dailyPost, type ResultRow } from '../../discord-bot/src/logic';
-import { verifySignature } from '../../discord-bot/src/discord';
+import { verifySignature, completeDeferred } from '../../discord-bot/src/discord';
 import { handleCommand, postDaily, type Env } from '../../discord-bot/src/index';
+import { saveResult } from '../../discord-bot/src/db';
 import type { D1 } from '../../discord-bot/src/db';
 
 const req = createRequire(import.meta.url);
@@ -84,7 +85,37 @@ describe('signature check', () => {
   });
 });
 
+describe('deferred replies', () => {
+  it('edits the placeholder for public answers and sends private ones privately', async () => {
+    const calls: { url: string; method: string; body?: string }[] = [];
+    const f = (async (url: string, init: { method: string; body?: string }) => {
+      calls.push({ url: String(url), method: init.method, body: init.body });
+      return new Response('{}');
+    }) as unknown as typeof fetch;
+    await completeDeferred('app', 'tok', { content: 'hi' }, false, f);
+    expect(calls.map((c) => c.method)).toEqual(['PATCH']);
+    calls.length = 0;
+    await completeDeferred('app', 'tok', { content: 'oops', private: true }, false, f);
+    expect(calls.map((c) => c.method)).toEqual(['DELETE', 'POST']);
+    expect(JSON.parse(calls[1].body!).flags).toBe(64);
+    calls.length = 0;
+    await completeDeferred('app', 'tok', { content: 'done', private: true }, true, f);
+    expect(calls.map((c) => c.method)).toEqual(['PATCH']);
+  });
+});
+
 describe.skipIf(!sqlite)('commands and daily post', () => {
+  it('treats a same-moment duplicate share as taken, not an error', async () => {
+    const db = fakeD1();
+    const r = { ...row('u1', 6, 'won', 20), share_id: 'zzz0001' };
+    // Simulate the race: the other person's row lands between the checks and the insert.
+    await db.prepare("insert into results values ('g1','u2',6,'won',18,25,7,'x','zzz0001','t')").run();
+    const realFirst = db.prepare;
+    let calls = 0;
+    const racy = { prepare: (sql: string) => (sql.startsWith('select') && calls++ < 2 ? { bind: () => ({ first: async () => null }) } : realFirst(sql)) } as unknown as D1;
+    expect(await saveResult(racy, 'g1', r)).toBe('taken');
+  });
+
   const shared = (id: string, no: number, score: number) => ({
     share_id: id, kind: 'daily', mode: 'continent', continent: 'europe', puzzle_no: no, round_count: 7,
     sharer: { name: null, status: 'won', score, starting_points: 25, rounds_played: 7, strip: [0, 0, 1, 0, 0, 0, 0] },
@@ -107,29 +138,32 @@ describe.skipIf(!sqlite)('commands and daily post', () => {
   const cmd = (user: string, sub: string, options: { name: string; value: string | number }[] = [], permissions = '0') => ({
     type: 2, guild_id: 'g1', member: { user: { id: user }, permissions }, data: { name: 'kliminate', options: [{ name: sub, options }] },
   });
-  const body = async (r: Response) => (await r.json()) as { data: { content: string; flags?: number } };
+  const body = async (a: Promise<{ content: string; private?: boolean }> | { content: string; private?: boolean }) => {
+    const r = await a;
+    return { data: { content: r.content, flags: r.private ? 64 : undefined } };
+  };
 
   it('takes a pasted result once and shows it on the board', async () => {
     const env = { DB: fakeD1(), DISCORD_BOT_TOKEN: 't', DISCORD_PUBLIC_KEY: '' } as Env;
-    const ok = await body(await handleCommand(cmd('u1', 'score', [{ name: 'result', value: 'Kliminate #6\nhttps://kliminate.com/c/aaa0001?ref=share' }]), env, fakeFetch));
+    const ok = await body(handleCommand(cmd('u1', 'score', [{ name: 'result', value: 'Kliminate #6\nhttps://kliminate.com/c/aaa0001?ref=share' }]), env, fakeFetch));
     expect(ok.data.content).toContain('survived with 22/25');
     expect(ok.data.flags).toBeUndefined();
-    const again = await body(await handleCommand(cmd('u1', 'score', [{ name: 'result', value: 'kliminate.com/c/aaa0001' }]), env, fakeFetch));
+    const again = await body(handleCommand(cmd('u1', 'score', [{ name: 'result', value: 'kliminate.com/c/aaa0001' }]), env, fakeFetch));
     expect(again.data.content).toContain('already have');
-    const stolen = await body(await handleCommand(cmd('u2', 'score', [{ name: 'result', value: 'kliminate.com/c/aaa0001' }]), env, fakeFetch));
+    const stolen = await body(handleCommand(cmd('u2', 'score', [{ name: 'result', value: 'kliminate.com/c/aaa0001' }]), env, fakeFetch));
     expect(stolen.data.content).toContain('already posted');
-    const old = await body(await handleCommand(cmd('u2', 'score', [{ name: 'result', value: 'kliminate.com/c/old0001' }]), env, fakeFetch));
+    const old = await body(handleCommand(cmd('u2', 'score', [{ name: 'result', value: 'kliminate.com/c/old0001' }]), env, fakeFetch));
     expect(old.data.content).toContain('puzzle #2');
     await handleCommand(cmd('u2', 'score', [{ name: 'result', value: 'kliminate.com/c/bbb0002' }]), env, fakeFetch);
-    const board = await body(await handleCommand(cmd('u3', 'board'), env, fakeFetch));
+    const board = await body(handleCommand(cmd('u3', 'board'), env, fakeFetch));
     expect(board.data.content).toMatch(/🥇 <@u1>.*22\/25\n🥈 <@u2>.*18\/25/);
   });
 
   it('lets only server managers set up the daily post, then posts once per day', async () => {
     const env = { DB: fakeD1(), DISCORD_BOT_TOKEN: 't', DISCORD_PUBLIC_KEY: '' } as Env;
-    const denied = await body(await handleCommand(cmd('u1', 'setup', [{ name: 'channel', value: 'c1' }, { name: 'hour', value: 9 }]), env, fakeFetch));
+    const denied = await body(handleCommand(cmd('u1', 'setup', [{ name: 'channel', value: 'c1' }, { name: 'hour', value: 9 }]), env, fakeFetch));
     expect(denied.data.content).toContain('Only people who can manage');
-    const done = await body(await handleCommand(cmd('u1', 'setup', [{ name: 'channel', value: 'c1' }, { name: 'hour', value: 9 }], String(1 << 5)), env, fakeFetch));
+    const done = await body(handleCommand(cmd('u1', 'setup', [{ name: 'channel', value: 'c1' }, { name: 'hour', value: 9 }], String(1 << 5)), env, fakeFetch));
     expect(done.data.content).toContain('<#c1> at 09:00 UTC');
     posts.length = 0;
     expect(await postDaily(env, new Date('2026-12-11T08:05:00Z'), fakeFetch)).toBe(0);

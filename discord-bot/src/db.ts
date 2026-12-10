@@ -40,13 +40,22 @@ export async function saveResult(db: D1, guild: string, row: ResultRow & { share
   if (owner && owner.user_id !== row.user_id) return 'taken';
   const mine = await db.prepare('select 1 as x from results where guild_id = ?1 and user_id = ?2 and puzzle_no = ?3').bind(guild, row.user_id, row.puzzle_no).first();
   if (mine) return 'duplicate';
-  await db
-    .prepare(
+  try {
+    await db
+      .prepare(
       `insert into results (guild_id, user_id, puzzle_no, status, score, max_score, rounds, squares, share_id, created_at)
        values (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)`,
     )
-    .bind(guild, row.user_id, row.puzzle_no, row.status, row.score, row.max_score, row.rounds, row.squares, row.share_id, new Date().toISOString())
-    .run();
+      .bind(guild, row.user_id, row.puzzle_no, row.status, row.score, row.max_score, row.rounds, row.squares, row.share_id, new Date().toISOString())
+      .run();
+  } catch (e) {
+    // Two posts at the same moment: a unique index caught the second one. Say which rule it broke.
+    const now = await db.prepare('select user_id from results where guild_id = ?1 and share_id = ?2').bind(guild, row.share_id).first<{ user_id: string }>();
+    if (now && now.user_id !== row.user_id) return 'taken';
+    const dup = await db.prepare('select 1 as x from results where guild_id = ?1 and user_id = ?2 and puzzle_no = ?3').bind(guild, row.user_id, row.puzzle_no).first();
+    if (dup || now) return 'duplicate';
+    throw e;
+  }
   return 'saved';
 }
 

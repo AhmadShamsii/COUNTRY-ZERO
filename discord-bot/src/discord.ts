@@ -25,11 +25,31 @@ export async function postMessage(token: string, channelId: string, content: str
 }
 
 export const InteractionType = { PING: 1, COMMAND: 2 } as const;
-export const Reply = { PONG: 1, MESSAGE: 4 } as const;
+export const Reply = { PONG: 1, MESSAGE: 4, DEFERRED: 5 } as const;
 export const EPHEMERAL = 64;
 
 export const json = (data: unknown, status = 200) => new Response(JSON.stringify(data), { status, headers: { 'content-type': 'application/json' } });
 
-/** A reply in the channel. Private replies are seen only by the person who ran the command. */
-export const say = (content: string, opts: { private?: boolean } = {}) =>
-  json({ type: Reply.MESSAGE, data: { content, allowed_mentions: { parse: [] }, ...(opts.private ? { flags: EPHEMERAL } : {}) } });
+/** A command's answer. Private answers are seen only by the person who ran the command. */
+export interface Answer {
+  content: string;
+  private?: boolean;
+}
+export const say = (content: string, opts: { private?: boolean } = {}): Answer => ({ content, private: !!opts.private });
+
+/**
+ * Finishes a deferred interaction (Discord wants a first response within 3 seconds, so slow commands answer
+ * "thinking…" first). A public answer replaces the placeholder; a private one deletes it and follows up privately.
+ */
+export async function completeDeferred(appId: string, token: string, a: Answer, deferredPrivately: boolean, fetcher: typeof fetch = fetch): Promise<void> {
+  const hook = `${API}/webhooks/${appId}/${token}`;
+  const data = { content: a.content, allowed_mentions: { parse: [] } };
+  const send = (url: string, method: string, body?: unknown) =>
+    fetcher(url, { method, headers: { 'content-type': 'application/json' }, ...(body ? { body: JSON.stringify(body) } : {}) });
+  if (!a.private || deferredPrivately) {
+    await send(`${hook}/messages/@original`, 'PATCH', data);
+    return;
+  }
+  await send(`${hook}/messages/@original`, 'DELETE');
+  await send(hook, 'POST', { ...data, flags: EPHEMERAL });
+}
