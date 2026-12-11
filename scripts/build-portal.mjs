@@ -17,7 +17,7 @@ const zip = `kliminate-${portal}.zip`;
 
 execFileSync('npx', ['vite', 'build'], { stdio: 'inherit', env: { ...process.env, VITE_PORTAL: portal } });
 
-const drop = ['_headers', '_redirects', '_routes.json', 'robots.txt', 'teachers', 'push-sw.js', 'manifest.webmanifest', 'og-image.jpg', 'apple-touch-icon.png'];
+const drop = ['_headers', '_redirects', '_routes.json', 'robots.txt', 'teachers', 'push-sw.js', 'manifest.webmanifest', 'og-image.jpg', 'apple-touch-icon.png', 'screenshots'];
 for (const f of readdirSync(out)) if (drop.includes(f) || /^[0-9a-f]{32}\.txt$/.test(f)) rmSync(join(out, f), { recursive: true, force: true });
 
 const indexPath = join(out, 'index.html');
