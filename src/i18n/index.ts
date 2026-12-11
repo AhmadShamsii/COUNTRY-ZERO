@@ -60,7 +60,8 @@ export const i18nReady = i18n
     nonExplicitSupportedLngs: true,
     load: 'languageOnly',
     interpolation: { escapeValue: false },
-    detection: { order: ['localStorage', 'navigator'], lookupLocalStorage: 'cz.lang', caches: ['localStorage'] },
+    // ?lng=es from the Spanish landing pages wins once, then is remembered in localStorage like a manual choice.
+    detection: { order: ['querystring', 'localStorage', 'navigator'], lookupQuerystring: 'lng', lookupLocalStorage: 'cz.lang', caches: ['localStorage'] },
     returnNull: false,
   });
 
