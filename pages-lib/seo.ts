@@ -143,6 +143,7 @@ export function sitemap(today: string, published: Published | null, quizSlugs: s
     ['/', 'daily', '1.0'],
     ['/daily', 'daily', '0.9'],
     ['/how-to-play', 'monthly', '0.8'],
+    ['/teachers', 'monthly', '0.7'],
     ...Object.keys(REGION_SLUGS).map((s): [string, string, string] => [`/continents/${s}`, 'monthly', '0.7']),
     ...landingPaths.map((p): [string, string, string] => [p, 'monthly', '0.7']),
     ...archiveDates(today, published).map((d): [string, string, string] => [`/archive/${d}`, 'weekly', '0.5']),
