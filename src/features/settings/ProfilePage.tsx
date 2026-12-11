@@ -81,7 +81,7 @@ export default function ProfilePage() {
           )}
         </div>
         {ach.data && (
-          <a href="#badges" className="text-sm font-semibold text-[var(--primary)] hover:underline">
+          <a href="#badges" onClick={(e) => { e.preventDefault(); document.getElementById('badges')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-sm font-semibold text-[var(--primary)] hover:underline">
             {t('achievements.countLabel', { unlocked: unlockedCount, total: ach.data.items.length })}
           </a>
         )}
@@ -129,7 +129,8 @@ export default function ProfilePage() {
       </Card>
 
       {!isGuest && <SettingsForm />}
-      <ReminderSettings />
+      {/* Reminders need an email sign-in or push, neither of which a portal build offers. */}
+      {!isPortal && <ReminderSettings />}
     </div>
   );
 }
