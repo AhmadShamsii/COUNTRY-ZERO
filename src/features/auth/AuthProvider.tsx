@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import { api } from '@/services/api';
 import i18n, { normalizeLang } from '@/i18n';
+import { isPortal } from '@/lib/portal';
 
 interface Profile {
   display_name: string;
@@ -159,7 +160,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const hasProfile = !!profileQ.data?.profile;
   const country = profileQ.data?.profile?.country ?? null;
   useEffect(() => {
-    if (!uid || !hasProfile || country || detected.current === uid) return;
+    // Portal zips have no /api/geo (a kliminate.com Pages Function), so they skip country detection.
+    if (isPortal || !uid || !hasProfile || country || detected.current === uid) return;
     detected.current = uid;
     fetch('/api/geo')
       .then((r) => (r.ok ? r.json() : null))

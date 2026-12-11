@@ -1,5 +1,6 @@
 import { countryName, type Country } from '@/features/countries/registry';
 import sprite from '@/data/flag-sprite.json';
+import { asset } from '@/lib/portal';
 
 /**
  * Map tooltip: the country name first, then its flag. Flags come from one small sprite
@@ -7,7 +8,7 @@ import sprite from '@/data/flag-sprite.json';
  * a map mounts, so hovering never starts a network request and the flag appears with the name.
  * Written with DOM calls so hovering never re-renders React; text is set with textContent (no HTML injection).
  */
-const SPRITE_URL = '/flags/sprite.webp';
+const SPRITE_URL = asset('flags/sprite.webp');
 const SHOW_W = 20;
 const SHOW_H = 15;
 let spriteState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';

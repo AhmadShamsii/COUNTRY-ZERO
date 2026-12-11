@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { api } from '@/services/api';
 import { placeLabel } from '@/features/daily/label';
 import { enablePush, pushPermission, pushSupported, refreshPush, reminderApi, type Reminder } from './reminders';
+import { isPortal } from '@/lib/portal';
 
 /** Tomorrow's date (YYYY-MM-DD) in the reminder's saved time zone, or the browser's when none is saved. */
 function localTomorrow(timeZone?: string | null) {
@@ -46,7 +47,7 @@ export function reminderError(t: (k: string) => string, e: unknown) {
  * "Remind me tomorrow" on the end screen and the home page. Accounts with an email get an email at 11 AM local time;
  * guests get a browser notification (where the browser supports it) or are asked to sign in for email.
  */
-export function RemindButton({ className }: { className?: string }) {
+function RemindButtonImpl({ className }: { className?: string }) {
   const { t, i18n } = useTranslation();
   const { session, isGuest } = useAuth();
   const qc = useQueryClient();
@@ -137,3 +138,6 @@ export function RemindButton({ className }: { className?: string }) {
     </div>
   );
 }
+
+/** Hidden in portal builds: portals forbid links to the game elsewhere. */
+export const RemindButton = (isPortal ? () => null : RemindButtonImpl) as typeof RemindButtonImpl;

@@ -10,6 +10,7 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:portal": "tsc -b && node scripts/build-portal.mjs",
     "preview": "vite preview --port 4173",
     "typecheck": "tsc -b",
     "lint": "eslint .",

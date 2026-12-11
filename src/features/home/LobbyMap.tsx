@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { MapController, webglSupported } from '@/features/map/MapController';
 import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip';
 import { useTheme } from '@/lib/theme';
+import { assetUrl } from '@/lib/portal';
 
 /**
  * The lobby's explore-only world map: pan, zoom and hover for each country's flag and name.
@@ -28,7 +29,7 @@ export function LobbyMap({ background = false }: { background?: boolean }) {
     ctlRef.current = ctl;
     let cancelled = false;
     ctl
-      .mount(ref.current, `${window.location.origin}/map/world.pmtiles`, {
+      .mount(ref.current, assetUrl('map/world.pmtiles'), {
         onCountryClick: () => undefined,
         onDisabledClick: () => undefined,
         onHover: (c, p) => showMapTip(tipRef.current, c, p, lang.current, c && !c.playable ? notPlayable.current : undefined),

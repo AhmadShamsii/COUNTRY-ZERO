@@ -1,0 +1,35 @@
+# Builds kliminate-crazygames.zip, the portal version of the game (see docs/portal-build.md), and attaches it
+# to the run as a download (the artifact's zip has index.html at its root, as portals want it). Run it from Actions > Portal build > Run workflow, then upload the zip to the portal.
+# The Supabase URL and anon key are the public ones the live site already ships in its JavaScript.
+name: Portal build
+on:
+  workflow_dispatch:
+    inputs:
+      portal:
+        description: Portal to build for
+        default: crazygames
+        required: true
+concurrency: portal-build
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://rpfjxndnedltqajxoweu.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_ereKyjpZN8ExFEASe34Orw_pcGg-pyL
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Build the portal zip
+        env:
+          PORTAL: ${{ inputs.portal }}
+        run: pnpm build:portal -- "$PORTAL"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kliminate-${{ inputs.portal }}
+          path: dist-${{ inputs.portal }}/
+          retention-days: 30

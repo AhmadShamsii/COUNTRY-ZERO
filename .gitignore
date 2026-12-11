@@ -12,3 +12,5 @@ data/raw/*.geojson
 data/raw/*.csv
 data/raw/*.json
 .DS_Store
+dist-*
+kliminate-*.zip

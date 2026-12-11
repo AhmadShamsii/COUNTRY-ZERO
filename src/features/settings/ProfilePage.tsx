@@ -16,6 +16,7 @@ import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { ACHIEVEMENTS_KEY, useAchievements } from '@/features/achievements/AchievementUnlocks';
 import { Avatar } from '@/features/avatars/Avatar';
 import { AVATARS, DEFAULT_AVATAR } from '@/features/avatars/avatars';
+import { isPortal } from '@/lib/portal';
 
 type HistoryItem = HistoryPage['items'][number];
 const HISTORY_PAGE = 10;
@@ -86,7 +87,7 @@ export default function ProfilePage() {
         )}
       </Card>
 
-      {isGuest && (
+      {isGuest && !isPortal && (
         <Card className="flex flex-wrap items-center justify-between gap-3" data-testid="profile-guest-note">
           <p className="text-sm">{t('profile.guestNote')}</p>
           <Link to="/register?next=%2Fprofile" className={buttonClass('primary', 'sm')}>{t('nav.register')}</Link>

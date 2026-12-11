@@ -13,6 +13,7 @@ import { useTheme } from '@/lib/theme';
 import { AchievementUnlocks } from '@/features/achievements/AchievementUnlocks';
 import { Avatar } from '@/features/avatars/Avatar';
 import { useGameStore } from '@/store/gameStore';
+import { asset, isPortal, portalGameplay } from '@/lib/portal';
 
 /** No navigation bar: just the logo and compact controls (sound, language, account) in the top corner. */
 export function Layout() {
@@ -27,18 +28,20 @@ export function Layout() {
     const p = loc.pathname;
     const inRound = (p.startsWith('/play/') || p === '/tutorial') && !gameOver;
     setScene(inRound ? 'game' : 'none');
+    portalGameplay(inRound);
   }, [loc.pathname, gameOver]);
 
   // The game screen fits the window exactly: nothing inside it may make the page itself scroll.
   return (
     <div className={clsx('flex min-h-full flex-col', (fullBleed || lobby) && 'h-full', fullBleed && 'overflow-hidden')}>
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-[var(--primary)] focus:px-3 focus:py-2 focus:text-[var(--primary-ink)]">
+      {/* Hash routing (portal builds) would read #main as a route, so the skip link moves focus itself. */}
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus(); }} className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded focus:bg-[var(--primary)] focus:px-3 focus:py-2 focus:text-[var(--primary-ink)]">
         {t('common.skipToContent')}
       </a>
       <header className={clsx('z-30', fullBleed ? 'border-b border-fg/10 bg-[var(--panel-solid)]' : lobby ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-[var(--bg)]/85 backdrop-blur')}>
         <div className={clsx('mx-auto flex items-center gap-3 px-3 sm:px-4', fullBleed ? 'h-11 sm:h-12' : 'h-14', !fullBleed && (lobby ? 'max-w-7xl' : 'max-w-6xl'))}>
           <Link to="/" className="pointer-events-auto flex items-center gap-2 font-display text-lg" aria-label={t('common.appName')} data-testid="logo">
-            <img src="/favicon.svg" alt="" width={26} height={26} />
+            <img src={asset('favicon.svg')} alt="" width={26} height={26} />
             <span className={clsx(fullBleed && 'hidden sm:inline')}>
               Kli<span className="text-[var(--primary)]">minate</span>
             </span>
@@ -51,7 +54,7 @@ export function Layout() {
           </div>
         </div>
       </header>
-      <main id="main" className={clsx('flex-1', fullBleed ? 'flex min-h-0 flex-col' : lobby ? 'relative flex min-h-[100dvh] flex-col pt-14' : 'mx-auto w-full max-w-6xl px-4 py-8')}>
+      <main id="main" tabIndex={-1} className={clsx('flex-1', fullBleed ? 'flex min-h-0 flex-col' : lobby ? 'relative flex min-h-[100dvh] flex-col pt-14' : 'mx-auto w-full max-w-6xl px-4 py-8')}>
         <Outlet />
       </main>
       <AchievementUnlocks />
@@ -120,13 +123,13 @@ function AccountMenu() {
             <span className="hidden max-w-28 truncate sm:inline">{profile?.display_name}</span>
           </>
         ) : (
-          <span>{t('nav.login')}</span>
+          <span>{isPortal ? t('nav.account') : t('nav.login')}</span>
         )}
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
         <DropdownMenu.Content align="end" sideOffset={6} className="z-50 min-w-48 rounded-xl border border-fg/10 bg-[var(--panel-solid)] p-1 shadow-xl">
           {isGuest && <p className="px-3 py-2 text-xs text-[var(--muted)]">{t('guest.playingAs', { name: profile?.display_name ?? t('guest.guest') })}</p>}
-          {!signedIn && (
+          {!signedIn && !isPortal && (
             <>
               <DropdownMenu.Item className={itemCls} onSelect={() => nav(`/login?next=${next}`)} data-testid="menu-login">
                 {t('nav.login')}

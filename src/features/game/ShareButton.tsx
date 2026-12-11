@@ -6,6 +6,7 @@ import { Button } from '@/components/ui';
 import { track } from '@/lib/analytics';
 import { modeLabel } from '@/features/challenges/shared';
 import { shareText } from './shareCard';
+import { isPortal } from '@/lib/portal';
 
 /** Phones and tablets get the system share sheet; desktops copy to the clipboard. */
 function useNativeShare(): boolean {
@@ -21,7 +22,7 @@ function useNativeShare(): boolean {
  * "Share result": the biggest button on the end-of-game screens. The share id is fetched as soon
  * as the game is over, so the tap itself calls navigator.share synchronously (Safari needs that).
  */
-export function ShareButton({ a, className, autoFocus, size = 'xl', label, prefix }: { a: AttemptView; className?: string; autoFocus?: boolean; size?: 'lg' | 'xl'; label?: string; prefix?: string }) {
+function ShareButtonImpl({ a, className, autoFocus, size = 'xl', label, prefix }: { a: AttemptView; className?: string; autoFocus?: boolean; size?: 'lg' | 'xl'; label?: string; prefix?: string }) {
   const { t } = useTranslation();
   const native = useNativeShare();
   const finished = a.status !== 'in_progress';
@@ -78,3 +79,6 @@ export function ShareButton({ a, className, autoFocus, size = 'xl', label, prefi
     </>
   );
 }
+
+/** Hidden in portal builds: portals forbid links to the game elsewhere. */
+export const ShareButton = (isPortal ? () => null : ShareButtonImpl) as typeof ShareButtonImpl;

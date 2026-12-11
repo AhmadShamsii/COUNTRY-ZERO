@@ -6,8 +6,11 @@ import { App } from './app/App';
 import { captureAcquisitionSource, trackReturn, startPagePings } from './lib/analytics';
 import { installAudio } from './lib/audio';
 import './lib/theme';
+import { isPortal, PORTAL, portalSdk } from './lib/portal';
 
-captureAcquisitionSource(window.location.search);
+// A portal build tags every visitor with the portal, so the admin stats show what it brings.
+captureAcquisitionSource(isPortal ? `?utm_source=${PORTAL}&utm_medium=portal` : window.location.search);
+void portalSdk();
 trackReturn();
 startPagePings();
 installAudio();
