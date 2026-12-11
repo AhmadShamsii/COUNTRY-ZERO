@@ -32,7 +32,8 @@
     "local:stop": "bash scripts/local-stack/stop.sh",
     "local:reset": "bash scripts/local-stack/reset-db.sh",
     "audit": "pnpm audit --prod",
-    "reminders:send": "tsx scripts/send-reminders.ts"
+    "reminders:send": "tsx scripts/send-reminders.ts",
+    "social:post": "tsx scripts/social-post.ts"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.0",
