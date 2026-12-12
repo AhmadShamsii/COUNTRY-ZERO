@@ -4,9 +4,9 @@ import './styles/index.css';
 import { i18nReady } from './i18n';
 import { App } from './app/App';
 import { captureAcquisitionSource, trackReturn, startPagePings } from './lib/analytics';
-import { installAudio } from './lib/audio';
+import { installAudio, setHostMuted } from './lib/audio';
 import './lib/theme';
-import { isPortal, PORTAL, portalSdk } from './lib/portal';
+import { followPortalMute, isPortal, PORTAL, portalSdk } from './lib/portal';
 
 // A portal build tags every visitor with the portal, so the admin stats show what it brings.
 captureAcquisitionSource(isPortal ? `?utm_source=${PORTAL}&utm_medium=portal` : window.location.search);
@@ -14,6 +14,8 @@ void portalSdk();
 trackReturn();
 startPagePings();
 installAudio();
+// On a portal, its mute setting wins over the in-game sound settings (CrazyGames requirement).
+if (isPortal) followPortalMute(setHostMuted);
 
 const render = () =>
   createRoot(document.getElementById('root')!).render(

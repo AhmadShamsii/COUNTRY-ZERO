@@ -103,6 +103,18 @@ export const useAudio = create<AudioState>((set, get) => ({
   },
 }));
 
+/**
+ * Muted by the host (CrazyGames' muteAudio setting, see lib/portal.ts). It wins over the player's own
+ * sound settings: the in-game toggle can't turn sound back on while the host has it off.
+ */
+let hostMuted = false;
+const isMuted = (s: Prefs) => s.muted || hostMuted;
+export function setHostMuted(on: boolean) {
+  if (hostMuted === on) return;
+  hostMuted = on;
+  engine.applyPrefs();
+}
+
 function pick(s: Prefs): Prefs {
   return { muted: s.muted, music: s.music, effects: s.effects, musicVolume: s.musicVolume, effectsVolume: s.effectsVolume, achievementSounds: s.achievementSounds };
 }
@@ -279,12 +291,12 @@ class AudioEngine {
     if (!ctx || !this.master || !this.musicBus || !this.sfxBus) return;
     const now = ctx.currentTime;
     this.master.gain.cancelScheduledValues(now);
-    this.master.gain.setTargetAtTime(s.muted ? 0 : 1, now, s.muted ? 0.01 : 0.15);
+    this.master.gain.setTargetAtTime(isMuted(s) ? 0 : 1, now, isMuted(s) ? 0.01 : 0.15);
     this.musicBus.gain.setTargetAtTime(s.music ? 0.22 * s.musicVolume : 0, now, 0.2);
     this.sfxBus.gain.setTargetAtTime(s.effects ? 0.5 * s.effectsVolume : 0, now, 0.02);
-    const wantMusic = !s.muted && s.music && this.current !== 'none' && ctx.state === 'running' && document.visibilityState !== 'hidden';
+    const wantMusic = !isMuted(s) && s.music && this.current !== 'none' && ctx.state === 'running' && document.visibilityState !== 'hidden';
     if (wantMusic) this.startMusic();
-    else this.stopMusic(s.muted ? 0.05 : 1.2);
+    else this.stopMusic(isMuted(s) ? 0.05 : 1.2);
   }
 
   setScene(scene: Scene) {
@@ -415,7 +427,7 @@ class AudioEngine {
   // ------------------------------------------------------------------ effects
   play(name: Sfx) {
     const s = useAudio.getState();
-    if (s.muted || !s.effects) return;
+    if (isMuted(s) || !s.effects) return;
     if (name.startsWith('badge') && !s.achievementSounds) return;
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running' || !this.sfxBus) return;
