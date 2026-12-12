@@ -1,0 +1,31 @@
+# Daily list of new public posts about geography games to answer by hand (scripts/comment-radar.ts).
+# Read-only: it never posts or comments anywhere except your own private Discord channel.
+# Runs at 03:41 UTC (08:41 in Pakistan). Repository secrets (Settings > Secrets and variables > Actions), all optional:
+#   YOUTUBE_API_KEY         free key: console.cloud.google.com > APIs > enable "YouTube Data API v3" > Credentials > API key
+#   DISCORD_RADAR_WEBHOOK   Discord channel > Edit channel > Integrations > Webhooks > New webhook > Copy URL (use a private channel)
+#   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD   already set for the Social post workflow
+# Without the webhook the digest is still in the run's summary page.
+name: Comment radar
+on:
+  schedule:
+    - cron: '41 3 * * *'
+  workflow_dispatch:
+concurrency: comment-radar
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    env:
+      YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+      DISCORD_RADAR_WEBHOOK: ${{ secrets.DISCORD_RADAR_WEBHOOK }}
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm comment:radar | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash
