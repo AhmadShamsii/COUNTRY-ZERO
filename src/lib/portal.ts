@@ -15,7 +15,12 @@ export const assetUrl = (path: string) => new URL(asset(path), window.location.h
 
 interface CrazySdk {
   init: () => Promise<void>;
-  game: { gameplayStart: () => void; gameplayStop: () => void; loadingStart?: () => void; loadingStop?: () => void };
+  game: {
+    gameplayStart: () => void;
+    gameplayStop: () => void;
+    settings?: { muteAudio?: boolean };
+    addSettingsChangeListener?: (listener: (settings: { muteAudio?: boolean }) => void) => void;
+  };
 }
 declare global {
   interface Window {
@@ -57,6 +62,22 @@ export function portalGameplay(on: boolean) {
       else api?.game.gameplayStop();
     } catch {
       /* SDK not ready: ignore */
+    }
+  });
+}
+
+/**
+ * Follows the portal's mute setting (CrazyGames: game.settings.muteAudio, plus its settings-change event).
+ * `apply` is called with the current value once the SDK is ready, then on every change.
+ */
+export function followPortalMute(apply: (muted: boolean) => void) {
+  void portalSdk().then((api) => {
+    if (!api) return;
+    try {
+      apply(!!api.game.settings?.muteAudio);
+      api.game.addSettingsChangeListener?.((next) => apply(!!next?.muteAudio));
+    } catch {
+      /* older SDK without settings: nothing to follow */
     }
   });
 }
