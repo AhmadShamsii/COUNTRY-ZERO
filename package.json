@@ -26,6 +26,7 @@
     "questions:gaps": "tsx scripts/question-gaps.ts",
     "world:diagnostics": "tsx scripts/world-diagnostics.ts",
     "auto:daily": "tsx scripts/auto-daily.ts",
+    "comment:radar": "tsx scripts/comment-radar.ts",
     "emails:build": "tsx scripts/build-email-templates.ts",
     "local:setup": "bash scripts/local-stack/setup.sh",
     "local:start": "bash scripts/local-stack/start.sh",
