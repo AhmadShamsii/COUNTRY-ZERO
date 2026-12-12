@@ -35,7 +35,11 @@ const QUERIES = [
 /** Posts that ask for game suggestions are the ones where mentioning Kliminate is welcome, not spam. */
 const ASKING = /\b(games? like|similar to|alternatives?|recommend|suggestions?|looking for|any good|what (geo|geography )?games?|favou?rite (daily|geo))/i;
 /** Drop obvious noise. */
-const NOISE = /\b(nft|crypto|casino|bet(ting)?|onlyfans|giveaway)\b/i;
+const NOISE = /\b(nft|crypto|casino|bet(ting)?|onlyfans|giveaway|type beat|prod\.?|gta ?\d?)\b/i;
+/** "globle" is also a username and a hashtag on unrelated clips: keep those hits only when they look like geography. */
+const GEO = /\b(geo|geography|countr|map|flag|quiz|capital|world|guess|daily|wordle)/i;
+/** At most this many items per source, so one busy source can't push the others out of the digest. */
+const PER_SOURCE = 15;
 /** Our own posts. */
 const OURS = /kliminate/i;
 
@@ -78,18 +82,22 @@ async function reddit(): Promise<Hit[]> {
 }
 
 async function bluesky(): Promise<Hit[]> {
-  const handle = env('BLUESKY_HANDLE');
+  const handle = env('BLUESKY_HANDLE').replace(/^@/, '');
   const password = env('BLUESKY_APP_PASSWORD');
   if (!handle || !password) return notes.push('Bluesky skipped: no BLUESKY_HANDLE / BLUESKY_APP_PASSWORD.'), [];
   const s = await getJson('https://bsky.social/xrpc/com.atproto.server.createSession', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify({ identifier: handle, password }),
+  }).catch((e) => {
+    throw new Error(`sign-in ${e.message}: check BLUESKY_HANDLE (e.g. kliminate.bsky.social, no @) and that BLUESKY_APP_PASSWORD is an app password`);
   });
   const out: Hit[] = [];
   for (const q of QUERIES) {
     const u = `https://bsky.social/xrpc/app.bsky.feed.searchPosts?q=${encodeURIComponent(q)}&sort=latest&limit=25&since=${since.toISOString()}`;
-    const j = await getJson(u, { headers: { authorization: `Bearer ${s.accessJwt}` } });
+    const j = await getJson(u, { headers: { authorization: `Bearer ${s.accessJwt}` } }).catch((e) => {
+      throw new Error(`search ${e.message}`);
+    });
     for (const p of j.posts ?? []) {
       if (p.author?.handle === handle) continue;
       const rkey = String(p.uri).split('/').pop();
@@ -102,7 +110,7 @@ async function bluesky(): Promise<Hit[]> {
 
 async function hackerNews(): Promise<Hit[]> {
   const out: Hit[] = [];
-  for (const q of ['geography game', 'geography quiz', 'daily puzzle game']) {
+  for (const q of ['geography game', 'geography quiz', 'geography puzzle']) {
     const j = await getJson(`https://hn.algolia.com/api/v1/search_by_date?query=${encodeURIComponent(q)}&tags=(story,comment)&numericFilters=created_at_i>${Math.floor(since.getTime() / 1000)}`);
     for (const h of j.hits ?? []) {
       const text = h.title ?? stripTags(h.comment_text ?? '');
@@ -138,10 +146,17 @@ async function main() {
     }
   }
   const seen = new Set<string>();
+  const perSource = new Map<string, number>();
   const hits = all
     .filter((h) => h.at >= since && !NOISE.test(h.title) && !OURS.test(`${h.title} ${h.where}`))
+    .filter((h) => !/globle/i.test(h.title) || GEO.test(h.title.replace(/globle/gi, '')))
     .filter((h) => (seen.has(h.url) ? false : (seen.add(h.url), true)))
     .sort((a, b) => Number(b.asking) - Number(a.asking) || b.at.getTime() - a.at.getTime())
+    .filter((h) => {
+      const n = (perSource.get(h.source) ?? 0) + 1;
+      perSource.set(h.source, n);
+      return n <= PER_SOURCE;
+    })
     .slice(0, 40);
 
   const day = new Date().toISOString().slice(0, 10);
