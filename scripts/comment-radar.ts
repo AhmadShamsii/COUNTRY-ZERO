@@ -47,7 +47,11 @@ type Hit = { source: string; title: string; url: string; where: string; at: Date
 
 async function getJson(url: string, init: RequestInit = {}) {
   const r = await fetch(url, { ...init, headers: { 'user-agent': UA, ...(init.headers ?? {}) } });
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  if (!r.ok) {
+    // Include the service's own error code (e.g. Bluesky's "AuthFactorTokenRequired"); these bodies never echo secrets.
+    const body = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 200);
+    throw new Error(`HTTP ${r.status}${body ? ` ${body}` : ''}`);
+  }
   return r.json() as Promise<any>;
 }
 
@@ -85,6 +89,7 @@ async function bluesky(): Promise<Hit[]> {
   const handle = env('BLUESKY_HANDLE').replace(/^@/, '');
   const password = env('BLUESKY_APP_PASSWORD');
   if (!handle || !password) return notes.push('Bluesky skipped: no BLUESKY_HANDLE / BLUESKY_APP_PASSWORD.'), [];
+  console.error(`Bluesky: handle has ${handle.length} chars, app password has ${password.length} chars (${/^[a-z0-9]{4}(-[a-z0-9]{4}){3}$/.test(password) ? 'app-password format' : 'NOT the xxxx-xxxx-xxxx-xxxx app-password format'})`);
   const s = await getJson('https://bsky.social/xrpc/com.atproto.server.createSession', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
