@@ -1,15 +1,62 @@
 {
+  "id": "/?ref=pwa",
   "name": "Kliminate: Daily Geography Game",
   "short_name": "Kliminate",
   "description": "Eliminate countries round by round and find the last country standing. New puzzles every day.",
+  "lang": "en",
+  "dir": "ltr",
   "start_url": "/?ref=pwa",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
   "background_color": "#0c1726",
   "theme_color": "#0c1726",
+  "categories": [
+    "games",
+    "education",
+    "entertainment"
+  ],
   "icons": [
-    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshots/lobby-wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Today's puzzle: one hidden country, eliminate the rest"
+    },
+    {
+      "src": "/screenshots/play-wide.jpg",
+      "sizes": "1280x720",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Each round, eliminate every country that matches the clue"
+    },
+    {
+      "src": "/screenshots/lobby-narrow.jpg",
+      "sizes": "720x1280",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A new geography puzzle every day"
+    }
   ]
 }

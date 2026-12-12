@@ -6,6 +6,7 @@ import { preloadFlagSprite, showMapTip, TIP_CLASS } from './tooltip';
 import { MapController, PALETTES, webglSupported } from './MapController';
 import { useTheme } from '@/lib/theme';
 import { useMapStatus, type MapStatus } from './mapStatus';
+import { assetUrl } from '@/lib/portal';
 
 /** Module-level instance so the map survives round transitions without remounting. */
 export const mapController = new MapController();
@@ -49,7 +50,7 @@ function WorldMapImpl({ onDisabled }: Props) {
     preloadFlagSprite();
     const ctl = mapController;
     let cancelled = false;
-    const tilesUrl = `${window.location.origin}/map/world.pmtiles`;
+    const tilesUrl = assetUrl('map/world.pmtiles');
     ctl
       .mount(ref.current, tilesUrl, {
         onCountryClick: (c) => {

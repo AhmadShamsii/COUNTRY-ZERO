@@ -1,0 +1,36 @@
+# Daily geography teaser on Kliminate's own Bluesky and Mastodon accounts (scripts/social-post.ts).
+# One post a day at 14:05 UTC (morning in the Americas, afternoon in Europe, evening in Pakistan).
+# Needs repository secrets (Settings > Secrets and variables > Actions); a platform without them is skipped:
+#   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD, MASTODON_INSTANCE, MASTODON_TOKEN
+# Run it by hand with "dry_run" on to see the post without sending it.
+name: Social post
+on:
+  schedule:
+    - cron: '5 14 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Print the post only
+        type: boolean
+        default: true
+concurrency: social-post
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://rpfjxndnedltqajxoweu.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_ereKyjpZN8ExFEASe34Orw_pcGg-pyL
+      BLUESKY_HANDLE: ${{ secrets.BLUESKY_HANDLE }}
+      BLUESKY_APP_PASSWORD: ${{ secrets.BLUESKY_APP_PASSWORD }}
+      MASTODON_INSTANCE: ${{ secrets.MASTODON_INSTANCE }}
+      MASTODON_TOKEN: ${{ secrets.MASTODON_TOKEN }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '1' || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm social:post

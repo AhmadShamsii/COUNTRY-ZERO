@@ -10,6 +10,7 @@ import { formatDuration } from '@/utils/format';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { SaveProgressDialog } from '@/features/auth/SaveProgressDialog';
 import { track } from '@/lib/analytics';
+import { isPortal } from '@/lib/portal';
 
 type Action = { kind: 'daily'; challengeId: string } | { kind: 'link'; id: string };
 
@@ -91,7 +92,8 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
       // Resuming the same game is not "starting the next challenge", so it never prompts.
       const resuming = home?.active_attempt?.challenge_id === a.challengeId;
       const cooling = a.kind === 'daily' && !!home?.cooldown_until;
-      if (home?.is_guest && home.signin_prompt_due && !resuming && !cooling) {
+      // Portal builds have no sign-in (portal rules forbid external logins), so they never prompt.
+      if (!isPortal && home?.is_guest && home.signin_prompt_due && !resuming && !cooling) {
         setPrompt(a);
         track('signin_prompt_shown', { kind: a.kind });
         return;

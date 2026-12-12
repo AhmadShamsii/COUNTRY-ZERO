@@ -5,6 +5,7 @@ import { api, type AttemptView } from "@/services/api";
 import { linkPlayOf } from "@/features/challenges/shared";
 import { squares } from "./shareCard";
 import { ShareButton } from "./ShareButton";
+import { isPortal } from '@/lib/portal';
 
 /** Who did better: more rounds reached first, then the higher score (same rule as the percentile). */
 export function compareResults(
@@ -30,7 +31,7 @@ export function useFriendResult(a: AttemptView) {
   return s && d?.challenge_id === a.challenge_id ? s : null;
 }
 
-export function FriendCompare({ a }: { a: AttemptView }) {
+function FriendCompareImpl({ a }: { a: AttemptView }) {
   const { t } = useTranslation();
   const s = useFriendResult(a);
   if (!s) return null;
@@ -129,7 +130,7 @@ export function useRematch(
 }
 
 /** Share button that turns into "Send a rematch" after a game from a friend's link. */
-export function RematchShareButton({
+function RematchShareButtonImpl({
   a,
   ...rest
 }: {
@@ -147,3 +148,9 @@ export function RematchShareButton({
     />
   );
 }
+
+/** Hidden in portal builds: portals forbid links to the game elsewhere. */
+export const FriendCompare = (isPortal ? () => null : FriendCompareImpl) as typeof FriendCompareImpl;
+
+/** Hidden in portal builds: portals forbid links to the game elsewhere. */
+export const RematchShareButton = (isPortal ? () => null : RematchShareButtonImpl) as typeof RematchShareButtonImpl;

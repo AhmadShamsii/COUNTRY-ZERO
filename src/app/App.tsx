@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider } from '@/features/auth/AuthProvider';
 import { RequireAdmin, RequirePlayer, RequireSession } from '@/features/auth/guards';
@@ -12,6 +12,7 @@ import HomePage from '@/features/home/HomePage';
 import { ErrorBoundary } from './ErrorBoundary';
 import { envOk } from '@/lib/env';
 import { toAppError } from '@/lib/errors';
+import { isPortal } from '@/lib/portal';
 
 const LoginPage = lazy(() => import('@/features/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/features/auth/RegisterPage'));
@@ -42,6 +43,9 @@ function makeClient() {
   });
 }
 
+// Portal zips are served from a sub-folder with no server rewrites, so they route with the URL hash.
+const Router = isPortal ? HashRouter : BrowserRouter;
+
 export function App() {
   const [client] = useState(makeClient);
   if (!envOk) {
@@ -53,7 +57,7 @@ export function App() {
   }
   return (
     <QueryClientProvider client={client}>
-      <BrowserRouter>
+      <Router>
         <AuthProvider>
           <HowToPlayProvider>
             <PlayGateProvider>
@@ -88,7 +92,7 @@ export function App() {
             </PlayGateProvider>
           </HowToPlayProvider>
         </AuthProvider>
-      </BrowserRouter>
+      </Router>
     </QueryClientProvider>
   );
 }

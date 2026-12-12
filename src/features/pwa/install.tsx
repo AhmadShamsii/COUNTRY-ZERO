@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui';
+import { isPortal } from '@/lib/portal';
 
 interface InstallEvent extends Event {
   prompt: () => Promise<void>;
@@ -52,7 +53,7 @@ function standalone(): boolean {
 const isIos = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 
 /** "Add Kliminate to your home screen", offered from the 2nd finished daily on, until installed or dismissed. */
-export function InstallPrompt() {
+function InstallPromptImpl() {
   const { t } = useTranslation();
   const [, force] = useState(0);
   useEffect(() => {
@@ -93,3 +94,6 @@ export function InstallPrompt() {
     </div>
   );
 }
+
+/** Hidden in portal builds: portals forbid links to the game elsewhere. */
+export const InstallPrompt = (isPortal ? () => null : InstallPromptImpl) as typeof InstallPromptImpl;

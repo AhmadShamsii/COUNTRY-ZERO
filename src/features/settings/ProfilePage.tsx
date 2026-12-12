@@ -16,6 +16,7 @@ import { BadgeArt } from '@/features/achievements/BadgeArt';
 import { ACHIEVEMENTS_KEY, useAchievements } from '@/features/achievements/AchievementUnlocks';
 import { Avatar } from '@/features/avatars/Avatar';
 import { AVATARS, DEFAULT_AVATAR } from '@/features/avatars/avatars';
+import { isPortal } from '@/lib/portal';
 
 type HistoryItem = HistoryPage['items'][number];
 const HISTORY_PAGE = 10;
@@ -80,13 +81,13 @@ export default function ProfilePage() {
           )}
         </div>
         {ach.data && (
-          <a href="#badges" className="text-sm font-semibold text-[var(--primary)] hover:underline">
+          <a href="#badges" onClick={(e) => { e.preventDefault(); document.getElementById('badges')?.scrollIntoView({ behavior: 'smooth' }); }} className="text-sm font-semibold text-[var(--primary)] hover:underline">
             {t('achievements.countLabel', { unlocked: unlockedCount, total: ach.data.items.length })}
           </a>
         )}
       </Card>
 
-      {isGuest && (
+      {isGuest && !isPortal && (
         <Card className="flex flex-wrap items-center justify-between gap-3" data-testid="profile-guest-note">
           <p className="text-sm">{t('profile.guestNote')}</p>
           <Link to="/register?next=%2Fprofile" className={buttonClass('primary', 'sm')}>{t('nav.register')}</Link>
@@ -128,7 +129,8 @@ export default function ProfilePage() {
       </Card>
 
       {!isGuest && <SettingsForm />}
-      <ReminderSettings />
+      {/* Reminders need an email sign-in or push, neither of which a portal build offers. */}
+      {!isPortal && <ReminderSettings />}
     </div>
   );
 }
