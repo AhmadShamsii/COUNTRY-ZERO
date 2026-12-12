@@ -71,7 +71,7 @@ function facets(text: string, shown: string, url: string) {
 }
 
 async function postBluesky(q: Quiz) {
-  const handle = env('BLUESKY_HANDLE');
+  const handle = env('BLUESKY_HANDLE').replace(/^@/, '');
   const password = env('BLUESKY_APP_PASSWORD');
   const p = compose(q, 'bluesky');
   if ([...new Intl.Segmenter().segment(p.text)].length > 300) throw new Error('Bluesky post over 300 characters');
