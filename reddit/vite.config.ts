@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, normalizePath, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwind from '@tailwindcss/vite';
 import { devvit } from '@devvit/start/vite';
@@ -20,15 +20,16 @@ const shared = [
 
 /** Reddit posts can only call the app's own server: the shared game's Supabase client is swapped for /api/rpc calls. */
 function swapSupabase(): Plugin {
-  const real = here('../src/lib/supabase.ts');
-  const stub = here('./src/client/stubs/supabase.ts');
+  // normalizePath: on Windows fileURLToPath gives C:\\...\\supabase.ts while Vite ids use C:/.../supabase.ts.
+  const real = normalizePath(here('../src/lib/supabase.ts')).toLowerCase();
+  const stub = normalizePath(here('./src/client/stubs/supabase.ts'));
   return {
     name: 'kliminate-swap-supabase',
     enforce: 'pre',
     async resolveId(source, importer, options) {
       if (!/(^|\/)supabase$/.test(source) || source.startsWith('@supabase')) return null;
       const r = await this.resolve(source, importer, { ...options, skipSelf: true });
-      return r && r.id === real ? stub : null;
+      return r && normalizePath(r.id).toLowerCase() === real ? stub : null;
     },
   };
 }
