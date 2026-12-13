@@ -5,15 +5,15 @@ export function Lobby({ init, onStart }: { init: InitResponse; onStart: () => vo
   const p = init.puzzle!;
   const players = init.board?.players ?? 0;
   return (
-    <div className="h-full overflow-y-auto bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-xl flex-col gap-5 p-5 sm:p-8">
+    <div className="kz-scroll h-full overflow-y-auto bg-[var(--bg)]">
+      <div className="mx-auto flex max-w-lg flex-col gap-4 p-4">
         <Header p={p} />
-        <div className="rounded-3xl bg-[var(--panel-solid)] p-5 shadow-sm ring-1 ring-fg/10">
-          <h1 className="font-game text-2xl font-extrabold text-[var(--text)]">Find the hidden country</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
+        <div className="rounded-2xl bg-[var(--panel-solid)] p-4 shadow-sm ring-1 ring-fg/10">
+          <h1 className="font-game text-lg font-extrabold text-[var(--text)]">Find the hidden country</h1>
+          <p className="mt-0.5 text-xs text-[var(--muted)]">
             {placeLabel(p)} · {p.initialCount} countries · {p.roundCount} rounds · {p.startingPoints} points
           </p>
-          <ol className="mt-4 space-y-3 text-sm leading-relaxed text-[var(--text)]">
+          <ol className="mt-3 space-y-2 text-[13px] leading-snug text-[var(--text)]">
             <li>
               <b>1. Read the clue.</b> Each round says which countries to eliminate, like “countries with a coastline on the Baltic Sea”.
             </li>
@@ -28,7 +28,7 @@ export function Lobby({ init, onStart }: { init: InitResponse; onStart: () => vo
             </li>
           </ol>
           <button
-            className="mt-6 w-full rounded-2xl bg-[var(--primary)] px-6 py-4 font-display text-xl tracking-wide text-white shadow-lg transition active:scale-[0.98]"
+            className="mx-auto mt-4 block rounded-xl bg-[var(--primary)] px-10 py-2.5 font-display text-base tracking-wide text-white shadow transition active:scale-[0.98]"
             onClick={onStart}
             data-testid="start"
           >

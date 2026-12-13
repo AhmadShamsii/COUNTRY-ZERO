@@ -46,26 +46,26 @@ export function Results({ init, onRefresh }: { init: InitResponse; onRefresh: ()
     }).catch(() => undefined);
 
   return (
-    <div className="h-full overflow-y-auto bg-[var(--bg)]">
-      <div className="mx-auto flex max-w-xl flex-col gap-4 p-4 sm:p-6">
+    <div className="kz-scroll h-full overflow-y-auto bg-[var(--bg)]">
+      <div className="mx-auto flex max-w-lg flex-col gap-3 p-3">
         <Header p={p} />
 
-        <section className="rounded-3xl bg-[var(--panel-solid)] p-5 text-center shadow-sm ring-1 ring-fg/10" data-testid="result">
-          <div className={`font-display text-4xl tracking-wide ${won ? 'text-[var(--teal)]' : 'text-[var(--danger)]'}`}>{won ? 'YOU WON' : 'YOU LOST'}</div>
+        <section className="rounded-2xl bg-[var(--panel-solid)] p-4 text-center shadow-sm ring-1 ring-fg/10" data-testid="result">
+          <div className={`font-display text-2xl tracking-wide ${won ? 'text-[var(--teal)]' : 'text-[var(--danger)]'}`}>{won ? 'YOU WON' : 'YOU LOST'}</div>
           {reason && <p className="mt-1 text-sm text-[var(--muted)]">{reason}</p>}
           {hidden && (
-            <div className="mt-4 flex items-center justify-center gap-3">
-              <Flag id={hidden} size={48} eager className="rounded shadow" />
+            <div className="mt-3 flex items-center justify-center gap-3">
+              <Flag id={hidden} size={40} eager className="rounded shadow" />
               <div className="text-left">
                 <div className="text-xs uppercase tracking-wide text-[var(--muted)]">The hidden country</div>
-                <div className="font-game text-xl font-extrabold">{countryName(hidden, i18n.language)}</div>
+                <div className="font-game text-base font-extrabold">{countryName(hidden, i18n.language)}</div>
               </div>
             </div>
           )}
-          <div className="mt-4 text-3xl tracking-widest">{strip}</div>
-          <div className="mt-3 flex justify-center gap-6 text-sm">
+          <div className="mt-3 text-xl tracking-widest">{strip}</div>
+          <div className="mt-2 flex justify-center gap-6 text-sm">
             <div>
-              <div className="font-game text-2xl font-extrabold">
+              <div className="font-game text-lg font-extrabold">
                 {score}
                 <span className="text-sm text-[var(--muted)]">/{a.starting_points}</span>
               </div>
@@ -73,34 +73,34 @@ export function Results({ init, onRefresh }: { init: InitResponse; onRefresh: ()
             </div>
             {a.completion_ms != null && (
               <div>
-                <div className="font-game text-2xl font-extrabold">{formatDuration(a.completion_ms, i18n.language)}</div>
+                <div className="font-game text-lg font-extrabold">{formatDuration(a.completion_ms, i18n.language)}</div>
                 <div className="text-xs text-[var(--muted)]">time</div>
               </div>
             )}
             {init.stats && (
               <div>
-                <div className="font-game text-2xl font-extrabold">🔥{init.stats.streak}</div>
+                <div className="font-game text-lg font-extrabold">🔥{init.stats.streak}</div>
                 <div className="text-xs text-[var(--muted)]">day streak</div>
               </div>
             )}
           </div>
 
-          <div className="mt-5 flex flex-wrap justify-center gap-2">
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
             {init.loggedIn ? (
               !commented && (
-                <button className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-white" onClick={() => setComposing((c) => !c)} data-testid="comment-score">
+                <button className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white" onClick={() => setComposing((c) => !c)} data-testid="comment-score">
                   💬 Comment my score
                 </button>
               )
             ) : (
-              <button className="rounded-xl bg-[var(--primary)] px-4 py-2 text-sm font-bold text-white" onClick={() => showLoginPrompt()}>
+              <button className="rounded-lg bg-[var(--primary)] px-3 py-1.5 text-xs font-bold text-white" onClick={() => showLoginPrompt()}>
                 Log in to save your streak
               </button>
             )}
-            <button className="rounded-xl border border-fg/20 px-4 py-2 text-sm font-bold" onClick={share}>
+            <button className="rounded-lg border border-fg/20 px-3 py-1.5 text-xs font-bold" onClick={share}>
               Share
             </button>
-            <button className="rounded-xl border border-fg/20 px-4 py-2 text-sm font-bold" onClick={() => setShowRounds((s) => !s)}>
+            <button className="rounded-lg border border-fg/20 px-3 py-1.5 text-xs font-bold" onClick={() => setShowRounds((s) => !s)}>
               {showRounds ? 'Hide rounds' : 'See the answers'}
             </button>
           </div>
@@ -131,7 +131,7 @@ export function Results({ init, onRefresh }: { init: InitResponse; onRefresh: ()
         </section>
 
         {showRounds && (
-          <section className="rounded-3xl bg-[var(--panel-solid)] p-4 shadow-sm ring-1 ring-fg/10">
+          <section className="rounded-2xl bg-[var(--panel-solid)] p-3 shadow-sm ring-1 ring-fg/10">
             <h2 className="mb-2 font-bold">Rounds</h2>
             <ol className="space-y-3 text-sm">
               {a.history.map((h) => (
@@ -152,7 +152,7 @@ export function Results({ init, onRefresh }: { init: InitResponse; onRefresh: ()
           </section>
         )}
 
-        <section className="rounded-3xl bg-[var(--panel-solid)] p-4 shadow-sm ring-1 ring-fg/10" data-testid="board">
+        <section className="rounded-2xl bg-[var(--panel-solid)] p-3 shadow-sm ring-1 ring-fg/10" data-testid="board">
           <div className="mb-2 flex items-baseline justify-between">
             <h2 className="font-bold">Today’s leaderboard</h2>
             <button className="text-xs text-[var(--muted)] underline" onClick={onRefresh}>

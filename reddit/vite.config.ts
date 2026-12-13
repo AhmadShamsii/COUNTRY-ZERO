@@ -39,6 +39,8 @@ export default defineConfig({
   resolve: {
     dedupe: shared,
     alias: [
+      // One sprite image instead of ~200 separate flag files (Reddit's asset host made them load slowly).
+      { find: /^@\/components\/Flag$/, replacement: here('./src/client/stubs/Flag.tsx') },
       { find: /^@\//, replacement: here('../src/') },
     ],
   },
