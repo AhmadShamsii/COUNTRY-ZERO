@@ -6,7 +6,7 @@
  *
  * Usage (repo root): DATABASE_URL=postgres://... pnpm exec tsx reddit/scripts/export-pool.ts
  */
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import pg from 'pg';
 
@@ -27,6 +27,7 @@ try {
   const pool = rows[0].v as unknown[];
   if (pool.length < 100) throw new Error(`only ${pool.length} questions: refusing to write a tiny pool`);
   const out = resolve(import.meta.dirname, '../src/server/data/pool.json');
+  mkdirSync(resolve(out, '..'), { recursive: true });
   writeFileSync(out, JSON.stringify(pool) + '\n');
   console.log(`wrote ${pool.length} questions to ${out}`);
 } finally {
