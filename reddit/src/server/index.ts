@@ -211,7 +211,31 @@ app.post('/api/comment', async (c) => {
 
 // ---------------------------------------------------------------- daily post
 
+/**
+ * Posts a date's puzzle once. The scheduler, the install trigger and the moderator menu can overlap, so creation and
+ * posting run under a per-date Redis lock (INCRBY is atomic); a caller that loses the race waits for the winner's post.
+ */
 async function postPuzzle(date: string): Promise<Puzzle> {
+  const done = await getPuzzle(date);
+  if (done?.postId) return done;
+  const lock = `pz:lock:${date}`;
+  if ((await redis.incrBy(lock, 1)) !== 1) {
+    for (let i = 0; i < 25; i++) {
+      await new Promise((r) => setTimeout(r, 1000));
+      const p = await getPuzzle(date);
+      if (p?.postId) return p;
+    }
+    throw new Error(`puzzle ${date} is being posted by another request`);
+  }
+  await redis.expire(lock, 120);
+  try {
+    return await createPost(date);
+  } finally {
+    await redis.del(lock);
+  }
+}
+
+async function createPost(date: string): Promise<Puzzle> {
   let p = await ensurePuzzle(date);
   if (p.postId) return p;
   const subredditName = context.subredditName;

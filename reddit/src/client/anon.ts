@@ -3,6 +3,7 @@
  * localStorage when the app updates, so a logged-out game in progress may restart then; logged-in games are kept).
  */
 const KEY = 'kz.anon';
+let fallback: string | null = null;
 export function anonId(): string {
   try {
     let id = localStorage.getItem(KEY);
@@ -12,7 +13,9 @@ export function anonId(): string {
     }
     return id;
   } catch {
-    return 'nostorage-' + Math.random().toString(36).slice(2, 14).padEnd(12, '0');
+    // No storage (blocked webview): keep one id for this page, so start and submit find the same game.
+    fallback ??= 'nostorage-' + Math.random().toString(36).slice(2, 14).padEnd(12, '0');
+    return fallback;
   }
 }
 
