@@ -57,7 +57,18 @@
     "transportation": "Transportation",
     "climate": "Climate",
     "demographics": "Demographics",
-    "other": "Other"
+    "other": "Other",
+    "alliances": "Alliances",
+    "waters_mountains": "Waters & Mountains",
+    "everyday_life": "Everyday Life",
+    "sports_fame": "Sports & Fame",
+    "government_history": "Government & History",
+    "capitals": "Capitals",
+    "size_bands": "Size",
+    "borders": "Borders",
+    "country_names": "Country Names",
+    "flags": "Flags",
+    "globe_lines": "Globe Lines"
   },
   "home": {
     "kicker": "Daily geography elimination",

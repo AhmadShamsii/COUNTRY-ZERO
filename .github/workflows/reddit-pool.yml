@@ -1,0 +1,41 @@
+# Exports the live question pool for the Reddit app (reddit/scripts/export-pool.ts) and attaches pool.json to the run.
+# Download it into reddit/src/server/data/pool.json, then re-upload the Reddit app (reddit/README.md).
+# Runs from Actions > Reddit pool export > Run workflow, and on a push that changes the export script.
+name: Reddit pool export
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - reddit/scripts/export-pool.ts
+      - .github/workflows/reddit-pool.yml
+concurrency: reddit-pool
+permissions:
+  contents: write
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Export the pool
+        env:
+          DATABASE_URL: ${{ secrets.PROD_DB_URL }}
+        run: pnpm exec tsx reddit/scripts/export-pool.ts
+      # On a work branch, commit the refreshed pool back to it (main only gets the download, never a bot commit).
+      - name: Commit the pool to the branch
+        if: github.ref != 'refs/heads/main'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add reddit/src/server/data/pool.json
+          git diff --cached --quiet || (git commit -m "Reddit app: refresh the question pool" && git push)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reddit-pool
+          path: reddit/src/server/data/pool.json
+          retention-days: 30

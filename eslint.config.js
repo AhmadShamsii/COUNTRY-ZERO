@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['dist', 'node_modules', '.local', 'data/raw', 'test-results', 'playwright-report', 'public', 'supabase/functions'] /* Deno code, checked by the Supabase CLI */ },
+  { ignores: ['dist', 'node_modules', '.local', 'data/raw', 'test-results', 'playwright-report', 'public', 'supabase/functions' /* Deno code, checked by the Supabase CLI */, 'reddit' /* the Reddit app: own package, type-checked by its own tsconfig */] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
