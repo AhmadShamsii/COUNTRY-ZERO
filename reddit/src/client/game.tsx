@@ -8,8 +8,9 @@ import { createRoot } from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { i18nReady } from '@/i18n';
-import '@/lib/theme';
-import { installAudio } from '@/lib/audio';
+import { useTheme } from '@/lib/theme';
+import { preloadFlags } from './stubs/Flag';
+import { installAudio, setScene } from '@/lib/audio';
 import { PageSpinner } from '@/components/ui';
 import type { AttemptView } from '@/services/api';
 import type { InitResponse } from '../shared/api';
@@ -37,6 +38,11 @@ function App() {
     }
   }, []);
   useEffect(() => void load(), [load]);
+  // Background music: lobby and results have their own scenes; the play screen sets 'game' itself.
+  useEffect(() => {
+    if (screen.name === 'lobby') setScene('lobby');
+    if (screen.name === 'results') setScene('results');
+  }, [screen.name]);
 
   const start = async () => {
     setScreen({ name: 'loading' });
@@ -68,6 +74,13 @@ function App() {
 
 const client = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 installAudio();
+preloadFlags();
+// First visit: follow the device's light/dark setting (a saved choice from the toggle wins).
+try {
+  if (!localStorage.getItem('cz.theme') && window.matchMedia('(prefers-color-scheme: dark)').matches) useTheme.getState().setTheme('dark');
+} catch {
+  /* storage unavailable */
+}
 const render = () =>
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

@@ -3,3 +3,8 @@
 @source '.';
 html, body, #root { height: 100%; }
 body { margin: 0; overflow: hidden; }
+/* The post is small: shrink the rem-based UI (text, buttons, padding) a notch below the website's size. */
+html { font-size: 14px; }
+/* No visible scrollbars inside the post (round review, results); scrolling by wheel or touch still works. */
+* { scrollbar-width: none; }
+*::-webkit-scrollbar { display: none; }

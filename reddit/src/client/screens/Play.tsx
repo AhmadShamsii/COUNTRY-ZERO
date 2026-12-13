@@ -15,7 +15,8 @@ import { QuestionPanel } from '@/features/game/QuestionPanel';
 import { RemainingList } from '@/features/game/RemainingList';
 import { RoundResultDialog } from '@/features/game/ReviewPanel';
 import { DisabledDialog } from '@/features/game/DisabledDialog';
-import { sfx } from '@/lib/audio';
+import { setScene, sfx } from '@/lib/audio';
+import { Controls } from './Controls';
 
 export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished: () => void }) {
   const { t } = useTranslation();
@@ -32,6 +33,13 @@ export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished
     useGameStore.getState().load(attempt);
     return () => useGameStore.getState().reset();
   }, [attempt]);
+
+  // Background music plays while a round is in progress, as on kliminate.com (results stay quiet).
+  const over = useGameStore((s) => s.phase === 'finished' || (!!s.attempt && s.attempt.status !== 'in_progress'));
+  useEffect(() => {
+    setScene(over ? 'none' : 'game');
+    return () => setScene('none');
+  }, [over]);
 
   useEffect(
     () =>
@@ -92,7 +100,14 @@ export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="play">
-      <Hud />
+      <div className="flex items-center border-b border-fg/10 bg-[var(--panel-solid)]">
+        <div className="min-w-0 flex-1 [&>div]:border-b-0">
+          <Hud />
+        </div>
+        <div className="shrink-0 pe-2">
+          <Controls />
+        </div>
+      </div>
       <div className="relative flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           <WorldMap onDisabled={setDisabled} />
@@ -103,14 +118,14 @@ export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished
                 {submitError}
               </p>
             )}
-            <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-[var(--panel-solid)]/95 p-1.5 pb-2.5 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.55)] ring-1 ring-fg/10 backdrop-blur sm:gap-2 sm:rounded-3xl sm:p-2 sm:pb-3">
+            <div className="pointer-events-auto flex items-center gap-1.5 rounded-2xl bg-[var(--panel-solid)]/95 p-1.5 pb-2.5 shadow-[0_18px_50px_-20px_rgba(5,15,25,0.55)] ring-1 ring-fg/10 backdrop-blur ">
               <button type="button" className="rounded-xl border border-fg/15 px-2.5 py-1.5 text-sm md:hidden" aria-expanded={drawer} aria-controls="country-drawer" onClick={() => setDrawer((d) => !d)}>
                 <span aria-hidden>☰</span> <span className="sr-only">{drawer ? t('game.closeList') : t('game.openList')}</span>
               </button>
-              <Button size="sm" className="whitespace-nowrap sm:min-h-13 sm:px-7 sm:py-3 sm:text-lg" variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct}>
+              <Button size="sm" className="whitespace-nowrap" variant="secondary" onClick={() => useGameStore.getState().clear()} disabled={!selectedCount || !canAct}>
                 {t('game.clear')}
               </Button>
-              <Button size="sm" className="whitespace-nowrap sm:min-h-13 sm:px-7 sm:py-3 sm:text-lg" onClick={() => void submit()} disabled={!selectedCount || !canAct}>
+              <Button size="sm" className="whitespace-nowrap" onClick={() => void submit()} disabled={!selectedCount || !canAct}>
                 {busy ? t('game.submitting') : t('game.submit')}
                 {selectedCount > 0 && !busy && <span className="rounded-full bg-fg/10 px-2 py-0.5 text-xs tabular-nums">{selectedCount}</span>}
               </Button>
