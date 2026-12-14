@@ -59,8 +59,10 @@ a mystery continent, Sunday the whole World. Everyone plays the same puzzle that
 npm install
 npm run login        # once: signs the Devvit CLI in to Reddit (opens the browser)
 npm run dev          # playtest in a private test subreddit
-npm run deploy       # type-check and upload a new version
-npm run launch       # upload and submit for Reddit's review (needed once the subreddit has 200+ members)
+npm run deploy       # type-check, upload a new version and upgrade r/playkliminate to it
+                     # (devvit upload alone leaves installed subreddits on their old version)
+npm run launch       # upload and submit for Reddit's review (needed once the subreddit has 200+ members);
+                     # after approval, run `npx devvit install r/playkliminate` to switch the subreddit to it
 npm test             # plays generated puzzles for every weekday through the rules
 ```
 
