@@ -226,11 +226,13 @@ function Panel({ title, note, children, className }: { title: string; note?: str
 }
 
 /* ------------------------------------------------------------------ page */
+const PAGE = 10;
 export default function StatsPage() {
   const [range, setRange] = useState<[string, string]>(PRESETS[3][1]());
   const [preset, setPreset] = useState('30 days');
   const [open, setOpen] = useState<string | null>(null);
   const [filter, setFilter] = useState<'all' | 'registered' | 'guest'>('all');
+  const [page, setPage] = useState(0);
   const q = useQuery({
     queryKey: ['admin', 'live-stats', range[0], range[1]],
     queryFn: () => adminApi.liveStats(range[0], range[1], tz),
@@ -244,6 +246,9 @@ export default function StatsPage() {
   const ds = dq.data;
   const s = q.data;
   const players = useMemo(() => (s?.recent_players ?? []).filter((p) => filter === 'all' || p.kind === filter), [s, filter]);
+  const pages = Math.max(1, Math.ceil(players.length / PAGE));
+  const pg = Math.min(page, pages - 1);
+  const shown = players.slice(pg * PAGE, pg * PAGE + PAGE);
 
   const head = (
     <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -401,19 +406,22 @@ export default function StatsPage() {
           </div>
           <div className="flex gap-1 rounded-xl bg-[var(--chip)] p-1 ring-1 ring-fg/10 text-sm">
             {(['all', 'registered', 'guest'] as const).map((f) => (
-              <button key={f} type="button" onClick={() => setFilter(f)} className={clsx('rounded-lg px-3 py-1 font-semibold capitalize', filter === f ? 'bg-[var(--panel-solid)] shadow-sm' : 'text-[var(--muted)]')}>
+              <button key={f} type="button" onClick={() => { setFilter(f); setPage(0); }} className={clsx('rounded-lg px-3 py-1 font-semibold capitalize', filter === f ? 'bg-[var(--panel-solid)] shadow-sm' : 'text-[var(--muted)]')}>
                 {f === 'guest' ? 'Guests' : f}
               </button>
             ))}
           </div>
         </div>
+        <p className="mb-2 text-sm font-semibold" data-testid="stats-player-total">
+          {players.length} {filter === 'registered' ? 'registered player' : filter === 'guest' ? 'guest' : 'player'}{players.length === 1 ? '' : 's'}
+        </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-xs text-[var(--muted)]">
               <tr>{['Player', 'Type', 'Country', 'Source', 'Games', 'Won', 'Reminder', 'First seen', 'Last active'].map((h) => <th key={h} className="px-2 py-1 text-start font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {players.map((p) => (
+              {shown.map((p) => (
                 <tr key={p.user_id} className="cursor-pointer border-t border-fg/5 hover:bg-fg/5" onClick={() => setOpen(p.user_id)} tabIndex={0}
                   onKeyDown={(e) => { if (e.key === 'Enter') setOpen(p.user_id); }} data-testid="stats-player-row">
                   <td className="px-2 py-2 font-semibold"><span className="inline-flex items-center gap-2"><OnlineDot on={p.online} /><span className="underline decoration-fg/20 underline-offset-2">{p.display_name}</span></span></td>
@@ -431,6 +439,16 @@ export default function StatsPage() {
             </tbody>
           </table>
         </div>
+        {pages > 1 && (
+          <div className="mt-3 flex items-center justify-between gap-2 text-sm" data-testid="stats-player-pager">
+            <span className="text-[var(--muted)]">{pg * PAGE + 1}–{Math.min(players.length, pg * PAGE + PAGE)} of {players.length}</span>
+            <div className="flex items-center gap-2">
+              <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>
+              <span className="tabular-nums">Page {pg + 1} of {pages}</span>
+              <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button>
+            </div>
+          </div>
+        )}
       </Card>
 
       {open && <PlayerDialog userId={open} reminder={ds?.players[open]} onClose={() => setOpen(null)} />}
