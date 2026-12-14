@@ -641,7 +641,8 @@
       "world": "Mode Monde",
       "continents": "Mode Continents",
       "skill": "Talent",
-      "consistency": "Régularité"
+      "consistency": "Régularité",
+      "leaderboard": "Classement hebdomadaire"
     },
     "rarity": {
       "common": "Commun",
@@ -809,6 +810,18 @@
       "unbreakable": {
         "name": "Incassable",
         "desc": "Atteignez une série de 100 jours gagnants."
+      },
+      "weekly_champion": {
+        "name": "Champion de la semaine",
+        "desc": "Terminez 1er d'un classement hebdomadaire."
+      },
+      "weekly_runner_up": {
+        "name": "Dauphin de la semaine",
+        "desc": "Terminez 2e d'un classement hebdomadaire."
+      },
+      "weekly_third": {
+        "name": "Bronze de la semaine",
+        "desc": "Terminez 3e d'un classement hebdomadaire."
       }
     },
     "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."

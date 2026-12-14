@@ -652,7 +652,8 @@
       "world": "World Mode",
       "continents": "Continents Mode",
       "skill": "Skill",
-      "consistency": "Consistency"
+      "consistency": "Consistency",
+      "leaderboard": "Weekly Leaderboard"
     },
     "rarity": {
       "common": "Common",
@@ -820,6 +821,18 @@
       "unbreakable": {
         "name": "Unbreakable",
         "desc": "Reach a 100-day winning streak."
+      },
+      "weekly_champion": {
+        "name": "Weekly Champion",
+        "desc": "Finish 1st on a Weekly leaderboard."
+      },
+      "weekly_runner_up": {
+        "name": "Weekly Runner-up",
+        "desc": "Finish 2nd on a Weekly leaderboard."
+      },
+      "weekly_third": {
+        "name": "Weekly Bronze",
+        "desc": "Finish 3rd on a Weekly leaderboard."
       }
     },
     "empty": "No badges yet. Win a game to earn your first one."

@@ -4,13 +4,15 @@ import en from '@/i18n/locales/en.json';
 import { GLYPHS, unseenUnlocks } from '@/features/achievements/catalog';
 
 /** Badge ids defined by the database migration. */
-const sql = readFileSync('supabase/migrations/20261127000050_achievements.sql', 'utf8');
-const dbIds = [...sql.matchAll(/^\s+\('([a-z0-9_]+)',\s+'(milestone|world|continents|skill|consistency)'/gm)].map((m) => m[1]);
+const sql = ['20261127000050_achievements.sql', '20261214000088_leaderboard_10_weekly_podium.sql']
+  .map((f) => readFileSync(`supabase/migrations/${f}`, 'utf8'))
+  .join('\n');
+const dbIds = [...sql.matchAll(/^\s+\('([a-z0-9_]+)',\s+'(milestone|world|continents|skill|consistency|leaderboard)'/gm)].map((m) => m[1]);
 
 describe('UNIT-ACH achievements catalog', () => {
-  it('UNIT-ACH-01 the migration defines 30 to 40 unique badges', () => {
+  it('UNIT-ACH-01 the migration defines 30 to 45 unique badges', () => {
     expect(dbIds.length).toBeGreaterThanOrEqual(30);
-    expect(dbIds.length).toBeLessThanOrEqual(40);
+    expect(dbIds.length).toBeLessThanOrEqual(45);
     expect(new Set(dbIds).size).toBe(dbIds.length);
   });
   it('UNIT-ACH-02 every badge has art, a name and a description', () => {
