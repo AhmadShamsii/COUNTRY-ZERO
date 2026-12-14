@@ -8,3 +8,5 @@ html { font-size: 14px; }
 /* No visible scrollbars inside the post (round review, results); scrolling by wheel or touch still works. */
 * { scrollbar-width: none; }
 *::-webkit-scrollbar { display: none; }
+/* The round's question card: smaller than the website's desktop size, which was too big in the post. */
+[data-testid='statement'] { font-size: 14px !important; line-height: 1.35 !important; }

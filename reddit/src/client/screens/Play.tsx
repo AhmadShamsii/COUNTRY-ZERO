@@ -10,13 +10,12 @@ import { WorldMap } from '@/features/map/WorldMap';
 import { Button, Dialog, PageSpinner } from '@/components/ui';
 import type { Country } from '@/features/countries/registry';
 import { finalRoundSurvivors } from '@/lib/engine/scoring';
-import { Hud } from '@/features/game/Hud';
 import { QuestionPanel } from '@/features/game/QuestionPanel';
 import { RemainingList } from '@/features/game/RemainingList';
 import { RoundResultDialog } from '@/features/game/ReviewPanel';
 import { DisabledDialog } from '@/features/game/DisabledDialog';
 import { setScene, sfx } from '@/lib/audio';
-import { Controls } from './Controls';
+import { RedditHud } from './Hud';
 
 export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished: () => void }) {
   const { t } = useTranslation();
@@ -100,14 +99,7 @@ export function Play({ attempt, onFinished }: { attempt: AttemptView; onFinished
 
   return (
     <div className="flex min-h-0 flex-1 flex-col" data-testid="play">
-      <div className="flex items-center border-b border-fg/10 bg-[var(--panel-solid)]">
-        <div className="min-w-0 flex-1 [&>div]:border-b-0">
-          <Hud />
-        </div>
-        <div className="shrink-0 pe-2">
-          <Controls />
-        </div>
-      </div>
+      <RedditHud />
       <div className="relative flex min-h-0 flex-1">
         <div className="relative min-w-0 flex-1">
           <WorldMap onDisabled={setDisabled} />
