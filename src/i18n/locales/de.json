@@ -641,7 +641,8 @@
       "world": "Weltmodus",
       "continents": "Kontinentmodus",
       "skill": "Können",
-      "consistency": "Beständigkeit"
+      "consistency": "Beständigkeit",
+      "leaderboard": "Wochenrangliste"
     },
     "rarity": {
       "common": "Gewöhnlich",
@@ -809,6 +810,18 @@
       "unbreakable": {
         "name": "Unzerbrechlich",
         "desc": "Erreiche eine Siegesserie von 100 Tagen."
+      },
+      "weekly_champion": {
+        "name": "Wochensieger",
+        "desc": "Belege Platz 1 in einer Wochenrangliste."
+      },
+      "weekly_runner_up": {
+        "name": "Wochenzweiter",
+        "desc": "Belege Platz 2 in einer Wochenrangliste."
+      },
+      "weekly_third": {
+        "name": "Wochenbronze",
+        "desc": "Belege Platz 3 in einer Wochenrangliste."
       }
     },
     "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."

@@ -641,7 +641,8 @@
       "world": "Modo Mundo",
       "continents": "Modo Continentes",
       "skill": "Habilidad",
-      "consistency": "Constancia"
+      "consistency": "Constancia",
+      "leaderboard": "Clasificación semanal"
     },
     "rarity": {
       "common": "Común",
@@ -809,6 +810,18 @@
       "unbreakable": {
         "name": "Irrompible",
         "desc": "Logra una racha de 100 días con victoria."
+      },
+      "weekly_champion": {
+        "name": "Campeón semanal",
+        "desc": "Termina 1.º en una clasificación semanal."
+      },
+      "weekly_runner_up": {
+        "name": "Subcampeón semanal",
+        "desc": "Termina 2.º en una clasificación semanal."
+      },
+      "weekly_third": {
+        "name": "Bronce semanal",
+        "desc": "Termina 3.º en una clasificación semanal."
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."

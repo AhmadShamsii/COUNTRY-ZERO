@@ -641,7 +641,8 @@
       "world": "Modo Mundo",
       "continents": "Modo Continentes",
       "skill": "Habilidade",
-      "consistency": "Constância"
+      "consistency": "Constância",
+      "leaderboard": "Classificação semanal"
     },
     "rarity": {
       "common": "Comum",
@@ -809,6 +810,18 @@
       "unbreakable": {
         "name": "Inquebrável",
         "desc": "Alcance uma sequência de 100 dias com vitória."
+      },
+      "weekly_champion": {
+        "name": "Campeão semanal",
+        "desc": "Termine em 1.º numa classificação semanal."
+      },
+      "weekly_runner_up": {
+        "name": "Vice-campeão semanal",
+        "desc": "Termine em 2.º numa classificação semanal."
+      },
+      "weekly_third": {
+        "name": "Bronze semanal",
+        "desc": "Termine em 3.º numa classificação semanal."
       }
     },
     "empty": "Ainda sem emblemas. Vença um jogo para ganhar o primeiro."

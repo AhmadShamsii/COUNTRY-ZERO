@@ -15,7 +15,8 @@ import { formatDate } from '@/utils/format';
 export default function LeaderboardPage() {
   const { t, i18n } = useTranslation();
   const open = useLeaderboardOpen();
-  // Only boards with 20 players are shown (Ahmad 2026-12-03): Weekly once the week has 20, Daily once today has 20.
+  // Only boards with 10 players are shown (Ahmad 2026-12-14, was 20): Weekly once the week has 10, Daily once today has 10.
+  // The server returns the top 10 only; the player's own rank is shown under the list.
   const kinds = (['daily', 'weekly'] as const).filter((k) => open[k]);
   const [picked, setKind] = useState<'daily' | 'weekly'>('daily');
   const kind = open[picked] ? picked : (kinds[0] ?? 'weekly');
