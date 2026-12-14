@@ -8,8 +8,9 @@
     "assets": "node scripts/copy-assets.mjs",
     "build": "node scripts/copy-assets.mjs && vite build",
     "dev": "devvit playtest",
-    "deploy": "npm run type-check && devvit upload && devvit install playkliminate",
-    "launch": "npm run deploy && devvit publish",
+    "upload": "npm run type-check && devvit upload",
+    "deploy": "npm run upload && devvit install playkliminate",
+    "launch": "npm run upload && devvit publish",
     "login": "devvit login",
     "type-check": "tsc -p tsconfig.json --noEmit",
     "test": "tsx --test tests/*.test.ts"
