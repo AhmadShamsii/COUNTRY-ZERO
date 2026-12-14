@@ -31,7 +31,8 @@ export function buttonClass(variant: ButtonVariant = 'primary', size: ButtonSize
       'border-2 border-fg/15 bg-[var(--panel-solid)] text-[var(--text)] shadow-[0_4px_0_0_var(--line)] hover:border-fg/30 active:translate-y-[2px] active:shadow-[0_2px_0_0_var(--line)]',
     variant === 'outline' &&
       'border-2 border-[var(--primary)]/60 bg-[var(--primary)]/10 text-[var(--primary)] shadow-[0_4px_0_0_color-mix(in_oklab,var(--primary)_35%,transparent)] hover:bg-[var(--primary)]/15 hover:border-[var(--primary)] active:translate-y-[2px] active:shadow-[0_2px_0_0_color-mix(in_oklab,var(--primary)_35%,transparent)]',
-    variant === 'ghost' && 'text-[var(--muted)] hover:bg-fg/5 hover:text-[var(--text)]',
+    variant === 'ghost' &&
+      'border-2 border-fg/10 bg-fg/[0.04] text-[var(--muted)] hover:border-fg/25 hover:bg-fg/[0.08] hover:text-[var(--text)] active:translate-y-[1px]',
     variant === 'danger' && 'bg-[var(--danger)] text-white shadow-[0_5px_0_0_color-mix(in_oklab,var(--danger)_60%,black)] hover:brightness-110 active:translate-y-[3px]',
     className,
   );

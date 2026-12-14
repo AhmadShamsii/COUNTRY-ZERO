@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useGameStore } from '@/store/gameStore';
 import { countryName } from '@/features/countries/registry';
 import { localized } from '@/utils/format';
-import { Button, Dialog } from '@/components/ui';
+import { Button, buttonClass, Dialog } from '@/components/ui';
 import { Flag } from '@/components/Flag';
 import type { HistoryRound } from '@/services/api';
 import { ReportDialog } from './ReportDialog';
@@ -95,7 +95,7 @@ export function RoundResultDialog({ onContinue }: { onContinue: () => void }) {
             <CountryGroup ids={o.incorrect} tone="incorrect" label={t('game.review.incorrect')} testId="review-incorrect" />
             {h && <RoundFacts h={h} />}
             <div className="flex flex-col-reverse gap-2 border-t border-fg/10 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <button type="button" className="text-sm text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" onClick={() => setReporting(true)} data-testid="report-open">
+              <button type="button" className={buttonClass('ghost', 'sm')} onClick={() => setReporting(true)} data-testid="report-open">
                 {t('report.open')}
               </button>
               <Button onClick={onContinue} autoFocus data-testid="review-continue">

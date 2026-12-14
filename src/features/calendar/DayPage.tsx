@@ -2,7 +2,7 @@ import { Link, Navigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api, type DayData } from '@/services/api';
-import { Badge, Button, Card, ErrorBox, PageSpinner, RETIRED_URL } from '@/components/ui';
+import { Badge, Button, buttonClass, Card, ErrorBox, PageSpinner, RETIRED_URL } from '@/components/ui';
 import { formatDate } from '@/utils/format';
 import { modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { dateEligibility } from '@/lib/engine/progression';
@@ -45,11 +45,11 @@ export function DayDetail({ date, onBack }: { date: string; onBack?: () => void 
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div>
           {onBack ? (
-            <button type="button" onClick={onBack} className="text-sm text-[var(--muted)] hover:text-[var(--text)]" data-testid="day-back">
+            <button type="button" onClick={onBack} className={buttonClass('ghost', 'sm')} data-testid="day-back">
               <span className="inline-block rtl:rotate-180">‹</span> {t('archive.title')}
             </button>
           ) : (
-            <Link to="/archive" className="text-sm text-[var(--muted)] hover:text-[var(--text)]">
+            <Link to="/archive" className={buttonClass('ghost', 'sm')}>
               <span className="inline-block rtl:rotate-180">‹</span> {t('archive.title')}
             </Link>
           )}

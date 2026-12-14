@@ -268,7 +268,7 @@ function RoundDetails({ a, h, final, pct }: { a: AttemptView; h: HistoryRound; f
           <CountryGroup ids={h.missed} tone="missed" label={t('game.review.missed')} />
           <CountryGroup ids={h.incorrect} tone="incorrect" label={t('game.review.incorrect')} />
           <RoundFacts h={h} />
-          <button type="button" className="text-sm text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" onClick={() => setReporting(true)}>
+          <button type="button" className={buttonClass('ghost', 'sm')} onClick={() => setReporting(true)}>
             {t('report.open')}
           </button>
           <ReportDialog open={reporting} onOpenChange={setReporting} attemptId={a.id} roundNo={h.round_no} statement={statement} />
