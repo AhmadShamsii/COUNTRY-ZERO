@@ -28,8 +28,9 @@ interface PlaygamaBridge {
   platform: {
     sendMessage: (message: string) => Promise<unknown>;
     on: (event: string, listener: (value: boolean) => void) => void;
+    isAudioEnabled?: boolean;
+    isPaused?: boolean;
   };
-  game?: { isAudioEnabled?: boolean };
 }
 declare global {
   interface Window {
@@ -108,8 +109,9 @@ export function followPortalMute(apply: (muted: boolean) => void) {
   // Playgama: mute while its audio is off or the game is paused (an ad is showing, the tab is hidden).
   void playgamaBridge().then((b) => {
     if (!b) return;
-    let audioOn = b.game?.isAudioEnabled ?? true;
-    let paused = false;
+    // The events only report changes, so start from Bridge's current state.
+    let audioOn = b.platform.isAudioEnabled ?? true;
+    let paused = b.platform.isPaused ?? false;
     const update = () => apply(!audioOn || paused);
     try {
       b.platform.on('audio_state_changed', (on) => { audioOn = !!on; update(); });
