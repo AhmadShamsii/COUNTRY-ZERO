@@ -642,7 +642,8 @@
       "continents": "Kontinentmodus",
       "skill": "Können",
       "consistency": "Beständigkeit",
-      "leaderboard": "Wochenrangliste"
+      "leaderboard": "Wochenrangliste",
+      "supporter": "Supporter"
     },
     "rarity": {
       "common": "Gewöhnlich",
@@ -822,6 +823,10 @@
       "weekly_third": {
         "name": "Wochenbronze",
         "desc": "Belege Platz 3 in einer Wochenrangliste."
+      },
+      "kliminate_supporter": {
+        "name": "Kliminate-Supporter",
+        "desc": "Hat das Kliminate Supporter Pack geholt. Danke!"
       }
     },
     "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."
@@ -881,7 +886,7 @@
     "open": "Menü",
     "title": "Kliminate",
     "support": "Unterstütze das Team",
-    "supportSub": "Spendier uns einen Kaffee und halte Kliminate kostenlos",
+    "supportSub": "Hol dir das Supporter-Abzeichen und halte Kliminate kostenlos",
     "game": "Das Spiel",
     "help": "Hilfe",
     "aboutSub": "Was Kliminate ist",
@@ -892,9 +897,9 @@
     "contactSub": "Schreib dem Team"
   },
   "support": {
-    "title": "Unterstütze Kliminate",
+    "title": "Werde Kliminate-Supporter",
     "soon": "Demnächst",
-    "secure": "Zahlungen laufen sicher über unseren Zahlungsanbieter. Deine Kartendaten sehen wir nie.",
+    "secure": "Zahlungen wickelt Polar als Merchant of Record ab. Deine Kartendaten sehen wir nie.",
     "paysTitle": "Wofür deine Unterstützung sorgt",
     "freeTitle": "Kein Geld übrig? Du hilfst trotzdem",
     "freeBody": "Täglich spielen, dein Ergebnis teilen und Freunden davon erzählen hilft Kliminate genauso.",
@@ -910,15 +915,23 @@
     "tagline": "Tägliche Geografie-Rätsel, kostenlos für alle",
     "aboutTitle": "Über uns",
     "note1": "Kliminate ist ein kostenloses tägliches Geografie-Spiel von einem kleinen Team. Keine Werbung, keine Paywall: jeden Tag ein verstecktes Land und von Hand recherchierte Rätsel.",
-    "note2": "Trinkgeld freut uns, ist aber nie nötig. Danke fürs Spielen und dafür, dass du Kliminate am Laufen hältst!",
+    "note2": "Mit dem Supporter Pack unterstützt du das Spiel. Du bekommst das legendäre Supporter-Abzeichen für dein Profil, und wir können weiter neue Rätsel und Funktionen bauen.",
     "sign": "Das Kliminate-Team",
-    "buyTitle": "Spendier dem Team einen Kaffee",
+    "buyTitle": "Hol dir das Supporter Pack",
     "once": "Einmalig",
     "monthly": "Monatlich",
     "custom": "Andere",
-    "each": "{{price}} pro Kaffee",
-    "cta": "Mit {{amount}} unterstützen",
-    "ctaMonthly": "Mit {{amount}} im Monat unterstützen",
-    "next": "Im nächsten Schritt bestätigst du den Betrag und kannst Name und Nachricht hinzufügen."
+    "cta": "Pack holen · {{amount}}",
+    "ctaMonthly": "Monatlich unterstützen · {{amount}}",
+    "next": "Angemeldet? Dein Abzeichen wird automatisch freigeschaltet. Sonst bezahle mit der E-Mail deines Kliminate-Kontos.",
+    "pwyw": "Zahl, was du willst, ab {{min}}",
+    "perMonth": "{{amount}} / Monat",
+    "getTitle": "Das bekommst du",
+    "get": {
+      "badgeT": "Supporter-Abzeichen",
+      "badge": "Ein legendäres Abzeichen auf deinem Profil und in deiner Sammlung, für immer.",
+      "thanksT": "Ein kostenloses Spiel für alle",
+      "thanks": "Dein Pack hält die täglichen Rätsel kostenlos und werbefrei für alle."
+    }
   }
 }

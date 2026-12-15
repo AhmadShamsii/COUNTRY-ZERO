@@ -653,7 +653,8 @@
       "continents": "Continents Mode",
       "skill": "Skill",
       "consistency": "Consistency",
-      "leaderboard": "Weekly Leaderboard"
+      "leaderboard": "Weekly Leaderboard",
+      "supporter": "Supporter"
     },
     "rarity": {
       "common": "Common",
@@ -833,6 +834,10 @@
       "weekly_third": {
         "name": "Weekly Bronze",
         "desc": "Finish 3rd on a Weekly leaderboard."
+      },
+      "kliminate_supporter": {
+        "name": "Kliminate Supporter",
+        "desc": "Got the Kliminate Supporter Pack. Thank you!"
       }
     },
     "empty": "No badges yet. Win a game to earn your first one."
@@ -892,7 +897,7 @@
     "open": "Menu",
     "title": "Kliminate",
     "support": "Support the team",
-    "supportSub": "Buy us a coffee and keep Kliminate free",
+    "supportSub": "Get the Supporter badge and keep Kliminate free",
     "game": "The game",
     "help": "Help",
     "aboutSub": "What Kliminate is",
@@ -903,9 +908,9 @@
     "contactSub": "Write to the team"
   },
   "support": {
-    "title": "Support Kliminate",
+    "title": "Become a Kliminate Supporter",
     "soon": "Coming soon",
-    "secure": "Payments are handled securely by our payment partner. We never see your card details.",
+    "secure": "Payments are processed by Polar, our merchant of record. We never see your card details.",
     "paysTitle": "What your support pays for",
     "freeTitle": "Can’t chip in? You still help",
     "freeBody": "Playing every day, sharing your result and telling a friend helps Kliminate grow just as much.",
@@ -921,15 +926,23 @@
     "tagline": "Daily geography puzzles, free for everyone",
     "aboutTitle": "About",
     "note1": "Kliminate is a free daily geography game made by a small team. No ads, no paywall: just one hidden country to find every day, and new puzzles researched by hand.",
-    "note2": "Tips are appreciated but never needed. Thank you for playing and helping us keep Kliminate running!",
+    "note2": "The Supporter Pack is how you can back the game. You get the legendary Supporter badge on your profile, and we get to keep building new puzzles and features.",
     "sign": "The Kliminate team",
-    "buyTitle": "Buy the team a coffee",
+    "buyTitle": "Get the Supporter Pack",
     "once": "One time",
     "monthly": "Monthly",
     "custom": "Other",
-    "each": "{{price}} per coffee",
-    "cta": "Support {{amount}}",
-    "ctaMonthly": "Support {{amount}} a month",
-    "next": "You’ll confirm the amount and can add your name and a message on the next step."
+    "cta": "Get the pack · {{amount}}",
+    "ctaMonthly": "Support monthly · {{amount}}",
+    "next": "Signed in? Your badge unlocks automatically. Otherwise, check out with the email of your Kliminate account.",
+    "pwyw": "Pay what you want, from {{min}}",
+    "perMonth": "{{amount}} / month",
+    "getTitle": "What you get",
+    "get": {
+      "badgeT": "Supporter badge",
+      "badge": "A legendary badge on your profile and in your badge collection, yours to keep.",
+      "thanksT": "A free game for everyone",
+      "thanks": "Your pack keeps daily puzzles free and ad-free for every player."
+    }
   }
 }

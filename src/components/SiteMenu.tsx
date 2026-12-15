@@ -56,7 +56,7 @@ export function SiteMenu() {
               data-testid="menu-support"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[var(--gold)] text-2xl shadow-[0_3px_0_0_color-mix(in_oklab,var(--gold)_55%,black)]" aria-hidden>
-                ☕
+                💛
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block font-game font-extrabold">{t('menu.support')}</span>

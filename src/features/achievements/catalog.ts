@@ -68,6 +68,7 @@ export const GLYPHS: Record<string, Glyph> = {
   weekly_champion: 'medal',
   weekly_runner_up: 'medal',
   weekly_third: 'medal',
+  kliminate_supporter: 'heart',
 };
 
 export const glyphOf = (id: string): Glyph => GLYPHS[id] ?? 'trophy';
@@ -80,7 +81,7 @@ export const RARITY: Record<Rarity, { from: string; to: string; glow: string; pa
   legendary: { from: '#ffe08a', to: '#c47a00', glow: 'rgba(255, 196, 60, 0.75)', particles: 36, sfx: 'badgeLegendary' },
 };
 
-export const CATEGORIES = ['milestone', 'world', 'continents', 'skill', 'consistency', 'leaderboard'] as const;
+export const CATEGORIES = ['milestone', 'world', 'continents', 'skill', 'consistency', 'leaderboard', 'supporter'] as const;
 
 /** Unlocked badges the player has not been shown yet, oldest first. */
 export function unseenUnlocks<T extends { unlocked_at: string | null; seen: boolean }>(items: T[]): T[] {

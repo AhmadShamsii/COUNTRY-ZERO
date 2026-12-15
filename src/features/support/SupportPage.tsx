@@ -6,25 +6,28 @@ import { buttonClass } from '@/components/ui';
 import { DISCORD_BOT_INVITE } from '@/components/DiscordInvite';
 import { asset } from '@/lib/portal';
 import { useTheme } from '@/lib/theme';
-import { COFFEE_PRICE, SUPPORT_MONTHLY_URL, SUPPORT_URL } from './config';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { MONTHLY_PRICE, SUPPORT_MONTHLY_URL, SUPPORT_URL } from './config';
 import { checkoutUrl } from './checkout';
 
-const PRESETS = [1, 3, 5];
+const PRESETS = [5, 10, 25];
+const MIN = 5;
 
 /**
- * "Support Kliminate": a note from the team and a coffee picker, laid out like a Buy Me a Coffee page
- * (Ahmad 2026-12-15, after Farflung's). No supporter count or supporter list for now.
- * Payment itself happens on the tip page (SUPPORT_URL).
+ * "Become a Kliminate Supporter", laid out like Farflung's Buy Me a Coffee page (Ahmad 2026-12-15), without a
+ * supporter count or list. Polar does not allow donations, so this sells the Supporter Pack: a digital product
+ * whose benefit is the Supporter badge (unlocked by the polar-webhook function). Checkout happens on Polar.
  */
 export default function SupportPage() {
   const { t, i18n } = useTranslation();
-  const [cups, setCups] = useState(3);
+  const [usd, setUsd] = useState(10);
   const [monthly, setMonthly] = useState(false);
   const theme = useTheme((s) => s.theme);
+  const { session } = useAuth();
   const base = monthly ? SUPPORT_MONTHLY_URL : SUPPORT_URL;
-  const url = base && checkoutUrl(base, cups * COFFEE_PRICE, theme);
+  const url = base && checkoutUrl(base, monthly ? null : usd, theme, session?.user.id);
   const money = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
-  const amount = money(cups * COFFEE_PRICE);
+  const amount = monthly ? money(MONTHLY_PRICE) : money(usd);
   return (
     <div className="mx-auto max-w-5xl pb-6" data-testid="support-page">
       <header className="mb-6 flex items-center gap-4">
@@ -80,40 +83,57 @@ export default function SupportPage() {
             ))}
           </div>
 
-          <div className="mt-4 flex items-center gap-3 rounded-2xl bg-[var(--gold)]/12 p-3 ring-1 ring-[var(--gold)]/40">
-            <span className="text-4xl" aria-hidden>☕</span>
-            <span className="text-lg font-bold text-[var(--muted)]" aria-hidden>×</span>
-            <div className="flex flex-1 flex-wrap gap-2">
-              {PRESETS.map((n) => (
-                <button
-                  key={n}
-                  type="button"
-                  onClick={() => setCups(n)}
-                  aria-pressed={cups === n}
-                  className={clsx(
-                    'grid h-11 w-11 place-items-center rounded-full font-game text-lg font-extrabold ring-2 transition',
-                    cups === n ? 'bg-[var(--gold)] text-[var(--gold-ink)] ring-[var(--gold)]' : 'bg-[var(--panel-solid)] ring-fg/15 hover:ring-[var(--gold)]',
-                  )}
-                  data-testid={`cups-${n}`}
-                >
-                  {n}
-                </button>
-              ))}
-              <input
-                type="number"
-                min={1}
-                max={100}
-                inputMode="numeric"
-                aria-label={t('support.custom')}
-                placeholder={t('support.custom')}
-                value={PRESETS.includes(cups) ? '' : cups}
-                onChange={(e) => setCups(Math.min(100, Math.max(1, Math.floor(Number(e.target.value) || 1))))}
-                className="h-11 w-16 rounded-full bg-[var(--input)] text-center font-game font-extrabold ring-2 ring-fg/15 focus:outline-none focus:ring-[var(--gold)]"
-                data-testid="cups-custom"
-              />
-            </div>
-          </div>
-          <p className="mt-2 text-xs text-[var(--muted)]">{t('support.each', { price: money(COFFEE_PRICE) })}</p>
+          {monthly ? (
+            <p className="mt-4 rounded-2xl bg-[var(--gold)]/12 p-4 text-center font-game text-2xl font-extrabold ring-1 ring-[var(--gold)]/40" data-testid="monthly-price">
+              {t('support.perMonth', { amount: money(MONTHLY_PRICE) })}
+            </p>
+          ) : (
+            <>
+              <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-[var(--gold)]/12 p-3 ring-1 ring-[var(--gold)]/40">
+                {PRESETS.map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => setUsd(n)}
+                    aria-pressed={usd === n}
+                    className={clsx(
+                      'h-11 min-w-16 flex-1 rounded-full px-3 font-game text-lg font-extrabold ring-2 transition',
+                      usd === n ? 'bg-[var(--gold)] text-[var(--gold-ink)] ring-[var(--gold)]' : 'bg-[var(--panel-solid)] ring-fg/15 hover:ring-[var(--gold)]',
+                    )}
+                    data-testid={`amount-${n}`}
+                  >
+                    {money(n)}
+                  </button>
+                ))}
+                <input
+                  type="number"
+                  min={MIN}
+                  max={500}
+                  inputMode="numeric"
+                  aria-label={t('support.custom')}
+                  placeholder={t('support.custom')}
+                  value={PRESETS.includes(usd) ? '' : usd}
+                  onChange={(e) => setUsd(Math.min(500, Math.max(MIN, Math.floor(Number(e.target.value) || MIN))))}
+                  className="h-11 w-20 flex-1 rounded-full bg-[var(--input)] text-center font-game font-extrabold ring-2 ring-fg/15 focus:outline-none focus:ring-[var(--gold)]"
+                  data-testid="amount-custom"
+                />
+              </div>
+              <p className="mt-2 text-xs text-[var(--muted)]">{t('support.pwyw', { min: money(MIN) })}</p>
+            </>
+          )}
+
+          <h3 className="mt-5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">{t('support.getTitle')}</h3>
+          <ul className="mt-2 space-y-3">
+            {(['badge', 'thanks'] as const).map((k, i) => (
+              <li key={k} className="flex gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-[var(--gold)]/20 text-lg" aria-hidden>{['💛', '🌍'][i]}</span>
+                <span>
+                  <span className="block font-game font-extrabold">{t(`support.get.${k}T`)}</span>
+                  <span className="block text-sm text-[var(--muted)]">{t(`support.get.${k}`)}</span>
+                </span>
+              </li>
+            ))}
+          </ul>
 
           {url ? (
             <a href={url} target="_blank" rel="noreferrer noopener" className={buttonClass('gold', 'lg', 'mt-5 w-full')} data-testid="support-go">

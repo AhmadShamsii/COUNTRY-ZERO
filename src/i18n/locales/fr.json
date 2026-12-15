@@ -642,7 +642,8 @@
       "continents": "Mode Continents",
       "skill": "Talent",
       "consistency": "Régularité",
-      "leaderboard": "Classement hebdomadaire"
+      "leaderboard": "Classement hebdomadaire",
+      "supporter": "Supporter"
     },
     "rarity": {
       "common": "Commun",
@@ -822,6 +823,10 @@
       "weekly_third": {
         "name": "Bronze de la semaine",
         "desc": "Terminez 3e d'un classement hebdomadaire."
+      },
+      "kliminate_supporter": {
+        "name": "Supporter de Kliminate",
+        "desc": "A obtenu le Supporter Pack de Kliminate. Merci !"
       }
     },
     "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
@@ -881,7 +886,7 @@
     "open": "Menu",
     "title": "Kliminate",
     "support": "Soutenir l’équipe",
-    "supportSub": "Offrez-nous un café pour garder Kliminate gratuit",
+    "supportSub": "Obtenez le badge Supporter et gardez Kliminate gratuit",
     "game": "Le jeu",
     "help": "Aide",
     "aboutSub": "Ce qu’est Kliminate",
@@ -892,9 +897,9 @@
     "contactSub": "Écrire à l’équipe"
   },
   "support": {
-    "title": "Soutenir Kliminate",
+    "title": "Devenez Supporter de Kliminate",
     "soon": "Bientôt",
-    "secure": "Les paiements sont traités de façon sécurisée par notre prestataire. Nous ne voyons jamais votre carte.",
+    "secure": "Les paiements sont traités par Polar, notre merchant of record. Nous ne voyons jamais votre carte.",
     "paysTitle": "Ce que finance votre soutien",
     "freeTitle": "Pas de budget ? Vous aidez quand même",
     "freeBody": "Jouer chaque jour, partager votre résultat et en parler à un ami aide tout autant Kliminate à grandir.",
@@ -910,15 +915,23 @@
     "tagline": "Des défis de géographie quotidiens, gratuits pour tous",
     "aboutTitle": "À propos",
     "note1": "Kliminate est un jeu de géographie quotidien gratuit, créé par une petite équipe. Pas de pub, pas de paywall : un pays caché à trouver chaque jour et des défis préparés à la main.",
-    "note2": "Les pourboires font plaisir mais ne sont jamais obligatoires. Merci de jouer et de nous aider à faire vivre Kliminate !",
+    "note2": "Le Supporter Pack, c’est votre façon de soutenir le jeu. Vous obtenez le badge légendaire Supporter sur votre profil, et nous pouvons continuer à créer défis et fonctionnalités.",
     "sign": "L’équipe Kliminate",
-    "buyTitle": "Offrir un café à l’équipe",
+    "buyTitle": "Obtenir le Supporter Pack",
     "once": "Une fois",
     "monthly": "Mensuel",
     "custom": "Autre",
-    "each": "{{price}} le café",
-    "cta": "Soutenir avec {{amount}}",
-    "ctaMonthly": "Soutenir avec {{amount}} par mois",
-    "next": "À l’étape suivante, vous confirmerez le montant et pourrez ajouter votre nom et un message."
+    "cta": "Obtenir le pack · {{amount}}",
+    "ctaMonthly": "Soutenir chaque mois · {{amount}}",
+    "next": "Connecté ? Votre badge se débloque tout seul. Sinon, payez avec l’e-mail de votre compte Kliminate.",
+    "pwyw": "Prix libre, à partir de {{min}}",
+    "perMonth": "{{amount}} / mois",
+    "getTitle": "Ce que vous obtenez",
+    "get": {
+      "badgeT": "Badge Supporter",
+      "badge": "Un badge légendaire sur votre profil et dans votre collection, pour toujours.",
+      "thanksT": "Un jeu gratuit pour tous",
+      "thanks": "Votre pack garde les défis quotidiens gratuits et sans pub pour tous."
+    }
   }
 }
