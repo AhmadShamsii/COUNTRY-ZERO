@@ -932,6 +932,7 @@
       "badge": "Um selo lendário no seu perfil e na sua coleção, para sempre.",
       "thanksT": "Um jogo grátis para todos",
       "thanks": "Seu pack mantém os desafios diários grátis e sem anúncios para todos."
-    }
+    },
+    "minimum": "O mínimo é {{min}}. Digite {{min}} ou mais."
   }
 }

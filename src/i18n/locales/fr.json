@@ -932,6 +932,7 @@
       "badge": "Un badge légendaire sur votre profil et dans votre collection, pour toujours.",
       "thanksT": "Un jeu gratuit pour tous",
       "thanks": "Votre pack garde les défis quotidiens gratuits et sans pub pour tous."
-    }
+    },
+    "minimum": "Le minimum est de {{min}}. Saisissez {{min}} ou plus."
   }
 }

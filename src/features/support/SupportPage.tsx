@@ -20,12 +20,16 @@ const MIN = 5;
  */
 export default function SupportPage() {
   const { t, i18n } = useTranslation();
-  const [usd, setUsd] = useState(10);
+  const [preset, setPreset] = useState(10);
+  // What the player typed in Other, kept as text so 11 can be typed through 1 (Ahmad 2026-12-15).
+  const [custom, setCustom] = useState('');
+  const usd = custom !== '' ? Math.floor(Number(custom)) || 0 : preset;
   const [monthly, setMonthly] = useState(false);
+  const tooLow = !monthly && usd < MIN;
   const theme = useTheme((s) => s.theme);
   const { session } = useAuth();
   const base = monthly ? SUPPORT_MONTHLY_URL : SUPPORT_URL;
-  const url = base && checkoutUrl(base, monthly ? null : usd, theme, session?.user.id);
+  const url = base && !tooLow && checkoutUrl(base, monthly ? null : usd, theme, session?.user.id);
   const money = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
   const amount = monthly ? money(MONTHLY_PRICE) : money(usd);
   return (
@@ -94,11 +98,14 @@ export default function SupportPage() {
                   <button
                     key={n}
                     type="button"
-                    onClick={() => setUsd(n)}
-                    aria-pressed={usd === n}
+                    onClick={() => {
+                      setPreset(n);
+                      setCustom('');
+                    }}
+                    aria-pressed={custom === '' && preset === n}
                     className={clsx(
                       'h-11 w-full rounded-full font-game text-lg font-extrabold ring-2 transition',
-                      usd === n ? 'bg-[var(--gold)] text-[var(--gold-ink)] ring-[var(--gold)]' : 'bg-[var(--panel-solid)] ring-fg/15 hover:ring-[var(--gold)]',
+                      custom === '' && preset === n ? 'bg-[var(--gold)] text-[var(--gold-ink)] ring-[var(--gold)]' : 'bg-[var(--panel-solid)] ring-fg/15 hover:ring-[var(--gold)]',
                     )}
                     data-testid={`amount-${n}`}
                   >
@@ -106,19 +113,19 @@ export default function SupportPage() {
                   </button>
                 ))}
                 <input
-                  type="number"
-                  min={MIN}
-                  max={500}
+                  type="text"
                   inputMode="numeric"
                   aria-label={t('support.custom')}
                   placeholder={t('support.custom')}
-                  value={PRESETS.includes(usd) ? '' : usd}
-                  onChange={(e) => setUsd(Math.min(500, Math.max(MIN, Math.floor(Number(e.target.value) || MIN))))}
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value.replace(/[^0-9]/g, '').slice(0, 3))}
                   className="h-11 w-full min-w-0 appearance-none rounded-full bg-[var(--input)] px-2 text-center font-game text-lg font-extrabold ring-2 ring-fg/15 [-moz-appearance:textfield] placeholder:text-base placeholder:font-bold focus:outline-none focus:ring-[var(--gold)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   data-testid="amount-custom"
                 />
               </div>
-              <p className="mt-2 text-xs text-[var(--muted)]">{t('support.pwyw', { min: money(MIN) })}</p>
+              <p className={clsx('mt-2 text-xs', tooLow ? 'font-bold text-[var(--danger)]' : 'text-[var(--muted)]')} role={tooLow ? 'alert' : undefined} data-testid="amount-hint">
+                {tooLow ? t('support.minimum', { min: money(MIN) }) : t('support.pwyw', { min: money(MIN) })}
+              </p>
             </>
           )}
 
@@ -139,6 +146,10 @@ export default function SupportPage() {
             <a href={url} target="_blank" rel="noreferrer noopener" className={buttonClass('gold', 'lg', 'mt-5 w-full')} data-testid="support-go">
               {monthly ? t('support.ctaMonthly', { amount }) : t('support.cta', { amount })}
             </a>
+          ) : tooLow ? (
+            <button type="button" disabled className={buttonClass('gold', 'lg', 'mt-5 w-full')} data-testid="support-go">
+              {t('support.cta', { amount })}
+            </button>
           ) : (
             <span className={buttonClass('ghost', 'lg', 'mt-5 w-full cursor-default')} aria-disabled data-testid="support-soon">
               {t('support.soon')}
