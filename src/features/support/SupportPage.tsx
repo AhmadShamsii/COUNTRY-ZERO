@@ -89,7 +89,7 @@ export default function SupportPage() {
             </p>
           ) : (
             <>
-              <div className="mt-4 flex flex-wrap gap-2 rounded-2xl bg-[var(--gold)]/12 p-3 ring-1 ring-[var(--gold)]/40">
+              <div className="mt-4 grid grid-cols-4 gap-2 rounded-2xl bg-[var(--gold)]/12 p-3 ring-1 ring-[var(--gold)]/40">
                 {PRESETS.map((n) => (
                   <button
                     key={n}
@@ -97,7 +97,7 @@ export default function SupportPage() {
                     onClick={() => setUsd(n)}
                     aria-pressed={usd === n}
                     className={clsx(
-                      'h-11 min-w-16 flex-1 rounded-full px-3 font-game text-lg font-extrabold ring-2 transition',
+                      'h-11 w-full rounded-full font-game text-lg font-extrabold ring-2 transition',
                       usd === n ? 'bg-[var(--gold)] text-[var(--gold-ink)] ring-[var(--gold)]' : 'bg-[var(--panel-solid)] ring-fg/15 hover:ring-[var(--gold)]',
                     )}
                     data-testid={`amount-${n}`}
@@ -114,7 +114,7 @@ export default function SupportPage() {
                   placeholder={t('support.custom')}
                   value={PRESETS.includes(usd) ? '' : usd}
                   onChange={(e) => setUsd(Math.min(500, Math.max(MIN, Math.floor(Number(e.target.value) || MIN))))}
-                  className="h-11 w-20 flex-1 rounded-full bg-[var(--input)] text-center font-game font-extrabold ring-2 ring-fg/15 focus:outline-none focus:ring-[var(--gold)]"
+                  className="h-11 w-full min-w-0 appearance-none rounded-full bg-[var(--input)] px-2 text-center font-game text-lg font-extrabold ring-2 ring-fg/15 [-moz-appearance:textfield] placeholder:text-base placeholder:font-bold focus:outline-none focus:ring-[var(--gold)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                   data-testid="amount-custom"
                 />
               </div>
