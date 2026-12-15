@@ -7,6 +7,7 @@ import { useAuth } from '@/features/auth/AuthProvider';
 import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/lib/supabase';
 import { AudioControls } from '@/components/AudioControls';
+import { SiteMenu } from '@/components/SiteMenu';
 import { setScene } from '@/lib/audio';
 import { useEffect } from 'react';
 import { useTheme } from '@/lib/theme';
@@ -40,13 +41,14 @@ export function Layout() {
       </a>
       <header className={clsx('z-30', fullBleed ? 'border-b border-fg/10 bg-[var(--panel-solid)]' : lobby ? 'absolute inset-x-0 top-0' : 'sticky top-0 bg-[var(--bg)]/85 backdrop-blur')}>
         <div className={clsx('mx-auto flex items-center gap-3 px-3 sm:px-4', fullBleed ? 'h-11 sm:h-12' : 'h-14', !fullBleed && (lobby ? 'max-w-7xl' : 'max-w-6xl'))}>
-          <Link to="/" className="pointer-events-auto flex items-center gap-2 font-display text-lg" aria-label={t('common.appName')} data-testid="logo">
+          <Link to="/" className="pointer-events-auto flex shrink-0 items-center gap-2 font-display text-[15px] min-[420px]:text-lg" aria-label={t('common.appName')} data-testid="logo">
             <img src={asset('favicon.svg')} alt="" width={26} height={26} />
             <span className={clsx(fullBleed && 'hidden sm:inline')}>
               Kli<span className="text-[var(--primary)]">minate</span>
             </span>
           </Link>
           <div className="ms-auto flex items-center gap-1 sm:gap-2" data-testid="top-controls">
+            <SiteMenu />
             <AudioControls />
             <ThemeToggle />
             <LanguageSwitcher />
@@ -75,7 +77,7 @@ export function ThemeToggle() {
       aria-pressed={dark}
       aria-label={label}
       title={label}
-      className="grid h-8 w-8 place-items-center rounded-xl text-[var(--text)] ring-1 sm:h-9 sm:w-9 ring-fg/15 hover:bg-fg/10"
+      className="grid h-8 w-8 place-items-center rounded-xl text-[var(--text)] ring-1 max-sm:hidden sm:h-9 sm:w-9 ring-fg/15 hover:bg-fg/10"
       data-testid="theme-toggle"
       data-theme-state={theme}
     >

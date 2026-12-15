@@ -642,7 +642,8 @@
       "continents": "Modo Continentes",
       "skill": "Habilidad",
       "consistency": "Constancia",
-      "leaderboard": "Clasificación semanal"
+      "leaderboard": "Clasificación semanal",
+      "supporter": "Supporter"
     },
     "rarity": {
       "common": "Común",
@@ -822,6 +823,10 @@
       "weekly_third": {
         "name": "Bronce semanal",
         "desc": "Termina 3.º en una clasificación semanal."
+      },
+      "kliminate_supporter": {
+        "name": "Supporter de Kliminate",
+        "desc": "Conseguiste el Supporter Pack de Kliminate. ¡Gracias!"
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
@@ -876,5 +881,57 @@
   "discord": {
     "add": "Añade Kliminate a tu Discord",
     "footer": "Bot de Discord"
+  },
+  "menu": {
+    "open": "Menú",
+    "title": "Kliminate",
+    "support": "Apoya al equipo",
+    "supportSub": "Consigue la insignia de Supporter y mantén Kliminate gratis",
+    "game": "El juego",
+    "help": "Ayuda",
+    "aboutSub": "Qué es Kliminate",
+    "rulesSub": "Cómo funciona una ronda",
+    "scoringSub": "Cómo se cuentan los puntos",
+    "leaderboardSub": "Hoy y esta semana",
+    "feedbackSub": "Informa de un error o comparte una idea",
+    "contactSub": "Escribe al equipo"
+  },
+  "support": {
+    "title": "Hazte Supporter de Kliminate",
+    "soon": "Próximamente",
+    "secure": "Los pagos los procesa Polar, nuestro merchant of record. Nunca vemos los datos de tu tarjeta.",
+    "paysTitle": "Qué pagas con tu apoyo",
+    "freeTitle": "¿No puedes aportar? Igual ayudas",
+    "freeBody": "Jugar cada día, compartir tu resultado y contárselo a un amigo ayuda a que Kliminate crezca igual.",
+    "play": "Jugar el reto de hoy",
+    "pays": {
+      "serversT": "Servidores",
+      "servers": "Alojamiento, base de datos y el mapa para cada jugador.",
+      "puzzlesT": "Retos nuevos",
+      "puzzles": "Investigar y revisar preguntas nuevas cada semana.",
+      "featuresT": "Novedades",
+      "features": "Nuevos modos, idiomas e ideas de los jugadores."
+    },
+    "tagline": "Retos diarios de geografía, gratis para todos",
+    "aboutTitle": "Acerca de",
+    "note1": "Kliminate es un juego diario de geografía gratuito hecho por un equipo pequeño. Sin anuncios ni muros de pago: un país oculto cada día y retos investigados a mano.",
+    "note2": "El Supporter Pack es la forma de apoyar el juego. Recibes la insignia legendaria de Supporter en tu perfil y nosotros podemos seguir creando retos y funciones.",
+    "sign": "El equipo de Kliminate",
+    "buyTitle": "Consigue el Supporter Pack",
+    "once": "Una vez",
+    "monthly": "Mensual",
+    "custom": "Otro",
+    "cta": "Conseguir el pack · {{amount}}",
+    "ctaMonthly": "Apoyar cada mes · {{amount}}",
+    "next": "¿Has iniciado sesión? Tu insignia se desbloquea sola. Si no, paga con el correo de tu cuenta de Kliminate.",
+    "pwyw": "Paga lo que quieras, desde {{min}}",
+    "perMonth": "{{amount}} / mes",
+    "getTitle": "Qué recibes",
+    "get": {
+      "badgeT": "Insignia de Supporter",
+      "badge": "Una insignia legendaria en tu perfil y tu colección, para siempre.",
+      "thanksT": "Un juego gratis para todos",
+      "thanks": "Tu pack mantiene los retos diarios gratis y sin anuncios para todos."
+    }
   }
 }

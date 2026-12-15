@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, type Achievement } from '@/services/api';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { supabase } from '@/lib/supabase';
 import { sfx } from '@/lib/audio';
 import { Button } from '@/components/ui';
 import { BadgeArt } from './BadgeArt';
@@ -36,6 +37,15 @@ export function AchievementUnlocks() {
   const inGame = e2eMuted() || loc.pathname.startsWith('/play/') || loc.pathname === '/tutorial' || loc.pathname.startsWith('/admin');
   const q = useAchievements();
   const qc = useQueryClient();
+  // A Supporter Pack bought while signed out is matched by email once the player signs in.
+  const { session, isGuest } = useAuth();
+  const uid = !isGuest ? session?.user.id : undefined;
+  useEffect(() => {
+    if (!uid) return;
+    void supabase.rpc('claim_supporter_orders').then(({ data }) => {
+      if (typeof data === 'number' && data > 0) void qc.invalidateQueries({ queryKey: ACHIEVEMENTS_KEY });
+    });
+  }, [uid, qc]);
   const [dismissed, setDismissed] = useState<Set<string>>(() => new Set());
   const queue = useMemo(() => unseenUnlocks(q.data?.items ?? []).filter((i) => !dismissed.has(i.id)), [q.data, dismissed]);
   const current = inGame ? null : (queue[0] ?? null);
