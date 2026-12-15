@@ -39,8 +39,17 @@
             "@type": "WebSite",
             "@id": "https://kliminate.com/#website",
             "name": "Kliminate",
+            "alternateName": ["Kliminate game", "Kliminate.com"],
             "url": "https://kliminate.com/",
+            "publisher": { "@id": "https://kliminate.com/#organization" },
             "inLanguage": ["en", "fr", "de", "es", "pt", "ar"]
+          },
+          {
+            "@type": "Organization",
+            "@id": "https://kliminate.com/#organization",
+            "name": "Kliminate",
+            "url": "https://kliminate.com/",
+            "logo": "https://kliminate.com/apple-touch-icon.png"
           },
           {
             "@type": ["VideoGame", "WebApplication"],
@@ -57,6 +66,8 @@
             "isAccessibleForFree": true,
             "inLanguage": ["en", "fr", "de", "es", "pt", "ar"],
             "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+            "alternateName": "Kliminate game",
+            "publisher": { "@id": "https://kliminate.com/#organization" },
             "isPartOf": { "@id": "https://kliminate.com/#website" }
           }
         ]
