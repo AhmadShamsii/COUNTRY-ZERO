@@ -7,7 +7,7 @@ test('E2E-47 feedback is stored before success is shown; the admin inbox shows d
     if (r.url().includes('/rest/v1/') || r.url().includes('/functions/v1/')) responses.push(await r.text().catch(() => ''));
   });
   await page.goto('/');
-  await page.getByTestId('lobby-menu-btn').click();
+  await page.getByTestId('site-menu-btn').click();
   await page.getByTestId('menu-feedback').click();
   const dlg = page.getByTestId('feedback-dialog');
   await dlg.getByTestId('feedback-category').selectOption('bug');

@@ -903,33 +903,13 @@
     "contactSub": "Write to the team"
   },
   "support": {
-    "title": "Keep Kliminate free",
-    "lead": "Kliminate is made by a tiny team. No ads, no paywall, a new puzzle every day. If you enjoy it, a coffee helps us keep it that way.",
-    "pickTitle": "Pick your coffee",
-    "popular": "Most loved",
+    "title": "Support Kliminate",
     "soon": "Coming soon",
-    "secure": "Payments are handled securely by our support page. We never see your card details.",
+    "secure": "Payments are handled securely by our payment partner. We never see your card details.",
     "paysTitle": "What your support pays for",
     "freeTitle": "Can’t chip in? You still help",
     "freeBody": "Playing every day, sharing your result and telling a friend helps Kliminate grow just as much.",
     "play": "Play today’s puzzle",
-    "tiers": {
-      "one": {
-        "name": "One coffee",
-        "body": "A quick thank-you that fuels one more late-night puzzle session.",
-        "cta": "Buy a coffee"
-      },
-      "three": {
-        "name": "Three coffees",
-        "body": "Covers a day of servers and map data for every player.",
-        "cta": "Buy 3 coffees"
-      },
-      "monthly": {
-        "name": "Monthly supporter",
-        "body": "A small monthly coffee that lets us plan new modes and features.",
-        "cta": "Become a supporter"
-      }
-    },
     "pays": {
       "serversT": "Servers",
       "servers": "Hosting, database and the world map for every player.",
@@ -937,6 +917,19 @@
       "puzzles": "Researching and checking new questions every week.",
       "featuresT": "New features",
       "features": "New modes, languages and ideas from players."
-    }
+    },
+    "tagline": "Daily geography puzzles, free for everyone",
+    "aboutTitle": "About",
+    "note1": "Kliminate is a free daily geography game made by a small team. No ads, no paywall: just one hidden country to find every day, and new puzzles researched by hand.",
+    "note2": "Tips are appreciated but never needed. Thank you for playing and helping us keep Kliminate running!",
+    "sign": "The Kliminate team",
+    "buyTitle": "Buy the team a coffee",
+    "once": "One time",
+    "monthly": "Monthly",
+    "custom": "Other",
+    "each": "{{price}} per coffee",
+    "cta": "Support {{amount}}",
+    "ctaMonthly": "Support {{amount}} a month",
+    "next": "You’ll confirm the amount and can add your name and a message on the next step."
   }
 }

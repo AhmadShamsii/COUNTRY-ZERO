@@ -892,33 +892,13 @@
     "contactSub": "Schreib dem Team"
   },
   "support": {
-    "title": "Halte Kliminate kostenlos",
-    "lead": "Kliminate macht ein winziges Team. Keine Werbung, keine Paywall, jeden Tag ein neues Rätsel. Wenn es dir gefällt, hilft uns ein Kaffee, dabei zu bleiben.",
-    "pickTitle": "Wähle deinen Kaffee",
-    "popular": "Beliebt",
+    "title": "Unterstütze Kliminate",
     "soon": "Demnächst",
-    "secure": "Zahlungen laufen sicher über unsere Unterstützerseite. Deine Kartendaten sehen wir nie.",
+    "secure": "Zahlungen laufen sicher über unseren Zahlungsanbieter. Deine Kartendaten sehen wir nie.",
     "paysTitle": "Wofür deine Unterstützung sorgt",
     "freeTitle": "Kein Geld übrig? Du hilfst trotzdem",
     "freeBody": "Täglich spielen, dein Ergebnis teilen und Freunden davon erzählen hilft Kliminate genauso.",
     "play": "Heutiges Rätsel spielen",
-    "tiers": {
-      "one": {
-        "name": "Ein Kaffee",
-        "body": "Ein kurzes Danke für eine weitere Rätsel-Nachtschicht.",
-        "cta": "Kaffee spendieren"
-      },
-      "three": {
-        "name": "Drei Kaffees",
-        "body": "Deckt einen Tag Server und Kartendaten für alle Spieler.",
-        "cta": "3 Kaffees spendieren"
-      },
-      "monthly": {
-        "name": "Monatlich unterstützen",
-        "body": "Ein kleiner Kaffee im Monat, damit wir neue Modi planen können.",
-        "cta": "Unterstützer werden"
-      }
-    },
     "pays": {
       "serversT": "Server",
       "servers": "Hosting, Datenbank und Weltkarte für jeden Spieler.",
@@ -926,6 +906,19 @@
       "puzzles": "Jede Woche neue Fragen recherchieren und prüfen.",
       "featuresT": "Neue Funktionen",
       "features": "Neue Modi, Sprachen und Ideen der Spieler."
-    }
+    },
+    "tagline": "Tägliche Geografie-Rätsel, kostenlos für alle",
+    "aboutTitle": "Über uns",
+    "note1": "Kliminate ist ein kostenloses tägliches Geografie-Spiel von einem kleinen Team. Keine Werbung, keine Paywall: jeden Tag ein verstecktes Land und von Hand recherchierte Rätsel.",
+    "note2": "Trinkgeld freut uns, ist aber nie nötig. Danke fürs Spielen und dafür, dass du Kliminate am Laufen hältst!",
+    "sign": "Das Kliminate-Team",
+    "buyTitle": "Spendier dem Team einen Kaffee",
+    "once": "Einmalig",
+    "monthly": "Monatlich",
+    "custom": "Andere",
+    "each": "{{price}} pro Kaffee",
+    "cta": "Mit {{amount}} unterstützen",
+    "ctaMonthly": "Mit {{amount}} im Monat unterstützen",
+    "next": "Im nächsten Schritt bestätigst du den Betrag und kannst Name und Nachricht hinzufügen."
   }
 }

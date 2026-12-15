@@ -892,33 +892,13 @@
     "contactSub": "Écrire à l’équipe"
   },
   "support": {
-    "title": "Gardez Kliminate gratuit",
-    "lead": "Kliminate est fait par une toute petite équipe. Pas de pub, pas de paywall, un nouveau défi chaque jour. Si vous aimez, un café nous aide à continuer.",
-    "pickTitle": "Choisissez votre café",
-    "popular": "Le préféré",
+    "title": "Soutenir Kliminate",
     "soon": "Bientôt",
-    "secure": "Les paiements sont traités de façon sécurisée sur notre page de soutien. Nous ne voyons jamais votre carte.",
+    "secure": "Les paiements sont traités de façon sécurisée par notre prestataire. Nous ne voyons jamais votre carte.",
     "paysTitle": "Ce que finance votre soutien",
     "freeTitle": "Pas de budget ? Vous aidez quand même",
     "freeBody": "Jouer chaque jour, partager votre résultat et en parler à un ami aide tout autant Kliminate à grandir.",
     "play": "Jouer le défi du jour",
-    "tiers": {
-      "one": {
-        "name": "Un café",
-        "body": "Un petit merci qui alimente une session de création de plus.",
-        "cta": "Offrir un café"
-      },
-      "three": {
-        "name": "Trois cafés",
-        "body": "Couvre une journée de serveurs et de données de carte pour tous.",
-        "cta": "Offrir 3 cafés"
-      },
-      "monthly": {
-        "name": "Soutien mensuel",
-        "body": "Un petit café chaque mois pour prévoir de nouveaux modes.",
-        "cta": "Soutenir chaque mois"
-      }
-    },
     "pays": {
       "serversT": "Serveurs",
       "servers": "Hébergement, base de données et carte pour chaque joueur.",
@@ -926,6 +906,19 @@
       "puzzles": "Rechercher et vérifier de nouvelles questions chaque semaine.",
       "featuresT": "Nouveautés",
       "features": "Nouveaux modes, langues et idées des joueurs."
-    }
+    },
+    "tagline": "Des défis de géographie quotidiens, gratuits pour tous",
+    "aboutTitle": "À propos",
+    "note1": "Kliminate est un jeu de géographie quotidien gratuit, créé par une petite équipe. Pas de pub, pas de paywall : un pays caché à trouver chaque jour et des défis préparés à la main.",
+    "note2": "Les pourboires font plaisir mais ne sont jamais obligatoires. Merci de jouer et de nous aider à faire vivre Kliminate !",
+    "sign": "L’équipe Kliminate",
+    "buyTitle": "Offrir un café à l’équipe",
+    "once": "Une fois",
+    "monthly": "Mensuel",
+    "custom": "Autre",
+    "each": "{{price}} le café",
+    "cta": "Soutenir avec {{amount}}",
+    "ctaMonthly": "Soutenir avec {{amount}} par mois",
+    "next": "À l’étape suivante, vous confirmerez le montant et pourrez ajouter votre nom et un message."
   }
 }

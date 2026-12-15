@@ -4,19 +4,29 @@ import { useTranslation } from 'react-i18next';
 import { Dialog } from '@/components/ui';
 import { DISCORD_BOT_INVITE } from '@/components/DiscordInvite';
 import { isPortal } from '@/lib/portal';
+import { useHowToPlay } from '@/components/HowToPlay';
+import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
+import { AboutDialog, FeedbackDialog } from '@/features/home/LobbyDialogs';
+import { useTheme } from '@/lib/theme';
 
-export type MenuAction = 'about' | 'rules' | 'scoring' | 'feedback' | 'contact';
+type MenuAction = 'about' | 'rules' | 'scoring' | 'feedback' | 'contact';
 
 /**
- * One "Menu" pill replaces the row of footer links (Ahmad 2026-12-15). It opens a card of tiles:
+ * The header's Menu button (Ahmad 2026-12-15): it replaces the footer links and opens a card of tiles,
  * Support the team on top, then the game info, then help and the small links.
  */
-export function LobbyMenu({ onAction, showLeaderboard }: { onAction: (a: MenuAction) => void; showLeaderboard: boolean }) {
+export function SiteMenu() {
   const { t } = useTranslation();
+  const howto = useHowToPlay();
+  const showLeaderboard = useLeaderboardOpen().any;
+  const theme = useTheme((s) => s.theme);
+  const toggleTheme = useTheme((s) => s.toggle);
   const [open, setOpen] = useState(false);
+  const [modal, setModal] = useState<null | 'about' | 'feedback' | 'contact'>(null);
   const run = (a: MenuAction) => {
     setOpen(false);
-    onAction(a);
+    if (a === 'rules' || a === 'scoring') howto.open(a);
+    else setModal(a);
   };
   return (
     <>
@@ -24,16 +34,19 @@ export function LobbyMenu({ onAction, showLeaderboard }: { onAction: (a: MenuAct
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="group inline-flex items-center gap-2 rounded-full bg-[var(--panel-solid)]/90 py-1.5 pe-4 ps-1.5 font-game text-sm font-extrabold text-[var(--text)] shadow-[0_3px_0_0_var(--line)] ring-1 ring-fg/10 backdrop-blur transition hover:ring-fg/25 active:translate-y-[2px] active:shadow-none"
-        data-testid="lobby-menu-btn"
+        aria-label={t('menu.open')}
+        className="group flex h-8 items-center gap-1.5 rounded-xl px-2 font-game text-sm font-extrabold text-[var(--text)] ring-1 ring-fg/15 hover:bg-fg/10 sm:h-9 sm:pe-3"
+        data-testid="site-menu-btn"
       >
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-[var(--primary)] text-[var(--primary-ink)] transition-transform group-hover:rotate-90">
+        <span className="grid h-5 w-5 place-items-center text-[var(--primary)] transition-transform group-hover:rotate-90">
           <DotsIcon />
         </span>
-        {t('menu.open')}
+        <span className="hidden sm:inline">{t('menu.open')}</span>
       </button>
+      <AboutDialog open={modal === 'about'} onOpenChange={(o) => !o && setModal(null)} />
+      <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
 
-      <Dialog open={open} onOpenChange={setOpen} title={t('menu.title')} testId="lobby-menu">
+      <Dialog open={open} onOpenChange={setOpen} title={t('menu.title')} testId="site-menu">
         <div className="space-y-4">
           {!isPortal && (
             <Link
@@ -74,6 +87,10 @@ export function LobbyMenu({ onAction, showLeaderboard }: { onAction: (a: MenuAct
             <Link to="/privacy" onClick={() => setOpen(false)} className="hover:text-[var(--text)]">
               {t('footer.privacy')}
             </Link>
+            {/* The header drops its theme button on phones to make room for Menu, so it lives here too. */}
+            <button type="button" onClick={toggleTheme} className="ms-auto hover:text-[var(--text)]" data-testid="menu-theme">
+              {theme === 'dark' ? `☀️ ${t('theme.useLight')}` : `🌙 ${t('theme.useDark')}`}
+            </button>
           </div>
         </div>
       </Dialog>

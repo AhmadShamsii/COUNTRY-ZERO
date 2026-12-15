@@ -14,8 +14,7 @@ import { formatDuration, nextMidnight } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
-import { LobbyMenu } from './LobbyMenu';
-import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
+import { ArchiveDialog } from './LobbyDialogs';
 import { RemindButton, useTomorrow } from '@/features/reminders/RemindButton';
 import { reminderApi } from '@/features/reminders/reminders';
 
@@ -79,9 +78,9 @@ function useGiveUp(ms: number) {
   return over;
 }
 
-type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
+type Modal = null | 'archive';
 
-/** The lobby: headline, the four main actions, an explorable world map and the Menu button (footer links live in its dialog). */
+/** The lobby: headline, the four main actions, an explorable world map and the map. The old footer links live in the header's Menu. */
 export default function HomePage() {
   const { t } = useTranslation();
   const boards = useLeaderboardOpen();
@@ -260,12 +259,6 @@ export default function HomePage() {
           )}
         </section>
 
-        <footer className="pointer-events-auto mt-3 text-xs text-[var(--muted)] sm:mt-6 sm:text-sm lg:absolute lg:bottom-4 lg:mt-0" data-testid="lobby-footer">
-          <LobbyMenu
-            showLeaderboard={boards.any}
-            onAction={(a) => (a === 'rules' || a === 'scoring' ? howto.open(a) : setModal(a))}
-          />
-        </footer>
       </div>
 
       <Dialog open={firstVisit && !modal} onOpenChange={(o) => !o && skipTutorial()} title={t('tutorial.welcomeTitle')} testId="welcome">
@@ -280,8 +273,6 @@ export default function HomePage() {
         </div>
       </Dialog>
       <ArchiveDialog open={modal === 'archive'} onOpenChange={(o) => setModal(o ? 'archive' : null)} />
-      <AboutDialog open={modal === 'about'} onOpenChange={(o) => setModal(o ? 'about' : null)} />
-      <FeedbackDialog open={modal === 'feedback' || modal === 'contact'} kind={modal === 'contact' ? 'contact' : 'feedback'} onOpenChange={(o) => !o && setModal(null)} />
     </div>
   );
 }
