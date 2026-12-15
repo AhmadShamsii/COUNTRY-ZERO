@@ -5,7 +5,9 @@ import clsx from 'clsx';
 import { buttonClass } from '@/components/ui';
 import { DISCORD_BOT_INVITE } from '@/components/DiscordInvite';
 import { asset } from '@/lib/portal';
+import { useTheme } from '@/lib/theme';
 import { COFFEE_PRICE, SUPPORT_MONTHLY_URL, SUPPORT_URL } from './config';
+import { checkoutUrl } from './checkout';
 
 const PRESETS = [1, 3, 5];
 
@@ -18,7 +20,9 @@ export default function SupportPage() {
   const { t, i18n } = useTranslation();
   const [cups, setCups] = useState(3);
   const [monthly, setMonthly] = useState(false);
-  const url = monthly ? SUPPORT_MONTHLY_URL : SUPPORT_URL;
+  const theme = useTheme((s) => s.theme);
+  const base = monthly ? SUPPORT_MONTHLY_URL : SUPPORT_URL;
+  const url = base && checkoutUrl(base, cups * COFFEE_PRICE, theme);
   const money = (n: number) => new Intl.NumberFormat(i18n.language, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(n);
   const amount = money(cups * COFFEE_PRICE);
   return (

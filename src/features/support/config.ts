@@ -9,3 +9,4 @@ export const SUPPORT_URL = env('VITE_SUPPORT_URL');
 export const SUPPORT_MONTHLY_URL = env('VITE_SUPPORT_MONTHLY_URL') || SUPPORT_URL;
 /** Price of one coffee in US dollars, as set on the tip page (Buy Me a Coffee's default is 5). */
 export const COFFEE_PRICE = Number(env('VITE_SUPPORT_PRICE')) || 5;
+
