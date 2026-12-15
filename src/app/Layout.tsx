@@ -48,10 +48,10 @@ export function Layout() {
             </span>
           </Link>
           <div className="ms-auto flex items-center gap-1 sm:gap-2" data-testid="top-controls">
-            <SiteMenu />
             <AudioControls />
             <ThemeToggle />
             <LanguageSwitcher />
+            <SiteMenu />
             <AccountMenu />
           </div>
         </div>
