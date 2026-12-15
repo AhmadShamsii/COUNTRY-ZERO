@@ -10,5 +10,12 @@ export const onRequest = async (ctx: { request: Request; next: () => Promise<Res
   if (OLD_HOSTS.has(url.hostname)) {
     return new Response(null, { status: 301, headers: { location: `https://kliminate.com${url.pathname}${url.search}`, 'cache-control': 'public, max-age=86400' } });
   }
-  return ctx.next();
+  const res = await ctx.next();
+  // Preview deployments (<hash>.country-zero.pages.dev) must never compete with kliminate.com in search.
+  if (url.hostname.endsWith('.country-zero.pages.dev')) {
+    const out = new Response(res.body, res);
+    out.headers.set('x-robots-tag', 'noindex, nofollow');
+    return out;
+  }
+  return res;
 };

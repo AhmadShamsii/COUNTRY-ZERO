@@ -202,6 +202,7 @@ export default function HomePage() {
       >
         <section className="pointer-events-auto w-full max-w-xl">
           <h1 className="font-display text-[2.1rem] leading-[0.98] min-[400px]:text-[2.4rem] text-[var(--text)] drop-shadow-[0_2px_0_var(--bg)] sm:text-6xl xl:text-7xl" data-testid="lobby-headline">
+            <span className="sr-only">Kliminate: </span>
             {t('lobby.headline')}
           </h1>
 
