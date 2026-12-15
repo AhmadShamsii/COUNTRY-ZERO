@@ -932,6 +932,7 @@
       "badge": "Ein legendäres Abzeichen auf deinem Profil und in deiner Sammlung, für immer.",
       "thanksT": "Ein kostenloses Spiel für alle",
       "thanks": "Dein Pack hält die täglichen Rätsel kostenlos und werbefrei für alle."
-    }
+    },
+    "minimum": "Der Mindestbetrag ist {{min}}. Gib {{min}} oder mehr ein."
   }
 }

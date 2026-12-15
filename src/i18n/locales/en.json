@@ -943,6 +943,7 @@
       "badge": "A legendary badge on your profile and in your badge collection, yours to keep.",
       "thanksT": "A free game for everyone",
       "thanks": "Your pack keeps daily puzzles free and ad-free for every player."
-    }
+    },
+    "minimum": "The minimum is {{min}}. Enter {{min}} or more."
   }
 }
