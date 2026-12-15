@@ -7,7 +7,9 @@ test('E2E-01 lobby: headline, four actions, no navbar, footer and the How to Pla
   for (const id of ['play-daily', 'open-archive', 'open-howto']) await expect(page.getByTestId(id)).toBeVisible();
   await expect(page.getByRole('navigation', { name: 'Main' })).toHaveCount(0);
   await expect(page.getByTestId('top-controls')).toBeVisible();
-  await expect(page.getByTestId('lobby-footer')).toContainText('Scoring');
+  await page.getByTestId('lobby-menu-btn').click();
+  await expect(page.getByTestId('lobby-menu')).toContainText('Scoring');
+  await page.keyboard.press('Escape');
   await page.getByTestId('open-howto').click();
   const dlg = page.getByTestId('how-to-play');
   await expect(dlg).toBeVisible();

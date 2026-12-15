@@ -1,4 +1,3 @@
-import { DiscordInvite } from '@/components/DiscordInvite';
 import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
 import { dailyLabel } from '@/features/daily/label';
 import { lazy, Suspense, useEffect, useState } from 'react';
@@ -15,6 +14,7 @@ import { formatDuration, nextMidnight } from '@/utils/format';
 import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
+import { LobbyMenu } from './LobbyMenu';
 import { AboutDialog, ArchiveDialog, FeedbackDialog } from './LobbyDialogs';
 import { RemindButton, useTomorrow } from '@/features/reminders/RemindButton';
 import { reminderApi } from '@/features/reminders/reminders';
@@ -81,7 +81,7 @@ function useGiveUp(ms: number) {
 
 type Modal = null | 'archive' | 'about' | 'feedback' | 'contact';
 
-/** The lobby: headline, the four main actions, an explorable world map and the footer. */
+/** The lobby: headline, the four main actions, an explorable world map and the Menu button (footer links live in its dialog). */
 export default function HomePage() {
   const { t } = useTranslation();
   const boards = useLeaderboardOpen();
@@ -261,22 +261,10 @@ export default function HomePage() {
         </section>
 
         <footer className="pointer-events-auto mt-3 text-xs text-[var(--muted)] sm:mt-6 sm:text-sm lg:absolute lg:bottom-4 lg:mt-0" data-testid="lobby-footer">
-          <nav aria-label={t('footer.label')} className="flex flex-wrap gap-x-3 gap-y-1 sm:gap-x-4">
-            <FooterButton onClick={() => setModal('about')}>{t('footer.about')}</FooterButton>
-            <FooterButton onClick={() => howto.open('rules')}>{t('footer.rules')}</FooterButton>
-            <FooterButton onClick={() => howto.open('scoring')}>{t('footer.scoring')}</FooterButton>
-            {boards.any && (
-              <Link to="/leaderboard" className="hover:text-[var(--text)]">
-                {t('nav.leaderboard')}
-              </Link>
-            )}
-            <FooterButton onClick={() => setModal('feedback')}>{t('footer.feedback')}</FooterButton>
-            <FooterButton onClick={() => setModal('contact')}>{t('footer.contact')}</FooterButton>
-            <DiscordInvite className="hover:text-[var(--text)]" label={t('discord.footer')} />
-            <Link to="/privacy" className="hover:text-[var(--text)]">
-              {t('footer.privacy')}
-            </Link>
-          </nav>
+          <LobbyMenu
+            showLeaderboard={boards.any}
+            onAction={(a) => (a === 'rules' || a === 'scoring' ? howto.open(a) : setModal(a))}
+          />
         </footer>
       </div>
 
@@ -313,14 +301,6 @@ function CalendarIcon() {
       <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
       <path d="M3.5 10h17M8 3v4M16 3v4" />
     </svg>
-  );
-}
-
-function FooterButton({ onClick, children }: { onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="hover:text-[var(--text)]">
-      {children}
-    </button>
   );
 }
 

@@ -876,5 +876,56 @@
   "discord": {
     "add": "Añade Kliminate a tu Discord",
     "footer": "Bot de Discord"
+  },
+  "menu": {
+    "open": "Menú",
+    "title": "Kliminate",
+    "support": "Apoya al equipo",
+    "supportSub": "Invítanos a un café y mantén Kliminate gratis",
+    "game": "El juego",
+    "help": "Ayuda",
+    "aboutSub": "Qué es Kliminate",
+    "rulesSub": "Cómo funciona una ronda",
+    "scoringSub": "Cómo se cuentan los puntos",
+    "leaderboardSub": "Hoy y esta semana",
+    "feedbackSub": "Informa de un error o comparte una idea",
+    "contactSub": "Escribe al equipo"
+  },
+  "support": {
+    "title": "Mantén Kliminate gratis",
+    "lead": "Kliminate lo hace un equipo muy pequeño. Sin anuncios, sin muros de pago y con un reto nuevo cada día. Si te gusta, un café nos ayuda a seguir así.",
+    "pickTitle": "Elige tu café",
+    "popular": "El favorito",
+    "soon": "Próximamente",
+    "secure": "Los pagos se gestionan de forma segura en nuestra página de apoyo. Nunca vemos los datos de tu tarjeta.",
+    "paysTitle": "Qué pagas con tu apoyo",
+    "freeTitle": "¿No puedes aportar? Igual ayudas",
+    "freeBody": "Jugar cada día, compartir tu resultado y contárselo a un amigo ayuda a que Kliminate crezca igual.",
+    "play": "Jugar el reto de hoy",
+    "tiers": {
+      "one": {
+        "name": "Un café",
+        "body": "Un gracias rápido que alimenta una sesión más de creación de retos.",
+        "cta": "Invitar un café"
+      },
+      "three": {
+        "name": "Tres cafés",
+        "body": "Cubre un día de servidores y datos del mapa para todos.",
+        "cta": "Invitar 3 cafés"
+      },
+      "monthly": {
+        "name": "Apoyo mensual",
+        "body": "Un pequeño café al mes que nos deja planear nuevos modos.",
+        "cta": "Apoyar cada mes"
+      }
+    },
+    "pays": {
+      "serversT": "Servidores",
+      "servers": "Alojamiento, base de datos y el mapa para cada jugador.",
+      "puzzlesT": "Retos nuevos",
+      "puzzles": "Investigar y revisar preguntas nuevas cada semana.",
+      "featuresT": "Novedades",
+      "features": "Nuevos modos, idiomas e ideas de los jugadores."
+    }
   }
 }

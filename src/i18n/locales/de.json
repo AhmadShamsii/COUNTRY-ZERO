@@ -876,5 +876,56 @@
   "discord": {
     "add": "Kliminate zu deinem Discord hinzufügen",
     "footer": "Discord-Bot"
+  },
+  "menu": {
+    "open": "Menü",
+    "title": "Kliminate",
+    "support": "Unterstütze das Team",
+    "supportSub": "Spendier uns einen Kaffee und halte Kliminate kostenlos",
+    "game": "Das Spiel",
+    "help": "Hilfe",
+    "aboutSub": "Was Kliminate ist",
+    "rulesSub": "So läuft eine Runde",
+    "scoringSub": "So werden Punkte gezählt",
+    "leaderboardSub": "Heute und diese Woche",
+    "feedbackSub": "Fehler melden oder Idee teilen",
+    "contactSub": "Schreib dem Team"
+  },
+  "support": {
+    "title": "Halte Kliminate kostenlos",
+    "lead": "Kliminate macht ein winziges Team. Keine Werbung, keine Paywall, jeden Tag ein neues Rätsel. Wenn es dir gefällt, hilft uns ein Kaffee, dabei zu bleiben.",
+    "pickTitle": "Wähle deinen Kaffee",
+    "popular": "Beliebt",
+    "soon": "Demnächst",
+    "secure": "Zahlungen laufen sicher über unsere Unterstützerseite. Deine Kartendaten sehen wir nie.",
+    "paysTitle": "Wofür deine Unterstützung sorgt",
+    "freeTitle": "Kein Geld übrig? Du hilfst trotzdem",
+    "freeBody": "Täglich spielen, dein Ergebnis teilen und Freunden davon erzählen hilft Kliminate genauso.",
+    "play": "Heutiges Rätsel spielen",
+    "tiers": {
+      "one": {
+        "name": "Ein Kaffee",
+        "body": "Ein kurzes Danke für eine weitere Rätsel-Nachtschicht.",
+        "cta": "Kaffee spendieren"
+      },
+      "three": {
+        "name": "Drei Kaffees",
+        "body": "Deckt einen Tag Server und Kartendaten für alle Spieler.",
+        "cta": "3 Kaffees spendieren"
+      },
+      "monthly": {
+        "name": "Monatlich unterstützen",
+        "body": "Ein kleiner Kaffee im Monat, damit wir neue Modi planen können.",
+        "cta": "Unterstützer werden"
+      }
+    },
+    "pays": {
+      "serversT": "Server",
+      "servers": "Hosting, Datenbank und Weltkarte für jeden Spieler.",
+      "puzzlesT": "Neue Rätsel",
+      "puzzles": "Jede Woche neue Fragen recherchieren und prüfen.",
+      "featuresT": "Neue Funktionen",
+      "features": "Neue Modi, Sprachen und Ideen der Spieler."
+    }
   }
 }
