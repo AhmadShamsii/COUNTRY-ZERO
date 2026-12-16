@@ -226,6 +226,7 @@ export const adminApi = {
   announcements: () => adminRpc<{ id: number; message: string; link: string | null; created_at: string }[]>('admin_announcements'),
   announce: (message: string, link: string | null) => adminRpc<{ id: number }>('admin_announce', { p_message: message, p_link: link }),
   retention: (from: string, to: string, tz: string) => adminRpc<Retention>('admin_retention', { p_from: from, p_to: to, p_tz: tz }),
+  growthReport: (from: string, to: string, tz: string) => adminRpc<GrowthReport>('admin_growth_report', { p_from: from, p_to: to, p_tz: tz }),
   recentPlayers: (from: string, to: string, tz: string, kind: 'all' | 'registered' | 'guest', offset: number, limit: number) =>
     adminRpc<RecentPlayersPage>('admin_recent_players', { p_from: from, p_to: to, p_tz: tz, p_kind: kind, p_offset: offset, p_limit: limit }),
   dailyStats: (from: string, to: string, tz: string) => adminRpc<DailyStats>('admin_daily_stats', { p_from: from, p_to: to, p_tz: tz }),
@@ -376,6 +377,19 @@ export interface Retention {
   registered_return: { registered: number; registered_d7: number; guests: number; guests_d7: number };
   by_source: (RetentionRow & { src: string })[];
   shares: { method: string; shares: number }[];
+}
+
+/** admin_growth_report (migration 101): one period compared with the period of the same length before it. */
+export interface GrowthSummary {
+  players_per_day: number; players: number; games: number; new_players: number;
+  first_won: number; first_done: number; d1_n: number; d1: number; shares: number;
+}
+export interface GrowthReport {
+  from: string; to: string; prev_from: string; prev_to: string;
+  summary: { cur: GrowthSummary; prev: GrowthSummary };
+  sources: { src: string; cur: number; prev: number }[];
+  hardest: { question_id: string; statement: string; reached: number; lost_here: number }[];
+  reports: { question_id: string; statement: string | null; n: number; latest: string }[];
 }
 
 export interface PlayerDetail {

@@ -5,6 +5,7 @@ import { Badge, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
 import { adminApi, type DailyStats, type PlayerDetail, type PlayerReminder, type Retention, type RetentionRow } from './adminApi';
 import { inputCls } from './common';
+import { GrowthReportPanel } from './GrowthReport';
 
 /* ------------------------------------------------------------------ helpers */
 const tz = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'; } catch { return 'UTC'; } })();
@@ -372,6 +373,8 @@ export default function StatsPage() {
         All time so far: <b className="text-[var(--text)]">{num(s.all_time.players)} players</b> ({num(s.all_time.registered_players)} registered, {num(s.all_time.guest_players)} guests)
         and {num(s.all_time.registered)} registered accounts.
       </p>
+
+      <GrowthReportPanel tz={tz} sourceLabel={(x) => SOURCE[x] ?? x} />
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="active-players">
         <Kpi label="Online now" value={<span className="inline-flex items-center gap-2"><OnlineDot on={s.live.online_players > 0} />{num(s.live.online_players)} players</span>}
