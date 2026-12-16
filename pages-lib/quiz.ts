@@ -276,7 +276,7 @@ export function quizIndexPage(all: Quiz[]): string {
     path: '/quiz',
     title: `${all.length} geography quizzes with answers: which countries...? | Kliminate`,
     description: 'Which countries border Libya, use the dinar or have won the World Cup? Hundreds of geography lists with answers, fun facts and sources, from the clues in Kliminate, the free daily geography game.',
-    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact, the source and where the countries are. Prefer to start from a country? Browse <a href="/country">countries A-Z</a>.</p>${cta()}${toc}${sections}`,
+    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact, the source and where the countries are. Prefer to start from a country? Browse <a href="/country">countries A-Z</a>.</p><p>This season: <a href="/christmas-on-january-7">countries with Christmas on 7 January</a> · <a href="/new-year-first-and-last-countries">the first and last countries to reach the New Year</a>.</p>${cta()}${toc}${sections}`,
   });
 }
 
