@@ -106,7 +106,7 @@ export function doc(opts: { path: string; title: string; description: string; bo
 <meta property="og:title" content="${esc(opts.title)}"><meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image">${ld}
 <style>${STYLE}</style></head><body><header><a href="/">KLI<span>MINATE</span></a></header><main>${opts.body}</main>
-${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/list">Country lists</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a></footer>`}</body></html>`;
+${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/list">Country lists</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/answers">Answers</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a></footer>`}</body></html>`;
 }
 
 const cta = (q?: Quiz) =>

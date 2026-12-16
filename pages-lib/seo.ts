@@ -69,7 +69,7 @@ export function dailyPage(today: string, published: Published | null): Page {
     description: 'Play today’s Kliminate: one new geography puzzle every day at midnight your time. Eliminate countries round by round and find the last country standing.',
     body: wrap(
       "Today's Kliminate puzzle",
-      `<p>Every day at midnight your time, Kliminate has one new puzzle. Eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up.</p>${
+      `<p>Every day at midnight your time, Kliminate has one new puzzle. Eliminate the countries each clue describes and keep the hidden country on the map until the end.</p><p><a href="/">Play today's puzzle now</a>, free and with no sign-up. Missed one? See <a href="/answers">yesterday's answer</a>.</p>${
         recent.length
           ? `<h2>Recent puzzles</h2><ul>${recent.map((d) => `<li><a href="/archive/${d}">Kliminate #${published?.get(d)}, ${prettyDate(d)}</a></li>`).join('')}</ul>`
           : ''
