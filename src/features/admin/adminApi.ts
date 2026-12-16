@@ -225,6 +225,8 @@ export const adminApi = {
   upcomingDays: (today: string) => adminRpc<UpcomingDays>('admin_upcoming_days', { p_today: today }),
   announcements: () => adminRpc<{ id: number; message: string; link: string | null; created_at: string }[]>('admin_announcements'),
   announce: (message: string, link: string | null) => adminRpc<{ id: number }>('admin_announce', { p_message: message, p_link: link }),
+  atlasStats: (from: string, to: string, tz: string) => adminRpc<AtlasStats>('admin_atlas_stats', { p_from: from, p_to: to, p_tz: tz }),
+  playerAtlas: (userId: string) => adminRpc<PlayerAtlas>('admin_player_atlas', { p_user: userId }),
   retention: (from: string, to: string, tz: string) => adminRpc<Retention>('admin_retention', { p_from: from, p_to: to, p_tz: tz }),
   growthReport: (from: string, to: string, tz: string) => adminRpc<GrowthReport>('admin_growth_report', { p_from: from, p_to: to, p_tz: tz }),
   recentPlayers: (from: string, to: string, tz: string, kind: 'all' | 'registered' | 'guest', offset: number, limit: number) =>
@@ -391,6 +393,15 @@ export interface GrowthReport {
   hardest: { question_id: string; statement: string; reached: number; lost_here: number }[];
   reports: { question_id: string; statement: string | null; n: number; latest: string }[];
 }
+/** admin_atlas_stats: "Learn about countries" use in a date range (migration 097). */
+export interface AtlasStats {
+  visitors: number; players: number; visits: number; total_sec: number; avg_visit_sec: number | null; median_visit_sec: number | null;
+  avg_visitor_sec: number | null; returning: number; places_opened: number; explorers: number; avg_places: number | null; cartographers: number;
+  visit_lengths: { bucket: string; visits: number }[];
+  top_places: { id: string; players: number }[];
+}
+/** admin_player_atlas: one player's "Learn about countries" visits, time and places opened. */
+export interface PlayerAtlas { visits: number; total_sec: number; avg_sec: number | null; last_visit: string | null; places: number }
 
 export interface PlayerDetail {
   user_id: string; kind: 'registered' | 'guest' | null; excluded: string | null; joined_at: string | null;

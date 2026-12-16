@@ -2,8 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Badge, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
-import { countryName } from '@/features/countries/registry';
-import { adminApi, type DailyStats, type PlayerDetail, type PlayerReminder, type Retention, type RetentionRow } from './adminApi';
+import { COUNTRIES, countryName } from '@/features/countries/registry';
+
+const ATLAS_TOTAL = COUNTRIES.length;
+import { adminApi, type AtlasStats, type DailyStats, type PlayerDetail, type PlayerReminder, type Retention, type RetentionRow } from './adminApi';
 import { inputCls } from './common';
 import { GrowthReportPanel } from './GrowthReport';
 
@@ -56,6 +58,8 @@ function placeText(d: DailyStats['days'][number]['due']) {
   const c = d.continent ? CONTINENT[d.continent] ?? d.continent : 'Continent';
   return d.mystery ? `${c} (mystery)` : c;
 }
+/** Old formats left out of the Game modes panel (Ahmad 2026-12-16). */
+const HIDDEN_MODES = new Set(['old_daily', 'old_continent']);
 const CONTINENT: Record<string, string> = { asia: 'Asia', europe: 'Europe', africa: 'Africa', americas_oceania: 'Americas & Oceania' };
 const SOURCE: Record<string, string> = { direct: 'Direct / unknown', share: 'Shared result links' };
 const C1 = 'var(--chart-1)', C2 = 'var(--chart-2)', C3 = 'var(--chart-3)';
@@ -333,7 +337,13 @@ export default function StatsPage() {
     refetchInterval: 30_000,
     placeholderData: (prev) => prev,
   });
+  const aq = useQuery({
+    queryKey: ['admin', 'atlas-stats', range[0], range[1]],
+    queryFn: () => adminApi.atlasStats(range[0], range[1], tz),
+    refetchInterval: 120_000,
+  });
   const ds = dq.data;
+  const atlas = aq.data;
   const s = q.data;
   const shown = pq.data?.rows ?? [];
   const playerTotal = pq.data?.total ?? 0;
@@ -460,10 +470,16 @@ export default function StatsPage() {
         <Panel title="Time on site per visit" note="From the 29 Nov 2026 update onwards.">
           <HBars rows={s.session_lengths.map((b) => ({ label: b.bucket, value: b.sessions }))} color={C1} />
         </Panel>
-        <Panel title="Game modes" note="Daily puzzles, archive replays (practice) and games from the older formats.">
-          <HBars rows={(ds?.modes ?? s.modes).map((m) => ({ label: MODE[m.mode] ?? m.mode, value: m.games, hint: `${m.players} players · ${m.won} won of ${m.finished} finished` }))} color={C3} />
+        <Panel title="Game modes" note="Games per mode: daily puzzles and archive replays (practice). Learn about countries counts visits, not games.">
+          <HBars rows={[
+            ...(ds?.modes ?? s.modes).filter((m) => !HIDDEN_MODES.has(m.mode))
+              .map((m) => ({ label: MODE[m.mode] ?? m.mode, value: m.games, hint: `${m.players} players · ${m.won} won of ${m.finished} finished` })),
+            ...(atlas ? [{ label: 'Learn about countries', value: atlas.visits, hint: `${atlas.visitors} visitors · avg visit ${dur(atlas.avg_visit_sec)}` }] : []),
+          ]} color={C3} />
         </Panel>
       </div>
+
+      {atlas && <AtlasPanel a={atlas} />}
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel className="lg:col-span-2" title="Where visitors come from" note="First known source per browser: ?utm_source or ?ref in the link, else the site that linked to Kliminate.">
@@ -544,6 +560,33 @@ export default function StatsPage() {
   );
 }
 
+/* ------------------------------------------------------------------ learn about countries */
+function AtlasPanel({ a }: { a: AtlasStats }) {
+  return (
+    <Panel title="Learn about countries" note="The atlas at /atlas. Visit = one opening of the page; time counts only while the tab is visible. Tracked from the 16 Dec 2026 update onwards.">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Kpi label="Visitors" value={num(a.visitors)} sub={`${num(a.players)} of them players · ${num(a.returning)} came back`} />
+        <Kpi label="Visits" value={num(a.visits)} sub={`${a.visitors ? (a.visits / a.visitors).toFixed(1) : '—'} per visitor`} />
+        <Kpi label="Time spent" value={dur(a.total_sec || null)} sub={`avg ${dur(a.avg_visitor_sec)} per visitor`} />
+        <Kpi label="Avg visit" value={dur(a.avg_visit_sec)} sub={`median ${dur(a.median_visit_sec)}`} />
+        <Kpi label="Places opened" value={num(a.places_opened)} sub={`by ${num(a.explorers)} players`} help="Places opened for the first time by a player in this range." />
+        <Kpi label="Avg places per explorer" value={a.avg_places ?? '—'} sub={`all time, of ${ATLAS_TOTAL}`} />
+        <Kpi label="Cartographers" value={num(a.cartographers)} sub="opened every place" />
+      </div>
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div>
+          <h4 className="mb-2 text-sm font-bold">Visit length</h4>
+          <HBars rows={a.visit_lengths.map((b) => ({ label: b.bucket, value: b.visits }))} color={C1} />
+        </div>
+        <div>
+          <h4 className="mb-2 text-sm font-bold">Most opened places (top 10)</h4>
+          <HBars rows={a.top_places.map((p) => ({ label: countryName(p.id, 'en'), value: p.players, hint: `${p.players} players opened it` }))} color={C2} />
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 /* ------------------------------------------------------------------ player detail */
 function PlayerDialog({ userId, reminder, onClose }: { userId: string; reminder: PlayerReminder | undefined; onClose: () => void }) {
   const q = useQuery({ queryKey: ['admin', 'player-detail', userId], queryFn: () => adminApi.playerDetail(userId) });
@@ -563,6 +606,12 @@ function Row({ k, v }: { k: string; v: ReactNode }) {
 
 function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder | undefined }) {
   const games = usePaged(d.games);
+  const aq = useQuery({ queryKey: ['admin', 'player-atlas', d.user_id], queryFn: () => adminApi.playerAtlas(d.user_id) });
+  const atlas = aq.data;
+  const did = [
+    ...Object.entries(d.events).filter(([e]) => !e.startsWith('atlas_')).map(([e, v]) => ({ label: e.replace(/_/g, ' '), value: v })),
+    ...(atlas?.visits ? [{ label: 'learn about countries', value: atlas.visits, hint: `${atlas.visits} visits · ${dur(atlas.total_sec)} spent` }] : []),
+  ].sort((a, b) => b.value - a.value);
   const st = d.stats;
   const p = d.profile;
   const finished = st.won + st.lost;
@@ -604,12 +653,22 @@ function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder
           <Row k="Shares" v={d.events.result_shared ?? 0} />
         </div>
       </div>
-      {Object.keys(d.events).length > 0 && (
+      {did.length > 0 && (
         <div>
           <h4 className="mb-2 text-sm font-bold">What they did</h4>
-          <HBars rows={Object.entries(d.events).sort((a, b) => b[1] - a[1]).map(([e, v]) => ({ label: e.replace(/_/g, ' '), value: v }))} color={C2} />
+          <HBars rows={did} color={C2} />
         </div>
       )}
+      <div data-testid="player-atlas">
+        <h4 className="mb-1 text-sm font-bold">Learn about countries</h4>
+        <div className="grid gap-x-5 md:grid-cols-2">
+          <Row k="Times they went there" v={atlas ? num(atlas.visits) : '—'} />
+          <Row k="Time spent there" v={atlas ? dur(atlas.total_sec || null) : '—'} />
+          <Row k="Avg visit" v={atlas ? dur(atlas.avg_sec) : '—'} />
+          <Row k="Places opened" v={atlas ? `${num(atlas.places)} of ${ATLAS_TOTAL}` : '—'} />
+          <Row k="Last visit" v={atlas?.last_visit ? `${when(atlas.last_visit)} (${ago(atlas.last_visit)})` : '—'} />
+        </div>
+      </div>
       <div>
         <h4 className="mb-2 text-sm font-bold">Games ({st.games})</h4>
         <div className="max-h-72 overflow-auto rounded-xl border border-fg/10">
