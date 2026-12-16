@@ -562,11 +562,11 @@ function AtlasPanel({ a }: { a: AtlasStats }) {
   return (
     <Panel title="Learn about countries" note="The atlas at /atlas. Visit = one opening of the page; time counts only while the tab is visible. Tracked from the 16 Dec 2026 update onwards.">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Kpi label="Visitors" value={num(a.visitors)} sub={`${num(a.players)} of them players · ${num(a.returning)} came back`} />
+        <Kpi label="Visitors" value={num(a.visitors)} sub={`${num(a.players)} with an account or guest login · ${num(a.returning)} came back`} />
         <Kpi label="Visits" value={num(a.visits)} sub={`${a.visitors ? (a.visits / a.visitors).toFixed(1) : '—'} per visitor`} />
         <Kpi label="Time spent" value={dur(a.total_sec || null)} sub={`avg ${dur(a.avg_visitor_sec)} per visitor`} />
         <Kpi label="Avg visit" value={dur(a.avg_visit_sec)} sub={`median ${dur(a.median_visit_sec)}`} />
-        <Kpi label="Places opened" value={num(a.places_opened)} sub={`by ${num(a.explorers)} players`} help="Places opened for the first time by a player in this range." />
+        <Kpi label="Places opened" value={num(a.places_opened)} sub={`by ${num(a.explorers)} people`} help="Places opened for the first time by a player in this range." />
         <Kpi label="Avg places per explorer" value={a.avg_places ?? '—'} sub={`all time, of ${ATLAS_TOTAL}`} />
         <Kpi label="Cartographers" value={num(a.cartographers)} sub="opened every place" />
       </div>
@@ -577,7 +577,7 @@ function AtlasPanel({ a }: { a: AtlasStats }) {
         </div>
         <div>
           <h4 className="mb-2 text-sm font-bold">Most opened places (top 10)</h4>
-          <HBars rows={a.top_places.map((p) => ({ label: countryName(p.id, 'en'), value: p.players, hint: `${p.players} players opened it` }))} color={C2} />
+          <HBars rows={a.top_places.map((p) => ({ label: countryName(p.id, 'en'), value: p.players, hint: `${p.players} people opened it` }))} color={C2} />
         </div>
       </div>
     </Panel>
