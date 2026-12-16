@@ -566,7 +566,9 @@
     "reached": "Du hast Runde {{round}} von {{rounds}} erreicht",
     "beat": "Du bist weiter gekommen als {{pct}} % der Spieler",
     "tryContinents": "Kontinente spielen (jederzeit)",
-    "nextIn": "Nächstes Rätsel in"
+    "nextIn": "Nächstes Rätsel in",
+    "streakKeep_one": "{{count}} Tag in Folge. Nicht abreißen lassen!",
+    "streakKeep_other": "{{count}} Tage in Folge. Nicht abreißen lassen!"
   },
   "scoring": {
     "title": "So funktioniert die Wertung",
@@ -934,5 +936,38 @@
       "thanks": "Dein Pack hält die täglichen Rätsel kostenlos und werbefrei für alle."
     },
     "minimum": "Der Mindestbetrag ist {{min}}. Gib {{min}} oder mehr ein."
+  },
+  "sharePic": {
+    "daily": "Täglich",
+    "won": "Alle {{rounds}} Runden überlebt",
+    "flawless": "Fehlerfrei! Alle {{rounds}} Runden",
+    "close": "So knapp! In der letzten Runde raus",
+    "out": "In Runde {{round}} ausgeschieden",
+    "beat": "Besser als {{pct}} % der Spieler",
+    "further": "Trotzdem weiter als {{pct}} %",
+    "beatMe": "{{place}} hat mich heute geschlagen",
+    "dareWin": "Schaffst du mehr?",
+    "dareLoss": "Überlebst du es?",
+    "score": "Punkte",
+    "streak": "Tage in Folge",
+    "button": "Bild",
+    "saved": "Bild gespeichert",
+    "rounds": "Runden"
+  },
+  "teaser": {
+    "tomorrow": "Morgen: {{place}}.",
+    "clear": "Schaffst du alle {{count}} Länder?",
+    "mystery": "Welcher Kontinent wird es?"
+  },
+  "lossHelp": {
+    "progress": "Du hast {{done}} von {{total}} Ländern eliminiert.",
+    "toughest": "Runde {{round}} war die schwerste: nur {{pct}} % schafften sie fehlerfrei.",
+    "keepGoing": "Jedes Spiel bringt dir neue Länder bei. Versuch noch eins!"
+  },
+  "recap": {
+    "title": "Deine Woche",
+    "days": "{{days}}/7 Tage gespielt",
+    "button": "Meine Woche teilen",
+    "share": "Meine Kliminate-Woche: {{days}}/7"
   }
 }

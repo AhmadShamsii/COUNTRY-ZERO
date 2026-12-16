@@ -28,7 +28,8 @@ test('admin tour', async ({ page }) => {
   await page.getByTestId('algo-run').click();
   await page.getByTestId('algo-summary').or(page.getByTestId('algo-failed')).waitFor({ timeout: 120_000 });
   await page.screenshot({ path: `${dir}/algorithm.png`, fullPage: true });
-  await page.getByTestId('theme-toggle').click();
+  await page.getByTestId('site-menu-btn').click();
+  await page.getByTestId('menu-theme').click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${dir}/algorithm-dark.png` });
 });

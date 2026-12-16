@@ -566,7 +566,9 @@
     "reached": "Tu as atteint la manche {{round}} sur {{rounds}}",
     "beat": "Tu es allé plus loin que {{pct}} % des joueurs",
     "tryContinents": "Essaie Continents (à tout moment)",
-    "nextIn": "Prochain défi dans"
+    "nextIn": "Prochain défi dans",
+    "streakKeep_one": "Série de {{count}} jour. Ne la brise pas !",
+    "streakKeep_other": "Série de {{count}} jours. Ne la brise pas !"
   },
   "scoring": {
     "title": "Comment fonctionne le score",
@@ -934,5 +936,38 @@
       "thanks": "Votre pack garde les défis quotidiens gratuits et sans pub pour tous."
     },
     "minimum": "Le minimum est de {{min}}. Saisissez {{min}} ou plus."
+  },
+  "sharePic": {
+    "daily": "Quotidien",
+    "won": "Survécu aux {{rounds}} manches",
+    "flawless": "Parfait ! Les {{rounds}} manches",
+    "close": "Si près ! Éliminé à la dernière manche",
+    "out": "Éliminé à la manche {{round}}",
+    "beat": "Mieux que {{pct}} % des joueurs",
+    "further": "Quand même plus loin que {{pct}} %",
+    "beatMe": "{{place}} m'a battu aujourd'hui",
+    "dareWin": "Tu peux me battre ?",
+    "dareLoss": "Tu peux survivre ?",
+    "score": "Score",
+    "streak": "jours de série",
+    "button": "Image",
+    "saved": "Image enregistrée",
+    "rounds": "Manches"
+  },
+  "teaser": {
+    "tomorrow": "Demain : {{place}}.",
+    "clear": "Peux-tu éliminer les {{count}} pays ?",
+    "mystery": "Quel continent sera-ce ?"
+  },
+  "lossHelp": {
+    "progress": "Tu as éliminé {{done}} pays sur {{total}}.",
+    "toughest": "La manche {{round}} était la plus dure : seuls {{pct}} % l’ont réussie sans faute.",
+    "keepGoing": "Chaque partie t’apprend de nouveaux pays. Essaie-en une autre !"
+  },
+  "recap": {
+    "title": "Ta semaine",
+    "days": "{{days}}/7 jours joués",
+    "button": "Partager ma semaine",
+    "share": "Ma semaine Kliminate : {{days}}/7"
   }
 }

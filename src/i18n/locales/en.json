@@ -577,7 +577,9 @@
     "reached": "You reached round {{round}} of {{rounds}}",
     "beat": "You got further than {{pct}}% of players",
     "tryContinents": "Try Continents (play any time)",
-    "nextIn": "Next puzzle in"
+    "nextIn": "Next puzzle in",
+    "streakKeep_one": "{{count}} day streak. Don't break it!",
+    "streakKeep_other": "{{count}} day streak. Don't break it!"
   },
   "scoring": {
     "title": "How scoring works",
@@ -945,5 +947,38 @@
       "thanks": "Your pack keeps daily puzzles free and ad-free for every player."
     },
     "minimum": "The minimum is {{min}}. Enter {{min}} or more."
+  },
+  "sharePic": {
+    "daily": "Daily",
+    "won": "Survived all {{rounds}} rounds",
+    "flawless": "Flawless! All {{rounds}} rounds",
+    "close": "So close! Out in the final round",
+    "out": "Knocked out in round {{round}}",
+    "beat": "Better than {{pct}}% of players",
+    "further": "Still further than {{pct}}% of players",
+    "beatMe": "{{place}} beat me today",
+    "dareWin": "Can you beat me?",
+    "dareLoss": "Can you survive it?",
+    "score": "Score",
+    "streak": "day streak",
+    "button": "Picture",
+    "saved": "Picture saved",
+    "rounds": "Rounds"
+  },
+  "teaser": {
+    "tomorrow": "Tomorrow: {{place}}.",
+    "clear": "Can you clear all {{count}} countries?",
+    "mystery": "Which continent will it be?"
+  },
+  "lossHelp": {
+    "progress": "You eliminated {{done}} of {{total}} countries.",
+    "toughest": "Round {{round}} was the toughest: only {{pct}}% aced it.",
+    "keepGoing": "Every game teaches you more countries. Try another one!"
+  },
+  "recap": {
+    "title": "Your week",
+    "days": "{{days}}/7 days played",
+    "button": "Share my week",
+    "share": "My Kliminate week: {{days}}/7"
   }
 }

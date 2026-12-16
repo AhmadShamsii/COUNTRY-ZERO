@@ -566,7 +566,9 @@
     "reached": "Você chegou à rodada {{round}} de {{rounds}}",
     "beat": "Você foi mais longe que {{pct}}% dos jogadores",
     "tryContinents": "Experimente Continentes (jogue quando quiser)",
-    "nextIn": "Próximo desafio em"
+    "nextIn": "Próximo desafio em",
+    "streakKeep_one": "Sequência de {{count}} dia. Não a quebre!",
+    "streakKeep_other": "Sequência de {{count}} dias. Não a quebre!"
   },
   "scoring": {
     "title": "Como funciona a pontuação",
@@ -934,5 +936,38 @@
       "thanks": "Seu pack mantém os desafios diários grátis e sem anúncios para todos."
     },
     "minimum": "O mínimo é {{min}}. Digite {{min}} ou mais."
+  },
+  "sharePic": {
+    "daily": "Diário",
+    "won": "Sobrevivi às {{rounds}} rodadas",
+    "flawless": "Perfeito! Todas as {{rounds}} rodadas",
+    "close": "Quase! Fora na rodada final",
+    "out": "Eliminado na rodada {{round}}",
+    "beat": "Melhor que {{pct}}% dos jogadores",
+    "further": "Ainda fui mais longe que {{pct}}%",
+    "beatMe": "{{place}} me venceu hoje",
+    "dareWin": "Consegue me superar?",
+    "dareLoss": "Consegue sobreviver?",
+    "score": "Pontos",
+    "streak": "dias seguidos",
+    "button": "Imagem",
+    "saved": "Imagem salva",
+    "rounds": "Rodadas"
+  },
+  "teaser": {
+    "tomorrow": "Amanhã: {{place}}.",
+    "clear": "Consegue eliminar os {{count}} países?",
+    "mystery": "Qual continente será?"
+  },
+  "lossHelp": {
+    "progress": "Você eliminou {{done}} de {{total}} países.",
+    "toughest": "A rodada {{round}} foi a mais difícil: só {{pct}}% acertaram tudo.",
+    "keepGoing": "Cada jogo ensina mais países. Tente outro!"
+  },
+  "recap": {
+    "title": "Sua semana",
+    "days": "{{days}}/7 dias jogados",
+    "button": "Compartilhar minha semana",
+    "share": "Minha semana no Kliminate: {{days}}/7"
   }
 }
