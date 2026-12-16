@@ -1095,5 +1095,12 @@
     "flatView": "Mapa plano",
     "expand": "Mostrar pesquisa e filtros",
     "collapse": "Ocultar pesquisa e filtros"
+  },
+  "winback": {
+    "toggle": "Me envie um e-mail se eu ficar 3 dias sem jogar",
+    "unsubTitle": "Preferências de e-mail",
+    "unsubDone": "Pronto. Você não receberá mais e-mails “Sua sequência está esperando”. Pode reativá-los no seu perfil.",
+    "unsubBad": "Este link não funcionou. Você pode desativar estes e-mails no seu perfil.",
+    "home": "Voltar ao Kliminate"
   }
 }

@@ -1095,5 +1095,12 @@
     "flatView": "Mapa plano",
     "expand": "Mostrar búsqueda y filtros",
     "collapse": "Ocultar búsqueda y filtros"
+  },
+  "winback": {
+    "toggle": "Escríbeme una vez si falto 3 días seguidos",
+    "unsubTitle": "Preferencias de correo",
+    "unsubDone": "Listo. Ya no recibirás correos «Tu racha te espera». Puedes reactivarlos en tu perfil.",
+    "unsubBad": "Este enlace no funcionó. Puedes desactivar estos correos en tu perfil.",
+    "home": "Volver a Kliminate"
   }
 }

@@ -1106,5 +1106,12 @@
     "flatView": "Flat map",
     "expand": "Show search and filters",
     "collapse": "Hide search and filters"
+  },
+  "winback": {
+    "toggle": "Email me once if I miss 3 days in a row",
+    "unsubTitle": "Email preferences",
+    "unsubDone": "Done. You won't get “Your streak is waiting” emails again. You can turn them back on in your profile.",
+    "unsubBad": "This link didn't work. You can turn these emails off in your profile.",
+    "home": "Back to Kliminate"
   }
 }

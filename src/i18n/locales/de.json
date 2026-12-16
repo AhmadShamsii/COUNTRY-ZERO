@@ -1095,5 +1095,12 @@
     "flatView": "Flache Karte",
     "expand": "Suche und Filter zeigen",
     "collapse": "Suche und Filter ausblenden"
+  },
+  "winback": {
+    "toggle": "Schreib mir einmal, wenn ich 3 Tage hintereinander aussetze",
+    "unsubTitle": "E-Mail-Einstellungen",
+    "unsubDone": "Erledigt. Du bekommst keine „Deine Serie wartet“-E-Mails mehr. Im Profil kannst du sie wieder einschalten.",
+    "unsubBad": "Dieser Link hat nicht funktioniert. Du kannst diese E-Mails im Profil ausschalten.",
+    "home": "Zurück zu Kliminate"
   }
 }

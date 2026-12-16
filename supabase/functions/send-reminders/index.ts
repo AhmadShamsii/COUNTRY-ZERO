@@ -7,6 +7,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
 import { TEXT, sendEmail } from '../_shared/reminder-text.ts';
+import { sendWinback, type WinbackData } from '../_shared/winback-email.ts';
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!, { auth: { persistSession: false } });
 const site = 'https://kliminate.com';
@@ -113,7 +114,26 @@ Deno.serve(async (req) => {
         }
     if (!sent) await db.rpc('unclaim_reminder_internal', { p_user: d.user_id, p_date: d.local_date });
   }
-  const res = { due: due.length, dry, emails, pushes, failed, skipped, email_key: !!resend, push_key: vapid, errors: errors.slice(0, 5) };
+  // Win-back emails (migration 097): one email to signed-in players who skipped 3 days of the daily puzzle.
+  let winback = 0;
+  let winbackSent = 0;
+  const { data: wb, error: wErr } = await db.rpc('winback_due_internal', { p_now: new Date().toISOString() });
+  if (wErr) errors.push(`winback: ${wErr.message.slice(0, 120)}`);
+  for (const w of (wb ?? []) as (WinbackData & { email: string })[]) {
+    winback++;
+    if (dry || !resend) continue;
+    const { data: ok } = await db.rpc('claim_winback_internal', { p_user: w.user_id });
+    if (ok !== true) continue;
+    try {
+      await sendWinback(w.email, w, site, from, resend);
+      winbackSent++;
+    } catch (e) {
+      failed++;
+      errors.push(`winback: ${(e as Error).message.slice(0, 120)}`);
+      await db.rpc('unclaim_winback_internal', { p_user: w.user_id });
+    }
+  }
+  const res = { due: due.length, dry, emails, pushes, winback, winback_sent: winbackSent, failed, skipped, email_key: !!resend, push_key: vapid, errors: errors.slice(0, 5) };
   console.log(JSON.stringify(res));
   return json(res);
 });
