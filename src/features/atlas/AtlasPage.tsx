@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { BY_ID, COUNTRIES, countryName, matchesQuery, normalizeSearch, type Country } from '@/features/countries/registry';
 import { MapController, webglSupported } from '@/features/map/MapController';
@@ -26,6 +26,11 @@ export default function AtlasPage() {
   const atlas = useQuery({ queryKey: ['atlas-data'], queryFn: loadAtlas, staleTime: Infinity });
   const explored = useExplored((s) => s.ids);
   const { session } = useAuth();
+  const qc = useQueryClient();
+  // The last place unlocks Cartographer: refresh badges so its popup shows.
+  const afterExplore = (n: number) => {
+    if (n >= ATLAS_TOTAL) void qc.invalidateQueries({ queryKey: ['achievements'] });
+  };
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<AtlasFilter>('all');
   const [listOpen, setListOpen] = useState(false);
@@ -49,8 +54,9 @@ export default function AtlasPage() {
   useEffect(() => {
     if (!selected) return;
     if (useExplored.getState().add(selected.id)) {
-      if (session) atlasApi.explore([selected.id]).catch(() => undefined);
+      if (session) atlasApi.explore([selected.id]).then(afterExplore).catch(() => undefined);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, session]);
   // Once per visit: merge what the account and this browser explored.
   const synced = useRef(false);
@@ -62,9 +68,10 @@ export default function AtlasPage() {
       .then((mine) => {
         useExplored.getState().merge(mine);
         const missing = [...useExplored.getState().ids].filter((id) => !mine.includes(id));
-        if (missing.length) return atlasApi.explore(missing.slice(0, 300));
+        if (missing.length) return atlasApi.explore(missing.slice(0, 300)).then(afterExplore);
       })
       .catch(() => undefined);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [session]);
 
   const results = useMemo(() => {
