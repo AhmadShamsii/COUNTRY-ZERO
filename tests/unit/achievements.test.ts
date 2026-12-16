@@ -4,10 +4,10 @@ import en from '@/i18n/locales/en.json';
 import { GLYPHS, unseenUnlocks } from '@/features/achievements/catalog';
 
 /** Badge ids defined by the database migration. */
-const sql = ['20261127000050_achievements.sql', '20261214000088_leaderboard_10_weekly_podium.sql', '20261215000090_supporter_badge.sql', '20261216000093_notifications_recruiter.sql']
+const sql = ['20261127000050_achievements.sql', '20261214000088_leaderboard_10_weekly_podium.sql', '20261215000090_supporter_badge.sql', '20261216000093_notifications_recruiter.sql', '20261216000094_atlas_cartographer.sql']
   .map((f) => readFileSync(`supabase/migrations/${f}`, 'utf8'))
   .join('\n');
-const dbIds = [...sql.matchAll(/^\s+\('([a-z0-9_]+)',\s+'(milestone|world|continents|skill|consistency|leaderboard|supporter|social)'/gm)].map((m) => m[1]);
+const dbIds = [...sql.matchAll(/^(?:\s+\(|select\s+)'([a-z0-9_]+)',\s+'(milestone|world|continents|skill|consistency|leaderboard|supporter|social)'/gm)].map((m) => m[1]);
 
 describe('UNIT-ACH achievements catalog', () => {
   it('UNIT-ACH-01 the migration defines 30 to 50 unique badges', () => {

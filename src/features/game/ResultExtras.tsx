@@ -3,7 +3,10 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api, type AttemptView } from '@/services/api';
 import { Button } from '@/components/ui';
-import { PLAYABLE } from '@/features/countries/registry';
+import { Link } from 'react-router-dom';
+import { countryName, PLAYABLE } from '@/features/countries/registry';
+import { Flag } from '@/components/Flag';
+import { atlasPath } from '@/features/atlas/atlasData';
 import { placeLabel } from '@/features/daily/label';
 import { useTomorrow } from '@/features/reminders/RemindButton';
 import { track } from '@/lib/analytics';
@@ -139,6 +142,41 @@ export function WeeklyRecap({ a, streak }: { a: AttemptView; streak: number }) {
       <Button size="sm" variant="outline" className="mt-2" onClick={() => void share()} data-testid="share-recap">
         {copied ? t('results.copied') : t('recap.button')}
       </Button>
+    </div>
+  );
+}
+
+/** Countries the player got wrong (missed or wrongly picked), most recent round first, without repeats. */
+export function mistakesOf(a: Pick<AttemptView, 'history'>, max = 6): string[] {
+  const out: string[] = [];
+  for (const r of [...a.history].reverse()) for (const id of [...r.missed, ...r.incorrect]) if (!out.includes(id)) out.push(id);
+  return out.slice(0, max);
+}
+
+/**
+ * Atlas links on the end screen: "Learn about Peru" for the hidden country, and after a loss
+ * "Learn the countries you missed" (Ahmad 2026-12-16: motivate players who lost).
+ */
+export function LearnLinks({ a, hidden }: { a: AttemptView; hidden: string | null | undefined }) {
+  const { t, i18n } = useTranslation();
+  const missed = a.status === 'lost' ? mistakesOf(a) : [];
+  if (!hidden && !missed.length) return null;
+  return (
+    <div className="relative mt-3 rounded-2xl bg-[var(--chip)] px-3 py-2 text-start" data-testid="learn-links">
+      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">🗺️ {t('atlas.learnTitle')}</p>
+      <div className="mt-1 flex flex-wrap gap-1">
+        {hidden && (
+          <Link to={atlasPath(hidden)} className="rounded-full bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--primary-ink)]" data-testid="learn-hidden">
+            {t('atlas.learnAbout', { name: countryName(hidden, i18n.language) })}
+          </Link>
+        )}
+        {missed.map((id) => (
+          <Link key={id} to={atlasPath(id)} className="flex items-center gap-1 rounded-full bg-[var(--bg)] px-2 py-1 text-xs font-semibold hover:bg-fg/10">
+            <Flag id={id} size={14} /> {countryName(id, i18n.language)}
+          </Link>
+        ))}
+      </div>
+      {missed.length > 0 && <p className="mt-1 text-[11px] text-[var(--muted)]">{t('atlas.learnMissed')}</p>}
     </div>
   );
 }

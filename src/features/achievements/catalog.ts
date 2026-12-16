@@ -24,7 +24,8 @@ export type Glyph =
   | 'flame'
   | 'calendar'
   | 'medal'
-  | 'people';
+  | 'people'
+  | 'map';
 
 export const GLYPHS: Record<string, Glyph> = {
   first_victory: 'trophy',
@@ -73,6 +74,7 @@ export const GLYPHS: Record<string, Glyph> = {
   recruiter: 'people',
   recruiter_10: 'people',
   recruiter_25: 'people',
+  cartographer: 'map',
 };
 
 export const glyphOf = (id: string): Glyph => GLYPHS[id] ?? 'trophy';

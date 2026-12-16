@@ -332,6 +332,40 @@ body {
   0% { opacity: 1; transform: translate(-50%, -50%) rotate(var(--a)) translateX(0) scale(1); }
   100% { opacity: 0; transform: translate(-50%, -50%) rotate(var(--a)) translateX(var(--d)) scale(0.4); }
 }
+/* Atlas: the place pops out of the map into its card (bottom sheet on phones). */
+.cz-place-card {
+  animation: cz-sheet 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@media (min-width: 640px) {
+  .cz-place-card {
+    animation: cz-place-pop 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+    transform-origin: 30% 20%;
+  }
+}
+@keyframes cz-sheet {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes cz-place-pop {
+  from {
+    opacity: 0;
+    transform: translateX(-40px) scale(0.6) rotate(-3deg);
+  }
+}
+.cz-place-flag {
+  animation: cz-place-flag 0.5s 0.12s cubic-bezier(0.2, 0.9, 0.3, 1.5) both;
+}
+@keyframes cz-place-flag {
+  from {
+    opacity: 0;
+    transform: scale(0.3) rotate(-12deg);
+  }
+}
+.cz-place-row {
+  animation: cz-fade 0.3s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -842,6 +842,10 @@
       "recruiter_25": {
         "name": "Recrutador III",
         "desc": "Trouxe 25 amigos ao Kliminate."
+      },
+      "cartographer": {
+        "name": "Cartógrafo",
+        "desc": "Explorou todos os lugares do mapa no Atlas."
       }
     },
     "empty": "Ainda sem emblemas. Vença um jogo para ganhar o primeiro."
@@ -909,7 +913,8 @@
     "scoringSub": "Como os pontos são contados",
     "leaderboardSub": "Hoje e nesta semana",
     "feedbackSub": "Relate um erro ou dê uma ideia",
-    "contactSub": "Escreva para a equipe"
+    "contactSub": "Escreva para a equipe",
+    "atlasSub": "Conheça cada país e território"
   },
   "support": {
     "title": "Seja Supporter do Kliminate",
@@ -1023,5 +1028,67 @@
     "hours_other": "há {{count}} horas",
     "days_one": "há {{count}} dia",
     "days_other": "há {{count}} dias"
+  },
+  "atlas": {
+    "title": "Atlas",
+    "docTitle": "Atlas: conheça cada país e território | Kliminate",
+    "docTitlePlace": "{{name}}: fatos, mapa e bandeira | Atlas Kliminate",
+    "random": "Surpreenda-me",
+    "explored": "{{done}} de {{total}} lugares explorados",
+    "search": "Pesquise países e territórios",
+    "filter": "Filtro",
+    "filters": {
+      "all": "Todos",
+      "europe": "Europa",
+      "asia": "Ásia",
+      "africa": "África",
+      "americas_oceania": "Américas e Oceania",
+      "territory": "Territórios",
+      "disputed": "Disputados"
+    },
+    "noResults": "Nada encontrado.",
+    "seen": "Explorado",
+    "hideList": "Ocultar lista",
+    "hint": "Toque em qualquer lugar do mapa, ou pesquise, para conhecê-lo.",
+    "mapLabel": "Mapa do atlas",
+    "noMap": "O mapa não carrega neste dispositivo. Use a pesquisa para explorar.",
+    "kind": {
+      "country": "País",
+      "observer": "Estado observador da ONU",
+      "territoryOf": "Território de {{country}}",
+      "contested": "Reconhecimento parcial",
+      "disputed": "Área disputada",
+      "antarctica": "Continente"
+    },
+    "landlocked": "Sem litoral",
+    "f": {
+      "capital": "Capital",
+      "population": "População",
+      "area": "Área",
+      "languages": "Idiomas",
+      "currency": "Moeda",
+      "highest": "Ponto mais alto",
+      "symbol": "Símbolo nacional",
+      "independence": "Independência",
+      "neighbours_one": "Faz fronteira com {{count}} país",
+      "neighbours_other": "Faz fronteira com {{count}} países",
+      "where": "Onde fica"
+    },
+    "km2": "{{n}} km²",
+    "rank": {
+      "pop": "em população",
+      "area": "em tamanho",
+      "nth": "nº {{n}} {{what}}"
+    },
+    "noNeighbours": "Sem fronteiras terrestres.",
+    "sources": "Fontes: {{list}}",
+    "src": {
+      "game": "Banco Mundial, mledoze/countries",
+      "factbook": "CIA World Factbook",
+      "kliminate": "Resumo do Kliminate"
+    },
+    "learnTitle": "Conheça os países",
+    "learnAbout": "Conheça {{name}}",
+    "learnMissed": "Os países que você errou. Toque em um para conhecê-lo."
   }
 }

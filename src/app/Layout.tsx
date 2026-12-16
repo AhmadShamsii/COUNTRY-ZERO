@@ -20,7 +20,7 @@ import { asset, isPortal, portalGameplay } from '@/lib/portal';
 export function Layout() {
   const { t } = useTranslation();
   const loc = useLocation();
-  const fullBleed = loc.pathname.startsWith('/play/') || loc.pathname.startsWith('/practice/') || loc.pathname === '/tutorial';
+  const fullBleed = loc.pathname.startsWith('/play/') || loc.pathname.startsWith('/practice/') || loc.pathname === '/tutorial' || loc.pathname === '/atlas' || loc.pathname.startsWith('/atlas/');
   const lobby = loc.pathname === '/';
   // Background music plays only while a round is in progress: from the game screen opening until the
   // game ends. Home, menus, results and the end-of-game screen stay quiet (sound effects still play).
