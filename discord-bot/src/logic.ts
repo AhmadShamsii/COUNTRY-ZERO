@@ -1,5 +1,5 @@
 /** Pure rules for scores, streaks and messages, kept apart from Discord and the database so they can be tested. */
-import { placeName, playUrl, type Today } from './kliminate';
+import { answerUrl, placeName, playUrl, type DailyQuiz, type FinishedPuzzle, type Today } from './kliminate';
 
 export interface ResultRow {
   user_id: string;
@@ -69,8 +69,12 @@ export function weekBoard(rows: ResultRow[], latest: number, limit = 10): string
   return `**This week** (puzzles #${Math.max(1, from)} to #${latest})\n${lines.join('\n')}`;
 }
 
-/** The daily post: today's puzzle, the link, and yesterday's top 3 here. */
-export function dailyPost(today: Today, yesterdayRows: ResultRow[], streak: Map<string, number>): string {
+/** Discord spoiler text: hidden until tapped. */
+const spoiler = (s: string) => `||${s.replace(/\|/g, '')}||`;
+const list = (n: string[]) => (n.length < 2 ? n.join('') : `${n.slice(0, -1).join(', ')} and ${n[n.length - 1]}`);
+
+/** The daily post: today's puzzle, the link, yesterday's top 3 here, then the quiz of the day and the last answer. */
+export function dailyPost(today: Today, yesterdayRows: ResultRow[], streak: Map<string, number>, extra: { quiz?: DailyQuiz | null; last?: FinishedPuzzle | null } = {}): string {
   const no = today.puzzle_no;
   const head = `🌍 **Kliminate${no ? ` #${no}` : ''} · ${placeName(today.due)}** is live.\nOne hidden country survives. Eliminate the rest without losing all your points.\n${playUrl()}`;
   const parts = [head];
@@ -81,5 +85,10 @@ export function dailyPost(today: Today, yesterdayRows: ResultRow[], streak: Map<
   const top = [...streak].sort((a, b) => b[1] - a[1])[0];
   if (top && top[1] >= 3) parts.push(`Longest streak: <@${top[0]}> 🔥${top[1]}`);
   parts.push('Post your result with `/kliminate score` and paste the text from the Share button.');
+  if (extra.quiz) parts.push(`🧠 **Quiz of the day:** ${extra.quiz.question}\nAnswer: ${spoiler(list(extra.quiz.names))}`);
+  if (extra.last) {
+    const label = extra.last.puzzle_no ? `Kliminate #${extra.last.puzzle_no}` : `The ${extra.last.date} puzzle`;
+    parts.push(`🔎 ${label}'s hidden country was ${spoiler(extra.last.hidden.name)}. How it was found, round by round: <${answerUrl(extra.last.date)}>`);
+  }
   return parts.join('\n\n');
 }

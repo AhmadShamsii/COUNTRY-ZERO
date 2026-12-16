@@ -71,6 +71,18 @@ describe('boards and streaks', () => {
     expect(text).toContain('utm_source=discord');
     expect(text).toContain('🥇 <@a> 20/25');
     expect(text).toContain('🔥4');
+    expect(text).not.toContain('Quiz of the day');
+  });
+  it('daily post hides the quiz answer and the last hidden country behind spoilers', () => {
+    const text = dailyPost({ date: '2026-12-11', puzzle_no: 6, due: { mode: 'world', continent: null } }, [], new Map(), {
+      quiz: { question: 'Can you name all 3 countries in the Benelux? 🌍', names: ['Belgium', 'Luxembourg', 'Netherlands'], slug: 'benelux' },
+      last: { date: '2026-12-10', puzzle_no: 5, hidden: { name: 'Belarus' } },
+    });
+    expect(text).toContain('**Quiz of the day:** Can you name all 3 countries in the Benelux?');
+    expect(text).toContain('||Belgium, Luxembourg and Netherlands||');
+    expect(text).toContain("Kliminate #5's hidden country was ||Belarus||");
+    expect(text).toContain('<https://kliminate.com/answers/2026-12-10?utm_source=discord&utm_medium=bot>');
+    expect(text.length).toBeLessThan(2000);
   });
 });
 
@@ -124,6 +136,8 @@ describe.skipIf(!sqlite)('commands and daily post', () => {
   const fakeFetch = (async (url: string, init?: { body?: string }) => {
     const u = String(url);
     const body = init?.body ?? '';
+    if (u.endsWith('/rpc/public_quiz_pages')) return Response.json([{ id: 'q1', s: 'Eliminate all 3 countries in the Benelux.', c: 'Alliances', n: ['Belgium', 'Luxembourg', 'Netherlands'], f: ['be', 'lu', 'nl'], x: '', d: '' }]);
+    if (u.endsWith('/rpc/public_answer')) return Response.json(JSON.parse(body).p_date === '2026-12-09' ? { date: '2026-12-09', puzzle_no: 4, hidden: { name: 'Chile' } } : null);
     if (u.endsWith('/rpc/public_today')) return Response.json({ date: '2026-12-11', puzzle_no: 6, due: { mode: 'continent', continent: 'europe' } });
     if (u.endsWith('/rpc/get_share_public')) {
       const id = JSON.parse(body).p_id as string;
@@ -170,6 +184,8 @@ describe.skipIf(!sqlite)('commands and daily post', () => {
     expect(await postDaily(env, new Date('2026-12-11T09:05:00Z'), fakeFetch)).toBe(1);
     expect(await postDaily(env, new Date('2026-12-11T09:35:00Z'), fakeFetch)).toBe(0);
     expect(posts[0].body).toContain('Kliminate #6');
+    expect(posts[0].body).toContain('||Belgium, Luxembourg and Netherlands||');
+    expect(posts[0].body).toContain("Kliminate #4's hidden country was ||Chile||");
     expect(JSON.parse(posts[0].body).allowed_mentions).toEqual({ parse: [] });
   });
 

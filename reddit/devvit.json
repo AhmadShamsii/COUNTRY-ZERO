@@ -30,6 +30,10 @@
       "daily-post": {
         "endpoint": "/internal/scheduler/daily-post",
         "cron": "0 13 * * *"
+      },
+      "quiz-post": {
+        "endpoint": "/internal/scheduler/quiz-post",
+        "cron": "0 18 * * *"
       }
     }
   },

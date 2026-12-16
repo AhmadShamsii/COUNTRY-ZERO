@@ -1,8 +1,9 @@
-# Daily geography teaser on Kliminate's own Bluesky and Mastodon accounts (scripts/social-post.ts).
-# One post a day at 14:05 UTC (morning in the Americas, afternoon in Europe, evening in Pakistan).
+# Quiz of the day on Kliminate's own Bluesky and Mastodon accounts (scripts/social-post.ts): a question card image,
+# and the next day the answer card as a reply to it. Runs at 14:05 UTC (morning in the Americas, afternoon in Europe,
+# evening in Pakistan). Re-runs never post twice.
 # Needs repository secrets (Settings > Secrets and variables > Actions); a platform without them is skipped:
 #   BLUESKY_HANDLE, BLUESKY_APP_PASSWORD, MASTODON_INSTANCE, MASTODON_TOKEN
-# Run it by hand with "dry_run" on to see the post without sending it.
+# Run it by hand with "dry_run" on to see the posts without sending them (the cards are attached to the run).
 name: Social post
 on:
   schedule:
@@ -33,4 +34,14 @@ jobs:
           node-version: 20
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm social:post
+        env:
+          CARDS_DIR: ${{ runner.temp }}/cards
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quiz-cards
+          path: ${{ runner.temp }}/cards
+          retention-days: 7
+          if-no-files-found: ignore

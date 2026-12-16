@@ -6,6 +6,7 @@ import { GameError, isFinished, meta, newAttempt, submit, view, type AttemptStat
 import type { Board, BoardRow, CommentRequest, InitResponse, MyStats } from '../shared/api';
 import { attachPost, ensurePuzzle, getPuzzle, latestDate, placeName, postTitle, puzzleForPost, utcDate } from './puzzle';
 import { squares, placeEmoji, outcomeLine } from '../../../src/features/game/shareCard';
+import { quizFor } from './quiz';
 
 const app = new Hono();
 
@@ -271,6 +272,47 @@ app.post('/internal/scheduler/daily-post', async (c) => {
     return c.json<TaskResponse>({ status: 'ok' }, 200);
   } catch (e) {
     console.error('daily post failed', e);
+    return c.json<TaskResponse>({ status: 'error' } as TaskResponse, 500);
+  }
+});
+
+// ---------------------------------------------------------------- quiz of the day
+
+/**
+ * A plain text post with one clue and the answer behind a spoiler, once a day (5 hours after the puzzle). It skips
+ * clues from the last 14 days of puzzles here, and marks its own clue as used so the next puzzles avoid it too.
+ */
+async function postQuiz(date: string): Promise<string | null> {
+  const key = `quiz:${date}`;
+  if ((await redis.incrBy(key, 1)) !== 1) return null; // already posted (or being posted) today
+  await redis.expire(key, 3 * 86_400);
+  try {
+    const subredditName = context.subredditName;
+    if (!subredditName) throw new Error('no subreddit in context');
+    const exclude = new Set<string>();
+    const days = Array.from({ length: 15 }, (_, i) => new Date(Date.parse(`${date}T00:00:00Z`) - i * 86_400_000).toISOString().slice(0, 10));
+    const puzzles = await Promise.all(days.map((d) => getPuzzle(d)));
+    for (const p of puzzles) for (const r of p?.rounds ?? []) exclude.add(r.questionId);
+    const today = puzzles[0];
+    const play = today?.postId ? `https://www.reddit.com/r/${subredditName}/comments/${today.postId.replace(/^t3_/, '')}` : undefined;
+    const q = quizFor(date, exclude, play);
+    if (!q) throw new Error('no quiz clue available');
+    const post = await reddit.submitPost({ subredditName, title: q.title, text: q.text });
+    await redis.hIncrBy('pz:usage', q.questionId, 3);
+    return post.id;
+  } catch (e) {
+    await redis.del(key); // let the next run try again
+    throw e;
+  }
+}
+
+app.post('/internal/scheduler/quiz-post', async (c) => {
+  try {
+    const id = await postQuiz(utcDate());
+    console.log(`quiz post: ${id ?? 'already posted'}`);
+    return c.json<TaskResponse>({ status: 'ok' }, 200);
+  } catch (e) {
+    console.error('quiz post failed', e);
     return c.json<TaskResponse>({ status: 'error' } as TaskResponse, 500);
   }
 });

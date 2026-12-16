@@ -1,11 +1,12 @@
 /**
  * Kliminate companion bot for Discord (a Cloudflare Worker, no always-on connection).
  * - /kliminate today | score | board | setup | stop, answered over Discord's HTTP interactions endpoint.
- * - An hourly cron posts the day's puzzle in every server whose chosen UTC hour it is.
+ * - An hourly cron posts the day's puzzle in every server whose chosen UTC hour it is, with the quiz of the day and the
+ *   last finished puzzle's hidden country, both behind spoiler tags.
  * It reads only public Kliminate data and stores only what people post with /kliminate score.
  */
 import { verifySignature, postMessage, say, json, completeDeferred, InteractionType, Reply, EPHEMERAL, type Answer } from './discord';
-import { fetchShared, fetchToday, placeName, playUrl, shareIdFrom, strip } from './kliminate';
+import { fetchLastAnswer, fetchQuiz, fetchShared, fetchToday, placeName, playUrl, shareIdFrom, strip } from './kliminate';
 import { dailyPost, dayBoard, streaks, weekBoard } from './logic';
 import { guildsDue, markPosted, removeChannel, resultsBetween, saveResult, setChannel, type D1 } from './db';
 
@@ -117,11 +118,13 @@ export async function postDaily(env: Env, now = new Date(), fetcher: typeof fetc
   if (!due.length) return 0;
   const t = await fetchToday(today, fetcher);
   if (!t) return 0;
+  // Extras are optional: if either lookup fails, the puzzle still goes out without it.
+  const [quiz, last] = await Promise.all([fetchQuiz(today, fetcher).catch(() => null), fetchLastAnswer(today, fetcher).catch(() => null)]);
   let sent = 0;
   for (const g of due) {
     const latest = t.puzzle_no ?? 0;
     const rows = latest ? await resultsBetween(env.DB, g.guild_id, latest - 60, latest) : [];
-    const res = await postMessage(env.DISCORD_BOT_TOKEN, g.channel_id, dailyPost(t, rows, streaks(rows, latest)), fetcher);
+    const res = await postMessage(env.DISCORD_BOT_TOKEN, g.channel_id, dailyPost(t, rows, streaks(rows, latest), { quiz, last }), fetcher);
     if (res.ok) {
       await markPosted(env.DB, g.guild_id, today);
       sent++;

@@ -35,6 +35,7 @@
     "audit": "pnpm audit --prod",
     "reminders:send": "tsx scripts/send-reminders.ts",
     "social:post": "tsx scripts/social-post.ts",
+    "quiz:cards": "tsx scripts/quiz-cards.ts",
     "lists:build": "tsx scripts/build-lists.ts"
   },
   "dependencies": {
