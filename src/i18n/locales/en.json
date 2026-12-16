@@ -1103,6 +1103,8 @@
     "learnMissed": "The countries you missed. Tap one to learn about it.",
     "homeButton": "Learn about countries",
     "globeView": "Globe view",
-    "flatView": "Flat map"
+    "flatView": "Flat map",
+    "expand": "Show search and filters",
+    "collapse": "Hide search and filters"
   }
 }

@@ -1092,6 +1092,8 @@
     "learnMissed": "Os países que você errou. Toque em um para conhecê-lo.",
     "homeButton": "Conheça os países",
     "globeView": "Vista de globo",
-    "flatView": "Mapa plano"
+    "flatView": "Mapa plano",
+    "expand": "Mostrar pesquisa e filtros",
+    "collapse": "Ocultar pesquisa e filtros"
   }
 }

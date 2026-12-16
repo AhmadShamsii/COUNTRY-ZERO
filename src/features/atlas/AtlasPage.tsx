@@ -37,6 +37,8 @@ export default function AtlasPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<AtlasFilter>('all');
   const [listOpen, setListOpen] = useState(false);
+  // On phones the panel starts folded to a slim bar so the globe has the screen (Ahmad 2026-12-16).
+  const [panelOpen, setPanelOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia?.('(max-width: 639px)').matches);
 
   const pick = (c: Country) => {
     setListOpen(false);
@@ -103,13 +105,44 @@ export default function AtlasPage() {
 
       {/* Search panel */}
       <section className="absolute inset-x-2 top-2 z-20 sm:inset-x-auto sm:start-3 sm:top-3 sm:w-80" aria-label={t('atlas.title')}>
-        <div className="rounded-2xl border border-fg/10 bg-[var(--panel-solid)] p-3 shadow-xl">
+        <div className={clsx('rounded-2xl border border-fg/10 bg-[var(--panel-solid)] shadow-xl', panelOpen ? 'p-3' : 'px-3 py-2')}>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-game text-lg font-black leading-none">{t('atlas.title')}</h1>
-            <button type="button" onClick={random} className="rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-bold hover:bg-fg/10" data-testid="atlas-random">
-              🎲 {t('atlas.random')}
+            <button
+              type="button"
+              onClick={() => setPanelOpen((o) => !o)}
+              aria-expanded={panelOpen}
+              aria-controls="atlas-panel-body"
+              className="flex min-w-0 items-center gap-2 text-start"
+              data-testid="atlas-panel-toggle"
+            >
+              <h1 className="font-game text-lg font-black leading-none">{t('atlas.title')}</h1>
+              {!panelOpen && <span className="text-xs font-bold text-[var(--muted)]">{explored.size}/{ATLAS_TOTAL}</span>}
+              <span aria-hidden className={clsx('text-xs text-[var(--muted)] transition-transform', panelOpen && 'rotate-180')}>▼</span>
+              <span className="sr-only">{panelOpen ? t('atlas.collapse') : t('atlas.expand')}</span>
             </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {!panelOpen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanelOpen(true);
+                    setListOpen(true);
+                    window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[data-testid=atlas-search]')?.focus());
+                  }}
+                  aria-label={t('atlas.search')}
+                  className="grid h-7 w-7 place-items-center rounded-full bg-[var(--chip)] text-sm hover:bg-fg/10"
+                  data-testid="atlas-search-open"
+                >
+                  🔍
+                </button>
+              )}
+              <button type="button" onClick={random} className="rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-bold hover:bg-fg/10" data-testid="atlas-random">
+                🎲 {t('atlas.random')}
+              </button>
+            </div>
           </div>
+          {panelOpen && (
+          <div id="atlas-panel-body">
           <div className="mt-2" data-testid="atlas-progress">
             <div className="flex justify-between text-[11px] font-bold text-[var(--muted)]">
               <span>{t('atlas.explored', { done: explored.size, total: ATLAS_TOTAL })}</span>
@@ -172,6 +205,8 @@ export default function AtlasPage() {
             </ul>
           )}
           {!listOpen && !selected && <p className="mt-2 text-xs text-[var(--muted)]">{t('atlas.hint')}</p>}
+          </div>
+          )}
         </div>
       </section>
 

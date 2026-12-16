@@ -374,11 +374,14 @@ export class MapController {
     map.easeTo({ center: [15, 20], zoom: p === 'globe' ? this.globeZoom() : 1.1, duration: 600 });
   }
 
-  /** Zoom at which the whole globe fills most of the map (about 320 px across at zoom 1.1). */
+  /** Zoom at which the globe fills the map (it is about 320 px across at zoom 1.1). */
   private globeZoom() {
     const el = this.map?.getContainer();
-    const size = el ? Math.min(el.clientWidth, el.clientHeight) : 600;
-    return Math.max(0.8, 1.1 + Math.log2((size * 0.82) / 320));
+    const w = el?.clientWidth ?? 800;
+    const h = el?.clientHeight ?? 600;
+    // Fill the screen: the globe spans the short side, and on tall phones reaches 70% of the height.
+    const size = Math.max(Math.min(w, h) * 1.02, Math.max(w, h) * 0.7);
+    return Math.max(0.8, 1.1 + Math.log2(size / 320));
   }
 
   getTheme(): MapTheme {
