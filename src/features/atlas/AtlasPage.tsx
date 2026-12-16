@@ -11,6 +11,7 @@ import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip
 import { useTheme } from '@/lib/theme';
 import { sfx } from '@/lib/audio';
 import { assetUrl } from '@/lib/portal';
+import { startAtlasTracking } from '@/lib/analytics';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Flag } from '@/components/Flag';
 import { atlasApi, ATLAS_TOTAL, FILTERS, loadAtlas, matchesFilter, placeBySlug, slugOf, useExplored, type AtlasFilter } from './atlasData';
@@ -48,6 +49,9 @@ export default function AtlasPage() {
     sfx('modalClose');
     nav('/atlas', { replace: true });
   };
+
+  // Visits and time spent, for the admin dashboard.
+  useEffect(() => startAtlasTracking(), []);
 
   // Title and description for search engines and shared links.
   useEffect(() => {
