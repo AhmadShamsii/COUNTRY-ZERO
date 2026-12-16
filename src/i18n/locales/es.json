@@ -842,6 +842,10 @@
       "recruiter_25": {
         "name": "Reclutador III",
         "desc": "Trajiste 25 amigos a Kliminate."
+      },
+      "cartographer": {
+        "name": "Cartógrafo",
+        "desc": "Exploró todos los lugares del mapa en el Atlas."
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
@@ -909,7 +913,8 @@
     "scoringSub": "Cómo se cuentan los puntos",
     "leaderboardSub": "Hoy y esta semana",
     "feedbackSub": "Informa de un error o comparte una idea",
-    "contactSub": "Escribe al equipo"
+    "contactSub": "Escribe al equipo",
+    "atlasSub": "Conoce cada país y territorio"
   },
   "support": {
     "title": "Hazte Supporter de Kliminate",
@@ -1023,5 +1028,67 @@
     "hours_other": "hace {{count}} horas",
     "days_one": "hace {{count}} día",
     "days_other": "hace {{count}} días"
+  },
+  "atlas": {
+    "title": "Atlas",
+    "docTitle": "Atlas: conoce cada país y territorio | Kliminate",
+    "docTitlePlace": "{{name}}: datos, mapa y bandera | Atlas de Kliminate",
+    "random": "Sorpréndeme",
+    "explored": "Explorados {{done}} de {{total}} lugares",
+    "search": "Busca países y territorios",
+    "filter": "Filtro",
+    "filters": {
+      "all": "Todos",
+      "europe": "Europa",
+      "asia": "Asia",
+      "africa": "África",
+      "americas_oceania": "América y Oceanía",
+      "territory": "Territorios",
+      "disputed": "En disputa"
+    },
+    "noResults": "No se encontró nada.",
+    "seen": "Explorado",
+    "hideList": "Ocultar lista",
+    "hint": "Toca cualquier lugar del mapa, o busca, para conocerlo.",
+    "mapLabel": "Mapa del atlas",
+    "noMap": "El mapa no puede cargarse en este dispositivo. Usa la búsqueda para explorar.",
+    "kind": {
+      "country": "País",
+      "observer": "Estado observador de la ONU",
+      "territoryOf": "Territorio de {{country}}",
+      "contested": "Reconocimiento parcial",
+      "disputed": "Zona en disputa",
+      "antarctica": "Continente"
+    },
+    "landlocked": "Sin litoral",
+    "f": {
+      "capital": "Capital",
+      "population": "Población",
+      "area": "Superficie",
+      "languages": "Idiomas",
+      "currency": "Moneda",
+      "highest": "Punto más alto",
+      "symbol": "Símbolo nacional",
+      "independence": "Independencia",
+      "neighbours_one": "Limita con {{count}} país",
+      "neighbours_other": "Limita con {{count}} países",
+      "where": "Dónde está"
+    },
+    "km2": "{{n}} km²",
+    "rank": {
+      "pop": "en población",
+      "area": "en tamaño",
+      "nth": "n.º {{n}} {{what}}"
+    },
+    "noNeighbours": "Sin fronteras terrestres.",
+    "sources": "Fuentes: {{list}}",
+    "src": {
+      "game": "Banco Mundial, mledoze/countries",
+      "factbook": "CIA World Factbook",
+      "kliminate": "Resumen de Kliminate"
+    },
+    "learnTitle": "Aprende sobre países",
+    "learnAbout": "Conoce {{name}}",
+    "learnMissed": "Los países que fallaste. Toca uno para conocerlo."
   }
 }

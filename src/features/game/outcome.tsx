@@ -13,7 +13,7 @@ import { linkPlayOf, modeLabel, usePlayGate } from '@/features/challenges/shared
 import { sfx } from '@/lib/audio';
 import { trackOnce } from '@/lib/analytics';
 import { ShareButton, SharePicture } from './ShareButton';
-import { LossProgress, TomorrowTeaser, WeeklyRecap } from './ResultExtras';
+import { LossProgress, TomorrowTeaser, WeeklyRecap, LearnLinks } from './ResultExtras';
 import { SavePrompt } from '@/features/auth/SavePrompt';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { RemindButton } from '@/features/reminders/RemindButton';
@@ -179,6 +179,8 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
             </div>
           </div>
         )}
+
+        <LearnLinks a={a} hidden={hidden} />
 
         <FriendCompare a={a} />
 

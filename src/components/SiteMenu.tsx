@@ -70,6 +70,7 @@ export function SiteMenu() {
             <Tile icon="🌍" title={t('footer.about')} sub={t('menu.aboutSub')} onClick={() => run('about')} testId="menu-about" />
             <Tile icon="📜" title={t('footer.rules')} sub={t('menu.rulesSub')} onClick={() => run('rules')} testId="menu-rules" />
             <Tile icon="🎯" title={t('footer.scoring')} sub={t('menu.scoringSub')} onClick={() => run('scoring')} testId="menu-scoring" />
+            <Tile icon="🗺️" title={t('atlas.title')} sub={t('menu.atlasSub')} to="/atlas" onClick={() => setOpen(false)} testId="menu-atlas" />
             {showLeaderboard && <Tile icon="🏆" title={t('nav.leaderboard')} sub={t('menu.leaderboardSub')} to="/leaderboard" onClick={() => setOpen(false)} testId="menu-leaderboard" />}
           </Group>
 

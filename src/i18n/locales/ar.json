@@ -870,6 +870,10 @@
       "recruiter_25": {
         "name": "المُجنِّد III",
         "desc": "أحضرت 25 صديقًا إلى Kliminate."
+      },
+      "cartographer": {
+        "name": "رسّام الخرائط",
+        "desc": "استكشف كل مكان على الخريطة في الأطلس."
       }
     },
     "empty": "لا توجد شارات بعد. اربح لعبة لتحصل على أولى شاراتك."
@@ -941,7 +945,8 @@
     "scoringSub": "كيف تُحسب النقاط",
     "leaderboardSub": "اليوم وهذا الأسبوع",
     "feedbackSub": "أبلغ عن خطأ أو شارك فكرة",
-    "contactSub": "راسل الفريق"
+    "contactSub": "راسل الفريق",
+    "atlasSub": "تعرّف على كل دولة وإقليم"
   },
   "support": {
     "title": "كن داعمًا لـ Kliminate",
@@ -1055,5 +1060,67 @@
     "hours_other": "قبل {{count}} ساعات",
     "days_one": "قبل {{count}} يوم",
     "days_other": "قبل {{count}} أيام"
+  },
+  "atlas": {
+    "title": "الأطلس",
+    "docTitle": "الأطلس: تعرّف على كل دولة وإقليم | Kliminate",
+    "docTitlePlace": "{{name}}: حقائق وخريطة وعلم | أطلس Kliminate",
+    "random": "فاجئني",
+    "explored": "استكشفت {{done}} من {{total}} مكانًا",
+    "search": "ابحث عن الدول والأقاليم",
+    "filter": "تصفية",
+    "filters": {
+      "all": "الكل",
+      "europe": "أوروبا",
+      "asia": "آسيا",
+      "africa": "أفريقيا",
+      "americas_oceania": "الأمريكتان وأوقيانوسيا",
+      "territory": "أقاليم",
+      "disputed": "متنازع عليها"
+    },
+    "noResults": "لا توجد نتائج.",
+    "seen": "تم استكشافه",
+    "hideList": "إخفاء القائمة",
+    "hint": "اضغط على أي مكان في الخريطة، أو ابحث، لتتعرّف عليه.",
+    "mapLabel": "خريطة الأطلس",
+    "noMap": "لا يمكن تحميل الخريطة على هذا الجهاز. استخدم البحث للاستكشاف.",
+    "kind": {
+      "country": "دولة",
+      "observer": "دولة مراقبة في الأمم المتحدة",
+      "territoryOf": "إقليم تابع لـ{{country}}",
+      "contested": "معترف بها جزئيًا",
+      "disputed": "منطقة متنازع عليها",
+      "antarctica": "قارة"
+    },
+    "landlocked": "حبيسة",
+    "f": {
+      "capital": "العاصمة",
+      "population": "السكان",
+      "area": "المساحة",
+      "languages": "اللغات",
+      "currency": "العملة",
+      "highest": "أعلى نقطة",
+      "symbol": "الرمز الوطني",
+      "independence": "الاستقلال",
+      "neighbours_one": "تحدّها {{count}} دولة",
+      "neighbours_other": "تحدّها {{count}} دول",
+      "where": "الموقع"
+    },
+    "km2": "{{n}} كم²",
+    "rank": {
+      "pop": "في عدد السكان",
+      "area": "في المساحة",
+      "nth": "رقم {{n}} {{what}}"
+    },
+    "noNeighbours": "لا حدود برية.",
+    "sources": "المصادر: {{list}}",
+    "src": {
+      "game": "البنك الدولي، mledoze/countries",
+      "factbook": "كتاب حقائق العالم (CIA)",
+      "kliminate": "ملخص Kliminate"
+    },
+    "learnTitle": "تعرّف على الدول",
+    "learnAbout": "تعرّف على {{name}}",
+    "learnMissed": "الدول التي فاتتك. اضغط على أي منها لتتعرّف عليها."
   }
 }

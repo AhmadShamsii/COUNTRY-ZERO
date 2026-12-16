@@ -27,6 +27,7 @@ const ProfilePage = lazy(() => import('@/features/settings/ProfilePage'));
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'));
 const PrivacyPage = lazy(() => import('@/features/legal/PrivacyPage'));
 const SupportPage = lazy(() => import('@/features/support/SupportPage'));
+const AtlasPage = lazy(() => import('@/features/atlas/AtlasPage'));
 const NotFound = lazy(() => import('./NotFound'));
 
 function makeClient() {
@@ -73,6 +74,8 @@ export function App() {
                     <Route path="leaderboard" element={<RequireSession><LeaderboardPage /></RequireSession>} />
                     <Route path="tutorial" element={<PlayPage tutorial />} />
                     <Route path="play/:attemptId" element={<RequireSession><PlayPage /></RequireSession>} />
+                    <Route path="atlas" element={<AtlasPage />} />
+                    <Route path="atlas/:slug" element={<AtlasPage />} />
                     <Route path="practice/:attemptId" element={<RequireSession><PlayPage practice /></RequireSession>} />
                     <Route path="results/:attemptId" element={<RequireSession><ResultsPage /></RequireSession>} />
                     <Route path="archive" element={<RequireSession><ArchivePage /></RequireSession>} />
