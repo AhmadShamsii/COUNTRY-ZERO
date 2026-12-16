@@ -19,7 +19,9 @@ type ClientEvent =
   | 'share_link_opened'
   | 'guest_started_from_link'
   | 'returned_next_day'
-  | 'page_ping';
+  | 'page_ping'
+  | 'atlas_opened'
+  | 'atlas_ping';
 
 function safeGet(key: string): string | null {
   try {
@@ -149,4 +151,41 @@ export function startPagePings() {
     window.setTimeout(tick, 30_000);
   };
   window.setTimeout(tick, 15_000);
+}
+
+/**
+ * Time in "Learn about countries" (the atlas): one atlas_opened per visit, then atlas_ping with the visible
+ * seconds every 30 s and when the tab hides or the page closes. Returns a stop function for unmount.
+ */
+export function startAtlasTracking(): () => void {
+  if (typeof document === 'undefined') return () => undefined;
+  const sid = crypto.randomUUID().slice(0, 12);
+  track('atlas_opened', { sid });
+  let visibleMs = 0;
+  let since = document.visibilityState === 'visible' ? Date.now() : 0;
+  let sent = 0;
+  const flush = () => {
+    if (since) {
+      visibleMs += Date.now() - since;
+      since = document.visibilityState === 'visible' ? Date.now() : 0;
+    }
+    const sec = Math.round(visibleMs / 1000);
+    if (sec < 2 || sent >= 360) return;
+    visibleMs = 0;
+    sent += 1;
+    track('atlas_ping', { sid, sec: Math.min(sec, 60) });
+  };
+  const onVis = () => {
+    if (document.visibilityState === 'visible') since = Date.now();
+    else flush();
+  };
+  document.addEventListener('visibilitychange', onVis);
+  const timer = window.setInterval(() => {
+    if (document.visibilityState === 'visible') flush();
+  }, 30_000);
+  return () => {
+    document.removeEventListener('visibilitychange', onVis);
+    window.clearInterval(timer);
+    flush();
+  };
 }
