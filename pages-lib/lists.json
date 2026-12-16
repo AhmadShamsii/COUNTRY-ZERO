@@ -1,0 +1,983 @@
+[
+ {
+  "slug": "landlocked-countries",
+  "batch": "2026-12-16",
+  "short": "Landlocked countries",
+  "h1": "All 44 landlocked countries",
+  "title": "Landlocked countries: all 44, by continent (list + map game) | Kliminate",
+  "description": "There are 44 landlocked countries, with no coastline on the open sea: Afghanistan, Andorra, Armenia, Austria, Azerbaijan and 39 more. Full list by continent, the two doubly landlocked countries, and a free map game.",
+  "answer": "44 countries have no coastline on the open sea.",
+  "intro": "A landlocked country has no coastline on the open ocean. Africa and Europe have the most. Azerbaijan, Kazakhstan and Turkmenistan count as landlocked even though they touch the Caspian Sea, because the Caspian is a lake with no outlet to the ocean.",
+  "items": [
+   {
+    "name": "Afghanistan",
+    "iso2": "af"
+   },
+   {
+    "name": "Andorra",
+    "iso2": "ad"
+   },
+   {
+    "name": "Armenia",
+    "iso2": "am"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Azerbaijan",
+    "iso2": "az",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Belarus",
+    "iso2": "by"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Botswana",
+    "iso2": "bw"
+   },
+   {
+    "name": "Burkina Faso",
+    "iso2": "bf"
+   },
+   {
+    "name": "Burundi",
+    "iso2": "bi"
+   },
+   {
+    "name": "Central African Republic",
+    "iso2": "cf"
+   },
+   {
+    "name": "Chad",
+    "iso2": "td"
+   },
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Eswatini",
+    "iso2": "sz"
+   },
+   {
+    "name": "Ethiopia",
+    "iso2": "et"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Kyrgyzstan",
+    "iso2": "kg"
+   },
+   {
+    "name": "Laos",
+    "iso2": "la"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Malawi",
+    "iso2": "mw"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml"
+   },
+   {
+    "name": "Moldova",
+    "iso2": "md"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "Niger",
+    "iso2": "ne"
+   },
+   {
+    "name": "North Macedonia",
+    "iso2": "mk"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Rwanda",
+    "iso2": "rw"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm"
+   },
+   {
+    "name": "Serbia",
+    "iso2": "rs"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "South Sudan",
+    "iso2": "ss"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   },
+   {
+    "name": "Tajikistan",
+    "iso2": "tj"
+   },
+   {
+    "name": "Turkmenistan",
+    "iso2": "tm",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   },
+   {
+    "name": "Uzbekistan",
+    "iso2": "uz"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm"
+   },
+   {
+    "name": "Zimbabwe",
+    "iso2": "zw"
+   }
+  ],
+  "faqs": [
+   [
+    "How many landlocked countries are there?",
+    "44 countries in the world are landlocked."
+   ],
+   [
+    "What is the largest landlocked country?",
+    "Kazakhstan, at about 2.7 million square kilometres."
+   ],
+   [
+    "Which countries are doubly landlocked?",
+    "Only two: Liechtenstein and Uzbekistan. Every country around them is also landlocked, so you have to cross at least two borders to reach the sea."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-in-africa-that-are-landlocked",
+   "landlocked-countries-in-asia-or-europe",
+   "landlocked-countries-with-at-least-25-million-people"
+  ]
+ },
+ {
+  "slug": "doubly-landlocked-countries",
+  "batch": "2026-12-16",
+  "short": "Doubly landlocked countries",
+  "h1": "The 2 doubly landlocked countries",
+  "title": "Doubly landlocked countries: the only 2 in the world | Kliminate",
+  "description": "Only Liechtenstein and Uzbekistan are doubly landlocked: every neighbour is landlocked too, so you must cross two borders to reach the sea.",
+  "answer": "Liechtenstein and Uzbekistan.",
+  "intro": "A doubly landlocked country is surrounded only by other landlocked countries. Liechtenstein borders Austria and Switzerland. Uzbekistan borders Afghanistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan. All of them are landlocked, so the nearest coast is at least two borders away.",
+  "items": [
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Uzbekistan",
+    "iso2": "uz"
+   }
+  ],
+  "faqs": [
+   [
+    "How many doubly landlocked countries are there?",
+    "Two: Liechtenstein and Uzbekistan."
+   ],
+   [
+    "Is Switzerland doubly landlocked?",
+    "No. Switzerland is landlocked, but its neighbours France, Germany and Italy all have coasts."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-uzbekistan",
+   "countries-that-share-a-land-border-with-switzerland"
+  ]
+ },
+ {
+  "slug": "countries-on-the-equator",
+  "batch": "2026-12-16",
+  "short": "Countries on the Equator",
+  "h1": "The 13 countries the Equator passes through",
+  "title": "Countries on the Equator: all 13 (list + map game) | Kliminate",
+  "description": "The Equator passes through 13 countries: across the land of 10, including Brazil, Colombia, Democratic Republic of the Congo and Ecuador, and the waters or tiny islets of São Tomé and Príncipe, the Maldives and Kiribati.",
+  "answer": "13 countries: 10 on land, 3 at sea or on a tiny islet.",
+  "intro": "Going east from the Greenwich meridian, the Equator crosses Africa (São Tomé and Príncipe, Gabon, the Republic of the Congo, the DR Congo, Uganda, Kenya, Somalia), the Indian Ocean (the Maldives), Indonesia, the Pacific (Kiribati) and South America (Ecuador, Colombia, Brazil). Ecuador is even named after it.",
+  "items": [
+   {
+    "name": "Brazil",
+    "iso2": "br"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd"
+   },
+   {
+    "name": "Ecuador",
+    "iso2": "ec"
+   },
+   {
+    "name": "Gabon",
+    "iso2": "ga"
+   },
+   {
+    "name": "Indonesia",
+    "iso2": "id"
+   },
+   {
+    "name": "Kenya",
+    "iso2": "ke"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki",
+    "note": "(crosses its waters, between islands)"
+   },
+   {
+    "name": "Maldives",
+    "iso2": "mv",
+    "note": "(crosses its waters, between atolls)"
+   },
+   {
+    "name": "Republic of the Congo",
+    "iso2": "cg"
+   },
+   {
+    "name": "São Tomé and Príncipe",
+    "iso2": "st",
+    "note": "(crosses the islet of Ilhéu das Rolas)"
+   },
+   {
+    "name": "Somalia",
+    "iso2": "so"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries does the Equator pass through?",
+    "13. It crosses the land of 10 of them; in São Tomé and Príncipe it only crosses a small islet, and in the Maldives and Kiribati it passes through their waters."
+   ],
+   [
+    "Which country is named after the Equator?",
+    "Ecuador, whose name is Spanish for \"equator\"."
+   ],
+   [
+    "Which continent has the most Equator countries?",
+    "Africa, with 7."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": [
+   "countries-whose-capital-city-lies-within-5-degrees-of-the-equator",
+   "countries-whose-land-the-tropic-of-cancer-crosses",
+   "countries-whose-land-the-tropic-of-capricorn-crosses"
+  ]
+ },
+ {
+  "slug": "countries-that-border-china",
+  "batch": "2026-12-16",
+  "short": "Countries that border China",
+  "h1": "All 14 countries that border China",
+  "title": "Countries that border China: all 14 neighbours (list + map game) | Kliminate",
+  "description": "China shares a land border with 14 countries: Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam.",
+  "answer": "China has 14 land neighbours.",
+  "intro": "China and Russia share the record for the most land neighbours: 14 each.",
+  "items": [
+   {
+    "name": "Afghanistan",
+    "iso2": "af"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "India",
+    "iso2": "in"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz"
+   },
+   {
+    "name": "Kyrgyzstan",
+    "iso2": "kg"
+   },
+   {
+    "name": "Laos",
+    "iso2": "la"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "Myanmar",
+    "iso2": "mm"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "North Korea",
+    "iso2": "kp"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru"
+   },
+   {
+    "name": "Tajikistan",
+    "iso2": "tj"
+   },
+   {
+    "name": "Vietnam",
+    "iso2": "vn"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border China?",
+    "14: Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam."
+   ],
+   [
+    "Which countries border China?",
+    "Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-russia",
+  "batch": "2026-12-16",
+  "short": "Countries that border Russia",
+  "h1": "All 14 countries that border Russia",
+  "title": "Countries that border Russia: all 14 neighbours (list + map game) | Kliminate",
+  "description": "Russia shares a land border with 14 countries: Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine.",
+  "answer": "Russia has 14 land neighbours.",
+  "intro": "Two of the borders, with Lithuania and Poland, belong to Kaliningrad, the Russian exclave on the Baltic Sea.",
+  "items": [
+   {
+    "name": "Azerbaijan",
+    "iso2": "az"
+   },
+   {
+    "name": "Belarus",
+    "iso2": "by"
+   },
+   {
+    "name": "China",
+    "iso2": "cn"
+   },
+   {
+    "name": "Estonia",
+    "iso2": "ee"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "Georgia",
+    "iso2": "ge"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz"
+   },
+   {
+    "name": "Latvia",
+    "iso2": "lv"
+   },
+   {
+    "name": "Lithuania",
+    "iso2": "lt"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "North Korea",
+    "iso2": "kp"
+   },
+   {
+    "name": "Norway",
+    "iso2": "no"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl"
+   },
+   {
+    "name": "Ukraine",
+    "iso2": "ua"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Russia?",
+    "14: Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine."
+   ],
+   [
+    "Which countries border Russia?",
+    "Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-brazil",
+  "batch": "2026-12-16",
+  "short": "Countries that border Brazil",
+  "h1": "All 10 countries that border Brazil",
+  "title": "Countries that border Brazil: all 10 neighbours (list + map game) | Kliminate",
+  "description": "Brazil shares a land border with 10 countries: Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela.",
+  "answer": "Brazil has 10 land neighbours.",
+  "intro": "Brazil borders every South American country except Chile and Ecuador. Its border with France runs along French Guiana.",
+  "items": [
+   {
+    "name": "Argentina",
+    "iso2": "ar"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "France",
+    "iso2": "fr",
+    "note": "(via French Guiana)"
+   },
+   {
+    "name": "Guyana",
+    "iso2": "gy"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Peru",
+    "iso2": "pe"
+   },
+   {
+    "name": "Suriname",
+    "iso2": "sr"
+   },
+   {
+    "name": "Uruguay",
+    "iso2": "uy"
+   },
+   {
+    "name": "Venezuela",
+    "iso2": "ve"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Brazil?",
+    "10: Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela."
+   ],
+   [
+    "Which countries border Brazil?",
+    "Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-germany",
+  "batch": "2026-12-16",
+  "short": "Countries that border Germany",
+  "h1": "All 9 countries that border Germany",
+  "title": "Countries that border Germany: all 9 neighbours (list + map game) | Kliminate",
+  "description": "Germany shares a land border with 9 countries: Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland.",
+  "answer": "Germany has 9 land neighbours.",
+  "intro": "Germany has more neighbours than any other country in the European Union.",
+  "items": [
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be"
+   },
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Denmark",
+    "iso2": "dk"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Netherlands",
+    "iso2": "nl"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Germany?",
+    "9: Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland."
+   ],
+   [
+    "Which countries border Germany?",
+    "Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-india",
+  "batch": "2026-12-16",
+  "short": "Countries that border India",
+  "h1": "All 6 countries that border India",
+  "title": "Countries that border India: all 6 neighbours (list + map game) | Kliminate",
+  "description": "India shares a land border with 6 countries: Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan.",
+  "answer": "India has 6 land neighbours.",
+  "intro": "India's longest border is with Bangladesh, at about 4,100 km.",
+  "items": [
+   {
+    "name": "Bangladesh",
+    "iso2": "bd"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "China",
+    "iso2": "cn"
+   },
+   {
+    "name": "Myanmar",
+    "iso2": "mm"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border India?",
+    "6: Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan."
+   ],
+   [
+    "Which countries border India?",
+    "Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-austria",
+  "batch": "2026-12-16",
+  "short": "Countries that border Austria",
+  "h1": "All 8 countries that border Austria",
+  "title": "Countries that border Austria: all 8 neighbours (list + map game) | Kliminate",
+  "description": "Austria shares a land border with 8 countries: Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland.",
+  "answer": "Austria has 8 land neighbours.",
+  "intro": "Austria is landlocked: five of its eight neighbours are landlocked too.",
+  "items": [
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu"
+   },
+   {
+    "name": "Italy",
+    "iso2": "it"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "Slovenia",
+    "iso2": "si"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Austria?",
+    "8: Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland."
+   ],
+   [
+    "Which countries border Austria?",
+    "Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-with-the-most-neighbours",
+  "batch": "2026-12-16",
+  "short": "Countries with the most neighbours",
+  "h1": "Countries with the most neighbours",
+  "title": "Which countries have the most neighbours? Top 19 by land borders | Kliminate",
+  "description": "China and Russia have the most neighbours, 14 each, then Brazil and France with 10. Every country with 7 or more land borders, ranked.",
+  "answer": "China and Russia: 14 land neighbours each.",
+  "intro": "Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar.",
+  "items": [
+   {
+    "name": "China",
+    "iso2": "cn",
+    "value": "14"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru",
+    "value": "14"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br",
+    "value": "10"
+   },
+   {
+    "name": "France",
+    "iso2": "fr",
+    "value": "10"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd",
+    "value": "9"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de",
+    "value": "9"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at",
+    "value": "8"
+   },
+   {
+    "name": "Tanzania",
+    "iso2": "tz",
+    "value": "8"
+   },
+   {
+    "name": "Türkiye",
+    "iso2": "tr",
+    "value": "8"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm",
+    "value": "8"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu",
+    "value": "7"
+   },
+   {
+    "name": "Iran",
+    "iso2": "ir",
+    "value": "7"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml",
+    "value": "7"
+   },
+   {
+    "name": "Niger",
+    "iso2": "ne",
+    "value": "7"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl",
+    "value": "7"
+   },
+   {
+    "name": "Saudi Arabia",
+    "iso2": "sa",
+    "value": "7"
+   },
+   {
+    "name": "Serbia",
+    "iso2": "rs",
+    "value": "7"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd",
+    "value": "7"
+   },
+   {
+    "name": "Ukraine",
+    "iso2": "ua",
+    "value": "7"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Land neighbours"
+  },
+  "faqs": [
+   [
+    "Which country has the most neighbours?",
+    "China and Russia, with 14 each."
+   ],
+   [
+    "Which country in Africa has the most neighbours?",
+    "The DR Congo, Tanzania and Zambia, with 9, 8 and 8."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-at-least-9-other-countries",
+   "countries-that-share-a-land-border-with-exactly-two-other-countries",
+   "countries-that-share-a-land-border-with-exactly-three-other-countries"
+  ]
+ },
+ {
+  "slug": "countries-with-only-one-neighbour",
+  "batch": "2026-12-16",
+  "short": "Countries with only one neighbour",
+  "h1": "All 16 countries with only one neighbour",
+  "title": "Countries with only one neighbour: all 16 | Kliminate",
+  "description": "16 countries share a land border with just one other country, from Canada (the United States) to Lesotho (completely surrounded by South Africa).",
+  "answer": "16 countries have exactly one land neighbour.",
+  "intro": "Three of them are completely surrounded by their only neighbour: Lesotho (South Africa), and San Marino and Vatican City, the Holy See (Italy).",
+  "items": [
+   {
+    "name": "Brunei",
+    "iso2": "bn",
+    "note": "(Malaysia)"
+   },
+   {
+    "name": "Canada",
+    "iso2": "ca",
+    "note": "(United States)"
+   },
+   {
+    "name": "Denmark",
+    "iso2": "dk",
+    "note": "(Germany)"
+   },
+   {
+    "name": "Dominican Republic",
+    "iso2": "do",
+    "note": "(Haiti)"
+   },
+   {
+    "name": "Gambia",
+    "iso2": "gm",
+    "note": "(Senegal)"
+   },
+   {
+    "name": "Haiti",
+    "iso2": "ht",
+    "note": "(Dominican Republic)"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va",
+    "note": "(Italy)"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie",
+    "note": "(United Kingdom)"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls",
+    "note": "(South Africa)"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "note": "(France)"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg",
+    "note": "(Indonesia)"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt",
+    "note": "(Spain)"
+   },
+   {
+    "name": "Qatar",
+    "iso2": "qa",
+    "note": "(Saudi Arabia)"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "note": "(Italy)"
+   },
+   {
+    "name": "South Korea",
+    "iso2": "kr",
+    "note": "(North Korea)"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl",
+    "note": "(Indonesia)"
+   }
+  ],
+  "faqs": [
+   [
+    "Which countries have only one neighbour?",
+    "Brunei, Canada, Denmark, Dominican Republic, Gambia, Haiti, Holy See, Ireland, Lesotho, Monaco, Papua New Guinea, Portugal, Qatar, San Marino, South Korea and Timor-Leste."
+   ],
+   [
+    "Which countries are completely surrounded by another country?",
+    "Lesotho (by South Africa), and San Marino and Vatican City (both by Italy)."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-exactly-two-other-countries"
+  ]
+ }
+]
