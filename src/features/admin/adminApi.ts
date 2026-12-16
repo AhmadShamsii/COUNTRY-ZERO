@@ -363,10 +363,12 @@ export interface RecentPlayersPage { total: number; rows: RecentPlayer[] }
 
 /** One row of admin_retention: players whose first game was in the range, and whether they came back. */
 export interface RetentionRow {
-  n: number; won: number; lost: number; quit: number;
-  /** Players old enough to count for D1 (first game before today) and how many played again the next day. */
+  n: number; won: number; lost: number;
+  /** Unfinished for over a day; first games started in the last day that are still open count as playing (migration 095). */
+  quit: number; playing?: number;
+  /** Players whose D1 window has closed (first game before yesterday) and how many played again the next day. */
   d1_n: number; d1: number;
-  /** Players old enough to count for D7 (first game 7+ days ago) and how many played again within 7 days. */
+  /** Players whose 7-day window has closed (first game 8+ days ago) and how many played again within 7 days. */
   d7_n: number; d7: number;
 }
 export interface Retention {
