@@ -1,1 +1,1 @@
-{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/map/*", "/flags/*", "/favicon.svg", "/og-image.jpg", "/theme-init.js", "/robots.txt", "/icons/*", "/apple-touch-icon.png", "/manifest.webmanifest", "/teachers/*"]}
+{"version": 1, "include": ["/*"], "exclude": ["/assets/*", "/map/*", "/flags/*", "/favicon.svg", "/og-image.jpg", "/theme-init.js", "/robots.txt", "/icons/*", "/apple-touch-icon.png", "/manifest.webmanifest", "/teachers/*", "/press/*"]}
