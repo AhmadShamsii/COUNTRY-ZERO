@@ -47,7 +47,7 @@ export function reminderError(t: (k: string) => string, e: unknown) {
  * "Remind me tomorrow" on the end screen and the home page. Accounts with an email get an email at 11 AM local time;
  * guests get a browser notification (where the browser supports it) or are asked to sign in for email.
  */
-function RemindButtonImpl({ className }: { className?: string }) {
+function RemindButtonImpl({ className, noTomorrow }: { className?: string; noTomorrow?: boolean }) {
   const { t, i18n } = useTranslation();
   const { session, isGuest } = useAuth();
   const qc = useQueryClient();
@@ -61,7 +61,7 @@ function RemindButtonImpl({ className }: { className?: string }) {
   }, [r, qc]);
   if (!session || !r) return null;
   // "Tomorrow: Asia." so players know what they would be reminded about (Ahmad 2026-12-04).
-  const place = tomorrowQ.data ? placeLabel(t, tomorrowQ.data.due) : null;
+  const place = tomorrowQ.data && !noTomorrow ? placeLabel(t, tomorrowQ.data.due) : null;
   const tomorrow = (on: boolean) =>
     place ? (
       <span className="font-semibold text-[var(--text)]" data-testid="reminder-tomorrow">

@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { Badge, Card, Dialog, ErrorBox, PageSpinner } from '@/components/ui';
 import { countryName } from '@/features/countries/registry';
-import { adminApi, type DailyStats, type PlayerDetail, type PlayerReminder } from './adminApi';
+import { adminApi, type DailyStats, type PlayerDetail, type PlayerReminder, type Retention, type RetentionRow } from './adminApi';
 import { inputCls } from './common';
 
 /* ------------------------------------------------------------------ helpers */
@@ -227,6 +227,83 @@ function Panel({ title, note, children, className }: { title: string; note?: str
 
 /* ------------------------------------------------------------------ page */
 const PAGE = 10;
+const EMPTY_DAYS: DailyStats['days'] = [];
+const EMPTY_SOURCES: { source: string; visitors: number; players: number; games: number }[] = [];
+/** Previous / Next pager under a table (every dashboard table shows 10 rows at a time). */
+function Pager({ page, total, size = PAGE, onPage, testId }: { page: number; total: number; size?: number; onPage: (p: number) => void; testId?: string }) {
+  const pages = Math.max(1, Math.ceil(total / size));
+  if (pages <= 1) return null;
+  return (
+    <div className="mt-3 flex items-center justify-between gap-2 text-sm" data-testid={testId}>
+      <span className="text-[var(--muted)]">{page * size + 1}–{Math.min(total, page * size + size)} of {total}</span>
+      <div className="flex items-center gap-2">
+        <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={page === 0} onClick={() => onPage(page - 1)}>Previous</button>
+        <span className="tabular-nums">Page {page + 1} of {pages}</span>
+        <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={page >= pages - 1} onClick={() => onPage(page + 1)}>Next</button>
+      </div>
+    </div>
+  );
+}
+/** Client-side paging for small tables; back to page 1 when the number of rows changes. */
+function usePaged<T>(rows: T[], size = PAGE) {
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [rows.length]);
+  const pages = Math.max(1, Math.ceil(rows.length / size));
+  const pg = Math.min(page, pages - 1);
+  return { page: pg, setPage, shown: rows.slice(pg * size, pg * size + size), total: rows.length };
+}
+
+const rate = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '—');
+/** New players, first-game result and return rates (migration 091). */
+function RetentionPanel({ r }: { r: Retention }) {
+  const t: RetentionRow = r.total ?? { n: 0, won: 0, lost: 0, quit: 0, d1_n: 0, d1: 0, d7_n: 0, d7: 0 };
+  const rr = r.registered_return;
+  const src = usePaged(r.by_source);
+  return (
+    <Panel title="New players: first game and coming back"
+      note="Players whose first game ever was in this range. D1 = played again the next day. D7 = played again within 7 days. A player only counts toward D1 or D7 once that many days have passed, so recent days show fewer.">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6" data-testid="retention-kpis">
+        <Kpi label="New players" value={num(t.n)} />
+        <Kpi label="Won first game" value={rate(t.won, t.n)} sub={`${num(t.won)} players`} />
+        <Kpi label="Lost first game" value={rate(t.lost, t.n)} sub={`${num(t.lost)} players`} />
+        <Kpi label="Quit first game" value={rate(t.quit, t.n)} sub={`${num(t.quit)} left it unfinished`} help="Started their first game and never finished it." />
+        <Kpi label="D1 return" value={rate(t.d1, t.d1_n)} sub={`${num(t.d1)} of ${num(t.d1_n)}`} help="Played again the day after their first game." />
+        <Kpi label="D7 return" value={rate(t.d7, t.d7_n)} sub={`${num(t.d7)} of ${num(t.d7_n)}`} help="Played again within 7 days of their first game." />
+      </div>
+      <p className="mt-2 text-xs text-[var(--muted)]">
+        D7 by account: registered {rate(rr.registered_d7, rr.registered)} ({num(rr.registered_d7)} of {num(rr.registered)}) · guests {rate(rr.guests_d7, rr.guests)} ({num(rr.guests_d7)} of {num(rr.guests)}).
+      </p>
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full text-sm" data-testid="retention-sources">
+          <thead className="text-xs text-[var(--muted)]">
+            <tr>{['Source', 'New players', 'Won first', 'Quit first', 'D1', 'D7'].map((h, i) => <th key={h} className={clsx('px-2 py-1 font-semibold', i ? 'text-end' : 'text-start')}>{h}</th>)}</tr>
+          </thead>
+          <tbody>
+            {src.shown.map((x) => (
+              <tr key={x.src} className="border-t border-fg/5">
+                <td className="px-2 py-1.5">{SOURCE[x.src] ?? x.src}</td>
+                <td className="px-2 text-end tabular-nums">{num(x.n)}</td>
+                <td className="px-2 text-end tabular-nums">{rate(x.won, x.n)}</td>
+                <td className="px-2 text-end tabular-nums">{rate(x.quit, x.n)}</td>
+                <td className="px-2 text-end tabular-nums">{rate(x.d1, x.d1_n)} <span className="text-xs text-[var(--muted)]">({x.d1}/{x.d1_n})</span></td>
+                <td className="px-2 text-end tabular-nums">{rate(x.d7, x.d7_n)} <span className="text-xs text-[var(--muted)]">({x.d7}/{x.d7_n})</span></td>
+              </tr>
+            ))}
+            {!src.total && <tr><td colSpan={6} className="px-2 py-4 text-[var(--muted)]">No new players in this range.</td></tr>}
+          </tbody>
+        </table>
+        <Pager page={src.page} total={src.total} onPage={src.setPage} />
+      </div>
+      {r.shares.length > 0 && (
+        <p className="mt-3 text-xs text-[var(--muted)]">
+          Shares by method: {r.shares.map((m) => `${SHARE_METHOD[m.method] ?? m.method} ${m.shares}`).join(' · ')}. (A phone's share sheet does not tell us which app was picked.)
+        </p>
+      )}
+    </Panel>
+  );
+}
+const SHARE_METHOD: Record<string, string> = { native: 'Phone share sheet', clipboard: 'Copied link', image: 'Picture', unknown: 'Unknown' };
+
 export default function StatsPage() {
   const [range, setRange] = useState<[string, string]>(PRESETS[3][1]());
   const [preset, setPreset] = useState('30 days');
@@ -243,27 +320,39 @@ export default function StatsPage() {
     queryFn: () => adminApi.dailyStats(range[0], range[1], tz),
     refetchInterval: 60_000,
   });
+  const rq = useQuery({
+    queryKey: ['admin', 'retention', range[0], range[1]],
+    queryFn: () => adminApi.retention(range[0], range[1], tz),
+    refetchInterval: 120_000,
+  });
+  // Recent players come one page at a time from the server, so the first load stays small.
+  const pq = useQuery({
+    queryKey: ['admin', 'recent-players', range[0], range[1], filter, page],
+    queryFn: () => adminApi.recentPlayers(range[0], range[1], tz, filter, page * PAGE, PAGE),
+    refetchInterval: 30_000,
+    placeholderData: (prev) => prev,
+  });
   const ds = dq.data;
   const s = q.data;
-  const players = useMemo(() => (s?.recent_players ?? []).filter((p) => filter === 'all' || p.kind === filter), [s, filter]);
-  const pages = Math.max(1, Math.ceil(players.length / PAGE));
-  const pg = Math.min(page, pages - 1);
-  const shown = players.slice(pg * PAGE, pg * PAGE + PAGE);
+  const shown = pq.data?.rows ?? [];
+  const playerTotal = pq.data?.total ?? 0;
+  const days = usePaged(ds?.days ?? EMPTY_DAYS);
+  const sources = usePaged(s?.sources ?? EMPTY_SOURCES);
 
   const head = (
     <div className="mb-4 flex flex-wrap items-center gap-2">
       <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--chip)] p-1 ring-1 ring-fg/10">
         {PRESETS.map(([label, get]) => (
-          <button key={label} type="button" onClick={() => { setRange(get()); setPreset(label); }}
+          <button key={label} type="button" onClick={() => { setRange(get()); setPreset(label); setPage(0); }}
             className={clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', preset === label ? 'bg-[var(--panel-solid)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]')}>
             {label}
           </button>
         ))}
       </div>
       <input type="date" className={inputCls.replace('w-full', 'w-40')} value={range[0]} max={range[1]} aria-label="From"
-        onChange={(e) => { if (e.target.value) { setRange([e.target.value, range[1]]); setPreset(''); } }} />
+        onChange={(e) => { if (e.target.value) { setRange([e.target.value, range[1]]); setPreset(''); setPage(0); } }} />
       <input type="date" className={inputCls.replace('w-full', 'w-40')} value={range[1]} min={range[0]} aria-label="To"
-        onChange={(e) => { if (e.target.value) { setRange([range[0], e.target.value]); setPreset(''); } }} />
+        onChange={(e) => { if (e.target.value) { setRange([range[0], e.target.value]); setPreset(''); setPage(0); } }} />
       <span className="text-xs text-[var(--muted)]">{q.isFetching ? 'Updating…' : `Live · refreshes every 30 s · ${tz}`}</span>
     </div>
   );
@@ -306,6 +395,8 @@ export default function StatsPage() {
         <Kpi label="Shares" value={num(k.shares)} sub={`shared links opened ${num(k.link_opens)}×`} />
       </div>
 
+      {rq.data ? <RetentionPanel r={rq.data} /> : rq.error ? <ErrorBox error={rq.error} onRetry={() => rq.refetch()} /> : null}
+
       {ds && (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4" data-testid="reminder-kpis">
           <Kpi label="Daily reminders on" value={num(ds.reminders.on)} sub={`${num(ds.reminders.browsers)} browsers signed up`}
@@ -324,7 +415,7 @@ export default function StatsPage() {
                 <tr>{['Puzzle', 'Day', 'Challenge', 'Players', 'Finished', 'Won', 'Win rate', 'Accuracy'].map((h) => <th key={h} className="px-2 py-1 text-start font-semibold">{h}</th>)}</tr>
               </thead>
               <tbody>
-                {ds.days.map((d) => (
+                {days.shown.map((d) => (
                   <tr key={d.date} className="border-t border-fg/5">
                     <td className="px-2 py-1.5 font-semibold tabular-nums">{d.puzzle_no ? `#${d.puzzle_no}` : '—'}</td>
                     <td className="px-2">{new Date(`${d.date}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}</td>
@@ -339,6 +430,7 @@ export default function StatsPage() {
                 {!ds.days.length && <tr><td colSpan={8} className="px-2 py-4 text-[var(--muted)]">No daily puzzles played in this range.</td></tr>}
               </tbody>
             </table>
+            <Pager page={days.page} total={days.total} onPage={days.setPage} testId="daily-puzzles-pager" />
           </div>
         </Panel>
       )}
@@ -377,7 +469,7 @@ export default function StatsPage() {
               <table className="w-full text-sm">
                 <thead className="text-xs text-[var(--muted)]"><tr><th className="py-1 text-start font-semibold">Source</th><th className="text-end font-semibold">Visitors</th><th className="text-end font-semibold">Players</th><th className="text-end font-semibold">Games</th><th className="text-end font-semibold">Play rate</th></tr></thead>
                 <tbody>
-                  {s.sources.map((r) => (
+                  {sources.shown.map((r) => (
                     <tr key={r.source} className="border-t border-fg/5">
                       <td className="py-1.5">{SOURCE[r.source] ?? r.source}</td>
                       <td className="text-end tabular-nums">{num(r.visitors)}</td>
@@ -388,6 +480,7 @@ export default function StatsPage() {
                   ))}
                 </tbody>
               </table>
+              <Pager page={sources.page} total={sources.total} onPage={sources.setPage} />
               {s.campaigns.length > 0 && <p className="mt-3 text-xs text-[var(--muted)]">Campaigns: {s.campaigns.map((c) => `${c.campaign} (${c.visitors})`).join(', ')}</p>}
             </div>
           ) : <p className="text-sm text-[var(--muted)]">No visits in this range.</p>}
@@ -413,7 +506,7 @@ export default function StatsPage() {
           </div>
         </div>
         <p className="mb-2 text-sm font-semibold" data-testid="stats-player-total">
-          {players.length} {filter === 'registered' ? 'registered player' : filter === 'guest' ? 'guest' : 'player'}{players.length === 1 ? '' : 's'}
+          {playerTotal} {filter === 'registered' ? 'registered player' : filter === 'guest' ? 'guest' : 'player'}{playerTotal === 1 ? '' : 's'}
         </p>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
@@ -435,20 +528,12 @@ export default function StatsPage() {
                   <td className="px-2 text-xs">{ago(p.last_active)}</td>
                 </tr>
               ))}
-              {!players.length && <tr><td colSpan={9} className="px-2 py-4 text-[var(--muted)]">No players in this range.</td></tr>}
+              {pq.isLoading && <tr><td colSpan={9} className="px-2 py-4 text-[var(--muted)]">Loading…</td></tr>}
+              {pq.data && !playerTotal && <tr><td colSpan={9} className="px-2 py-4 text-[var(--muted)]">No players in this range.</td></tr>}
             </tbody>
           </table>
         </div>
-        {pages > 1 && (
-          <div className="mt-3 flex items-center justify-between gap-2 text-sm" data-testid="stats-player-pager">
-            <span className="text-[var(--muted)]">{pg * PAGE + 1}–{Math.min(players.length, pg * PAGE + PAGE)} of {players.length}</span>
-            <div className="flex items-center gap-2">
-              <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={pg === 0} onClick={() => setPage(pg - 1)}>Previous</button>
-              <span className="tabular-nums">Page {pg + 1} of {pages}</span>
-              <button type="button" className="rounded-lg px-3 py-1 font-semibold ring-1 ring-fg/10 disabled:opacity-40" disabled={pg >= pages - 1} onClick={() => setPage(pg + 1)}>Next</button>
-            </div>
-          </div>
-        )}
+        <Pager page={page} total={playerTotal} onPage={setPage} testId="stats-player-pager" />
       </Card>
 
       {open && <PlayerDialog userId={open} reminder={ds?.players[open]} onClose={() => setOpen(null)} />}
@@ -474,6 +559,7 @@ function Row({ k, v }: { k: string; v: ReactNode }) {
 }
 
 function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder | undefined }) {
+  const games = usePaged(d.games);
   const st = d.stats;
   const p = d.profile;
   const finished = st.won + st.lost;
@@ -529,7 +615,7 @@ function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder
               <tr>{['Started', 'Mode', 'Result', 'Round', 'Score', 'Correct / missed / wrong', 'Time'].map((h) => <th key={h} className="px-2 py-1.5 text-start font-semibold">{h}</th>)}</tr>
             </thead>
             <tbody>
-              {d.games.map((g) => (
+              {games.shown.map((g) => (
                 <tr key={g.started_at} className="border-t border-fg/5">
                   <td className="px-2 py-1.5">{when(g.started_at)}</td>
                   <td className="px-2">{MODE[g.kind] ?? g.kind}{g.continent ? ` · ${CONTINENT[g.continent] ?? g.continent}` : ''}</td>
@@ -543,6 +629,7 @@ function PlayerBody({ d, reminder }: { d: PlayerDetail; reminder: PlayerReminder
             </tbody>
           </table>
         </div>
+        <Pager page={games.page} total={games.total} onPage={games.setPage} />
       </div>
     </div>
   );

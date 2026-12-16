@@ -14,7 +14,7 @@ self.addEventListener('push', (e) => {
       body: d.body || '',
       icon: '/icons/icon-192.png',
       badge: '/icons/icon-192.png',
-      tag: 'daily-reminder',
+      tag: d.tag || 'daily-reminder',
       data: { url: d.url || '/' },
     }),
   );

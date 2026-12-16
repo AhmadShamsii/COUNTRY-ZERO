@@ -1,16 +1,14 @@
 import { sfx } from '@/lib/audio';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useQueryClient } from '@tanstack/react-query';
-import { api, type AttemptView, type HomeData } from '@/services/api';
+import { api, type AttemptView } from '@/services/api';
 import { toAppError } from '@/lib/errors';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration } from '@/utils/format';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { SaveProgressDialog } from '@/features/auth/SaveProgressDialog';
 import { track } from '@/lib/analytics';
-import { isPortal } from '@/lib/portal';
 
 type Action = { kind: 'daily'; challengeId: string } | { kind: 'link'; id: string };
 
@@ -33,13 +31,11 @@ const GateCtx = createContext<PlayGate | null>(null);
  */
 export function PlayGateProvider({ children }: { children: ReactNode }) {
   const nav = useNavigate();
-  const loc = useLocation();
   const qc = useQueryClient();
   const { t } = useTranslation();
   const { ensureSession, session, isGuest } = useAuth();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [prompt, setPrompt] = useState<Action | null>(null);
   const running = useRef(false);
 
   const run = useCallback(
@@ -81,40 +77,13 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
         setError(t('guest.unavailable'));
         return;
       }
-      // A shared link is one tap to play: no reminder in between.
-      if (a.kind === 'link') return run(a);
-      let home: HomeData | undefined;
-      try {
-        home = await qc.fetchQuery({ queryKey: ['home'], queryFn: api.home, staleTime: 5_000 });
-      } catch {
-        /* the start call reports any real problem */
-      }
-      // Resuming the same game is not "starting the next challenge", so it never prompts.
-      const resuming = home?.active_attempt?.challenge_id === a.challengeId;
-      const cooling = a.kind === 'daily' && !!home?.cooldown_until;
-      // Portal builds have no sign-in (portal rules forbid external logins), so they never prompt.
-      if (!isPortal && home?.is_guest && home.signin_prompt_due && !resuming && !cooling) {
-        setPrompt(a);
-        track('signin_prompt_shown', { kind: a.kind });
-        return;
-      }
+      // No sign-in popup before a game (Ahmad 2026-12-16: never force or interrupt). Guests are asked softly on the
+      // end screen instead, after their first win and at a 2-day streak (SavePrompt).
       await run(a);
     },
-    [ensureSession, qc, run, t],
+    [ensureSession, run, t],
   );
 
-  const later = async () => {
-    const a = prompt;
-    setPrompt(null);
-    track('signin_prompt_later');
-    try {
-      await api.dismissSigninPrompt();
-    } catch {
-      /* the reminder may show again next time; the game still starts */
-    }
-    void qc.invalidateQueries({ queryKey: ['home'] });
-    if (a) await run(a);
-  };
 
   const value: PlayGate = {
     startDaily: (challengeId) => begin({ kind: 'daily', challengeId }),
@@ -126,7 +95,6 @@ export function PlayGateProvider({ children }: { children: ReactNode }) {
   return (
     <GateCtx.Provider value={value}>
       {children}
-      <SaveProgressDialog open={!!prompt} next={loc.pathname} onLater={() => void later()} onClose={() => setPrompt(null)} />
     </GateCtx.Provider>
   );
 }

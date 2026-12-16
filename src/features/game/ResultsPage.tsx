@@ -9,12 +9,10 @@ import { BY_ID, countryName } from '@/features/countries/registry';
 import { Badge, Button, buttonClass, Card, ErrorBox, PageSpinner } from '@/components/ui';
 import { Flag } from '@/components/Flag';
 import { formatDate, formatDuration, formatTime, localized } from '@/utils/format';
-import { track } from '@/lib/analytics';
 import { modeLabel } from '@/features/challenges/shared';
 import { endReasonKey, gameStats, usePlayAnother } from './outcome';
-import { renderCard, roundStrip } from './shareCard';
+import { SharePicture } from './ShareButton';
 import { FriendCompare, RematchShareButton } from './FriendCompare';
-import { DiscordInvite } from '@/components/DiscordInvite';
 import { NextPuzzle } from './NextPuzzle';
 import { CountryGroup, RoundFacts } from './ReviewPanel';
 import { ReportDialog } from './ReportDialog';
@@ -62,25 +60,6 @@ export default function ResultsPage() {
     ? `${a.puzzle_no ? `#${a.puzzle_no} · ` : ''}${mode} · ${a.schedule_date ? formatDate(a.schedule_date, lang) : ''}`
     : `${t('modes.continent')} · ${mode}`;
 
-  const download = async () => {
-    const blob = await renderCard({
-      title: won ? t('results.won') : t('results.lost'),
-      subtitle,
-      score: st.score,
-      max: st.max,
-      band: t(`results.bands.${band}`),
-      lines: [`${t('results.accuracy')}: ${st.accuracy}%  ·  ${t('results.rounds')}: ${st.rounds}/${st.roundCount}`],
-      strip: roundStrip(a),
-    });
-    if (!blob) return;
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = daily ? `kliminate-${a.puzzle_no ?? a.schedule_date}.png` : `kliminate-${a.continent}.png`;
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 2000);
-    track('result_shared', { method: 'image', status: a.status });
-  };
 
   const scale = BANDS.map((b) => {
     if (b === 'stranded') return [b, t('results.bandLost')] as const;
@@ -160,6 +139,10 @@ export default function ResultsPage() {
 
         <div className="relative mx-auto mt-8 grid max-w-md gap-2">
           <RematchShareButton a={a} />
+          <SharePicture a={a} />
+          <Link to={`/practice/${a.id}`} className={buttonClass('outline', 'md')} data-testid="results-practice">
+            <span aria-hidden>↻</span> {t('practice.button')}
+          </Link>
           {daily && <NextPuzzle className="text-center text-sm font-semibold text-[var(--muted)]" />}
           <Button size="lg" variant="secondary" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
             {another.busy && <span className="cz-spinner" aria-hidden />}
@@ -178,12 +161,6 @@ export default function ResultsPage() {
               {another.error}
             </p>
           )}
-        </div>
-        <div className="relative mt-5 flex flex-wrap justify-center gap-2">
-          <Button size="sm" variant="ghost" onClick={download}>
-            {t('results.downloadCard')}
-          </Button>
-          {daily && <DiscordInvite className={buttonClass('ghost', 'sm')} />}
         </div>
         {daily && cooldown && home.data && (
           <p className="relative mt-3 text-sm font-semibold text-[var(--gold)]" data-testid="cooldown-note">

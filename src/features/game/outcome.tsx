@@ -12,10 +12,10 @@ import { formatDuration } from '@/utils/format';
 import { linkPlayOf, modeLabel, usePlayGate } from '@/features/challenges/shared';
 import { sfx } from '@/lib/audio';
 import { trackOnce } from '@/lib/analytics';
-import { ShareButton } from './ShareButton';
-import { DiscordInvite } from '@/components/DiscordInvite';
+import { ShareButton, SharePicture } from './ShareButton';
+import { LossProgress, TomorrowTeaser, WeeklyRecap } from './ResultExtras';
+import { SavePrompt } from '@/features/auth/SavePrompt';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
-import { NextPuzzle } from './NextPuzzle';
 import { RemindButton } from '@/features/reminders/RemindButton';
 import { InstallPrompt, noteDailyFinished } from '@/features/pwa/install';
 import { roundStrip } from './shareCard';
@@ -79,6 +79,7 @@ const CONFETTI = ['var(--primary)', 'var(--gold)', 'var(--res-incorrect)', '#4cc
  */
 export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: AttemptView; onDetails: () => void; onHome: () => void; onPlayAnother: (run: () => void) => void }) {
   const { t, i18n } = useTranslation();
+  const nav = useNavigate();
   const lang = i18n.language;
   const won = a.status === 'won';
   const s = gameStats(a);
@@ -155,7 +156,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         )}
         {a.kind === 'daily' && !!shareInfo.data?.streak && (
           <p className="relative mt-0.5 text-sm font-bold text-[var(--gold)]" data-testid="outcome-streak">
-            🔥 {t('home.streak', { count: shareInfo.data.streak })}
+            🔥 {t('outcome.streakKeep', { count: shareInfo.data.streak })}
           </p>
         )}
         <p className="relative mt-2 text-xl tracking-wider sm:text-2xl" aria-label={t('link.gridLabel')} data-testid="outcome-grid">
@@ -164,6 +165,8 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         <p className="relative mt-1 text-sm text-[var(--muted)]" data-testid="outcome-reason">
           {t(endReasonKey(a), { country: a.final_country_id ? countryName(a.final_country_id, lang) : '' })}
         </p>
+
+        <LossProgress a={a} roundPct={shareInfo.data?.round_pct} />
 
         {hidden && (
           <div className="relative mt-3 flex items-center justify-center gap-3 rounded-2xl bg-[var(--chip)] px-3 py-2" data-testid="outcome-hidden">
@@ -192,14 +195,38 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
           </dl>
         )}
 
+        {a.kind === 'daily' && <WeeklyRecap a={a} streak={shareInfo.data?.streak ?? 0} />}
+        <SavePrompt won={won} streak={a.kind === 'daily' ? (shareInfo.data?.streak ?? 0) : 0} />
+
         <div className="relative mt-4 grid gap-2">
-          <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
-          {/* Right under Share, where players look after a daily game (Ahmad 2026-12-08: get more players to turn it on). */}
-          {a.kind === 'daily' && <RemindButton className="text-sm" />}
-          <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
-            {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
-            {another.label || t('home.viewArchive')}
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
+            <SharePicture a={a} className="h-full" />
+          </div>
+          {/* After a loss the next game comes first (Ahmad 2026-12-16: a big archive button so they play again). */}
+          {!won && (
+            <Button size="lg" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
+              {another.busy ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🗓️</span>}
+              {another.label || t('home.viewArchive')}
+            </Button>
+          )}
+          {/* Replay this puzzle as practice: unlimited, never saved or counted (Ahmad 2026-12-16). */}
+          <Button variant="outline" onClick={() => onPlayAnother(() => nav(`/practice/${a.id}`))} data-testid="outcome-practice">
+            <span aria-hidden>↻</span> {t('practice.button')}
           </Button>
+          {/* Tomorrow's puzzle and the reminder, a reason to come back (Ahmad 2026-12-16). */}
+          {a.kind === 'daily' && (
+            <>
+              <TomorrowTeaser />
+              <RemindButton className="text-sm" noTomorrow />
+            </>
+          )}
+          {won && (
+            <Button variant="secondary" onClick={() => onPlayAnother(another.run)} disabled={another.busy || !another.ready} data-testid="outcome-play-another">
+              {another.busy ? <span className="cz-spinner" aria-hidden /> : null}
+              {another.label || t('home.viewArchive')}
+            </Button>
+          )}
           <div className="grid grid-cols-2 gap-2">
             <Button variant="outline" onClick={onDetails} data-testid="outcome-details">
               {t('outcome.details')}
@@ -208,13 +235,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               {t('outcome.home')}
             </Button>
           </div>
-          {a.kind === 'daily' && (
-            <>
-              <NextPuzzle className="text-sm font-semibold text-[var(--muted)]" />
-              <InstallPrompt />
-              <DiscordInvite className="text-center text-sm font-semibold text-[var(--muted)] underline-offset-2 hover:text-[var(--text)] hover:underline" />
-            </>
-          )}
+          {a.kind === 'daily' && <InstallPrompt />}
           {another.error && (
             <p role="alert" className="text-sm font-semibold text-[var(--danger)]">
               {another.error}

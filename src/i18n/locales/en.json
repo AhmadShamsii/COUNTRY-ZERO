@@ -577,7 +577,9 @@
     "reached": "You reached round {{round}} of {{rounds}}",
     "beat": "You got further than {{pct}}% of players",
     "tryContinents": "Try Continents (play any time)",
-    "nextIn": "Next puzzle in"
+    "nextIn": "Next puzzle in",
+    "streakKeep_one": "{{count}} day streak. Don't break it!",
+    "streakKeep_other": "{{count}} day streak. Don't break it!"
   },
   "scoring": {
     "title": "How scoring works",
@@ -654,7 +656,8 @@
       "skill": "Skill",
       "consistency": "Consistency",
       "leaderboard": "Weekly Leaderboard",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Friends"
     },
     "rarity": {
       "common": "Common",
@@ -838,6 +841,18 @@
       "kliminate_supporter": {
         "name": "Kliminate Supporter",
         "desc": "Got the Kliminate Supporter Pack. Thank you!"
+      },
+      "recruiter": {
+        "name": "Recruiter",
+        "desc": "Brought 3 friends to Kliminate with your share link."
+      },
+      "recruiter_10": {
+        "name": "Recruiter II",
+        "desc": "Brought 10 friends to Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Recruiter III",
+        "desc": "Brought 25 friends to Kliminate."
       }
     },
     "empty": "No badges yet. Win a game to earn your first one."
@@ -945,5 +960,79 @@
       "thanks": "Your pack keeps daily puzzles free and ad-free for every player."
     },
     "minimum": "The minimum is {{min}}. Enter {{min}} or more."
+  },
+  "sharePic": {
+    "daily": "Daily",
+    "won": "Survived all {{rounds}} rounds",
+    "flawless": "Flawless! All {{rounds}} rounds",
+    "close": "So close! Out in the final round",
+    "out": "Knocked out in round {{round}}",
+    "beat": "Better than {{pct}}% of players",
+    "further": "Still further than {{pct}}% of players",
+    "beatMe": "{{place}} beat me today",
+    "dareWin": "Can you beat me?",
+    "dareLoss": "Can you survive it?",
+    "score": "Score",
+    "streak": "day streak",
+    "button": "Picture",
+    "saved": "Picture saved",
+    "rounds": "Rounds"
+  },
+  "teaser": {
+    "tomorrow": "Tomorrow: {{place}}.",
+    "clear": "Can you clear all {{count}} countries?",
+    "mystery": "Which continent will it be?"
+  },
+  "lossHelp": {
+    "progress": "You eliminated {{done}} of {{total}} countries.",
+    "toughest": "Round {{round}} was the toughest: only {{pct}}% aced it.",
+    "keepGoing": "Every game teaches you more countries. Try another one!"
+  },
+  "recap": {
+    "title": "Your week",
+    "days": "{{days}}/7 days played",
+    "button": "Share my week",
+    "share": "My Kliminate week: {{days}}/7"
+  },
+  "practice": {
+    "button": "Practice this puzzle",
+    "label": "Practice",
+    "notCounted": "Practice games don't count toward your stats, streak or the leaderboard.",
+    "again": "Practice again",
+    "backToResult": "Your result"
+  },
+  "savePrompt": {
+    "winTitle": "Save this win and start your streak",
+    "winBody": "Guest games live only in this browser. Sign in to keep your wins, streak and badges on any device.",
+    "streakTitle_one": "Your {{count}} day streak lives only in this browser",
+    "streakTitle_other": "Your {{count}} day streak lives only in this browser",
+    "streakBody": "Save it? Sign in and it follows you to any device. Free, takes a few seconds.",
+    "email": "Use email instead",
+    "later": "Not now"
+  },
+  "notify": {
+    "title": "Notifications",
+    "titleNew_one": "Notifications, {{count}} new",
+    "titleNew_other": "Notifications, {{count}} new",
+    "empty": "Nothing yet. Share a result and see how your friends do!",
+    "friendBeat": "{{name}} beat your score on {{no}} ({{score}} vs your {{mine}}). Rematch?",
+    "youBeat": "You beat {{name}} on {{no}} (your {{mine}} vs {{score}}).",
+    "friendsPlayed_one": "{{count}} friend played your link on {{no}}: {{names}}",
+    "friendsPlayed_other": "{{count}} friends played your link on {{no}}: {{names}}",
+    "recruit": "{{name}} joined Kliminate from your link!",
+    "recruitMore_one": "Bring {{left}} more friend to unlock the next Recruiter badge ({{next}}).",
+    "recruitMore_other": "Bring {{left}} more friends to unlock the next Recruiter badge ({{next}}).",
+    "recruitAll": "You have every Recruiter badge. Legend!",
+    "badge": "New badge: {{badge}}",
+    "freeze_one": "Your streak freeze saved your {{count}} day streak.",
+    "freeze_other": "Your streak freeze saved your {{count}} day streak.",
+    "weekly": "You finished #{{place}} of {{players}} players last week.",
+    "supporter": "Thank you! Your Supporter Pack is confirmed.",
+    "minutes_one": "{{count}} min ago",
+    "minutes_other": "{{count}} min ago",
+    "hours_one": "{{count}} hour ago",
+    "hours_other": "{{count}} hours ago",
+    "days_one": "{{count}} day ago",
+    "days_other": "{{count}} days ago"
   }
 }

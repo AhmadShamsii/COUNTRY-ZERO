@@ -566,7 +566,9 @@
     "reached": "Tu as atteint la manche {{round}} sur {{rounds}}",
     "beat": "Tu es allé plus loin que {{pct}} % des joueurs",
     "tryContinents": "Essaie Continents (à tout moment)",
-    "nextIn": "Prochain défi dans"
+    "nextIn": "Prochain défi dans",
+    "streakKeep_one": "Série de {{count}} jour. Ne la brise pas !",
+    "streakKeep_other": "Série de {{count}} jours. Ne la brise pas !"
   },
   "scoring": {
     "title": "Comment fonctionne le score",
@@ -643,7 +645,8 @@
       "skill": "Talent",
       "consistency": "Régularité",
       "leaderboard": "Classement hebdomadaire",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Amis"
     },
     "rarity": {
       "common": "Commun",
@@ -827,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Supporter de Kliminate",
         "desc": "A obtenu le Supporter Pack de Kliminate. Merci !"
+      },
+      "recruiter": {
+        "name": "Recruteur",
+        "desc": "3 amis ont rejoint Kliminate grâce à ton lien."
+      },
+      "recruiter_10": {
+        "name": "Recruteur II",
+        "desc": "10 amis ont rejoint Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Recruteur III",
+        "desc": "25 amis ont rejoint Kliminate."
       }
     },
     "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
@@ -934,5 +949,79 @@
       "thanks": "Votre pack garde les défis quotidiens gratuits et sans pub pour tous."
     },
     "minimum": "Le minimum est de {{min}}. Saisissez {{min}} ou plus."
+  },
+  "sharePic": {
+    "daily": "Quotidien",
+    "won": "Survécu aux {{rounds}} manches",
+    "flawless": "Parfait ! Les {{rounds}} manches",
+    "close": "Si près ! Éliminé à la dernière manche",
+    "out": "Éliminé à la manche {{round}}",
+    "beat": "Mieux que {{pct}} % des joueurs",
+    "further": "Quand même plus loin que {{pct}} %",
+    "beatMe": "{{place}} m'a battu aujourd'hui",
+    "dareWin": "Tu peux me battre ?",
+    "dareLoss": "Tu peux survivre ?",
+    "score": "Score",
+    "streak": "jours de série",
+    "button": "Image",
+    "saved": "Image enregistrée",
+    "rounds": "Manches"
+  },
+  "teaser": {
+    "tomorrow": "Demain : {{place}}.",
+    "clear": "Peux-tu éliminer les {{count}} pays ?",
+    "mystery": "Quel continent sera-ce ?"
+  },
+  "lossHelp": {
+    "progress": "Tu as éliminé {{done}} pays sur {{total}}.",
+    "toughest": "La manche {{round}} était la plus dure : seuls {{pct}} % l’ont réussie sans faute.",
+    "keepGoing": "Chaque partie t’apprend de nouveaux pays. Essaie-en une autre !"
+  },
+  "recap": {
+    "title": "Ta semaine",
+    "days": "{{days}}/7 jours joués",
+    "button": "Partager ma semaine",
+    "share": "Ma semaine Kliminate : {{days}}/7"
+  },
+  "practice": {
+    "button": "S'entraîner sur ce puzzle",
+    "label": "Entraînement",
+    "notCounted": "Les parties d'entraînement ne comptent ni dans tes stats, ni dans ta série, ni au classement.",
+    "again": "S'entraîner encore",
+    "backToResult": "Ton résultat"
+  },
+  "savePrompt": {
+    "winTitle": "Garde cette victoire et lance ta série",
+    "winBody": "Les parties invité ne vivent que dans ce navigateur. Connecte-toi pour garder victoires, série et badges sur tous tes appareils.",
+    "streakTitle_one": "Ta série de {{count}} jour ne vit que dans ce navigateur",
+    "streakTitle_other": "Ta série de {{count}} jours ne vit que dans ce navigateur",
+    "streakBody": "La sauvegarder ? Connecte-toi et elle te suit partout. Gratuit, en quelques secondes.",
+    "email": "Utiliser l'e-mail",
+    "later": "Pas maintenant"
+  },
+  "notify": {
+    "title": "Notifications",
+    "titleNew_one": "Notifications, {{count}} nouvelle",
+    "titleNew_other": "Notifications, {{count}} nouvelles",
+    "empty": "Rien pour l’instant. Partage un résultat et vois comment s’en sortent tes amis !",
+    "friendBeat": "{{name}} a battu ton score sur {{no}} ({{score}} contre tes {{mine}}). Revanche ?",
+    "youBeat": "Tu as battu {{name}} sur {{no}} (tes {{mine}} contre {{score}}).",
+    "friendsPlayed_one": "{{count}} ami a joué ton lien {{no}} : {{names}}",
+    "friendsPlayed_other": "{{count}} amis ont joué ton lien {{no}} : {{names}}",
+    "recruit": "{{name}} a rejoint Kliminate grâce à ton lien !",
+    "recruitMore_one": "Encore {{left}} ami pour le prochain badge Recruteur ({{next}}).",
+    "recruitMore_other": "Encore {{left}} amis pour le prochain badge Recruteur ({{next}}).",
+    "recruitAll": "Tu as tous les badges Recruteur. Légende !",
+    "badge": "Nouveau badge : {{badge}}",
+    "freeze_one": "Ton gel de série a sauvé ta série de {{count}} jour.",
+    "freeze_other": "Ton gel de série a sauvé ta série de {{count}} jours.",
+    "weekly": "Tu as fini #{{place}} sur {{players}} joueurs la semaine dernière.",
+    "supporter": "Merci ! Ton Supporter Pack est confirmé.",
+    "minutes_one": "il y a {{count}} min",
+    "minutes_other": "il y a {{count}} min",
+    "hours_one": "il y a {{count}} heure",
+    "hours_other": "il y a {{count}} heures",
+    "days_one": "il y a {{count}} jour",
+    "days_other": "il y a {{count}} jours"
   }
 }

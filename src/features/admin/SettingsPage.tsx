@@ -21,6 +21,7 @@ export function SettingsPage() {
   }
   return (
     <div className="space-y-8">
+      <Announcements />
       <Taxonomy groups={groups.data ?? []} cats={cats.data ?? []} counts={counts} />
       <section>
         <H1>Game configuration</H1>
@@ -213,5 +214,64 @@ function GroupForm({ g, isNew, onSave, onCancel }: { g: CategoryGroup; isNew: bo
         </Button>
       </div>
     </Card>
+  );
+}
+
+/** "New feature" announcements: shown in every player's notification bell for 30 days. At most one a week. */
+function Announcements() {
+  const qc = useQueryClient();
+  const list = useQuery({ queryKey: ['admin', 'announcements'], queryFn: adminApi.announcements });
+  const [message, setMessage] = useState('');
+  const [link, setLink] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const last = list.data?.[0];
+  const tooSoon = !!last && Date.now() - new Date(last.created_at).getTime() < 7 * 864e5;
+  const send = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await adminApi.announce(message.trim(), link.trim() || null);
+      setMessage('');
+      setLink('');
+      setMsg({ ok: true, text: 'Sent. Players see it in their notification bell.' });
+      void qc.invalidateQueries({ queryKey: ['admin', 'announcements'] });
+    } catch (e) {
+      const t = errText(e);
+      setMsg({ ok: false, text: t === 'announcement_too_soon' ? 'Only one announcement a week.' : t });
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <section data-testid="announcements">
+      <H1>Announcements</H1>
+      <p className="mb-3 text-sm text-[var(--muted)]">Tell players about a new feature. It shows in every player&apos;s notification bell for 30 days. At most one a week.</p>
+      <Card className="space-y-3">
+        <Labeled label={`Message (${message.length}/280)`}>
+          <input className={inputCls} maxLength={280} value={message} onChange={(e) => setMessage(e.target.value)} placeholder="New: practice any puzzle you finished!" />
+        </Labeled>
+        <Labeled label="Link (optional, a page on the site such as /archive)">
+          <input className={inputCls} value={link} onChange={(e) => setLink(e.target.value)} placeholder="/archive" />
+        </Labeled>
+        <div className="flex items-center gap-3">
+          <Button onClick={() => void send()} disabled={busy || !message.trim() || tooSoon || (!!link.trim() && !link.trim().startsWith('/'))}>
+            Send announcement
+          </Button>
+          {tooSoon && <span className="text-xs text-[var(--muted)]">Next one possible {new Date(new Date(last.created_at).getTime() + 7 * 864e5).toLocaleDateString()}.</span>}
+        </div>
+        <Msg m={msg} />
+        {!!list.data?.length && (
+          <ul className="space-y-1 text-sm">
+            {list.data.map((a) => (
+              <li key={a.id} className="text-[var(--muted)]">
+                {new Date(a.created_at).toLocaleDateString()}: <span className="text-[var(--text)]">{a.message}</span>
+                {a.link ? ` (${a.link})` : ''}
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </section>
   );
 }

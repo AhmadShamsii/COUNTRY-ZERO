@@ -566,7 +566,9 @@
     "reached": "Llegaste a la ronda {{round}} de {{rounds}}",
     "beat": "Llegaste más lejos que el {{pct}} % de los jugadores",
     "tryContinents": "Prueba Continentes (juega cuando quieras)",
-    "nextIn": "Próximo reto en"
+    "nextIn": "Próximo reto en",
+    "streakKeep_one": "Racha de {{count}} día. ¡No la rompas!",
+    "streakKeep_other": "Racha de {{count}} días. ¡No la rompas!"
   },
   "scoring": {
     "title": "Cómo funciona la puntuación",
@@ -643,7 +645,8 @@
       "skill": "Habilidad",
       "consistency": "Constancia",
       "leaderboard": "Clasificación semanal",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Amigos"
     },
     "rarity": {
       "common": "Común",
@@ -827,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Supporter de Kliminate",
         "desc": "Conseguiste el Supporter Pack de Kliminate. ¡Gracias!"
+      },
+      "recruiter": {
+        "name": "Reclutador",
+        "desc": "Trajiste 3 amigos a Kliminate con tu enlace."
+      },
+      "recruiter_10": {
+        "name": "Reclutador II",
+        "desc": "Trajiste 10 amigos a Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Reclutador III",
+        "desc": "Trajiste 25 amigos a Kliminate."
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
@@ -934,5 +949,79 @@
       "thanks": "Tu pack mantiene los retos diarios gratis y sin anuncios para todos."
     },
     "minimum": "El mínimo es {{min}}. Introduce {{min}} o más."
+  },
+  "sharePic": {
+    "daily": "Diario",
+    "won": "Sobreviví las {{rounds}} rondas",
+    "flawless": "¡Perfecto! Las {{rounds}} rondas",
+    "close": "¡Casi! Fuera en la ronda final",
+    "out": "Eliminado en la ronda {{round}}",
+    "beat": "Mejor que el {{pct}}% de los jugadores",
+    "further": "Aun así llegué más lejos que el {{pct}}%",
+    "beatMe": "{{place}} me ganó hoy",
+    "dareWin": "¿Puedes superarme?",
+    "dareLoss": "¿Puedes sobrevivir?",
+    "score": "Puntos",
+    "streak": "días de racha",
+    "button": "Imagen",
+    "saved": "Imagen guardada",
+    "rounds": "Rondas"
+  },
+  "teaser": {
+    "tomorrow": "Mañana: {{place}}.",
+    "clear": "¿Puedes eliminar los {{count}} países?",
+    "mystery": "¿Qué continente será?"
+  },
+  "lossHelp": {
+    "progress": "Eliminaste {{done}} de {{total}} países.",
+    "toughest": "La ronda {{round}} fue la más difícil: solo el {{pct}}% la hizo perfecta.",
+    "keepGoing": "Cada partida te enseña más países. ¡Prueba otra!"
+  },
+  "recap": {
+    "title": "Tu semana",
+    "days": "{{days}}/7 días jugados",
+    "button": "Compartir mi semana",
+    "share": "Mi semana en Kliminate: {{days}}/7"
+  },
+  "practice": {
+    "button": "Practicar este puzle",
+    "label": "Práctica",
+    "notCounted": "Las partidas de práctica no cuentan para tus estadísticas, racha ni clasificación.",
+    "again": "Practicar otra vez",
+    "backToResult": "Tu resultado"
+  },
+  "savePrompt": {
+    "winTitle": "Guarda esta victoria y empieza tu racha",
+    "winBody": "Las partidas como invitado solo viven en este navegador. Inicia sesión para conservar victorias, racha e insignias en cualquier dispositivo.",
+    "streakTitle_one": "Tu racha de {{count}} día solo vive en este navegador",
+    "streakTitle_other": "Tu racha de {{count}} días solo vive en este navegador",
+    "streakBody": "¿La guardas? Inicia sesión y te seguirá a cualquier dispositivo. Gratis y en segundos.",
+    "email": "Usar correo",
+    "later": "Ahora no"
+  },
+  "notify": {
+    "title": "Notificaciones",
+    "titleNew_one": "Notificaciones, {{count}} nueva",
+    "titleNew_other": "Notificaciones, {{count}} nuevas",
+    "empty": "Nada todavía. ¡Comparte un resultado y mira cómo les va a tus amigos!",
+    "friendBeat": "{{name}} superó tu puntuación en {{no}} ({{score}} contra tus {{mine}}). ¿Revancha?",
+    "youBeat": "Superaste a {{name}} en {{no}} (tus {{mine}} contra {{score}}).",
+    "friendsPlayed_one": "{{count}} amigo jugó tu enlace de {{no}}: {{names}}",
+    "friendsPlayed_other": "{{count}} amigos jugaron tu enlace de {{no}}: {{names}}",
+    "recruit": "¡{{name}} se unió a Kliminate con tu enlace!",
+    "recruitMore_one": "Trae {{left}} amigo más para la siguiente insignia Reclutador ({{next}}).",
+    "recruitMore_other": "Trae {{left}} amigos más para la siguiente insignia Reclutador ({{next}}).",
+    "recruitAll": "Tienes todas las insignias Reclutador. ¡Leyenda!",
+    "badge": "Nueva insignia: {{badge}}",
+    "freeze_one": "Tu protector de racha salvó tu racha de {{count}} día.",
+    "freeze_other": "Tu protector de racha salvó tu racha de {{count}} días.",
+    "weekly": "Quedaste #{{place}} de {{players}} jugadores la semana pasada.",
+    "supporter": "¡Gracias! Tu Supporter Pack está confirmado.",
+    "minutes_one": "hace {{count}} min",
+    "minutes_other": "hace {{count}} min",
+    "hours_one": "hace {{count}} hora",
+    "hours_other": "hace {{count}} horas",
+    "days_one": "hace {{count}} día",
+    "days_other": "hace {{count}} días"
   }
 }

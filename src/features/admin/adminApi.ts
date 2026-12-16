@@ -223,6 +223,11 @@ export const adminApi = {
   dashboard: () => adminRpc<Record<string, unknown>>('admin_dashboard'),
   liveStats: (from: string, to: string, tz: string) => adminRpc<LiveStats>('admin_live_stats', { p_from: from, p_to: to, p_tz: tz }),
   upcomingDays: (today: string) => adminRpc<UpcomingDays>('admin_upcoming_days', { p_today: today }),
+  announcements: () => adminRpc<{ id: number; message: string; link: string | null; created_at: string }[]>('admin_announcements'),
+  announce: (message: string, link: string | null) => adminRpc<{ id: number }>('admin_announce', { p_message: message, p_link: link }),
+  retention: (from: string, to: string, tz: string) => adminRpc<Retention>('admin_retention', { p_from: from, p_to: to, p_tz: tz }),
+  recentPlayers: (from: string, to: string, tz: string, kind: 'all' | 'registered' | 'guest', offset: number, limit: number) =>
+    adminRpc<RecentPlayersPage>('admin_recent_players', { p_from: from, p_to: to, p_tz: tz, p_kind: kind, p_offset: offset, p_limit: limit }),
   dailyStats: (from: string, to: string, tz: string) => adminRpc<DailyStats>('admin_daily_stats', { p_from: from, p_to: to, p_tz: tz }),
   playerDetail: (userId: string) => adminRpc<PlayerDetail>('admin_player_detail', { p_user: userId }),
   questions: () =>
@@ -347,10 +352,28 @@ export interface LiveStats {
   campaigns: { campaign: string; visitors: number }[];
   modes: { mode: string; games: number; players: number; won: number; finished: number }[];
   countries: { country: string; players: number }[];
-  recent_players: {
-    user_id: string; kind: 'registered' | 'guest'; display_name: string; country: string | null; avatar: string | null;
-    joined_at: string; games: number; won: number; source: string | null; last_active: string | null; online: boolean;
-  }[];
+}
+
+/** admin_recent_players: one page of the Recent players list (paged on the server, migration 091). */
+export interface RecentPlayer {
+  user_id: string; kind: 'registered' | 'guest'; display_name: string; country: string | null; avatar: string | null;
+  joined_at: string; games: number; won: number; source: string | null; last_active: string | null; online: boolean;
+}
+export interface RecentPlayersPage { total: number; rows: RecentPlayer[] }
+
+/** One row of admin_retention: players whose first game was in the range, and whether they came back. */
+export interface RetentionRow {
+  n: number; won: number; lost: number; quit: number;
+  /** Players old enough to count for D1 (first game before today) and how many played again the next day. */
+  d1_n: number; d1: number;
+  /** Players old enough to count for D7 (first game 7+ days ago) and how many played again within 7 days. */
+  d7_n: number; d7: number;
+}
+export interface Retention {
+  total: RetentionRow | null;
+  registered_return: { registered: number; registered_d7: number; guests: number; guests_d7: number };
+  by_source: (RetentionRow & { src: string })[];
+  shares: { method: string; shares: number }[];
 }
 
 export interface PlayerDetail {

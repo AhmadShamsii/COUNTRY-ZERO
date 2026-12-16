@@ -566,7 +566,9 @@
     "reached": "Du hast Runde {{round}} von {{rounds}} erreicht",
     "beat": "Du bist weiter gekommen als {{pct}} % der Spieler",
     "tryContinents": "Kontinente spielen (jederzeit)",
-    "nextIn": "Nächstes Rätsel in"
+    "nextIn": "Nächstes Rätsel in",
+    "streakKeep_one": "{{count}} Tag in Folge. Nicht abreißen lassen!",
+    "streakKeep_other": "{{count}} Tage in Folge. Nicht abreißen lassen!"
   },
   "scoring": {
     "title": "So funktioniert die Wertung",
@@ -643,7 +645,8 @@
       "skill": "Können",
       "consistency": "Beständigkeit",
       "leaderboard": "Wochenrangliste",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Freunde"
     },
     "rarity": {
       "common": "Gewöhnlich",
@@ -827,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Kliminate-Supporter",
         "desc": "Hat das Kliminate Supporter Pack geholt. Danke!"
+      },
+      "recruiter": {
+        "name": "Werber",
+        "desc": "3 Freunde über deinen Link zu Kliminate gebracht."
+      },
+      "recruiter_10": {
+        "name": "Werber II",
+        "desc": "10 Freunde zu Kliminate gebracht."
+      },
+      "recruiter_25": {
+        "name": "Werber III",
+        "desc": "25 Freunde zu Kliminate gebracht."
       }
     },
     "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."
@@ -934,5 +949,79 @@
       "thanks": "Dein Pack hält die täglichen Rätsel kostenlos und werbefrei für alle."
     },
     "minimum": "Der Mindestbetrag ist {{min}}. Gib {{min}} oder mehr ein."
+  },
+  "sharePic": {
+    "daily": "Täglich",
+    "won": "Alle {{rounds}} Runden überlebt",
+    "flawless": "Fehlerfrei! Alle {{rounds}} Runden",
+    "close": "So knapp! In der letzten Runde raus",
+    "out": "In Runde {{round}} ausgeschieden",
+    "beat": "Besser als {{pct}} % der Spieler",
+    "further": "Trotzdem weiter als {{pct}} %",
+    "beatMe": "{{place}} hat mich heute geschlagen",
+    "dareWin": "Schaffst du mehr?",
+    "dareLoss": "Überlebst du es?",
+    "score": "Punkte",
+    "streak": "Tage in Folge",
+    "button": "Bild",
+    "saved": "Bild gespeichert",
+    "rounds": "Runden"
+  },
+  "teaser": {
+    "tomorrow": "Morgen: {{place}}.",
+    "clear": "Schaffst du alle {{count}} Länder?",
+    "mystery": "Welcher Kontinent wird es?"
+  },
+  "lossHelp": {
+    "progress": "Du hast {{done}} von {{total}} Ländern eliminiert.",
+    "toughest": "Runde {{round}} war die schwerste: nur {{pct}} % schafften sie fehlerfrei.",
+    "keepGoing": "Jedes Spiel bringt dir neue Länder bei. Versuch noch eins!"
+  },
+  "recap": {
+    "title": "Deine Woche",
+    "days": "{{days}}/7 Tage gespielt",
+    "button": "Meine Woche teilen",
+    "share": "Meine Kliminate-Woche: {{days}}/7"
+  },
+  "practice": {
+    "button": "Dieses Rätsel üben",
+    "label": "Übung",
+    "notCounted": "Übungsspiele zählen nicht für Statistik, Serie oder Rangliste.",
+    "again": "Nochmal üben",
+    "backToResult": "Dein Ergebnis"
+  },
+  "savePrompt": {
+    "winTitle": "Sichere diesen Sieg und starte deine Serie",
+    "winBody": "Gastspiele leben nur in diesem Browser. Melde dich an, um Siege, Serie und Abzeichen auf jedem Gerät zu behalten.",
+    "streakTitle_one": "Deine {{count}}-Tage-Serie lebt nur in diesem Browser",
+    "streakTitle_other": "Deine {{count}}-Tage-Serie lebt nur in diesem Browser",
+    "streakBody": "Sichern? Melde dich an und sie folgt dir auf jedes Gerät. Kostenlos, in Sekunden.",
+    "email": "Lieber per E-Mail",
+    "later": "Nicht jetzt"
+  },
+  "notify": {
+    "title": "Benachrichtigungen",
+    "titleNew_one": "Benachrichtigungen, {{count}} neu",
+    "titleNew_other": "Benachrichtigungen, {{count}} neu",
+    "empty": "Noch nichts. Teile ein Ergebnis und sieh, wie deine Freunde abschneiden!",
+    "friendBeat": "{{name}} hat deine Punktzahl bei {{no}} geschlagen ({{score}} gegen deine {{mine}}). Revanche?",
+    "youBeat": "Du hast {{name}} bei {{no}} geschlagen (deine {{mine}} gegen {{score}}).",
+    "friendsPlayed_one": "{{count}} Freund hat deinen Link {{no}} gespielt: {{names}}",
+    "friendsPlayed_other": "{{count}} Freunde haben deinen Link {{no}} gespielt: {{names}}",
+    "recruit": "{{name}} ist über deinen Link zu Kliminate gekommen!",
+    "recruitMore_one": "Noch {{left}} Freund bis zum nächsten Werber-Abzeichen ({{next}}).",
+    "recruitMore_other": "Noch {{left}} Freunde bis zum nächsten Werber-Abzeichen ({{next}}).",
+    "recruitAll": "Du hast alle Werber-Abzeichen. Legende!",
+    "badge": "Neues Abzeichen: {{badge}}",
+    "freeze_one": "Dein Serienschutz hat deine {{count}}-Tage-Serie gerettet.",
+    "freeze_other": "Dein Serienschutz hat deine {{count}}-Tage-Serie gerettet.",
+    "weekly": "Du warst letzte Woche #{{place}} von {{players}} Spielern.",
+    "supporter": "Danke! Dein Supporter Pack ist bestätigt.",
+    "minutes_one": "vor {{count}} Min.",
+    "minutes_other": "vor {{count}} Min.",
+    "hours_one": "vor {{count}} Stunde",
+    "hours_other": "vor {{count}} Stunden",
+    "days_one": "vor {{count}} Tag",
+    "days_other": "vor {{count}} Tagen"
   }
 }

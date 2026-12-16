@@ -12,6 +12,24 @@ const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SE
 const site = 'https://kliminate.com';
 const json = (b: unknown, status = 200) => new Response(JSON.stringify(b), { status, headers: { 'Content-Type': 'application/json' } });
 
+type Alert = { id: number; language: string | null; data: { name?: string; score?: number; your_score?: number; puzzle_no?: number | null; your_attempt?: string }; push: { endpoint: string; p256dh: string; auth: string }[] };
+
+const ALERT: Record<string, { title: string; body: string }> = {
+  en: { title: '{name} beat your score!', body: 'Kliminate{no}: {score} vs your {mine}. Rematch?' },
+  es: { title: '¡{name} superó tu puntuación!', body: 'Kliminate{no}: {score} contra tus {mine}. ¿Revancha?' },
+  fr: { title: '{name} a battu ton score !', body: 'Kliminate{no} : {score} contre tes {mine}. Revanche ?' },
+  de: { title: '{name} hat deine Punktzahl geschlagen!', body: 'Kliminate{no}: {score} gegen deine {mine}. Revanche?' },
+  pt: { title: '{name} superou sua pontuação!', body: 'Kliminate{no}: {score} contra seus {mine}. Revanche?' },
+  ar: { title: '{name} تفوّق على نتيجتك!', body: 'Kliminate{no}: {score} مقابل {mine}. هل تريد ردّ الاعتبار؟' },
+};
+function alertText(a: Alert) {
+  const t = ALERT[(a.language ?? 'en').slice(0, 2)] ?? ALERT.en;
+  const fill = (s: string) =>
+    s.replace('{name}', a.data.name ?? 'A friend').replace('{no}', a.data.puzzle_no ? ` #${a.data.puzzle_no}` : '')
+      .replace('{score}', String(a.data.score ?? 0)).replace('{mine}', String(a.data.your_score ?? 0));
+  return { title: fill(t.title), body: fill(t.body), tag: 'friend-alert', url: `${site}${a.data.your_attempt ? `/results/${a.data.your_attempt}` : '/'}?utm_source=alert&utm_medium=push` };
+}
+
 type Due = { user_id: string; email: string | null; language: string | null; local_date: string; push: { endpoint: string; p256dh: string; auth: string }[] };
 
 Deno.serve(async (req) => {
@@ -19,7 +37,7 @@ Deno.serve(async (req) => {
   if (kErr || !keys) return json({ error: 'keys_unavailable' }, 503);
   const k = keys as Record<string, string>;
   if (!k.reminder_cron_secret || req.headers.get('x-cron-secret') !== k.reminder_cron_secret) return json({ error: 'forbidden' }, 403);
-  let body: { dry?: boolean } = {};
+  let body: { dry?: boolean; alerts?: boolean } = {};
   try {
     body = await req.json();
   } catch {
@@ -30,6 +48,26 @@ Deno.serve(async (req) => {
   if (vapid) webpush.setVapidDetails(k.reminder_vapid_subject || site, k.reminder_vapid_public, k.reminder_vapid_private);
   const resend = k.reminder_resend_key;
   const from = k.reminder_from || 'Kliminate <noreply@kliminate.com>';
+
+  // {"alerts": true}: send pending "a friend beat your score" phone alerts (migration 093), nothing else.
+  if (body.alerts === true) {
+    if (!vapid) return json({ alerts: 0, push_key: false });
+    const { data: due, error: aErr } = await db.rpc('alerts_due_internal');
+    if (aErr) return json({ error: 'alerts_failed', detail: aErr.message }, 500);
+    let sent = 0;
+    for (const a of (due ?? []) as Alert[]) {
+      const msg = alertText(a);
+      for (const s of a.push)
+        try {
+          await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, JSON.stringify(msg), { TTL: 12 * 3600 });
+          sent++;
+        } catch (e) {
+          const code = (e as { statusCode?: number }).statusCode;
+          if (code === 404 || code === 410) await db.rpc('drop_push_subscription_internal', { p_endpoint: s.endpoint });
+        }
+    }
+    return json({ alerts: (due ?? []).length, sent });
+  }
 
   const { data, error } = await db.rpc('reminders_due_internal', { p_now: new Date().toISOString() });
   if (error) return json({ error: 'due_failed', detail: error.message }, 500);
