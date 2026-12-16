@@ -60,7 +60,8 @@ declare
   v_last timestamptz := (select max(started_at) from public.attempts where user_id = p_user and kind = 'daily' and not is_recovery);
 begin
   update public.profiles set winback_sent_at = now()
-  where user_id = p_user and winback_emails and (winback_sent_at is null or winback_sent_at < v_last);
+  where user_id = p_user and winback_emails and (winback_sent_at is null or winback_sent_at < v_last)
+    and v_last < now() - interval '3 days'; -- still away (a game started after the due list was read cancels it)
   return found;
 end $$;
 
