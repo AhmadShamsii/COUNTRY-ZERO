@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import clsx from 'clsx';
 import { useAuth } from '@/features/auth/AuthProvider';
-import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/lib/supabase';
 import { AudioControls } from '@/components/AudioControls';
 import { SiteMenu } from '@/components/SiteMenu';
@@ -22,13 +21,15 @@ export function Layout() {
   const loc = useLocation();
   const fullBleed = loc.pathname.startsWith('/play/') || loc.pathname.startsWith('/practice/') || loc.pathname === '/tutorial' || loc.pathname === '/atlas' || loc.pathname.startsWith('/atlas/');
   const lobby = loc.pathname === '/';
-  // Background music plays only while a round is in progress: from the game screen opening until the
-  // game ends. Home, menus, results and the end-of-game screen stay quiet (sound effects still play).
+  // Background music plays while a round is in progress (from the game screen opening until the game
+  // ends) and in the atlas. Home, menus, results and the end-of-game screen stay quiet (effects still play).
   const gameOver = useGameStore((s) => s.phase === 'finished' || (!!s.attempt && s.attempt.status !== 'in_progress'));
   useEffect(() => {
     const p = loc.pathname;
     const inRound = (p.startsWith('/play/') || p.startsWith('/practice/') || p === '/tutorial') && !gameOver;
-    setScene(inRound ? 'game' : 'none');
+    // The atlas has its own calm music, on by default (Ahmad 2026-12-16); it still follows the sound settings.
+    const atlas = p === '/atlas' || p.startsWith('/atlas/');
+    setScene(inRound ? 'game' : atlas ? 'lobby' : 'none');
     portalGameplay(inRound);
   }, [loc.pathname, gameOver]);
 
@@ -50,7 +51,6 @@ export function Layout() {
           <div className="ms-auto flex items-center gap-1 sm:gap-2" data-testid="top-controls">
             <AudioControls />
             <NotificationBell />
-            <LanguageSwitcher />
             <SiteMenu />
             <AccountMenu />
           </div>

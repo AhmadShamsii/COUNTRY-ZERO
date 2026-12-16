@@ -14,7 +14,8 @@ for (const theme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('lobby-map')).toHaveAttribute('data-map-status', 'ready', { timeout: 30_000 });
     await page.waitForTimeout(2500);
     await page.screenshot({ path: `${dir}/${theme}-lobby.png` });
-    await page.getByTestId('open-howto').click();
+    await page.getByTestId('site-menu-btn').click();
+    await page.getByTestId('menu-howto').click();
     await page.waitForTimeout(400);
     await page.screenshot({ path: `${dir}/${theme}-howto.png` });
     await page.keyboard.press('Escape');

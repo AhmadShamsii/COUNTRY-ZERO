@@ -12,6 +12,8 @@ import { formatDate, formatDuration, formatTime, localized } from '@/utils/forma
 import { modeLabel } from '@/features/challenges/shared';
 import { endReasonKey, gameStats, usePlayAnother } from './outcome';
 import { SharePicture } from './ShareButton';
+import { LossLines } from './ResultExtras';
+import { atlasPath } from '@/features/atlas/atlasData';
 import { FriendCompare, RematchShareButton } from './FriendCompare';
 import { NextPuzzle } from './NextPuzzle';
 import { CountryGroup, RoundFacts } from './ReviewPanel';
@@ -84,13 +86,12 @@ export default function ResultsPage() {
         <h1 className={clsx('relative mt-2 font-display text-5xl sm:text-6xl', won ? 'text-[var(--gold)]' : 'text-[var(--danger)]')} data-testid="result-title">
           {won ? t('results.won') : t('results.lost')}
         </h1>
-        <p className="relative mt-1 text-[var(--muted)]" data-testid="result-reason">
-          {t(endReasonKey(a), { country: a.final_country_id ? countryName(a.final_country_id, lang) : '' })}
-        </p>
-        {daily && !!share.data?.streak && (
-          <p className="relative mt-1 font-bold text-[var(--gold)]" data-testid="result-streak">
-            🔥 {t('home.streak', { count: share.data.streak })}
+        {won ? (
+          <p className="relative mt-1 text-[var(--muted)]" data-testid="result-reason">
+            {t(endReasonKey(a))}
           </p>
+        ) : (
+          <LossLines a={a} beat={daily ? share.data?.beat_pct : undefined} />
         )}
 
         <div className="relative mt-6 flex flex-col items-center justify-center gap-6 sm:flex-row sm:gap-12">
@@ -110,6 +111,9 @@ export default function ResultsPage() {
               <div className="mt-2 flex flex-col items-center gap-2">
                 <Flag id={hidden.id} size={88} className="rounded-md" eager />
                 <p className="font-game text-2xl font-black">{countryName(hidden.id, lang)}</p>
+                <Link to={atlasPath(hidden.id)} className="text-sm font-bold text-[var(--primary)] underline-offset-2 hover:underline" data-testid="learn-hidden">
+                  {t('atlas.learnAbout', { name: countryName(hidden.id, lang) })} →
+                </Link>
               </div>
             </div>
           )}
@@ -138,11 +142,15 @@ export default function ResultsPage() {
         </dl>
 
         <div className="relative mx-auto mt-8 grid max-w-md gap-2">
-          <RematchShareButton a={a} />
-          <SharePicture a={a} />
-          <Link to={`/practice/${a.id}`} className={buttonClass('outline', 'md')} data-testid="results-practice">
-            <span aria-hidden>↻</span> {t('practice.button')}
-          </Link>
+          {!won && (
+            <Link to={`/practice/${a.id}`} className={buttonClass('secondary', 'lg')} data-testid="results-practice">
+              <span aria-hidden>↻</span> {t('practice.button')}
+            </Link>
+          )}
+          <div className="grid grid-cols-[1fr_auto] gap-2">
+            <RematchShareButton a={a} />
+            <SharePicture a={a} className="h-full" />
+          </div>
           {daily && <NextPuzzle className="text-center text-sm font-semibold text-[var(--muted)]" />}
           <Button size="lg" variant="secondary" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
             {another.busy && <span className="cz-spinner" aria-hidden />}

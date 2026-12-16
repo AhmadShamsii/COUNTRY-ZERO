@@ -7,6 +7,7 @@ import { BY_ID, COUNTRIES, countryName, matchesQuery, normalizeSearch, type Coun
 import { MapController, webglSupported } from '@/features/map/MapController';
 import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip';
 import { useTheme } from '@/lib/theme';
+import { sfx } from '@/lib/audio';
 import { assetUrl } from '@/lib/portal';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { Flag } from '@/components/Flag';
@@ -39,7 +40,10 @@ export default function AtlasPage() {
     setListOpen(false);
     nav(`/atlas/${slugOf(c)}`, { replace: !!selected });
   };
-  const close = () => nav('/atlas', { replace: true });
+  const close = () => {
+    sfx('modalClose');
+    nav('/atlas', { replace: true });
+  };
 
   // Title and description for search engines and shared links.
   useEffect(() => {
@@ -53,7 +57,10 @@ export default function AtlasPage() {
   // Opening a place counts it as explored (kept in this browser, and on the account when signed in).
   useEffect(() => {
     if (!selected) return;
-    if (useExplored.getState().add(selected.id)) {
+    const fresh = useExplored.getState().add(selected.id);
+    // A new place gets the bright "correct" chime, one seen before a softer reveal.
+    sfx(fresh ? 'correct' : 'reveal');
+    if (fresh) {
       if (session) atlasApi.explore([selected.id]).then(afterExplore).catch(() => undefined);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -192,6 +199,8 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
   const ctl = useRef<MapController | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(!webglSupported());
+  // Bumped by the Retry button: mounts a fresh map.
+  const [attempt, setAttempt] = useState(0);
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
   const langRef = useRef(lang);
@@ -203,6 +212,13 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
     const map = new MapController();
     ctl.current = map;
     let cancelled = false;
+    let loaded = false;
+    // A dialog closed by the navigation that brought us here (the results card) can leave the page
+    // locked for a moment; make sure the map can take pointer events and has its real size.
+    document.body.style.removeProperty('pointer-events');
+    const fit = [60, 300, 900].map((ms) => window.setTimeout(() => !cancelled && map.resize(), ms));
+    // If the map has not loaded after a while, offer a retry instead of an empty sea.
+    const watchdog = window.setTimeout(() => !cancelled && !loaded && setFailed(true), 12_000);
     map
       .mount(
         ref.current,
@@ -214,19 +230,29 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
         },
         useTheme.getState().theme,
       )
-      .then(() => !cancelled && setReady(true))
+      .then(() => {
+        loaded = true;
+        if (cancelled) return;
+        window.clearTimeout(watchdog);
+        map.resize();
+        setReady(true);
+      })
       .catch(() => !cancelled && setFailed(true));
     const unsubTheme = useTheme.subscribe((s) => map.setTheme(s.theme));
     const ro = new ResizeObserver(() => map.resize());
     ro.observe(ref.current);
     return () => {
       cancelled = true;
+      fit.forEach((id) => window.clearTimeout(id));
+      window.clearTimeout(watchdog);
       unsubTheme();
       ro.disconnect();
       map.destroy();
       ctl.current = null;
+      painted.current = new Set();
+      prevSel.current = null;
     };
-  }, []);
+  }, [attempt]);
 
   // Explored places turn green.
   const painted = useRef(new Set<string>());
@@ -252,11 +278,27 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
 
   return (
     <div className="relative h-full min-h-[60vh] w-full flex-1 overflow-hidden bg-[var(--ocean)]">
-      {!failed && <div ref={ref} style={{ position: 'absolute', inset: 0 }} role="application" aria-label={t('atlas.mapLabel')} data-testid="atlas-map" />}
+      {!failed && <div key={attempt} ref={ref} style={{ position: 'absolute', inset: 0 }} role="application" aria-label={t('atlas.mapLabel')} data-testid="atlas-map" />}
       <div ref={tipRef} hidden className={TIP_CLASS} style={{ left: 0, top: 0 }} aria-hidden />
       {failed && (
         <p className="absolute inset-0 grid place-items-center p-6 pt-48 text-center text-sm text-[var(--muted)]" role="status">
-          {t('atlas.noMap')}
+          <span>
+            {t('atlas.noMap')}
+            {webglSupported() && (
+              <button
+                type="button"
+                className="mt-3 block w-full font-bold text-[var(--primary)] underline"
+                onClick={() => {
+                  setReady(false);
+                  setFailed(false);
+                  setAttempt((n) => n + 1);
+                }}
+                data-testid="atlas-map-retry"
+              >
+                {t('common.retry')}
+              </button>
+            )}
+          </span>
         </p>
       )}
       {ready && (

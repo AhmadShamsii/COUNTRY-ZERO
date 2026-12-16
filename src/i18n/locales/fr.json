@@ -1089,6 +1089,7 @@
     },
     "learnTitle": "Découvrir les pays",
     "learnAbout": "Découvrir : {{name}}",
-    "learnMissed": "Les pays que vous avez manqués. Touchez-en un pour le découvrir."
+    "learnMissed": "Les pays que vous avez manqués. Touchez-en un pour le découvrir.",
+    "homeButton": "Découvrir les pays"
   }
 }

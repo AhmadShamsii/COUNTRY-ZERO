@@ -11,7 +11,6 @@ import { Button, buttonClass, Dialog } from '@/components/ui';
 import { setTutorialStatus, tutorialStatus } from '@/features/tutorial/tutorial';
 import { useNow } from '@/hooks/useNow';
 import { formatDuration, nextMidnight } from '@/utils/format';
-import { useHowToPlay } from '@/components/HowToPlay';
 import { track, trafficSource } from '@/lib/analytics';
 import { Countdown, usePlayGate } from '@/features/challenges/shared';
 import { ArchiveDialog } from './LobbyDialogs';
@@ -87,7 +86,6 @@ export default function HomePage() {
   const mapReady = useAfterLoad();
   const { session, loading, isGuest, claimedCount, ensureSession } = useAuth();
   const qc = useQueryClient();
-  const howto = useHowToPlay();
   const gate = usePlayGate();
   const [params, setParams] = useSearchParams();
   const [retired, setRetired] = useState(() => params.get('retired') === '1');
@@ -240,9 +238,10 @@ export default function HomePage() {
             <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => setModal('archive')} data-testid="open-archive">
               <CalendarIcon /> {t('home.viewArchive')}
             </Button>
-            <Button size="lg" variant="secondary" className="whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]" onClick={() => howto.open()} data-testid="open-howto">
-              <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full ring-2 ring-current text-xs">?</span> {t('nav.howToPlay')}
-            </Button>
+            {/* Learn about countries replaces How to play here; How to play moved into the Menu (Ahmad 2026-12-16). */}
+            <Link to="/atlas" className={buttonClass('secondary', 'lg', 'whitespace-nowrap max-sm:gap-1.5 max-sm:px-2 max-sm:text-[15px]')} data-testid="open-atlas">
+              <span aria-hidden className="text-xl leading-none">🗺️</span> {t('atlas.homeButton')}
+            </Link>
           </div>
           {!!h?.today_slots.length && !h.active_attempt && h.today_slots.every((s) => s.attempt_status && s.attempt_status !== 'in_progress') && (
             <RemindButton className="mt-3 text-sm" />

@@ -3,10 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useQuery } from '@tanstack/react-query';
 import { api, type AttemptView } from '@/services/api';
 import { Button } from '@/components/ui';
-import { Link } from 'react-router-dom';
 import { countryName, PLAYABLE } from '@/features/countries/registry';
-import { Flag } from '@/components/Flag';
-import { atlasPath } from '@/features/atlas/atlasData';
 import { placeLabel } from '@/features/daily/label';
 import { useTomorrow } from '@/features/reminders/RemindButton';
 import { track } from '@/lib/analytics';
@@ -62,17 +59,35 @@ export function toughestRound(a: AttemptView, pct: Record<string, number> | null
  * After a loss: progress instead of a dead end. "You eliminated 31 of 47 countries" and
  * "Round 3 was today's toughest: only 22% aced it" (Ahmad 2026-12-16: motivate players who lose).
  */
-export function LossProgress({ a, roundPct }: { a: AttemptView; roundPct: Record<string, number> | null | undefined }) {
-  const { t } = useTranslation();
+/**
+ * The loss lines on the end screen (Ahmad 2026-12-16), one or two short lines only:
+ * - left the wrong country: "You got further than X% of players", or when there is no percentage yet,
+ *   "You left Peru standing, but it was not the hidden country."
+ * - ran out of points: "You got further than X% of players" (when known) and "You eliminated 31 of 47 countries."
+ */
+export function LossLines({ a, beat }: { a: AttemptView; beat: number | null | undefined }) {
+  const { t, i18n } = useTranslation();
   if (a.status !== 'lost') return null;
+  const reason = a.end_reason ?? (a.mistakes_remaining === 0 ? 'out_of_points' : 'wrong_final_country');
   const e = eliminatedOf(a);
-  const hard = a.kind === 'daily' ? toughestRound(a, roundPct) : null;
-  if (!e && !hard) return null;
+  const lines: [string, string][] = [];
+  if (beat != null) lines.push([t('outcome.beat', { pct: beat }), 'outcome-beat']);
+  if (reason === 'out_of_points') {
+    if (e) lines.push([t('lossHelp.progress', { done: e.done, total: e.total }), 'loss-progress']);
+    else if (beat == null) lines.push([t('outcome.reason.outOfPoints'), 'outcome-reason']);
+  } else if (beat == null) {
+    lines.push([
+      a.final_country_id ? t('outcome.reason.wrongFinal', { country: countryName(a.final_country_id, i18n.language) }) : t('outcome.reason.lost'),
+      'outcome-reason',
+    ]);
+  }
   return (
-    <div className="relative mt-2 space-y-0.5 text-sm" data-testid="loss-progress">
-      {e && <p className="font-bold">{t('lossHelp.progress', { done: e.done, total: e.total })}</p>}
-      {hard && <p className="text-[var(--muted)]">{t('lossHelp.toughest', { round: hard.round, pct: hard.pct })}</p>}
-      <p className="text-[var(--muted)]">{t('lossHelp.keepGoing')}</p>
+    <div className="relative mt-1 space-y-0.5" data-testid="loss-lines">
+      {lines.map(([text, id], i) => (
+        <p key={id} className={i === 0 ? 'font-game text-base font-extrabold text-[var(--primary)] sm:text-lg' : 'text-sm font-semibold text-[var(--muted)]'} data-testid={id}>
+          {text}
+        </p>
+      ))}
     </div>
   );
 }
@@ -142,41 +157,6 @@ export function WeeklyRecap({ a, streak }: { a: AttemptView; streak: number }) {
       <Button size="sm" variant="outline" className="mt-2" onClick={() => void share()} data-testid="share-recap">
         {copied ? t('results.copied') : t('recap.button')}
       </Button>
-    </div>
-  );
-}
-
-/** Countries the player got wrong (missed or wrongly picked), most recent round first, without repeats. */
-export function mistakesOf(a: Pick<AttemptView, 'history'>, max = 6): string[] {
-  const out: string[] = [];
-  for (const r of [...a.history].reverse()) for (const id of [...r.missed, ...r.incorrect]) if (!out.includes(id)) out.push(id);
-  return out.slice(0, max);
-}
-
-/**
- * Atlas links on the end screen: "Learn about Peru" for the hidden country, and after a loss
- * "Learn the countries you missed" (Ahmad 2026-12-16: motivate players who lost).
- */
-export function LearnLinks({ a, hidden }: { a: AttemptView; hidden: string | null | undefined }) {
-  const { t, i18n } = useTranslation();
-  const missed = a.status === 'lost' ? mistakesOf(a) : [];
-  if (!hidden && !missed.length) return null;
-  return (
-    <div className="relative mt-3 rounded-2xl bg-[var(--chip)] px-3 py-2 text-start" data-testid="learn-links">
-      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">🗺️ {t('atlas.learnTitle')}</p>
-      <div className="mt-1 flex flex-wrap gap-1">
-        {hidden && (
-          <Link to={atlasPath(hidden)} className="rounded-full bg-[var(--primary)] px-2.5 py-1 text-xs font-bold text-[var(--primary-ink)]" data-testid="learn-hidden">
-            {t('atlas.learnAbout', { name: countryName(hidden, i18n.language) })}
-          </Link>
-        )}
-        {missed.map((id) => (
-          <Link key={id} to={atlasPath(id)} className="flex items-center gap-1 rounded-full bg-[var(--bg)] px-2 py-1 text-xs font-semibold hover:bg-fg/10">
-            <Flag id={id} size={14} /> {countryName(id, i18n.language)}
-          </Link>
-        ))}
-      </div>
-      {missed.length > 0 && <p className="mt-1 text-[11px] text-[var(--muted)]">{t('atlas.learnMissed')}</p>}
     </div>
   );
 }

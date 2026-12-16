@@ -167,6 +167,20 @@ function fillColor(C: Palette): any {
   ];
 }
 
+/**
+ * Disputed areas are drawn as a hatch over the land. When one is explored in the atlas (rev 'c') or picked
+ * (sel), it gets the same colour as a country underneath the hatch (Ahmad 2026-12-16); otherwise transparent.
+ */
+function disputedColor(C: Palette): any {
+  return [
+    'case',
+    ['boolean', ['feature-state', 'sel'], false], C.selected,
+    ['==', ['coalesce', ['feature-state', 'rev'], ''], 'c'], C.correct,
+    'rgba(0,0,0,0)',
+  ];
+}
+const DISPUTED_HATCH_OPACITY: any = ['case', ['any', ['boolean', ['feature-state', 'sel'], false], ['==', ['coalesce', ['feature-state', 'rev'], ''], 'c']], 0.35, 0.75];
+
 /** Paint properties that depend on the theme (applied at creation and on theme change, without reloading tiles). */
  
 function themedPaint(C: Palette): [string, keyof AllPaintProperties, any][] {
@@ -175,6 +189,7 @@ function themedPaint(C: Palette): [string, keyof AllPaintProperties, any][] {
     ['countries-fill', 'fill-color', fillColor(C)],
     ['countries-line', 'line-color', C.border],
     ['disputed-line', 'line-color', C.disputeLine],
+    ['disputed-state', 'fill-color', disputedColor(C)],
     ['countries-selected-line', 'line-color', C.selectedLine],
     ['points-circle', 'circle-color', fillColor(C)],
     ['points-circle', 'circle-stroke-color', ['case', ['boolean', ['feature-state', 'sel'], false], C.selectedLine, C.border]],
@@ -191,7 +206,8 @@ function buildStyle(tilesUrl: string, C: Palette): StyleSpecification {
       { id: 'ocean', type: 'background', paint: { 'background-color': C.ocean } },
       { id: 'countries-fill', type: 'fill', source: 'world', 'source-layer': 'countries', paint: { 'fill-color': fillColor(C), 'fill-antialias': true } },
       { id: 'countries-hatch', type: 'fill', source: 'world', 'source-layer': 'countries', filter: ['==', ['get', 'np'], 1], paint: { 'fill-pattern': 'hatch', 'fill-opacity': 0.55 } },
-      { id: 'disputed-fill', type: 'fill', source: 'world', 'source-layer': 'disputed', paint: { 'fill-pattern': 'hatch-dispute', 'fill-opacity': 0.75 } },
+      { id: 'disputed-state', type: 'fill', source: 'world', 'source-layer': 'disputed', paint: { 'fill-color': disputedColor(C) } },
+      { id: 'disputed-fill', type: 'fill', source: 'world', 'source-layer': 'disputed', paint: { 'fill-pattern': 'hatch-dispute', 'fill-opacity': DISPUTED_HATCH_OPACITY } },
       { id: 'countries-line', type: 'line', source: 'world', 'source-layer': 'countries', paint: { 'line-color': C.border, 'line-width': ['interpolate', ['linear'], ['zoom'], 1, 0.4, 5, 1.2] } },
       { id: 'disputed-line', type: 'line', source: 'world', 'source-layer': 'disputed', paint: { 'line-color': C.disputeLine, 'line-width': 1, 'line-dasharray': [2, 2] } },
       {
