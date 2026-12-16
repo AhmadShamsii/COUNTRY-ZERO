@@ -748,9 +748,9 @@
   "short": "Countries with the most neighbours",
   "h1": "Countries with the most neighbours",
   "title": "Which countries have the most neighbours? Top 19 by land borders | Kliminate",
-  "description": "China and Russia have the most neighbours, 14 each, then Brazil and France with 10. Every country with 7 or more land borders, ranked.",
+  "description": "China and Russia have the most neighbours, 14 each, then France with 11. Every country with 7 or more land borders, ranked.",
   "answer": "China and Russia: 14 land neighbours each.",
-  "intro": "Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar.",
+  "intro": "Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar. France and the Netherlands also meet on the island of Saint Martin.",
   "items": [
    {
     "name": "China",
@@ -763,13 +763,13 @@
     "value": "14"
    },
    {
-    "name": "Brazil",
-    "iso2": "br",
-    "value": "10"
-   },
-   {
     "name": "France",
     "iso2": "fr",
+    "value": "11"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br",
     "value": "10"
    },
    {
@@ -875,26 +875,16 @@
   "slug": "countries-with-only-one-neighbour",
   "batch": "2026-12-16",
   "short": "Countries with only one neighbour",
-  "h1": "All 16 countries with only one neighbour",
-  "title": "Countries with only one neighbour: all 16 | Kliminate",
-  "description": "16 countries share a land border with just one other country, from Canada (the United States) to Lesotho (completely surrounded by South Africa).",
-  "answer": "16 countries have exactly one land neighbour.",
+  "h1": "All 14 countries with only one neighbour",
+  "title": "Countries with only one neighbour: all 14 | Kliminate",
+  "description": "14 countries share a land border with just one other country, from Portugal (Spain) to Lesotho (completely surrounded by South Africa).",
+  "answer": "14 countries have exactly one land neighbour.",
   "intro": "Three of them are completely surrounded by their only neighbour: Lesotho (South Africa), and San Marino and Vatican City, the Holy See (Italy).",
   "items": [
    {
     "name": "Brunei",
     "iso2": "bn",
     "note": "(Malaysia)"
-   },
-   {
-    "name": "Canada",
-    "iso2": "ca",
-    "note": "(United States)"
-   },
-   {
-    "name": "Denmark",
-    "iso2": "dk",
-    "note": "(Germany)"
    },
    {
     "name": "Dominican Republic",
@@ -965,11 +955,15 @@
   "faqs": [
    [
     "Which countries have only one neighbour?",
-    "Brunei, Canada, Denmark, Dominican Republic, Gambia, Haiti, Holy See, Ireland, Lesotho, Monaco, Papua New Guinea, Portugal, Qatar, San Marino, South Korea and Timor-Leste."
+    "Brunei, Dominican Republic, Gambia, Haiti, Holy See, Ireland, Lesotho, Monaco, Papua New Guinea, Portugal, Qatar, San Marino, South Korea and Timor-Leste."
    ],
    [
     "Which countries are completely surrounded by another country?",
     "Lesotho (by South Africa), and San Marino and Vatican City (both by Italy)."
+   ],
+   [
+    "Why are Canada and Denmark not on the list?",
+    "Each has a second neighbour through Greenland. In 2022 Canada and Denmark split Hans Island, a small island between Greenland and Canada, so Canada borders the United States and Denmark, and Denmark borders Germany and Canada."
    ]
   ],
   "source": {

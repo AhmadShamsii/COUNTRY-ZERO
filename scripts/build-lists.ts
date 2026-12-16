@@ -22,6 +22,16 @@ const IDS = Object.keys(facts).filter((id) => byId.get(id)?.playable);
 const TERRITORY_OWNER: Record<string, string> = { GUF: 'FRA', HKG: 'CHN', MAC: 'CHN', GIB: 'GBR' };
 const TERRITORY_NAME: Record<string, string> = { GUF: 'French Guiana', HKG: 'Hong Kong', MAC: 'Macau', GIB: 'Gibraltar' };
 
+/**
+ * Land borders through territories that the dataset leaves out, as [country, country, how]:
+ * Canada and Denmark meet on Hans Island off Greenland (split by treaty in 2022), and France and the
+ * Netherlands meet on the island of Saint Martin. The note is shown on both sides.
+ */
+const EXTRA_BORDERS: [string, string, string][] = [
+  ['CAN', 'DNK', 'Greenland, on Hans Island'],
+  ['FRA', 'NLD', 'Saint Martin'],
+];
+
 const SOURCES = {
   mledoze: { name: 'mledoze/countries dataset', url: 'https://github.com/mledoze/countries' },
   ne: { name: 'Natural Earth 1:50m countries', url: 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/' },
@@ -52,6 +62,10 @@ function neighbours(id: string): { id: string; via?: string }[] {
     if (owner !== id) continue;
     for (const n of val<string[]>(territory, 'neighbours') ?? IDS.filter((x) => (val<string[]>(x, 'neighbours') ?? []).includes(territory)))
       if (byId.get(n)?.playable) add(n, TERRITORY_NAME[territory]);
+  }
+  for (const [a, b, via] of EXTRA_BORDERS) {
+    if (a === id) add(b, via);
+    else if (b === id) add(a, via);
   }
   return out;
 }
@@ -196,7 +210,7 @@ const pages: ListPage[] = [];
     title: `Which countries have the most neighbours? Top ${top.length} by land borders | Kliminate`,
     description: `China and Russia have the most neighbours, ${counts[0].k} each, then ${list(counts.filter((c) => c.k === counts[2].k).map((c) => name(c.id)))} with ${counts[2].k}. Every country with ${cut} or more land borders, ranked.`,
     answer: `China and Russia: ${counts[0].k} land neighbours each.`,
-    intro: 'Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar.',
+    intro: 'Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar. France and the Netherlands also meet on the island of Saint Martin.',
     items: top.map((c) => ({ name: name(c.id), iso2: iso2(c.id), value: String(c.k) })),
     ranked: { valueLabel: 'Land neighbours' },
     faqs: [
@@ -214,13 +228,14 @@ const pages: ListPage[] = [];
     short: 'Countries with only one neighbour',
     h1: `All ${one.length} countries with only one neighbour`,
     title: `Countries with only one neighbour: all ${one.length} | Kliminate`,
-    description: `${one.length} countries share a land border with just one other country, from Canada (the United States) to Lesotho (completely surrounded by South Africa).`,
+    description: `${one.length} countries share a land border with just one other country, from Portugal (Spain) to Lesotho (completely surrounded by South Africa).`,
     answer: `${one.length} countries have exactly one land neighbour.`,
     intro: 'Three of them are completely surrounded by their only neighbour: Lesotho (South Africa), and San Marino and Vatican City, the Holy See (Italy).',
     items: one.map((id) => ({ name: name(id), iso2: iso2(id), note: `(${name(neighbours(id)[0].id)})` })).sort((a, b) => a.name.localeCompare(b.name)),
     faqs: [
       ['Which countries have only one neighbour?', `${list(one.map(name).sort())}.`],
       ['Which countries are completely surrounded by another country?', 'Lesotho (by South Africa), and San Marino and Vatican City (both by Italy).'],
+      ['Why are Canada and Denmark not on the list?', 'Each has a second neighbour through Greenland. In 2022 Canada and Denmark split Hans Island, a small island between Greenland and Canada, so Canada borders the United States and Denmark, and Denmark borders Germany and Canada.'],
     ],
     source: SOURCES.mledoze,
     related: ['countries-that-share-a-land-border-with-exactly-two-other-countries'],
