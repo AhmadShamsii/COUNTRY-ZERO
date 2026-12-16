@@ -1101,6 +1101,8 @@
     "unsubTitle": "E-Mail-Einstellungen",
     "unsubDone": "Erledigt. Du bekommst keine „Deine Serie wartet“-E-Mails mehr. Im Profil kannst du sie wieder einschalten.",
     "unsubBad": "Dieser Link hat nicht funktioniert. Du kannst diese E-Mails im Profil ausschalten.",
-    "home": "Zurück zu Kliminate"
+    "home": "Zurück zu Kliminate",
+    "unsubAsk": "Keine „Deine Serie wartet“-E-Mails mehr bekommen?",
+    "unsubButton": "Abbestellen"
   }
 }

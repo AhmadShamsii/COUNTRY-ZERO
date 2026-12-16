@@ -1101,6 +1101,8 @@
     "unsubTitle": "Preferencias de correo",
     "unsubDone": "Listo. Ya no recibirás correos «Tu racha te espera». Puedes reactivarlos en tu perfil.",
     "unsubBad": "Este enlace no funcionó. Puedes desactivar estos correos en tu perfil.",
-    "home": "Volver a Kliminate"
+    "home": "Volver a Kliminate",
+    "unsubAsk": "¿Dejar de recibir correos «Tu racha te espera»?",
+    "unsubButton": "Darse de baja"
   }
 }

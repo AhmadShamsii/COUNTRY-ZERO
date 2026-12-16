@@ -1112,6 +1112,8 @@
     "unsubTitle": "Email preferences",
     "unsubDone": "Done. You won't get “Your streak is waiting” emails again. You can turn them back on in your profile.",
     "unsubBad": "This link didn't work. You can turn these emails off in your profile.",
-    "home": "Back to Kliminate"
+    "home": "Back to Kliminate",
+    "unsubAsk": "Stop getting “Your streak is waiting” emails?",
+    "unsubButton": "Unsubscribe"
   }
 }

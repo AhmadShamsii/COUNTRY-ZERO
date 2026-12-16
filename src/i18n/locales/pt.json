@@ -1101,6 +1101,8 @@
     "unsubTitle": "Preferências de e-mail",
     "unsubDone": "Pronto. Você não receberá mais e-mails “Sua sequência está esperando”. Pode reativá-los no seu perfil.",
     "unsubBad": "Este link não funcionou. Você pode desativar estes e-mails no seu perfil.",
-    "home": "Voltar ao Kliminate"
+    "home": "Voltar ao Kliminate",
+    "unsubAsk": "Parar de receber e-mails “Sua sequência está esperando”?",
+    "unsubButton": "Cancelar inscrição"
   }
 }

@@ -1101,6 +1101,8 @@
     "unsubTitle": "Préférences e-mail",
     "unsubDone": "C'est fait. Vous ne recevrez plus les e-mails « Votre série vous attend ». Vous pouvez les réactiver dans votre profil.",
     "unsubBad": "Ce lien n'a pas fonctionné. Vous pouvez désactiver ces e-mails dans votre profil.",
-    "home": "Retour à Kliminate"
+    "home": "Retour à Kliminate",
+    "unsubAsk": "Ne plus recevoir les e-mails « Votre série vous attend » ?",
+    "unsubButton": "Se désabonner"
   }
 }
