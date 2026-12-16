@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import { atlasPath } from '@/features/atlas/atlasData';
 import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
@@ -13,7 +14,7 @@ import { linkPlayOf, modeLabel, usePlayGate } from '@/features/challenges/shared
 import { sfx } from '@/lib/audio';
 import { trackOnce } from '@/lib/analytics';
 import { ShareButton, SharePicture } from './ShareButton';
-import { LossProgress, TomorrowTeaser, WeeklyRecap, LearnLinks } from './ResultExtras';
+import { LossLines, TomorrowTeaser, WeeklyRecap } from './ResultExtras';
 import { SavePrompt } from '@/features/auth/SavePrompt';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { RemindButton } from '@/features/reminders/RemindButton';
@@ -149,24 +150,21 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         <h2 id="outcome-title" className={clsx('cz-stamp relative mt-1 font-display', won ? 'text-5xl text-[var(--gold)] sm:text-6xl' : 'text-3xl text-[var(--text)] sm:text-4xl')} data-testid="outcome-title">
           {won ? t('outcome.win') : t('outcome.reached', { round: a.history.length, rounds: a.round_count })}
         </h2>
-        {beat != null && (
+        {won && beat != null && (
           <p className="relative mt-1 font-game text-base font-extrabold sm:text-lg text-[var(--primary)]" data-testid="outcome-beat">
             {t('outcome.beat', { pct: beat })}
-          </p>
-        )}
-        {a.kind === 'daily' && !!shareInfo.data?.streak && (
-          <p className="relative mt-0.5 text-sm font-bold text-[var(--gold)]" data-testid="outcome-streak">
-            🔥 {t('outcome.streakKeep', { count: shareInfo.data.streak })}
           </p>
         )}
         <p className="relative mt-2 text-xl tracking-wider sm:text-2xl" aria-label={t('link.gridLabel')} data-testid="outcome-grid">
           {roundStrip(a)}
         </p>
-        <p className="relative mt-1 text-sm text-[var(--muted)]" data-testid="outcome-reason">
-          {t(endReasonKey(a), { country: a.final_country_id ? countryName(a.final_country_id, lang) : '' })}
-        </p>
-
-        <LossProgress a={a} roundPct={shareInfo.data?.round_pct} />
+        {won ? (
+          <p className="relative mt-1 text-sm text-[var(--muted)]" data-testid="outcome-reason">
+            {t(endReasonKey(a))}
+          </p>
+        ) : (
+          <LossLines a={a} beat={beat} />
+        )}
 
         {hidden && (
           <div className="relative mt-3 flex items-center justify-center gap-3 rounded-2xl bg-[var(--chip)] px-3 py-2" data-testid="outcome-hidden">
@@ -176,11 +174,12 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               <p className="font-game text-xl font-black leading-tight sm:text-2xl" data-testid="outcome-country">
                 {countryName(hidden, lang)}
               </p>
+              <Link to={atlasPath(hidden)} className="text-sm font-bold text-[var(--primary)] underline-offset-2 hover:underline" data-testid="learn-hidden">
+                {t('atlas.learnAbout', { name: countryName(hidden, lang) })} →
+              </Link>
             </div>
           </div>
         )}
-
-        <LearnLinks a={a} hidden={hidden} />
 
         <FriendCompare a={a} />
 
@@ -201,6 +200,12 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         <SavePrompt won={won} streak={a.kind === 'daily' ? (shareInfo.data?.streak ?? 0) : 0} />
 
         <div className="relative mt-4 grid gap-2">
+          {/* After a loss, replaying the same puzzle as practice comes first (Ahmad 2026-12-16); never saved or counted. */}
+          {!won && (
+            <Button size="lg" variant="secondary" onClick={() => onPlayAnother(() => nav(`/practice/${a.id}`))} data-testid="outcome-practice">
+              <span aria-hidden>↻</span> {t('practice.button')}
+            </Button>
+          )}
           <div className="grid grid-cols-[1fr_auto] gap-2">
             <ShareButton a={a} autoFocus size="lg" label={rematch?.label} prefix={rematch?.prefix} />
             <SharePicture a={a} className="h-full" />
@@ -212,10 +217,6 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               {another.label || t('home.viewArchive')}
             </Button>
           )}
-          {/* Replay this puzzle as practice: unlimited, never saved or counted (Ahmad 2026-12-16). */}
-          <Button variant="outline" onClick={() => onPlayAnother(() => nav(`/practice/${a.id}`))} data-testid="outcome-practice">
-            <span aria-hidden>↻</span> {t('practice.button')}
-          </Button>
           {/* Tomorrow's puzzle and the reminder, a reason to come back (Ahmad 2026-12-16). */}
           {a.kind === 'daily' && (
             <>

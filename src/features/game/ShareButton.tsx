@@ -167,8 +167,26 @@ function SharePictureImpl({ a, className }: { a: AttemptView; className?: string
 
   return (
     <>
-      <Button variant="secondary" onClick={() => void go()} disabled={!blob} className={className} data-testid="share-picture" data-picture-ready={blob ? 'yes' : 'no'}>
-        {!blob ? <span className="cz-spinner" aria-hidden /> : <span aria-hidden>🖼️</span>} {t('sharePic.button')}
+      {/* An icon beside Share, not a full button (Ahmad 2026-12-16). */}
+      <Button
+        variant="secondary"
+        onClick={() => void go()}
+        disabled={!blob}
+        className={`aspect-square !px-0 ${className ?? ''}`}
+        aria-label={t('sharePic.button')}
+        title={t('sharePic.button')}
+        data-testid="share-picture"
+        data-picture-ready={blob ? 'yes' : 'no'}
+      >
+        {!blob ? (
+          <span className="cz-spinner" aria-hidden />
+        ) : (
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <rect x="3" y="4" width="18" height="16" rx="3" />
+            <circle cx="9" cy="10" r="2" />
+            <path d="M21 16l-5-5-9 9" />
+          </svg>
+        )}
       </Button>
       {toast && (
         <div role="status" className="fixed inset-x-0 bottom-6 z-[80] mx-auto w-fit max-w-[90vw] rounded-full bg-[var(--text)] px-5 py-2.5 text-sm font-bold text-[var(--bg)] shadow-lg cz-pop" data-testid="share-picture-toast">

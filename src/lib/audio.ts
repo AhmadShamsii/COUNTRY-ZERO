@@ -196,6 +196,8 @@ class AudioEngine {
   private lastSfx = new Map<Sfx, number>();
   private voices = 0;
   lastPlayed: Sfx | null = null;
+  /** When any effect last played (performance.now ms), so the generic button click can stay out of the way. */
+  lastAnyAt = 0;
 
   supported() {
     return typeof window !== 'undefined' && !!(window.AudioContext ?? (window as unknown as { webkitAudioContext?: unknown }).webkitAudioContext);
@@ -438,6 +440,7 @@ class AudioEngine {
     if (this.voices > 6 && name !== 'win' && name !== 'lose' && !name.startsWith('badge')) return;
     this.lastSfx.set(name, nowMs);
     this.lastPlayed = name;
+    this.lastAnyAt = nowMs;
     const t = ctx.currentTime + 0.005;
     const bus = this.sfxBus;
     const tone = (freq: number, at: number, dur: number, vol: number, type: OscillatorType = 'sine', slideTo?: number) => {
@@ -590,6 +593,18 @@ export function installAudio() {
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) {
     window.addEventListener(ev, onGesture, { capture: true, passive: true });
   }
+  // A soft click for every button, link and tab across the app (the 'click' sound existed but nothing
+  // played it). It waits a tick and stays silent when the action already played its own sound
+  // (submit, start, select, dialog open...), so effects never double up. Opt out with data-sfx="off".
+  document.addEventListener('click', (e) => {
+    const el = (e.target as Element | null)?.closest?.('button, a[href], [role="button"], [role="tab"], [role="radio"], [role="menuitem"], [role="option"], summary, label');
+    if (!el || el.closest('[data-sfx="off"]') || (el as HTMLButtonElement).disabled) return;
+    const at = performance.now();
+    window.setTimeout(() => {
+      if (engine.lastAnyAt >= at - 5) return;
+      engine.play('click');
+    }, 0);
+  });
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') engine.wake();
     else engine.applyPrefs();

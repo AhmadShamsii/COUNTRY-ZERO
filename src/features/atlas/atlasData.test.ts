@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import atlas from '@/data/atlas.json';
 import { COUNTRIES } from '@/features/countries/registry';
-import { mistakesOf } from '@/features/game/ResultExtras';
 import { atlasPath, currencyName, languageName, matchesFilter, placeBySlug, rankOf, slugOf, type Atlas } from './atlasData';
 
 const A = atlas as unknown as Atlas;
@@ -44,9 +43,5 @@ describe('UNIT-ATLAS atlas data', () => {
     expect(languageName('spa', 'en')).toBe('Spanish');
     expect(languageName('khi', 'en')).toBe('Khoisan');
     expect(currencyName('PKR', 'en')).toMatch(/Pakistani/);
-  });
-  it('UNIT-ATLAS-06 the end screen lists missed and wrong countries, latest round first, once each', () => {
-    const r = (missed: string[], incorrect: string[]) => ({ missed, incorrect }) as never;
-    expect(mistakesOf({ history: [r(['FRA'], ['DEU']), r(['ITA', 'FRA'], [])] })).toEqual(['ITA', 'FRA', 'DEU']);
   });
 });

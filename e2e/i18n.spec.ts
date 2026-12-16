@@ -4,7 +4,7 @@ import { login, newUser, q } from './helpers';
 test('E2E-19 switching to Arabic flips to RTL, translates the UI and persists', async ({ page }) => {
   const u = await newUser();
   await login(page, u.email);
-  await page.getByTestId('language-switcher').click();
+  await page.getByTestId('site-menu-btn').click();
   await page.locator('[data-lang="ar"]').click();
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.locator('html')).toHaveAttribute('lang', 'ar');
@@ -19,7 +19,8 @@ test('E2E-20 every supported language renders the lobby and the game without mis
     await page.addInitScript((l) => localStorage.setItem('cz.lang', l), lang);
     await page.goto('/');
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
-    await page.getByTestId('open-howto').click();
+    await page.getByTestId('site-menu-btn').click();
+    await page.getByTestId('menu-howto').click();
     const text = await page.locator('body').innerText();
     expect(text).not.toMatch(/\b(home|nav|game|common|lobby|howto|footer|hud|results|report|final)\.[a-zA-Z]+/);
     await page.keyboard.press('Escape');

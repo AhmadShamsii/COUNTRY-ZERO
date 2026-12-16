@@ -1089,6 +1089,7 @@
     },
     "learnTitle": "Conheça os países",
     "learnAbout": "Conheça {{name}}",
-    "learnMissed": "Os países que você errou. Toque em um para conhecê-lo."
+    "learnMissed": "Os países que você errou. Toque em um para conhecê-lo.",
+    "homeButton": "Conheça os países"
   }
 }

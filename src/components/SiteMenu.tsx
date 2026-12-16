@@ -8,6 +8,7 @@ import { useHowToPlay } from '@/components/HowToPlay';
 import { useLeaderboardOpen } from '@/features/leaderboard/useLeaderboardOpen';
 import { AboutDialog, FeedbackDialog } from '@/features/home/LobbyDialogs';
 import { useTheme } from '@/lib/theme';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 
 type MenuAction = 'about' | 'rules' | 'scoring' | 'feedback' | 'contact';
 
@@ -68,9 +69,9 @@ export function SiteMenu() {
 
           <Group label={t('menu.game')}>
             <Tile icon="🌍" title={t('footer.about')} sub={t('menu.aboutSub')} onClick={() => run('about')} testId="menu-about" />
-            <Tile icon="📜" title={t('footer.rules')} sub={t('menu.rulesSub')} onClick={() => run('rules')} testId="menu-rules" />
+            <Tile icon="❓" title={t('nav.howToPlay')} sub={t('menu.rulesSub')} onClick={() => run('rules')} testId="menu-howto" />
             <Tile icon="🎯" title={t('footer.scoring')} sub={t('menu.scoringSub')} onClick={() => run('scoring')} testId="menu-scoring" />
-            <Tile icon="🗺️" title={t('atlas.title')} sub={t('menu.atlasSub')} to="/atlas" onClick={() => setOpen(false)} testId="menu-atlas" />
+            <Tile icon="🗺️" title={t('atlas.homeButton')} sub={t('menu.atlasSub')} to="/atlas" onClick={() => setOpen(false)} testId="menu-atlas" />
             {showLeaderboard && <Tile icon="🏆" title={t('nav.leaderboard')} sub={t('menu.leaderboardSub')} to="/leaderboard" onClick={() => setOpen(false)} testId="menu-leaderboard" />}
           </Group>
 
@@ -78,6 +79,11 @@ export function SiteMenu() {
             <Tile icon="💬" title={t('footer.feedback')} sub={t('menu.feedbackSub')} onClick={() => run('feedback')} testId="menu-feedback" />
             <Tile icon="✉️" title={t('footer.contact')} sub={t('menu.contactSub')} onClick={() => run('contact')} testId="menu-contact" />
           </Group>
+
+          <section>
+            <h3 className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--muted)]">🌐 {t('nav.language')}</h3>
+            <LanguageSwitcher />
+          </section>
 
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-fg/10 pt-3 text-sm text-[var(--muted)]">
             {!isPortal && (
