@@ -16,26 +16,17 @@ test('E2E-28 a first-time visitor plays as a guest without signing up', async ({
   await expect(page.getByText(/Playing as Guest/)).toBeVisible();
 });
 
-test('E2E-29 guests see "Save your progress" before the next challenge, never mid-game; Later starts the game', async ({ page }) => {
+test('E2E-29 guests are never stopped by a sign-in popup before the next game (soft asks on the end screen only)', async ({ page }) => {
   await page.goto('/');
   await page.getByTestId('play-daily').click();
   await page.waitForURL(/\/play\//);
   await expect(page.getByTestId('hud')).toBeVisible();
   const id = page.url().split('/play/')[1];
-  // No reminder during the first game.
   await expect(page.getByTestId('signin-prompt')).toHaveCount(0);
   await playToWin(page, id);
   await page.getByTestId('play-another').click();
-  const prompt = page.getByTestId('signin-prompt');
-  await expect(prompt).toBeVisible();
-  await expect(prompt).toContainText('Save your progress');
-  await expect(prompt).toContainText('Create an account to keep your progress and access your game history across devices.');
-  await expect(prompt.getByTestId('google-signin')).toBeVisible();
-  await prompt.getByTestId('signin-prompt-later').click();
-  await page.waitForURL((u) => u.pathname.startsWith('/play/') && !u.pathname.endsWith(id));
-  const uid = await browserUserId(page);
-  const [s] = await q(`select signin_prompt_mark from public.player_state where user_id = $1`, [uid]);
-  expect(s.signin_prompt_mark).toBe(1);
+  await page.waitForURL((u) => !u.pathname.endsWith(id));
+  await expect(page.getByTestId('signin-prompt')).toHaveCount(0);
 });
 
 test('E2E-30 signing up after playing as a guest keeps the guest’s games', async ({ page }) => {

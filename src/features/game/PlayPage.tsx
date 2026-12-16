@@ -21,19 +21,27 @@ import { GameOutcome } from './outcome';
 import { sfx } from '@/lib/audio';
 import { TUTORIAL_ID, tutorialApi } from '@/features/tutorial/tutorial';
 import { TutorialCoach, TutorialDone } from '@/features/tutorial/TutorialOverlay';
+import { practiceApi, practiceId } from '@/features/practice/practice';
+import { PracticeDone } from '@/features/practice/PracticeDone';
 
-/** The game screen. With `tutorial`, it plays the local practice game instead of a server attempt. */
-export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
+/**
+ * The game screen. With `tutorial`, it plays the local tutorial game; with `practice`, a local replay of a puzzle the
+ * player already finished (nothing is saved). Otherwise a server attempt.
+ */
+export default function PlayPage({ tutorial = false, practice = false }: { tutorial?: boolean; practice?: boolean }) {
   const params = useParams();
-  const attemptId = tutorial ? TUTORIAL_ID : (params.attemptId ?? '');
+  const local = tutorial || practice;
+  const sourceId = params.attemptId ?? '';
+  const attemptId = tutorial ? TUTORIAL_ID : practice ? practiceId(sourceId) : sourceId;
   const { t } = useTranslation();
   const nav = useNavigate();
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: tutorial ? ['tutorial-attempt'] : ['attempt', attemptId],
-    queryFn: tutorial ? async () => tutorialApi.start() : () => api.attempt(attemptId),
+    queryKey: tutorial ? ['tutorial-attempt'] : practice ? ['practice-attempt', sourceId] : ['attempt', attemptId],
+    queryFn: tutorial ? async () => tutorialApi.start() : practice ? () => practiceApi.start(sourceId) : () => api.attempt(attemptId),
     staleTime: Infinity,
-    gcTime: tutorial ? 0 : undefined,
+    gcTime: local ? 0 : undefined,
+    retry: practice ? false : undefined,
   });
   const loaded = useGameStore((s) => s.attempt?.id === attemptId);
   const phase = useGameStore((s) => s.phase);
@@ -48,12 +56,12 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
   useEffect(() => {
     if (!q.data) return;
     // Only redirect when opening an already-finished attempt; a game that just ended shows its review first.
-    if (!tutorial && q.data.status !== 'in_progress' && useGameStore.getState().attempt?.id !== q.data.id) {
+    if (!local && q.data.status !== 'in_progress' && useGameStore.getState().attempt?.id !== q.data.id) {
       nav(`/results/${q.data.id}`, { replace: true });
       return;
     }
     if (useGameStore.getState().attempt?.id !== q.data.id) useGameStore.getState().load(q.data);
-  }, [q.data, nav, tutorial]);
+  }, [q.data, nav, local]);
 
   // Selection sounds: one cue per change (a bulk clear plays a single deselect).
   useEffect(
@@ -73,13 +81,13 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
   }, []);
 
   const reload = useCallback(async () => {
-    if (tutorial) return;
+    if (local) return;
     const a = await api.attempt(attemptId);
     qc.setQueryData(['attempt', attemptId], a);
     useGameStore.getState().reset();
     if (a.status !== 'in_progress') nav(`/results/${a.id}`, { replace: true });
     else useGameStore.getState().load(a);
-  }, [attemptId, nav, qc, tutorial]);
+  }, [attemptId, nav, qc, local]);
 
   const submit = useCallback(async () => {
     const s = useGameStore.getState();
@@ -94,11 +102,15 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
     const requestId = s.beginSubmit();
     sfx('submit');
     try {
-      const res = tutorial ? tutorialApi.submit(cur.round_no, [...s.selected]) : await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
+      const res = tutorial
+        ? tutorialApi.submit(cur.round_no, [...s.selected])
+        : practice
+          ? practiceApi.submit(cur.round_no, [...s.selected])
+          : await api.submitRound(s.attempt.id, cur.round_no, [...s.selected], requestId);
       useGameStore.getState().applyResult(res.outcome, res.attempt);
       // The end-of-game screen plays its own win/loss sound.
       if (res.attempt.status === 'in_progress') window.setTimeout(() => sfx(res.outcome.points_lost === 0 ? 'correct' : 'incorrect'), 180);
-      if (!tutorial) {
+      if (!local) {
         qc.setQueryData(['attempt', attemptId], res.attempt);
         track('round_completed', { round: cur.round_no, points_lost: res.outcome.points_lost, kind: res.attempt.kind, final: res.attempt.status !== 'in_progress' });
         // A finished game may have unlocked badges (decided on the server); the popup shows after the game screen.
@@ -123,7 +135,7 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
       }
       setSubmitError(code === 'network' || code === 'unknown' ? t('game.networkError') : t(`errors.${code}`, { defaultValue: t('errors.unknown') }));
     }
-  }, [attemptId, qc, reload, t, tutorial]);
+  }, [attemptId, qc, reload, t, tutorial, practice, local]);
 
   const onContinue = () => {
     const a = useGameStore.getState().attempt;
@@ -212,6 +224,15 @@ export default function PlayPage({ tutorial = false }: { tutorial?: boolean }) {
       </div>
       {finishedAttempt && tutorial ? (
         <TutorialDone a={finishedAttempt} />
+      ) : finishedAttempt && practice ? (
+        <PracticeDone
+          a={finishedAttempt}
+          sourceId={sourceId}
+          onAgain={() => {
+            useGameStore.getState().reset();
+            void q.refetch();
+          }}
+        />
       ) : finishedAttempt ? (
         <GameOutcome a={finishedAttempt} onDetails={() => leave(`/results/${finishedAttempt.id}?details=1`)} onHome={() => leave('/')} onPlayAnother={(run) => leave(run)} />
       ) : (

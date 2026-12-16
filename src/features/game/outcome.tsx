@@ -14,6 +14,7 @@ import { sfx } from '@/lib/audio';
 import { trackOnce } from '@/lib/analytics';
 import { ShareButton, SharePicture } from './ShareButton';
 import { LossProgress, TomorrowTeaser, WeeklyRecap } from './ResultExtras';
+import { SavePrompt } from '@/features/auth/SavePrompt';
 import { FriendCompare, useFriendResult, useRematch } from './FriendCompare';
 import { RemindButton } from '@/features/reminders/RemindButton';
 import { InstallPrompt, noteDailyFinished } from '@/features/pwa/install';
@@ -78,6 +79,7 @@ const CONFETTI = ['var(--primary)', 'var(--gold)', 'var(--res-incorrect)', '#4cc
  */
 export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: AttemptView; onDetails: () => void; onHome: () => void; onPlayAnother: (run: () => void) => void }) {
   const { t, i18n } = useTranslation();
+  const nav = useNavigate();
   const lang = i18n.language;
   const won = a.status === 'won';
   const s = gameStats(a);
@@ -194,6 +196,7 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
         )}
 
         {a.kind === 'daily' && <WeeklyRecap a={a} streak={shareInfo.data?.streak ?? 0} />}
+        <SavePrompt won={won} streak={a.kind === 'daily' ? (shareInfo.data?.streak ?? 0) : 0} />
 
         <div className="relative mt-4 grid gap-2">
           <div className="grid grid-cols-[1fr_auto] gap-2">
@@ -207,6 +210,10 @@ export function GameOutcome({ a, onDetails, onHome, onPlayAnother }: { a: Attemp
               {another.label || t('home.viewArchive')}
             </Button>
           )}
+          {/* Replay this puzzle as practice: unlimited, never saved or counted (Ahmad 2026-12-16). */}
+          <Button variant="outline" onClick={() => onPlayAnother(() => nav(`/practice/${a.id}`))} data-testid="outcome-practice">
+            <span aria-hidden>↻</span> {t('practice.button')}
+          </Button>
           {/* Tomorrow's puzzle and the reminder, a reason to come back (Ahmad 2026-12-16). */}
           {a.kind === 'daily' && (
             <>

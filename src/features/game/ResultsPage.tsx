@@ -140,6 +140,9 @@ export default function ResultsPage() {
         <div className="relative mx-auto mt-8 grid max-w-md gap-2">
           <RematchShareButton a={a} />
           <SharePicture a={a} />
+          <Link to={`/practice/${a.id}`} className={buttonClass('outline', 'md')} data-testid="results-practice">
+            <span aria-hidden>↻</span> {t('practice.button')}
+          </Link>
           {daily && <NextPuzzle className="text-center text-sm font-semibold text-[var(--muted)]" />}
           <Button size="lg" variant="secondary" onClick={another.run} disabled={another.busy || !another.ready} data-testid="play-another">
             {another.busy && <span className="cz-spinner" aria-hidden />}

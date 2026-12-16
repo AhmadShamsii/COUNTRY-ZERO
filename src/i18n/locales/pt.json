@@ -969,5 +969,21 @@
     "days": "{{days}}/7 dias jogados",
     "button": "Compartilhar minha semana",
     "share": "Minha semana no Kliminate: {{days}}/7"
+  },
+  "practice": {
+    "button": "Praticar este quebra-cabeça",
+    "label": "Prática",
+    "notCounted": "Jogos de prática não contam para estatísticas, sequência ou ranking.",
+    "again": "Praticar de novo",
+    "backToResult": "Seu resultado"
+  },
+  "savePrompt": {
+    "winTitle": "Salve esta vitória e comece sua sequência",
+    "winBody": "Jogos como convidado ficam só neste navegador. Entre para manter vitórias, sequência e medalhas em qualquer aparelho.",
+    "streakTitle_one": "Sua sequência de {{count}} dia está só neste navegador",
+    "streakTitle_other": "Sua sequência de {{count}} dias está só neste navegador",
+    "streakBody": "Salvar? Entre e ela vai com você para qualquer aparelho. Grátis, em segundos.",
+    "email": "Usar e-mail",
+    "later": "Agora não"
   }
 }

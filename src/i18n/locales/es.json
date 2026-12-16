@@ -969,5 +969,21 @@
     "days": "{{days}}/7 días jugados",
     "button": "Compartir mi semana",
     "share": "Mi semana en Kliminate: {{days}}/7"
+  },
+  "practice": {
+    "button": "Practicar este puzle",
+    "label": "Práctica",
+    "notCounted": "Las partidas de práctica no cuentan para tus estadísticas, racha ni clasificación.",
+    "again": "Practicar otra vez",
+    "backToResult": "Tu resultado"
+  },
+  "savePrompt": {
+    "winTitle": "Guarda esta victoria y empieza tu racha",
+    "winBody": "Las partidas como invitado solo viven en este navegador. Inicia sesión para conservar victorias, racha e insignias en cualquier dispositivo.",
+    "streakTitle_one": "Tu racha de {{count}} día solo vive en este navegador",
+    "streakTitle_other": "Tu racha de {{count}} días solo vive en este navegador",
+    "streakBody": "¿La guardas? Inicia sesión y te seguirá a cualquier dispositivo. Gratis y en segundos.",
+    "email": "Usar correo",
+    "later": "Ahora no"
   }
 }

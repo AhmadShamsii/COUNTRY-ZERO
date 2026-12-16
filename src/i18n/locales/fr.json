@@ -969,5 +969,21 @@
     "days": "{{days}}/7 jours joués",
     "button": "Partager ma semaine",
     "share": "Ma semaine Kliminate : {{days}}/7"
+  },
+  "practice": {
+    "button": "S'entraîner sur ce puzzle",
+    "label": "Entraînement",
+    "notCounted": "Les parties d'entraînement ne comptent ni dans tes stats, ni dans ta série, ni au classement.",
+    "again": "S'entraîner encore",
+    "backToResult": "Ton résultat"
+  },
+  "savePrompt": {
+    "winTitle": "Garde cette victoire et lance ta série",
+    "winBody": "Les parties invité ne vivent que dans ce navigateur. Connecte-toi pour garder victoires, série et badges sur tous tes appareils.",
+    "streakTitle_one": "Ta série de {{count}} jour ne vit que dans ce navigateur",
+    "streakTitle_other": "Ta série de {{count}} jours ne vit que dans ce navigateur",
+    "streakBody": "La sauvegarder ? Connecte-toi et elle te suit partout. Gratuit, en quelques secondes.",
+    "email": "Utiliser l'e-mail",
+    "later": "Pas maintenant"
   }
 }

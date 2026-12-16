@@ -980,5 +980,21 @@
     "days": "{{days}}/7 days played",
     "button": "Share my week",
     "share": "My Kliminate week: {{days}}/7"
+  },
+  "practice": {
+    "button": "Practice this puzzle",
+    "label": "Practice",
+    "notCounted": "Practice games don't count toward your stats, streak or the leaderboard.",
+    "again": "Practice again",
+    "backToResult": "Your result"
+  },
+  "savePrompt": {
+    "winTitle": "Save this win and start your streak",
+    "winBody": "Guest games live only in this browser. Sign in to keep your wins, streak and badges on any device.",
+    "streakTitle_one": "Your {{count}} day streak lives only in this browser",
+    "streakTitle_other": "Your {{count}} day streak lives only in this browser",
+    "streakBody": "Save it? Sign in and it follows you to any device. Free, takes a few seconds.",
+    "email": "Use email instead",
+    "later": "Not now"
   }
 }

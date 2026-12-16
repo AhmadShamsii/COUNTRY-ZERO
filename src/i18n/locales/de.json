@@ -969,5 +969,21 @@
     "days": "{{days}}/7 Tage gespielt",
     "button": "Meine Woche teilen",
     "share": "Meine Kliminate-Woche: {{days}}/7"
+  },
+  "practice": {
+    "button": "Dieses Rätsel üben",
+    "label": "Übung",
+    "notCounted": "Übungsspiele zählen nicht für Statistik, Serie oder Rangliste.",
+    "again": "Nochmal üben",
+    "backToResult": "Dein Ergebnis"
+  },
+  "savePrompt": {
+    "winTitle": "Sichere diesen Sieg und starte deine Serie",
+    "winBody": "Gastspiele leben nur in diesem Browser. Melde dich an, um Siege, Serie und Abzeichen auf jedem Gerät zu behalten.",
+    "streakTitle_one": "Deine {{count}}-Tage-Serie lebt nur in diesem Browser",
+    "streakTitle_other": "Deine {{count}}-Tage-Serie lebt nur in diesem Browser",
+    "streakBody": "Sichern? Melde dich an und sie folgt dir auf jedes Gerät. Kostenlos, in Sekunden.",
+    "email": "Lieber per E-Mail",
+    "later": "Nicht jetzt"
   }
 }
