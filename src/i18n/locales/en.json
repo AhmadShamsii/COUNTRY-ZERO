@@ -1101,6 +1101,10 @@
     "learnTitle": "Learn about countries",
     "learnAbout": "Learn about {{name}}",
     "learnMissed": "The countries you missed. Tap one to learn about it.",
-    "homeButton": "Learn about countries"
+    "homeButton": "Learn about countries",
+    "globeView": "Globe view",
+    "flatView": "Flat map",
+    "expand": "Show search and filters",
+    "collapse": "Hide search and filters"
   }
 }

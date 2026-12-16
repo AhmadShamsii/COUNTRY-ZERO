@@ -1090,6 +1090,10 @@
     "learnTitle": "Aprende sobre países",
     "learnAbout": "Conoce {{name}}",
     "learnMissed": "Los países que fallaste. Toca uno para conocerlo.",
-    "homeButton": "Conoce los países"
+    "homeButton": "Conoce los países",
+    "globeView": "Vista de globo",
+    "flatView": "Mapa plano",
+    "expand": "Mostrar búsqueda y filtros",
+    "collapse": "Ocultar búsqueda y filtros"
   }
 }

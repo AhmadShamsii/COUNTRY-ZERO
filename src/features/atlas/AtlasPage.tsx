@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { BY_ID, COUNTRIES, countryName, matchesQuery, normalizeSearch, type Country } from '@/features/countries/registry';
-import { MapController, webglSupported } from '@/features/map/MapController';
+import { MapController, webglSupported, type MapProjection } from '@/features/map/MapController';
+
+const PROJ_KEY = 'cz.atlas.projection';
 import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip';
 import { useTheme } from '@/lib/theme';
 import { sfx } from '@/lib/audio';
@@ -35,6 +37,8 @@ export default function AtlasPage() {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<AtlasFilter>('all');
   const [listOpen, setListOpen] = useState(false);
+  // On phones the panel starts folded to a slim bar so the globe has the screen (Ahmad 2026-12-16).
+  const [panelOpen, setPanelOpen] = useState(() => typeof window === 'undefined' || !window.matchMedia?.('(max-width: 639px)').matches);
 
   const pick = (c: Country) => {
     setListOpen(false);
@@ -101,13 +105,44 @@ export default function AtlasPage() {
 
       {/* Search panel */}
       <section className="absolute inset-x-2 top-2 z-20 sm:inset-x-auto sm:start-3 sm:top-3 sm:w-80" aria-label={t('atlas.title')}>
-        <div className="rounded-2xl border border-fg/10 bg-[var(--panel-solid)] p-3 shadow-xl">
+        <div className={clsx('rounded-2xl border border-fg/10 bg-[var(--panel-solid)] shadow-xl', panelOpen ? 'p-3' : 'px-3 py-2')}>
           <div className="flex items-center justify-between gap-2">
-            <h1 className="font-game text-lg font-black leading-none">{t('atlas.title')}</h1>
-            <button type="button" onClick={random} className="rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-bold hover:bg-fg/10" data-testid="atlas-random">
-              🎲 {t('atlas.random')}
+            <button
+              type="button"
+              onClick={() => setPanelOpen((o) => !o)}
+              aria-expanded={panelOpen}
+              aria-controls="atlas-panel-body"
+              className="flex min-w-0 items-center gap-2 text-start"
+              data-testid="atlas-panel-toggle"
+            >
+              <h1 className="font-game text-lg font-black leading-none">{t('atlas.title')}</h1>
+              {!panelOpen && <span className="text-xs font-bold text-[var(--muted)]">{explored.size}/{ATLAS_TOTAL}</span>}
+              <span aria-hidden className={clsx('text-xs text-[var(--muted)] transition-transform', panelOpen && 'rotate-180')}>▼</span>
+              <span className="sr-only">{panelOpen ? t('atlas.collapse') : t('atlas.expand')}</span>
             </button>
+            <div className="flex shrink-0 items-center gap-1">
+              {!panelOpen && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPanelOpen(true);
+                    setListOpen(true);
+                    window.requestAnimationFrame(() => document.querySelector<HTMLInputElement>('[data-testid=atlas-search]')?.focus());
+                  }}
+                  aria-label={t('atlas.search')}
+                  className="grid h-7 w-7 place-items-center rounded-full bg-[var(--chip)] text-sm hover:bg-fg/10"
+                  data-testid="atlas-search-open"
+                >
+                  🔍
+                </button>
+              )}
+              <button type="button" onClick={random} className="rounded-full bg-[var(--chip)] px-3 py-1 text-xs font-bold hover:bg-fg/10" data-testid="atlas-random">
+                🎲 {t('atlas.random')}
+              </button>
+            </div>
           </div>
+          {panelOpen && (
+          <div id="atlas-panel-body">
           <div className="mt-2" data-testid="atlas-progress">
             <div className="flex justify-between text-[11px] font-bold text-[var(--muted)]">
               <span>{t('atlas.explored', { done: explored.size, total: ATLAS_TOTAL })}</span>
@@ -170,6 +205,8 @@ export default function AtlasPage() {
             </ul>
           )}
           {!listOpen && !selected && <p className="mt-2 text-xs text-[var(--muted)]">{t('atlas.hint')}</p>}
+          </div>
+          )}
         </div>
       </section>
 
@@ -201,6 +238,26 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
   const [failed, setFailed] = useState(!webglSupported());
   // Bumped by the Retry button: mounts a fresh map.
   const [attempt, setAttempt] = useState(0);
+  // Globe by default, flat map on request (Ahmad 2026-12-16); the choice is kept on this device.
+  const [projection, setProjection] = useState<MapProjection>(() => {
+    try {
+      return localStorage.getItem(PROJ_KEY) === 'mercator' ? 'mercator' : 'globe';
+    } catch {
+      return 'globe';
+    }
+  });
+  const projRef = useRef(projection);
+  projRef.current = projection;
+  const switchProjection = () => {
+    const next: MapProjection = projection === 'globe' ? 'mercator' : 'globe';
+    setProjection(next);
+    ctl.current?.setProjection(next);
+    try {
+      localStorage.setItem(PROJ_KEY, next);
+    } catch {
+      /* not saved */
+    }
+  };
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
   const langRef = useRef(lang);
@@ -210,6 +267,7 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
     if (!webglSupported() || !ref.current) return;
     preloadFlagSprite();
     const map = new MapController();
+    map.setProjection(projRef.current);
     ctl.current = map;
     let cancelled = false;
     let loaded = false;
@@ -277,7 +335,7 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
   }, [selected, ready]);
 
   return (
-    <div className="relative h-full min-h-[60vh] w-full flex-1 overflow-hidden bg-[var(--ocean)]">
+    <div className={clsx('relative h-full min-h-[60vh] w-full flex-1 overflow-hidden transition-colors duration-500', projection === 'globe' ? 'bg-[radial-gradient(ellipse_at_center,#1d3557_0%,#0b1626_70%)]' : 'bg-[var(--ocean)]')}>
       {!failed && <div key={attempt} ref={ref} style={{ position: 'absolute', inset: 0 }} role="application" aria-label={t('atlas.mapLabel')} data-testid="atlas-map" />}
       <div ref={tipRef} hidden className={TIP_CLASS} style={{ left: 0, top: 0 }} aria-hidden />
       {failed && (
@@ -303,6 +361,16 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
       )}
       {ready && (
         <div className="absolute bottom-4 end-2 z-10 flex flex-col gap-1 sm:end-3">
+          <button
+            type="button"
+            onClick={switchProjection}
+            aria-label={projection === 'globe' ? t('atlas.flatView') : t('atlas.globeView')}
+            title={projection === 'globe' ? t('atlas.flatView') : t('atlas.globeView')}
+            className="mb-1 grid h-9 w-9 place-items-center rounded-lg border border-fg/10 bg-[var(--panel)] text-lg shadow-lg hover:bg-fg/10"
+            data-testid="atlas-projection"
+          >
+            <span aria-hidden>{projection === 'globe' ? '🗺️' : '🌍'}</span>
+          </button>
           {(
             [
               ['+', t('map.zoomIn'), () => ctl.current?.zoomBy(1)],

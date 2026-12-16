@@ -1090,6 +1090,10 @@
     "learnTitle": "Découvrir les pays",
     "learnAbout": "Découvrir : {{name}}",
     "learnMissed": "Les pays que vous avez manqués. Touchez-en un pour le découvrir.",
-    "homeButton": "Découvrir les pays"
+    "homeButton": "Découvrir les pays",
+    "globeView": "Vue globe",
+    "flatView": "Carte plane",
+    "expand": "Afficher la recherche et les filtres",
+    "collapse": "Masquer la recherche et les filtres"
   }
 }
