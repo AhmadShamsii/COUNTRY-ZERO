@@ -481,8 +481,9 @@ class AudioEngine {
       case 'deselect':
         tone(midi(84), t, 0.09, 0.16, 'triangle', midi(77));
         break;
+      // Button presses: a short, soft whoosh (Ahmad 2026-12-16: no tick).
       case 'click':
-        tone(midi(91), t, 0.035, 0.08, 'square');
+        noise(t, 0.14, 0.06, 700, 2200);
         break;
       case 'type':
         tone(1800 + Math.random() * 500, t, 0.025, 0.03, 'square');
@@ -593,7 +594,7 @@ export function installAudio() {
   for (const ev of ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const) {
     window.addEventListener(ev, onGesture, { capture: true, passive: true });
   }
-  // A soft click for every button, link and tab across the app (the 'click' sound existed but nothing
+  // A soft whoosh for every button, link and tab across the app (the 'click' sound existed but nothing
   // played it). It waits a tick and stays silent when the action already played its own sound
   // (submit, start, select, dialog open...), so effects never double up. Opt out with data-sfx="off".
   document.addEventListener('click', (e) => {
