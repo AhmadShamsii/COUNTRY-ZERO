@@ -244,6 +244,8 @@ export interface ControllerCallbacks {
 
 const LAYERS_FOR_STATE = ['countries', 'points'] as const;
 
+export type MapProjection = 'globe' | 'mercator';
+
 export class MapController {
   map: MLMap | null = null;
   private flags = new Map<number, FeatureFlags>();
@@ -252,6 +254,7 @@ export class MapController {
   private cb: ControllerCallbacks | null = null;
   private failed = false;
   private theme: MapTheme = 'light';
+  private projection: MapProjection = 'mercator';
 
   mount(container: HTMLElement, tilesUrl: string, cb: ControllerCallbacks, theme: MapTheme = 'light'): Promise<void> {
     this.theme = theme;
@@ -304,6 +307,10 @@ export class MapController {
         // Re-apply any state set before load, and the theme if it changed while loading.
         for (const [fid, f] of this.flags) this.write(fid, f);
         for (const [layer, prop, value] of themedPaint(PALETTES[this.theme])) map.setPaintProperty(layer, prop, value);
+        if (this.projection !== 'mercator') {
+          map.setProjection({ type: this.projection });
+          map.jumpTo({ zoom: this.globeZoom() });
+        }
         resolve();
       });
     });
@@ -358,6 +365,22 @@ export class MapController {
     for (const [id, [a, b]] of Object.entries(this.patterns())) if (map.hasImage(id)) map.updateImage(id, hatchImage(a, b));
   }
 
+  /** Globe or flat map (the atlas lets players switch; the game stays flat). Safe before load. */
+  setProjection(p: MapProjection) {
+    this.projection = p;
+    const map = this.map;
+    if (!map || !map.isStyleLoaded()) return;
+    map.setProjection({ type: p });
+    map.easeTo({ center: [15, 20], zoom: p === 'globe' ? this.globeZoom() : 1.1, duration: 600 });
+  }
+
+  /** Zoom at which the whole globe fills most of the map (about 320 px across at zoom 1.1). */
+  private globeZoom() {
+    const el = this.map?.getContainer();
+    const size = el ? Math.min(el.clientWidth, el.clientHeight) : 600;
+    return Math.max(0.8, 1.1 + Math.log2((size * 0.82) / 320));
+  }
+
   getTheme(): MapTheme {
     return this.theme;
   }
@@ -366,9 +389,23 @@ export class MapController {
     return this.ready ?? Promise.resolve();
   }
 
+  private reapplyQueued = false;
   private write(fid: number, f: FeatureFlags) {
     const map = this.map;
-    if (!map || !map.isStyleLoaded()) return;
+    if (!map) return;
+    if (!map.isStyleLoaded()) {
+      // Mid style update (e.g. a projection switch): the flags are kept in this.flags, so push them all
+      // once the map settles instead of dropping this change.
+      if (this.ready && !this.reapplyQueued) {
+        this.reapplyQueued = true;
+        map.once('idle', () => {
+          this.reapplyQueued = false;
+          if (this.map !== map || !map.isStyleLoaded()) return;
+          for (const [id, flags] of this.flags) this.write(id, flags);
+        });
+      }
+      return;
+    }
     for (const sourceLayer of LAYERS_FOR_STATE) map.setFeatureState({ source: 'world', sourceLayer, id: fid }, f);
     if (fid >= 0) map.setFeatureState({ source: 'world', sourceLayer: 'disputed', id: fid }, f);
   }
@@ -433,6 +470,10 @@ export class MapController {
   private home: { bounds: [[number, number], [number, number]] } | null = null;
 
   resetView() {
+    if (this.projection === 'globe' && this.map) {
+      this.map.easeTo({ center: [15, 20], zoom: this.globeZoom(), duration: 500 });
+      return;
+    }
     if (this.home && this.map) {
       this.map.fitBounds(this.home.bounds, { padding: 30, duration: 500, maxZoom: 4 });
       return;

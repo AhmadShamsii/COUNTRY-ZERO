@@ -1090,6 +1090,8 @@
     "learnTitle": "Länder entdecken",
     "learnAbout": "Mehr über {{name}}",
     "learnMissed": "Die Länder, die du verpasst hast. Tippe auf eines, um mehr zu erfahren.",
-    "homeButton": "Länder entdecken"
+    "homeButton": "Länder entdecken",
+    "globeView": "Globusansicht",
+    "flatView": "Flache Karte"
   }
 }

@@ -4,7 +4,9 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import clsx from 'clsx';
 import { BY_ID, COUNTRIES, countryName, matchesQuery, normalizeSearch, type Country } from '@/features/countries/registry';
-import { MapController, webglSupported } from '@/features/map/MapController';
+import { MapController, webglSupported, type MapProjection } from '@/features/map/MapController';
+
+const PROJ_KEY = 'cz.atlas.projection';
 import { preloadFlagSprite, showMapTip, TIP_CLASS } from '@/features/map/tooltip';
 import { useTheme } from '@/lib/theme';
 import { sfx } from '@/lib/audio';
@@ -201,6 +203,26 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
   const [failed, setFailed] = useState(!webglSupported());
   // Bumped by the Retry button: mounts a fresh map.
   const [attempt, setAttempt] = useState(0);
+  // Globe by default, flat map on request (Ahmad 2026-12-16); the choice is kept on this device.
+  const [projection, setProjection] = useState<MapProjection>(() => {
+    try {
+      return localStorage.getItem(PROJ_KEY) === 'mercator' ? 'mercator' : 'globe';
+    } catch {
+      return 'globe';
+    }
+  });
+  const projRef = useRef(projection);
+  projRef.current = projection;
+  const switchProjection = () => {
+    const next: MapProjection = projection === 'globe' ? 'mercator' : 'globe';
+    setProjection(next);
+    ctl.current?.setProjection(next);
+    try {
+      localStorage.setItem(PROJ_KEY, next);
+    } catch {
+      /* not saved */
+    }
+  };
   const pickRef = useRef(onPick);
   pickRef.current = onPick;
   const langRef = useRef(lang);
@@ -210,6 +232,7 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
     if (!webglSupported() || !ref.current) return;
     preloadFlagSprite();
     const map = new MapController();
+    map.setProjection(projRef.current);
     ctl.current = map;
     let cancelled = false;
     let loaded = false;
@@ -277,7 +300,7 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
   }, [selected, ready]);
 
   return (
-    <div className="relative h-full min-h-[60vh] w-full flex-1 overflow-hidden bg-[var(--ocean)]">
+    <div className={clsx('relative h-full min-h-[60vh] w-full flex-1 overflow-hidden transition-colors duration-500', projection === 'globe' ? 'bg-[radial-gradient(ellipse_at_center,#1d3557_0%,#0b1626_70%)]' : 'bg-[var(--ocean)]')}>
       {!failed && <div key={attempt} ref={ref} style={{ position: 'absolute', inset: 0 }} role="application" aria-label={t('atlas.mapLabel')} data-testid="atlas-map" />}
       <div ref={tipRef} hidden className={TIP_CLASS} style={{ left: 0, top: 0 }} aria-hidden />
       {failed && (
@@ -303,6 +326,16 @@ function AtlasMap({ selected, explored, onPick, lang }: { selected: string | nul
       )}
       {ready && (
         <div className="absolute bottom-4 end-2 z-10 flex flex-col gap-1 sm:end-3">
+          <button
+            type="button"
+            onClick={switchProjection}
+            aria-label={projection === 'globe' ? t('atlas.flatView') : t('atlas.globeView')}
+            title={projection === 'globe' ? t('atlas.flatView') : t('atlas.globeView')}
+            className="mb-1 grid h-9 w-9 place-items-center rounded-lg border border-fg/10 bg-[var(--panel)] text-lg shadow-lg hover:bg-fg/10"
+            data-testid="atlas-projection"
+          >
+            <span aria-hidden>{projection === 'globe' ? '🗺️' : '🌍'}</span>
+          </button>
           {(
             [
               ['+', t('map.zoomIn'), () => ctl.current?.zoomBy(1)],
