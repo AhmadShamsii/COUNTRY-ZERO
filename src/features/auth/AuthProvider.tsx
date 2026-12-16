@@ -5,6 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { api } from '@/services/api';
 import i18n, { normalizeLang } from '@/i18n';
 import { isPortal } from '@/lib/portal';
+import { trafficSource } from '@/lib/analytics';
 
 interface Profile {
   display_name: string;
@@ -115,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (data.session) return data.session;
     pendingGuest.current ??= supabase.auth
       .signInAnonymously({
-        options: { data: { language: normalizeLang(i18n.language), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', ...(navigator.webdriver ? { automated: true } : {}) } },
+        options: { data: { language: normalizeLang(i18n.language), timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', ...(trafficSource() ? { acquisition_source: trafficSource() } : {}), ...(navigator.webdriver ? { automated: true } : {}) } },
       })
       .then(({ data: d, error }) => {
         if (error || !d.session) throw error ?? new Error('not_authenticated');
