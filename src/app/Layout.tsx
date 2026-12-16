@@ -8,6 +8,7 @@ import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { supabase } from '@/lib/supabase';
 import { AudioControls } from '@/components/AudioControls';
 import { SiteMenu } from '@/components/SiteMenu';
+import { NotificationBell } from '@/features/notifications/NotificationBell';
 import { setScene } from '@/lib/audio';
 import { useEffect } from 'react';
 import { AchievementUnlocks } from '@/features/achievements/AchievementUnlocks';
@@ -48,6 +49,7 @@ export function Layout() {
           </Link>
           <div className="ms-auto flex items-center gap-1 sm:gap-2" data-testid="top-controls">
             <AudioControls />
+            <NotificationBell />
             <LanguageSwitcher />
             <SiteMenu />
             <AccountMenu />

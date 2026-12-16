@@ -645,7 +645,8 @@
       "skill": "Habilidad",
       "consistency": "Constancia",
       "leaderboard": "Clasificación semanal",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Amigos"
     },
     "rarity": {
       "common": "Común",
@@ -829,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Supporter de Kliminate",
         "desc": "Conseguiste el Supporter Pack de Kliminate. ¡Gracias!"
+      },
+      "recruiter": {
+        "name": "Reclutador",
+        "desc": "Trajiste 3 amigos a Kliminate con tu enlace."
+      },
+      "recruiter_10": {
+        "name": "Reclutador II",
+        "desc": "Trajiste 10 amigos a Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Reclutador III",
+        "desc": "Trajiste 25 amigos a Kliminate."
       }
     },
     "empty": "Aún no tienes insignias. Gana una partida para conseguir la primera."
@@ -985,5 +998,30 @@
     "streakBody": "¿La guardas? Inicia sesión y te seguirá a cualquier dispositivo. Gratis y en segundos.",
     "email": "Usar correo",
     "later": "Ahora no"
+  },
+  "notify": {
+    "title": "Notificaciones",
+    "titleNew_one": "Notificaciones, {{count}} nueva",
+    "titleNew_other": "Notificaciones, {{count}} nuevas",
+    "empty": "Nada todavía. ¡Comparte un resultado y mira cómo les va a tus amigos!",
+    "friendBeat": "{{name}} superó tu puntuación en {{no}} ({{score}} contra tus {{mine}}). ¿Revancha?",
+    "youBeat": "Superaste a {{name}} en {{no}} (tus {{mine}} contra {{score}}).",
+    "friendsPlayed_one": "{{count}} amigo jugó tu enlace de {{no}}: {{names}}",
+    "friendsPlayed_other": "{{count}} amigos jugaron tu enlace de {{no}}: {{names}}",
+    "recruit": "¡{{name}} se unió a Kliminate con tu enlace!",
+    "recruitMore_one": "Trae {{left}} amigo más para la siguiente insignia Reclutador ({{next}}).",
+    "recruitMore_other": "Trae {{left}} amigos más para la siguiente insignia Reclutador ({{next}}).",
+    "recruitAll": "Tienes todas las insignias Reclutador. ¡Leyenda!",
+    "badge": "Nueva insignia: {{badge}}",
+    "freeze_one": "Tu protector de racha salvó tu racha de {{count}} día.",
+    "freeze_other": "Tu protector de racha salvó tu racha de {{count}} días.",
+    "weekly": "Quedaste #{{place}} de {{players}} jugadores la semana pasada.",
+    "supporter": "¡Gracias! Tu Supporter Pack está confirmado.",
+    "minutes_one": "hace {{count}} min",
+    "minutes_other": "hace {{count}} min",
+    "hours_one": "hace {{count}} hora",
+    "hours_other": "hace {{count}} horas",
+    "days_one": "hace {{count}} día",
+    "days_other": "hace {{count}} días"
   }
 }

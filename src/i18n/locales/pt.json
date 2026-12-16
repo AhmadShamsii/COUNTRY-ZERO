@@ -645,7 +645,8 @@
       "skill": "Habilidade",
       "consistency": "Constância",
       "leaderboard": "Classificação semanal",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Amigos"
     },
     "rarity": {
       "common": "Comum",
@@ -829,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Supporter do Kliminate",
         "desc": "Garantiu o Supporter Pack do Kliminate. Obrigado!"
+      },
+      "recruiter": {
+        "name": "Recrutador",
+        "desc": "Trouxe 3 amigos ao Kliminate com seu link."
+      },
+      "recruiter_10": {
+        "name": "Recrutador II",
+        "desc": "Trouxe 10 amigos ao Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Recrutador III",
+        "desc": "Trouxe 25 amigos ao Kliminate."
       }
     },
     "empty": "Ainda sem emblemas. Vença um jogo para ganhar o primeiro."
@@ -985,5 +998,30 @@
     "streakBody": "Salvar? Entre e ela vai com você para qualquer aparelho. Grátis, em segundos.",
     "email": "Usar e-mail",
     "later": "Agora não"
+  },
+  "notify": {
+    "title": "Notificações",
+    "titleNew_one": "Notificações, {{count}} nova",
+    "titleNew_other": "Notificações, {{count}} novas",
+    "empty": "Nada ainda. Compartilhe um resultado e veja como seus amigos se saem!",
+    "friendBeat": "{{name}} superou sua pontuação em {{no}} ({{score}} contra seus {{mine}}). Revanche?",
+    "youBeat": "Você superou {{name}} em {{no}} (seus {{mine}} contra {{score}}).",
+    "friendsPlayed_one": "{{count}} amigo jogou seu link {{no}}: {{names}}",
+    "friendsPlayed_other": "{{count}} amigos jogaram seu link {{no}}: {{names}}",
+    "recruit": "{{name}} entrou no Kliminate pelo seu link!",
+    "recruitMore_one": "Traga mais {{left}} amigo para a próxima medalha Recrutador ({{next}}).",
+    "recruitMore_other": "Traga mais {{left}} amigos para a próxima medalha Recrutador ({{next}}).",
+    "recruitAll": "Você tem todas as medalhas Recrutador. Lenda!",
+    "badge": "Nova medalha: {{badge}}",
+    "freeze_one": "Seu congelamento salvou sua sequência de {{count}} dia.",
+    "freeze_other": "Seu congelamento salvou sua sequência de {{count}} dias.",
+    "weekly": "Você terminou em #{{place}} de {{players}} jogadores na semana passada.",
+    "supporter": "Obrigado! Seu Supporter Pack está confirmado.",
+    "minutes_one": "há {{count}} min",
+    "minutes_other": "há {{count}} min",
+    "hours_one": "há {{count}} hora",
+    "hours_other": "há {{count}} horas",
+    "days_one": "há {{count}} dia",
+    "days_other": "há {{count}} dias"
   }
 }

@@ -223,6 +223,8 @@ export const adminApi = {
   dashboard: () => adminRpc<Record<string, unknown>>('admin_dashboard'),
   liveStats: (from: string, to: string, tz: string) => adminRpc<LiveStats>('admin_live_stats', { p_from: from, p_to: to, p_tz: tz }),
   upcomingDays: (today: string) => adminRpc<UpcomingDays>('admin_upcoming_days', { p_today: today }),
+  announcements: () => adminRpc<{ id: number; message: string; link: string | null; created_at: string }[]>('admin_announcements'),
+  announce: (message: string, link: string | null) => adminRpc<{ id: number }>('admin_announce', { p_message: message, p_link: link }),
   retention: (from: string, to: string, tz: string) => adminRpc<Retention>('admin_retention', { p_from: from, p_to: to, p_tz: tz }),
   recentPlayers: (from: string, to: string, tz: string, kind: 'all' | 'registered' | 'guest', offset: number, limit: number) =>
     adminRpc<RecentPlayersPage>('admin_recent_players', { p_from: from, p_to: to, p_tz: tz, p_kind: kind, p_offset: offset, p_limit: limit }),

@@ -645,7 +645,8 @@
       "skill": "Können",
       "consistency": "Beständigkeit",
       "leaderboard": "Wochenrangliste",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Freunde"
     },
     "rarity": {
       "common": "Gewöhnlich",
@@ -829,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Kliminate-Supporter",
         "desc": "Hat das Kliminate Supporter Pack geholt. Danke!"
+      },
+      "recruiter": {
+        "name": "Werber",
+        "desc": "3 Freunde über deinen Link zu Kliminate gebracht."
+      },
+      "recruiter_10": {
+        "name": "Werber II",
+        "desc": "10 Freunde zu Kliminate gebracht."
+      },
+      "recruiter_25": {
+        "name": "Werber III",
+        "desc": "25 Freunde zu Kliminate gebracht."
       }
     },
     "empty": "Noch keine Abzeichen. Gewinne ein Spiel für dein erstes."
@@ -985,5 +998,30 @@
     "streakBody": "Sichern? Melde dich an und sie folgt dir auf jedes Gerät. Kostenlos, in Sekunden.",
     "email": "Lieber per E-Mail",
     "later": "Nicht jetzt"
+  },
+  "notify": {
+    "title": "Benachrichtigungen",
+    "titleNew_one": "Benachrichtigungen, {{count}} neu",
+    "titleNew_other": "Benachrichtigungen, {{count}} neu",
+    "empty": "Noch nichts. Teile ein Ergebnis und sieh, wie deine Freunde abschneiden!",
+    "friendBeat": "{{name}} hat deine Punktzahl bei {{no}} geschlagen ({{score}} gegen deine {{mine}}). Revanche?",
+    "youBeat": "Du hast {{name}} bei {{no}} geschlagen (deine {{mine}} gegen {{score}}).",
+    "friendsPlayed_one": "{{count}} Freund hat deinen Link {{no}} gespielt: {{names}}",
+    "friendsPlayed_other": "{{count}} Freunde haben deinen Link {{no}} gespielt: {{names}}",
+    "recruit": "{{name}} ist über deinen Link zu Kliminate gekommen!",
+    "recruitMore_one": "Noch {{left}} Freund bis zum nächsten Werber-Abzeichen ({{next}}).",
+    "recruitMore_other": "Noch {{left}} Freunde bis zum nächsten Werber-Abzeichen ({{next}}).",
+    "recruitAll": "Du hast alle Werber-Abzeichen. Legende!",
+    "badge": "Neues Abzeichen: {{badge}}",
+    "freeze_one": "Dein Serienschutz hat deine {{count}}-Tage-Serie gerettet.",
+    "freeze_other": "Dein Serienschutz hat deine {{count}}-Tage-Serie gerettet.",
+    "weekly": "Du warst letzte Woche #{{place}} von {{players}} Spielern.",
+    "supporter": "Danke! Dein Supporter Pack ist bestätigt.",
+    "minutes_one": "vor {{count}} Min.",
+    "minutes_other": "vor {{count}} Min.",
+    "hours_one": "vor {{count}} Stunde",
+    "hours_other": "vor {{count}} Stunden",
+    "days_one": "vor {{count}} Tag",
+    "days_other": "vor {{count}} Tagen"
   }
 }

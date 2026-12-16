@@ -645,7 +645,8 @@
       "skill": "Talent",
       "consistency": "Régularité",
       "leaderboard": "Classement hebdomadaire",
-      "supporter": "Supporter"
+      "supporter": "Supporter",
+      "social": "Amis"
     },
     "rarity": {
       "common": "Commun",
@@ -829,6 +830,18 @@
       "kliminate_supporter": {
         "name": "Supporter de Kliminate",
         "desc": "A obtenu le Supporter Pack de Kliminate. Merci !"
+      },
+      "recruiter": {
+        "name": "Recruteur",
+        "desc": "3 amis ont rejoint Kliminate grâce à ton lien."
+      },
+      "recruiter_10": {
+        "name": "Recruteur II",
+        "desc": "10 amis ont rejoint Kliminate."
+      },
+      "recruiter_25": {
+        "name": "Recruteur III",
+        "desc": "25 amis ont rejoint Kliminate."
       }
     },
     "empty": "Aucun badge pour l’instant. Gagnez une partie pour obtenir le premier."
@@ -985,5 +998,30 @@
     "streakBody": "La sauvegarder ? Connecte-toi et elle te suit partout. Gratuit, en quelques secondes.",
     "email": "Utiliser l'e-mail",
     "later": "Pas maintenant"
+  },
+  "notify": {
+    "title": "Notifications",
+    "titleNew_one": "Notifications, {{count}} nouvelle",
+    "titleNew_other": "Notifications, {{count}} nouvelles",
+    "empty": "Rien pour l’instant. Partage un résultat et vois comment s’en sortent tes amis !",
+    "friendBeat": "{{name}} a battu ton score sur {{no}} ({{score}} contre tes {{mine}}). Revanche ?",
+    "youBeat": "Tu as battu {{name}} sur {{no}} (tes {{mine}} contre {{score}}).",
+    "friendsPlayed_one": "{{count}} ami a joué ton lien {{no}} : {{names}}",
+    "friendsPlayed_other": "{{count}} amis ont joué ton lien {{no}} : {{names}}",
+    "recruit": "{{name}} a rejoint Kliminate grâce à ton lien !",
+    "recruitMore_one": "Encore {{left}} ami pour le prochain badge Recruteur ({{next}}).",
+    "recruitMore_other": "Encore {{left}} amis pour le prochain badge Recruteur ({{next}}).",
+    "recruitAll": "Tu as tous les badges Recruteur. Légende !",
+    "badge": "Nouveau badge : {{badge}}",
+    "freeze_one": "Ton gel de série a sauvé ta série de {{count}} jour.",
+    "freeze_other": "Ton gel de série a sauvé ta série de {{count}} jours.",
+    "weekly": "Tu as fini #{{place}} sur {{players}} joueurs la semaine dernière.",
+    "supporter": "Merci ! Ton Supporter Pack est confirmé.",
+    "minutes_one": "il y a {{count}} min",
+    "minutes_other": "il y a {{count}} min",
+    "hours_one": "il y a {{count}} heure",
+    "hours_other": "il y a {{count}} heures",
+    "days_one": "il y a {{count}} jour",
+    "days_other": "il y a {{count}} jours"
   }
 }
