@@ -253,6 +253,9 @@ export const reportSchema = z.object({
   admin_notes: z.string().nullable(),
   reporter: z.string(),
   reporter_is_guest: z.boolean(),
+  can_message: z.boolean().optional(),
+  admin_message: z.string().nullable().optional(),
+  messaged_at: z.string().nullable().optional(),
 });
 export type QuestionReport = z.infer<typeof reportSchema>;
 export const feedbackSchema = z
@@ -327,6 +330,8 @@ export const api = {
   submitFeedback: (kind: 'feedback' | 'contact', message: string, contact: string | null) => rpc('submit_feedback', { p_kind: kind, p_message: message, p_contact: contact }, z.unknown()),
   adminReports: (status: string | null) => rpc('admin_list_question_reports', { p_status: status }, z.array(reportSchema)),
   adminUpdateReport: (id: number, status: ReportStatus, notes: string) => rpc('admin_update_question_report', { p_id: id, p_status: status, p_notes: notes }, z.unknown()),
+  adminMessageReporter: (id: number, message: string) => rpc('admin_message_reporter', { p_id: id, p_message: message }, z.unknown()),
+  adminInboxCounts: () => rpc('admin_inbox_counts', {}, z.object({ reports: z.number(), feedback: z.number() })),
   adminFeedback: () => rpc('admin_list_feedback', {}, z.array(feedbackSchema)),
   attempt: (id: string) => rpc('get_attempt', { p_attempt_id: id }, attemptSchema),
   submitRound: (attemptId: string, roundNo: number, selected: string[], requestId: string) =>

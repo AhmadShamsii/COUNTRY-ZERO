@@ -1054,6 +1054,7 @@
     "freeze_other": "أنقذ تجميد السلسلة سلسلتك ذات {{count}} أيام.",
     "weekly": "حللت في المركز #{{place}} من {{players}} لاعبًا الأسبوع الماضي.",
     "supporter": "شكرًا! تم تأكيد Supporter Pack الخاص بك.",
+    "adminMessage": "رسالة من المسؤول",
     "minutes_one": "قبل {{count}} د",
     "minutes_other": "قبل {{count}} د",
     "hours_one": "قبل {{count}} ساعة",

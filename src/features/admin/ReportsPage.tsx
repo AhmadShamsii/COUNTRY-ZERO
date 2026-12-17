@@ -35,7 +35,11 @@ export function ReportsPage() {
       >
         Question reports
       </H1>
-      <p className="text-xs text-[var(--muted)]">Reports never change a question or a score by themselves. To fix a question, edit it (a new version) from the question link.</p>
+      <p className="text-xs text-[var(--muted)]">
+        Needs investigation, Accept and Reject are labels for you only: the player is not told, and the question and scores do not change. To fix a
+        question, edit it (a new version) from the question link. To tell the player something, use Message player: it reaches their bell as a
+        one-way “Message from admin”.
+      </p>
       {q.isLoading ? <PageSpinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : q.data!.length === 0 ? <p className="text-sm text-[var(--muted)]">No reports.</p> : (
         <ul className="space-y-3">
           {q.data!.map((r) => (
@@ -59,6 +63,7 @@ function ReportCard({ r }: { r: QuestionReport }) {
       await api.adminUpdateReport(r.id, s, notes);
       setMsg({ ok: true, text: `Marked ${s.replace('_', ' ')}` });
       void qc.invalidateQueries({ queryKey: ['admin', 'reports'] });
+      void qc.invalidateQueries({ queryKey: ['admin', 'inbox-counts'] });
     } catch (e) {
       setMsg({ ok: false, text: errText(e) });
     } finally {
@@ -100,7 +105,71 @@ function ReportCard({ r }: { r: QuestionReport }) {
         <Button size="sm" variant="ghost" disabled={busy} onClick={() => void update('rejected')}>Reject</Button>
       </div>
       <Msg m={msg} />
+      <MessagePlayer r={r} />
     </li>
+  );
+}
+
+/** One-way note to the player who sent the report. It shows in their bell; they cannot reply. */
+function MessagePlayer({ r }: { r: QuestionReport }) {
+  const qc = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const send = async () => {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await api.adminMessageReporter(r.id, text.trim());
+      setMsg({ ok: true, text: `Sent to ${r.reporter}'s notifications.` });
+      setText('');
+      setOpen(false);
+      void qc.invalidateQueries({ queryKey: ['admin', 'reports'] });
+    } catch (e) {
+      setMsg({ ok: false, text: errText(e) });
+    } finally {
+      setBusy(false);
+    }
+  };
+  if (r.can_message === false) return <p className="text-xs text-[var(--muted)]">This player's account no longer exists, so they can't be messaged.</p>;
+  return (
+    <div className="space-y-2 border-t border-fg/10 pt-2" data-testid="report-message">
+      {r.admin_message && (
+        <p className="text-xs">
+          <span className="text-[var(--muted)]">You messaged them{r.messaged_at ? ` on ${new Date(r.messaged_at).toLocaleString()}` : ''}: </span>
+          <span className="whitespace-pre-wrap">{r.admin_message}</span>
+        </p>
+      )}
+      {open ? (
+        <>
+          <textarea
+            className={inputCls}
+            rows={3}
+            maxLength={500}
+            placeholder={`Message to ${r.reporter}. It appears in their bell as “Message from admin”; they can't reply.`}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            aria-label="Message to player"
+            data-testid="report-message-text"
+          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button size="sm" disabled={busy || !text.trim()} onClick={() => void send()} data-testid="report-message-send">
+              Send message
+            </Button>
+            <Button size="sm" variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+              Cancel
+            </Button>
+            <span className="text-xs text-[var(--muted)]">{text.trim().length}/500</span>
+          </div>
+        </>
+      ) : (
+        <Button size="sm" variant="secondary" onClick={() => setOpen(true)} data-testid="report-message-open">
+          {r.admin_message ? 'Send another message' : 'Message player'}
+        </Button>
+      )}
+      <Msg m={msg} />
+    </div>
   );
 }
 
@@ -127,6 +196,7 @@ export function FeedbackPage() {
     try {
       await fn();
       await refresh();
+      void qc.invalidateQueries({ queryKey: ['admin', 'inbox-counts'] });
     } catch (e) {
       setNote(errText(e));
     } finally {
