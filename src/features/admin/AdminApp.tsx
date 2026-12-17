@@ -1,6 +1,8 @@
 import { lazy, Suspense } from 'react';
 import { Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import clsx from 'clsx';
+import { useQuery } from '@tanstack/react-query';
+import { api } from '@/services/api';
 import { DashboardPage } from './DashboardPage';
 import { QuestionsPage } from './QuestionsPage';
 import { QuestionEditor } from './QuestionEditor';
@@ -133,7 +135,7 @@ export const SECTIONS: Section[] = [
     ],
     what: 'Reports from players who think an answer is wrong, and general feedback.',
     how: 'Players are often the first to notice a mistake; open reports also lower a question’s ranking.',
-    can: 'Review reports, mark them accepted, rejected or needing investigation, and read feedback.',
+    can: 'Review reports, label them accepted, rejected or needing investigation (the player is not told), send the reporter a one-way message to their bell, and read feedback.',
     state: 'live',
   },
   {
@@ -156,15 +158,29 @@ const linkCls = ({ isActive }: { isActive: boolean }) =>
   clsx('whitespace-nowrap rounded-lg px-3 py-2 text-sm', isActive ? 'bg-[var(--primary)] font-bold text-[var(--primary-ink)]' : 'text-[var(--muted)] hover:bg-fg/5 hover:text-[var(--text)]');
 
 /** Admin area. English-only UI by design (see docs/assumptions.md). */
+/** Small count pill on a tab, e.g. pending question reports. */
+function CountPill({ n, testId }: { n: number | undefined; testId: string }) {
+  if (!n) return null;
+  return (
+    <span className="ms-1.5 inline-grid h-5 min-w-5 place-items-center rounded-full bg-[var(--danger)] px-1.5 text-[11px] font-bold leading-none text-white" data-testid={testId}>
+      {n > 99 ? '99+' : n}
+    </span>
+  );
+}
+
 export default function AdminApp() {
   const loc = useLocation();
   const sec = activeSection(loc.pathname);
+  // New question reports (pending review) and new feedback, refreshed every minute.
+  const counts = useQuery({ queryKey: ['admin', 'inbox-counts'], queryFn: api.adminInboxCounts, refetchInterval: 60_000, retry: 1 }).data;
+  const pageCount: Record<string, number | undefined> = { reports: counts?.reports, feedback: counts?.feedback };
   return (
     <div className="grid gap-6 lg:grid-cols-[210px_1fr]" lang="en" dir="ltr" data-testid="admin">
       <nav aria-label="Admin" className="flex gap-1 overflow-x-auto lg:flex-col">
         {SECTIONS.map((s) => (
           <NavLink key={s.to} to={`/admin/${s.to}`} end={s.to === ''} className={({ isActive }) => linkCls({ isActive: isActive || sec === s })} data-testid={`admin-nav-${s.to || 'overview'}`}>
             {s.label}
+            {s.to === 'reports' && <CountPill n={(counts?.reports ?? 0) + (counts?.feedback ?? 0)} testId="admin-reports-count" />}
           </NavLink>
         ))}
       </nav>
@@ -183,6 +199,7 @@ export default function AdminApp() {
                 className={({ isActive }) => clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', isActive ? 'bg-[var(--panel-solid)] text-[var(--text)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]')}
               >
                 {label}
+                <CountPill n={pageCount[p]} testId={`admin-count-${p}`} />
               </NavLink>
             ))}
           </nav>

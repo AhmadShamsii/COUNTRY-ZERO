@@ -1033,6 +1033,7 @@
     "freeze_other": "Your streak freeze saved your {{count}} day streak.",
     "weekly": "You finished #{{place}} of {{players}} players last week.",
     "supporter": "Thank you! Your Supporter Pack is confirmed.",
+    "adminMessage": "Message from admin",
     "minutes_one": "{{count}} min ago",
     "minutes_other": "{{count}} min ago",
     "hours_one": "{{count}} hour ago",

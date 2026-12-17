@@ -33,7 +33,7 @@ const str = (v: unknown) => (typeof v === 'string' ? v : '');
 const num = (v: unknown) => (typeof v === 'number' ? v : 0);
 
 /** Text, emoji and link of one bell line, in the player's language. */
-export function noticeView(t: TFunction, g: Notice[]): { icon: string; text: string; to: string | null } {
+export function noticeView(t: TFunction, g: Notice[]): { icon: string; text: string; to: string | null; title?: string } {
   const n = g[0];
   const d = n.data;
   const no = d.puzzle_no != null ? `#${num(d.puzzle_no)}` : '';
@@ -60,6 +60,9 @@ export function noticeView(t: TFunction, g: Notice[]): { icon: string; text: str
       return { icon: '🏅', text: t('notify.weekly', { place: num(d.place), players: num(d.players) }), to: '/leaderboard' };
     case 'supporter':
       return { icon: '💛', text: t('notify.supporter'), to: '/profile' };
+    case 'admin_message':
+      // One-way note from the admin about a question report; players cannot reply.
+      return { icon: '✉️', title: t('notify.adminMessage'), text: str(d.message), to: null };
     case 'announcement':
       return { icon: '📣', text: str(d.message), to: str(d.link) || null };
     default:
@@ -125,7 +128,8 @@ export function NotificationBell() {
               >
                 <span aria-hidden className="text-base leading-5">{v.icon}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="block leading-snug">{v.text}</span>
+                  {v.title && <span className="block font-bold leading-snug">{v.title}</span>}
+                  <span className="block whitespace-pre-wrap break-words leading-snug">{v.text}</span>
                   <span className="text-xs text-[var(--muted)]">{ago(t, g[0].at)}</span>
                 </span>
                 {fresh && <span aria-hidden className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[var(--danger)]" />}
