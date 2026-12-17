@@ -67,27 +67,34 @@ export function takeaways(r: GrowthReport, label: (src: string) => string): stri
 }
 
 export function GrowthReportPanel({ tz, sourceLabel }: { tz: string; sourceLabel: (src: string) => string }) {
+  const [open, setOpen] = useState(false);
   const [key, setKey] = useState<PeriodKey>('week');
   const [from, to] = periodRange(key);
-  const q = useQuery({ queryKey: ['admin', 'growth-report', key, from, to], queryFn: () => adminApi.growthReport(from, to, tz), staleTime: 300_000 });
+  // Collapsed by default (Ahmad, 17 Dec): the report is only fetched once it is opened.
+  const q = useQuery({ queryKey: ['admin', 'growth-report', key, from, to], queryFn: () => adminApi.growthReport(from, to, tz), staleTime: 300_000, enabled: open });
   const meta = PERIODS.find(([k]) => k === key)!;
   return (
     <Card data-testid="growth-report">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="font-bold">{meta[1]}</h3>
-          <p className="text-xs text-[var(--muted)]">{meta[2]} · {from} to {to}</p>
-        </div>
-        <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--chip)] p-1 ring-1 ring-fg/10">
-          {PERIODS.map(([k, , ]) => (
-            <button key={k} type="button" onClick={() => setKey(k)}
-              className={clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', key === k ? 'bg-[var(--panel-solid)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]')}>
-              {k === 'week' ? 'Week' : k === 'month' ? 'This month' : 'Last month'}
-            </button>
-          ))}
-        </div>
+        <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex items-center gap-2 text-left" data-testid="growth-report-toggle">
+          <span aria-hidden className={clsx('inline-block text-sm transition-transform', open && 'rotate-90')}>▶</span>
+          <span>
+            <span className="block font-bold">{meta[1]}</span>
+            <span className="block text-xs text-[var(--muted)]">{meta[2]} · {from} to {to}</span>
+          </span>
+        </button>
+        {open && (
+          <div className="flex flex-wrap gap-1 rounded-xl bg-[var(--chip)] p-1 ring-1 ring-fg/10">
+            {PERIODS.map(([k, , ]) => (
+              <button key={k} type="button" onClick={() => setKey(k)}
+                className={clsx('rounded-lg px-3 py-1.5 text-sm font-semibold', key === k ? 'bg-[var(--panel-solid)] shadow-sm' : 'text-[var(--muted)] hover:text-[var(--text)]')}>
+                {k === 'week' ? 'Week' : k === 'month' ? 'This month' : 'Last month'}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
-      {q.isLoading ? <PageSpinner /> : q.error || !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : <ReportBody r={q.data} sourceLabel={sourceLabel} />}
+      {open && (q.isLoading ? <PageSpinner /> : q.error || !q.data ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : <ReportBody r={q.data} sourceLabel={sourceLabel} />)}
     </Card>
   );
 }
