@@ -27,6 +27,7 @@ const ProfilePage = lazy(() => import('@/features/settings/ProfilePage'));
 const AdminApp = lazy(() => import('@/features/admin/AdminApp'));
 const PrivacyPage = lazy(() => import('@/features/legal/PrivacyPage'));
 const SupportPage = lazy(() => import('@/features/support/SupportPage'));
+const UnsubscribePage = lazy(() => import('@/features/reminders/UnsubscribePage'));
 const AtlasPage = lazy(() => import('@/features/atlas/AtlasPage'));
 const NotFound = lazy(() => import('./NotFound'));
 
@@ -84,6 +85,7 @@ export function App() {
                     <Route path="profile" element={<RequirePlayer><ProfilePage /></RequirePlayer>} />
                     <Route path="admin/*" element={<RequireAdmin><AdminApp /></RequireAdmin>} />
                     <Route path="privacy" element={<PrivacyPage />} />
+                    <Route path="unsubscribe" element={<UnsubscribePage />} />
                     {!isPortal && <Route path="support" element={<SupportPage />} />}
                     <Route path="home" element={<Navigate to="/" replace />} />
                     {/* Crawlable landing pages (rendered by Pages Functions); in the app they lead into the game. */}

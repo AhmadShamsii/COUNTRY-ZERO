@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card } from '@/components/ui';
 import { useAuth } from '@/features/auth/AuthProvider';
+import { z } from 'zod';
+import { rpc } from '@/services/api';
 import { disableReminders, enablePush, pushPermission, pushSupported, reminderApi, type Reminder } from './reminders';
 import { reminderError, reminderTime } from './RemindButton';
 
@@ -13,6 +15,8 @@ export function ReminderSettings() {
   const { isGuest } = useAuth();
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ['reminder'], queryFn: reminderApi.get });
+  // Win-back email (migration 097): one email after 3 skipped days. Signed-in players only.
+  const wb = useQuery({ queryKey: ['winback'], queryFn: () => rpc('get_winback', {}, z.boolean().nullable()), enabled: !isGuest });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
@@ -66,6 +70,23 @@ export function ReminderSettings() {
           </Button>
         )}
       </div>
+      {!isGuest && wb.data != null && (
+        <label className="mt-3 flex items-center gap-2 text-sm" data-testid="winback-toggle">
+          <input
+            type="checkbox"
+            checked={wb.data}
+            disabled={busy}
+            onChange={(e) => {
+              const on = e.target.checked;
+              setBusy(true);
+              rpc('set_winback', { p_on: on }, z.boolean())
+                .then((v) => qc.setQueryData(['winback'], v), () => setError(t('reminder.failed')))
+                .finally(() => setBusy(false));
+            }}
+          />
+          {t('winback.toggle')}
+        </label>
+      )}
       {error && (
         <p role="alert" className="mt-2 text-sm font-semibold text-[var(--danger)]">
           {error}
