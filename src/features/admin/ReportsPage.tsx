@@ -9,6 +9,8 @@ import { adminRpc } from './adminApi';
 import { supabase } from '@/lib/supabase';
 
 const STATUSES: ReportStatus[] = ['pending_review', 'needs_investigation', 'accepted', 'rejected'];
+/** Default view: reports nobody has answered yet (still pending and no message sent). */
+const OPEN = 'open';
 const TONE: Record<string, 'warn' | 'accent' | 'good' | 'neutral'> = { pending_review: 'warn', needs_investigation: 'accent', accepted: 'good', rejected: 'neutral' };
 
 /**
@@ -17,13 +19,16 @@ const TONE: Record<string, 'warn' | 'accent' | 'good' | 'neutral'> = { pending_r
  * challenges keep their snapshot either way.
  */
 export function ReportsPage() {
-  const [status, setStatus] = useState<string>('pending_review');
-  const q = useQuery({ queryKey: ['admin', 'reports', status], queryFn: () => api.adminReports(status || null) });
+  const [status, setStatus] = useState<string>(OPEN);
+  const q = useQuery({ queryKey: ['admin', 'reports', status], queryFn: () => api.adminReports(status === OPEN ? 'pending_review' : status || null) });
+  // Once you message the player or press a status button, the report leaves the default view (it stays under the other filters).
+  const rows = (q.data ?? []).filter((r) => status !== OPEN || !r.messaged_at);
   return (
     <div className="space-y-4" data-testid="admin-reports">
       <H1
         actions={
           <select className={inputCls} value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Status filter">
+            <option value={OPEN}>Needs a response</option>
             <option value="">All</option>
             {STATUSES.map((s) => (
               <option key={s} value={s}>
@@ -38,11 +43,11 @@ export function ReportsPage() {
       <p className="text-xs text-[var(--muted)]">
         Needs investigation, Accept and Reject are labels for you only: the player is not told, and the question and scores do not change. To fix a
         question, edit it (a new version) from the question link. To tell the player something, use Message player: it reaches their bell as a
-        one-way “Message from admin”.
+        one-way “Message from admin”. Once you do either, the report leaves “Needs a response”; pick another filter to see it again.
       </p>
-      {q.isLoading ? <PageSpinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : q.data!.length === 0 ? <p className="text-sm text-[var(--muted)]">No reports.</p> : (
+      {q.isLoading ? <PageSpinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : rows.length === 0 ? <p className="text-sm text-[var(--muted)]">{status === OPEN ? 'No reports waiting for a response.' : 'No reports.'}</p> : (
         <ul className="space-y-3">
-          {q.data!.map((r) => (
+          {rows.map((r) => (
             <ReportCard key={r.id} r={r} />
           ))}
         </ul>
