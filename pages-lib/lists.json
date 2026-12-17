@@ -973,5 +973,897 @@
   "related": [
    "countries-that-share-a-land-border-with-exactly-two-other-countries"
   ]
+ },
+ {
+  "slug": "spanish-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Spanish-speaking countries",
+  "h1": "All 20 countries where Spanish is an official language",
+  "title": "Countries where Spanish is an official language: all 20 | Kliminate",
+  "description": "Spanish is an official language in 20 countries: Argentina, Bolivia, Chile, Colombia and 16 more. Full list by continent, with a free map game.",
+  "answer": "20 countries list Spanish as an official language.",
+  "intro": "Spanish is official in Spain, 18 countries of Latin America and Equatorial Guinea in Africa. Puerto Rico also uses it, but it is a US territory, not a country.",
+  "items": [
+   {
+    "name": "Argentina",
+    "iso2": "ar"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Chile",
+    "iso2": "cl"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "Costa Rica",
+    "iso2": "cr"
+   },
+   {
+    "name": "Cuba",
+    "iso2": "cu"
+   },
+   {
+    "name": "Dominican Republic",
+    "iso2": "do"
+   },
+   {
+    "name": "Ecuador",
+    "iso2": "ec"
+   },
+   {
+    "name": "El Salvador",
+    "iso2": "sv"
+   },
+   {
+    "name": "Equatorial Guinea",
+    "iso2": "gq",
+    "note": "(with French and Portuguese)"
+   },
+   {
+    "name": "Guatemala",
+    "iso2": "gt"
+   },
+   {
+    "name": "Honduras",
+    "iso2": "hn"
+   },
+   {
+    "name": "Mexico",
+    "iso2": "mx"
+   },
+   {
+    "name": "Nicaragua",
+    "iso2": "ni"
+   },
+   {
+    "name": "Panama",
+    "iso2": "pa"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Peru",
+    "iso2": "pe"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   },
+   {
+    "name": "Uruguay",
+    "iso2": "uy"
+   },
+   {
+    "name": "Venezuela",
+    "iso2": "ve"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Spanish as an official language?",
+    "20 sovereign countries."
+   ],
+   [
+    "Which African country speaks Spanish?",
+    "Equatorial Guinea, a former Spanish colony, the only country in Africa with Spanish as an official language."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-were-at-least-partly-under-spanish-colonial-rule"
+  ]
+ },
+ {
+  "slug": "arabic-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Arabic-speaking countries",
+  "h1": "All 25 countries where Arabic is an official language",
+  "title": "Countries where Arabic is an official language: all 25 | Kliminate",
+  "description": "Arabic is an official language in 25 countries: Algeria, Bahrain, Chad, Comoros and 21 more. Full list by continent, with a free map game.",
+  "answer": "25 countries list Arabic as an official language.",
+  "intro": "Arabic is spoken across North Africa and the Middle East. Every member of the Arab League lists it as an official language, and so do Chad and Eritrea, which are not members.",
+  "items": [
+   {
+    "name": "Algeria",
+    "iso2": "dz"
+   },
+   {
+    "name": "Bahrain",
+    "iso2": "bh"
+   },
+   {
+    "name": "Chad",
+    "iso2": "td",
+    "note": "(with French)"
+   },
+   {
+    "name": "Comoros",
+    "iso2": "km",
+    "note": "(with Comorian and French)"
+   },
+   {
+    "name": "Djibouti",
+    "iso2": "dj",
+    "note": "(with French)"
+   },
+   {
+    "name": "Egypt",
+    "iso2": "eg"
+   },
+   {
+    "name": "Eritrea",
+    "iso2": "er",
+    "note": "(a working language; Eritrea has no official language in law)"
+   },
+   {
+    "name": "Iraq",
+    "iso2": "iq"
+   },
+   {
+    "name": "Israel",
+    "iso2": "il",
+    "note": "(special status since 2018)"
+   },
+   {
+    "name": "Jordan",
+    "iso2": "jo"
+   },
+   {
+    "name": "Kuwait",
+    "iso2": "kw"
+   },
+   {
+    "name": "Lebanon",
+    "iso2": "lb"
+   },
+   {
+    "name": "Libya",
+    "iso2": "ly"
+   },
+   {
+    "name": "Mauritania",
+    "iso2": "mr"
+   },
+   {
+    "name": "Morocco",
+    "iso2": "ma"
+   },
+   {
+    "name": "Oman",
+    "iso2": "om"
+   },
+   {
+    "name": "Qatar",
+    "iso2": "qa"
+   },
+   {
+    "name": "Saudi Arabia",
+    "iso2": "sa"
+   },
+   {
+    "name": "Somalia",
+    "iso2": "so",
+    "note": "(with Somali)"
+   },
+   {
+    "name": "State of Palestine",
+    "iso2": "ps"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd"
+   },
+   {
+    "name": "Syria",
+    "iso2": "sy"
+   },
+   {
+    "name": "Tunisia",
+    "iso2": "tn"
+   },
+   {
+    "name": "United Arab Emirates",
+    "iso2": "ae"
+   },
+   {
+    "name": "Yemen",
+    "iso2": "ye"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Arabic as an official language?",
+    "25 sovereign countries."
+   ],
+   [
+    "Is Arabic an official language of Israel?",
+    "Not any more. Since 2018 Hebrew is the only official language and Arabic has a special status."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-where-both-arabic-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "portuguese-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Portuguese-speaking countries",
+  "h1": "All 9 countries where Portuguese is an official language",
+  "title": "Countries where Portuguese is an official language: all 9 | Kliminate",
+  "description": "Portuguese is an official language in 9 countries: Angola, Brazil, Cabo Verde, Equatorial Guinea and 5 more. Full list by continent, with a free map game.",
+  "answer": "9 countries list Portuguese as an official language.",
+  "intro": "Portuguese is official in Portugal, Brazil, five countries in Africa and Timor-Leste in Asia. Macau, part of China, also uses it. Brazil has more Portuguese speakers than all the others together.",
+  "items": [
+   {
+    "name": "Angola",
+    "iso2": "ao"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br"
+   },
+   {
+    "name": "Cabo Verde",
+    "iso2": "cv"
+   },
+   {
+    "name": "Equatorial Guinea",
+    "iso2": "gq"
+   },
+   {
+    "name": "Guinea-Bissau",
+    "iso2": "gw"
+   },
+   {
+    "name": "Mozambique",
+    "iso2": "mz"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt"
+   },
+   {
+    "name": "São Tomé and Príncipe",
+    "iso2": "st"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Portuguese as an official language?",
+    "9 sovereign countries."
+   ],
+   [
+    "Which countries speak Portuguese in Africa?",
+    "Angola, Cabo Verde, Equatorial Guinea, Guinea-Bissau, Mozambique and São Tomé and Príncipe."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "member-countries-of-the-community-of-portuguese-language-countries-cplp"
+  ]
+ },
+ {
+  "slug": "english-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "English-speaking countries",
+  "h1": "All 59 countries where English is an official language",
+  "title": "Countries where English is an official language: all 59 | Kliminate",
+  "description": "English is an official language in 59 countries: Antigua and Barbuda, Australia, Bahamas, Barbados and 55 more. Full list by continent, with a free map game.",
+  "answer": "59 countries list English as an official language.",
+  "intro": "English is official in more countries than any other language, most of them former British colonies. Many list it beside a local language, like Hindi in India or Swahili in Kenya and Tanzania.",
+  "items": [
+   {
+    "name": "Antigua and Barbuda",
+    "iso2": "ag"
+   },
+   {
+    "name": "Australia",
+    "iso2": "au"
+   },
+   {
+    "name": "Bahamas",
+    "iso2": "bs"
+   },
+   {
+    "name": "Barbados",
+    "iso2": "bb"
+   },
+   {
+    "name": "Belize",
+    "iso2": "bz"
+   },
+   {
+    "name": "Botswana",
+    "iso2": "bw"
+   },
+   {
+    "name": "Cameroon",
+    "iso2": "cm"
+   },
+   {
+    "name": "Canada",
+    "iso2": "ca"
+   },
+   {
+    "name": "Dominica",
+    "iso2": "dm"
+   },
+   {
+    "name": "Eritrea",
+    "iso2": "er",
+    "note": "(a working language)"
+   },
+   {
+    "name": "Eswatini",
+    "iso2": "sz"
+   },
+   {
+    "name": "Fiji",
+    "iso2": "fj"
+   },
+   {
+    "name": "Gambia",
+    "iso2": "gm"
+   },
+   {
+    "name": "Ghana",
+    "iso2": "gh"
+   },
+   {
+    "name": "Grenada",
+    "iso2": "gd"
+   },
+   {
+    "name": "Guyana",
+    "iso2": "gy"
+   },
+   {
+    "name": "India",
+    "iso2": "in"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie"
+   },
+   {
+    "name": "Jamaica",
+    "iso2": "jm"
+   },
+   {
+    "name": "Kenya",
+    "iso2": "ke"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls"
+   },
+   {
+    "name": "Liberia",
+    "iso2": "lr"
+   },
+   {
+    "name": "Malawi",
+    "iso2": "mw"
+   },
+   {
+    "name": "Malaysia",
+    "iso2": "my"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt"
+   },
+   {
+    "name": "Marshall Islands",
+    "iso2": "mh"
+   },
+   {
+    "name": "Mauritius",
+    "iso2": "mu"
+   },
+   {
+    "name": "Micronesia",
+    "iso2": "fm"
+   },
+   {
+    "name": "Namibia",
+    "iso2": "na"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr"
+   },
+   {
+    "name": "New Zealand",
+    "iso2": "nz"
+   },
+   {
+    "name": "Nigeria",
+    "iso2": "ng"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   },
+   {
+    "name": "Palau",
+    "iso2": "pw"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg"
+   },
+   {
+    "name": "Philippines",
+    "iso2": "ph"
+   },
+   {
+    "name": "Rwanda",
+    "iso2": "rw"
+   },
+   {
+    "name": "Saint Kitts and Nevis",
+    "iso2": "kn"
+   },
+   {
+    "name": "Saint Lucia",
+    "iso2": "lc"
+   },
+   {
+    "name": "Saint Vincent and the Grenadines",
+    "iso2": "vc"
+   },
+   {
+    "name": "Samoa",
+    "iso2": "ws"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc"
+   },
+   {
+    "name": "Sierra Leone",
+    "iso2": "sl"
+   },
+   {
+    "name": "Singapore",
+    "iso2": "sg"
+   },
+   {
+    "name": "Solomon Islands",
+    "iso2": "sb"
+   },
+   {
+    "name": "South Africa",
+    "iso2": "za"
+   },
+   {
+    "name": "South Sudan",
+    "iso2": "ss"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd"
+   },
+   {
+    "name": "Tanzania",
+    "iso2": "tz"
+   },
+   {
+    "name": "Tonga",
+    "iso2": "to"
+   },
+   {
+    "name": "Trinidad and Tobago",
+    "iso2": "tt"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   },
+   {
+    "name": "United Kingdom",
+    "iso2": "gb",
+    "note": "(official in practice)"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "note": "(made official by executive order in 2025)"
+   },
+   {
+    "name": "Vanuatu",
+    "iso2": "vu"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm"
+   },
+   {
+    "name": "Zimbabwe",
+    "iso2": "zw"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak English as an official language?",
+    "59 sovereign countries."
+   ],
+   [
+    "Which language is official in the most countries?",
+    "English, then French and Arabic."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-in-europe-the-americas-or-oceania-where-english-is-an-official-language",
+   "countries-in-africa-or-asia-where-english-is-an-official-language",
+   "countries-where-both-english-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "german-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "German-speaking countries",
+  "h1": "All 6 countries where German is an official language",
+  "title": "Countries where German is an official language: all 6 | Kliminate",
+  "description": "German is an official language in 6 countries: Austria, Belgium, Germany, Liechtenstein and 2 more. Full list by continent, with a free map game.",
+  "answer": "6 countries list German as an official language.",
+  "intro": "German is official in six countries, all in central Europe. It also has regional status in South Tyrol (Italy), and Namibia counts it as a national language, though it has not been official there since 1990.",
+  "items": [
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be",
+    "note": "(with Dutch and French; spoken in the east)"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu",
+    "note": "(with Luxembourgish and French)"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch",
+    "note": "(with French, Italian and Romansh)"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak German as an official language?",
+    "6 sovereign countries."
+   ],
+   [
+    "Is German spoken in Namibia?",
+    "Yes, by about 20,000 people, but it has not been an official language since independence in 1990."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-where-both-german-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "countries-that-use-the-euro",
+  "batch": "2026-12-17",
+  "short": "Countries that use the euro",
+  "h1": "All 26 countries that use the euro",
+  "title": "Countries that use the euro: 21 in the EU + 5 outside | Kliminate",
+  "description": "21 EU countries use the euro, Bulgaria the newest since January 2026. Andorra, Monaco, San Marino, Holy See and Montenegro use it too without being EU members.",
+  "answer": "26 countries: 21 EU members of the euro area and 5 countries outside the EU.",
+  "intro": "Bulgaria joined on 1 January 2026, making 21 EU countries in the euro area. Andorra, Monaco, San Marino and Vatican City use it by agreement with the EU; Montenegro (and Kosovo) adopted it on their own.",
+  "items": [
+   {
+    "name": "Andorra",
+    "iso2": "ad",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be"
+   },
+   {
+    "name": "Bulgaria",
+    "iso2": "bg",
+    "note": "(since 2026)"
+   },
+   {
+    "name": "Croatia",
+    "iso2": "hr",
+    "note": "(since 2023)"
+   },
+   {
+    "name": "Cyprus",
+    "iso2": "cy"
+   },
+   {
+    "name": "Estonia",
+    "iso2": "ee"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Greece",
+    "iso2": "gr"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie"
+   },
+   {
+    "name": "Italy",
+    "iso2": "it"
+   },
+   {
+    "name": "Latvia",
+    "iso2": "lv"
+   },
+   {
+    "name": "Lithuania",
+    "iso2": "lt"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Montenegro",
+    "iso2": "me",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Netherlands",
+    "iso2": "nl"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "Slovenia",
+    "iso2": "si"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   }
+  ],
+  "faqs": [
+   [
+    "How many EU countries use the euro?",
+    "21. The other 6 EU members, including Poland, Sweden and Denmark, keep their own currencies."
+   ],
+   [
+    "Which countries use the euro but are not in the EU?",
+    "Andorra, Monaco, San Marino, Holy See and Montenegro, plus Kosovo."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "member-countries-of-the-european-union"
+  ]
+ },
+ {
+  "slug": "countries-in-the-arctic-circle",
+  "batch": "2026-12-17",
+  "short": "Countries in the Arctic Circle",
+  "h1": "The 8 countries with land in the Arctic Circle",
+  "title": "Countries in the Arctic Circle: all 8 | Kliminate",
+  "description": "8 countries have land north of the Arctic Circle: Canada, Denmark, Finland, Iceland, Norway, Russia, Sweden and United States.",
+  "answer": "8 countries, the members of the Arctic Council.",
+  "intro": "The Arctic Circle runs at about 66.5° north. Eight countries reach across it, and together they form the Arctic Council. Denmark gets there through Greenland, and Iceland only through its small island of Grímsey.",
+  "items": [
+   {
+    "name": "Canada",
+    "iso2": "ca"
+   },
+   {
+    "name": "Denmark",
+    "iso2": "dk",
+    "note": "(through Greenland)"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "Iceland",
+    "iso2": "is",
+    "note": "(the island of Grímsey)"
+   },
+   {
+    "name": "Norway",
+    "iso2": "no"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru"
+   },
+   {
+    "name": "Sweden",
+    "iso2": "se"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "note": "(Alaska)"
+   }
+  ],
+  "faqs": [
+   [
+    "Is Iceland in the Arctic Circle?",
+    "Only just. The mainland stays south of it, but the circle crosses the island of Grímsey, 40 km off the north coast."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": []
+ },
+ {
+  "slug": "countries-on-the-prime-meridian",
+  "batch": "2026-12-17",
+  "short": "Countries on the Prime Meridian",
+  "h1": "The 8 countries the Prime Meridian passes through",
+  "title": "Prime Meridian countries: all 8, north to south | Kliminate",
+  "description": "The Prime Meridian (0° longitude) crosses 8 countries: United Kingdom, France, Spain, Algeria, Mali, Burkina Faso, Togo and Ghana.",
+  "answer": "8 countries, from the United Kingdom to Ghana.",
+  "intro": "The Prime Meridian runs from the North Pole through Greenwich in London, then France, Spain and five countries in West Africa, before crossing the ocean to Antarctica. In Togo it only clips a strip along the border with Ghana.",
+  "items": [
+   {
+    "name": "Algeria",
+    "iso2": "dz"
+   },
+   {
+    "name": "Burkina Faso",
+    "iso2": "bf"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Ghana",
+    "iso2": "gh",
+    "note": "(passes Tema, near Accra)"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   },
+   {
+    "name": "Togo",
+    "iso2": "tg",
+    "note": "(a thin strip on the Ghana border)"
+   },
+   {
+    "name": "United Kingdom",
+    "iso2": "gb",
+    "note": "(through Greenwich)"
+   }
+  ],
+  "faqs": [
+   [
+    "Which country do both the Equator and the Prime Meridian cross?",
+    "None. They meet in the Gulf of Guinea, at a point in the ocean south of Ghana."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": []
  }
 ]

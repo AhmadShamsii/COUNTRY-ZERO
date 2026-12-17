@@ -242,6 +242,134 @@ const pages: ListPage[] = [];
   });
 }
 
+// ---- Batch 2 (17 Dec 2026): languages, the euro, the Arctic Circle, the Prime Meridian ----
+{
+  const speak = (code: string) => IDS.filter((id) => (val<string[]>(id, 'languages') ?? []).includes(code));
+  const langPage = (o: { lang: string; slug: string; ids: string[]; note?: (id: string) => string | undefined; intro: string; faqs: [string, string][]; related: string[] }) => {
+    const it = items(o.ids, o.note);
+    pages.push({
+      slug: o.slug,
+      batch: '2026-12-17',
+      short: `${o.lang}-speaking countries`,
+      h1: `All ${it.length} countries where ${o.lang} is an official language`,
+      title: `Countries where ${o.lang} is an official language: all ${it.length} | Kliminate`,
+      description: `${o.lang} is an official language in ${it.length} countries: ${it.slice(0, 4).map((i) => i.name).join(', ')} and ${it.length - 4} more. Full list by continent, with a free map game.`,
+      answer: `${it.length} countries list ${o.lang} as an official language.`,
+      intro: o.intro,
+      items: it,
+      faqs: [[`How many countries speak ${o.lang} as an official language?`, `${it.length} sovereign countries.`], ...o.faqs],
+      source: SOURCES.mledoze,
+      related: o.related,
+    });
+  };
+
+  langPage({
+    lang: 'Spanish',
+    slug: 'spanish-speaking-countries',
+    ids: speak('spa').filter((id) => id !== 'BLZ'), // Belize: widely spoken, but English is the only official language
+    note: (id) => (id === 'GNQ' ? '(with French and Portuguese)' : undefined),
+    intro: 'Spanish is official in Spain, 18 countries of Latin America and Equatorial Guinea in Africa. Puerto Rico also uses it, but it is a US territory, not a country.',
+    faqs: [['Which African country speaks Spanish?', 'Equatorial Guinea, a former Spanish colony, the only country in Africa with Spanish as an official language.']],
+    related: ['countries-that-were-at-least-partly-under-spanish-colonial-rule'],
+  });
+
+  langPage({
+    lang: 'Arabic',
+    slug: 'arabic-speaking-countries',
+    ids: speak('ara'),
+    note: (id) =>
+      ({ ISR: '(special status since 2018)', ERI: '(a working language; Eritrea has no official language in law)', TCD: '(with French)', COM: '(with Comorian and French)', DJI: '(with French)', SOM: '(with Somali)' })[id],
+    intro: 'Arabic is spoken across North Africa and the Middle East. Every member of the Arab League lists it as an official language, and so do Chad and Eritrea, which are not members.',
+    faqs: [['Is Arabic an official language of Israel?', 'Not any more. Since 2018 Hebrew is the only official language and Arabic has a special status.']],
+    related: ['countries-where-both-arabic-and-french-are-official-languages'],
+  });
+
+  langPage({
+    lang: 'Portuguese',
+    slug: 'portuguese-speaking-countries',
+    ids: speak('por'),
+    intro: 'Portuguese is official in Portugal, Brazil, five countries in Africa and Timor-Leste in Asia. Macau, part of China, also uses it. Brazil has more Portuguese speakers than all the others together.',
+    faqs: [['Which countries speak Portuguese in Africa?', 'Angola, Cabo Verde, Equatorial Guinea, Guinea-Bissau, Mozambique and São Tomé and Príncipe.']],
+    related: ['member-countries-of-the-community-of-portuguese-language-countries-cplp'],
+  });
+
+  langPage({
+    lang: 'English',
+    slug: 'english-speaking-countries',
+    ids: speak('eng'),
+    note: (id) => ({ ERI: '(a working language)', USA: '(made official by executive order in 2025)', GBR: '(official in practice)' })[id],
+    intro: 'English is official in more countries than any other language, most of them former British colonies. Many list it beside a local language, like Hindi in India or Swahili in Kenya and Tanzania.',
+    faqs: [['Which language is official in the most countries?', 'English, then French and Arabic.']],
+    related: ['countries-in-europe-the-americas-or-oceania-where-english-is-an-official-language', 'countries-in-africa-or-asia-where-english-is-an-official-language', 'countries-where-both-english-and-french-are-official-languages'],
+  });
+
+  // The dataset tags Austria's and Switzerland's German by dialect (Bavarian, Swiss German), and still lists Namibia,
+  // where German stopped being official in 1990, so this one list is set by hand.
+  langPage({
+    lang: 'German',
+    slug: 'german-speaking-countries',
+    ids: ['DEU', 'AUT', 'CHE', 'LIE', 'LUX', 'BEL'],
+    note: (id) => ({ CHE: '(with French, Italian and Romansh)', LUX: '(with Luxembourgish and French)', BEL: '(with Dutch and French; spoken in the east)' })[id],
+    intro: 'German is official in six countries, all in central Europe. It also has regional status in South Tyrol (Italy), and Namibia counts it as a national language, though it has not been official there since 1990.',
+    faqs: [['Is German spoken in Namibia?', 'Yes, by about 20,000 people, but it has not been an official language since independence in 1990.']],
+    related: ['countries-where-both-german-and-french-are-official-languages'],
+  });
+
+  const euro = IDS.filter((id) => (val<string[]>(id, 'currencies') ?? []).includes('EUR') && id !== 'ZWE'); // Zimbabwe accepts many foreign currencies; the euro is not one it uses day to day
+  const notEu = ['AND', 'MCO', 'SMR', 'VAT', 'MNE'];
+  const eu = euro.filter((id) => !notEu.includes(id));
+  pages.push({
+    slug: 'countries-that-use-the-euro',
+    batch: '2026-12-17',
+    short: 'Countries that use the euro',
+    h1: `All ${euro.length} countries that use the euro`,
+    title: `Countries that use the euro: ${eu.length} in the EU + ${notEu.length} outside | Kliminate`,
+    description: `${eu.length} EU countries use the euro, Bulgaria the newest since January 2026. ${list(notEu.map(name))} use it too without being EU members.`,
+    answer: `${euro.length} countries: ${eu.length} EU members of the euro area and ${notEu.length} countries outside the EU.`,
+    intro: 'Bulgaria joined on 1 January 2026, making 21 EU countries in the euro area. Andorra, Monaco, San Marino and Vatican City use it by agreement with the EU; Montenegro (and Kosovo) adopted it on their own.',
+    items: items(euro, (id) => (notEu.includes(id) ? '(not in the EU)' : id === 'BGR' ? '(since 2026)' : id === 'HRV' ? '(since 2023)' : undefined)),
+    faqs: [
+      ['How many EU countries use the euro?', `${eu.length}. The other 6 EU members, including Poland, Sweden and Denmark, keep their own currencies.`],
+      ['Which countries use the euro but are not in the EU?', `${list(notEu.map(name))}, plus Kosovo.`],
+    ],
+    source: SOURCES.mledoze,
+    related: ['member-countries-of-the-european-union'],
+  });
+
+  const arctic = IDS.filter((id) => val<boolean>(id, 'crosses_arctic_circle') === true);
+  const arcticAll = [...arctic, 'DNK', 'ISL'];
+  pages.push({
+    slug: 'countries-in-the-arctic-circle',
+    batch: '2026-12-17',
+    short: 'Countries in the Arctic Circle',
+    h1: `The ${arcticAll.length} countries with land in the Arctic Circle`,
+    title: `Countries in the Arctic Circle: all ${arcticAll.length} | Kliminate`,
+    description: `${arcticAll.length} countries have land north of the Arctic Circle: ${list(arcticAll.map(name).sort())}.`,
+    answer: `${arcticAll.length} countries, the members of the Arctic Council.`,
+    intro: 'The Arctic Circle runs at about 66.5° north. Eight countries reach across it, and together they form the Arctic Council. Denmark gets there through Greenland, and Iceland only through its small island of Grímsey.',
+    items: items(arcticAll, (id) => ({ DNK: '(through Greenland)', ISL: '(the island of Grímsey)', USA: '(Alaska)' })[id]),
+    faqs: [['Is Iceland in the Arctic Circle?', 'Only just. The mainland stays south of it, but the circle crosses the island of Grímsey, 40 km off the north coast.']],
+    source: SOURCES.ne,
+    related: [],
+  });
+
+  const pm = [...IDS.filter((id) => val<boolean>(id, 'crosses_prime_meridian') === true), 'TGO'];
+  pages.push({
+    slug: 'countries-on-the-prime-meridian',
+    batch: '2026-12-17',
+    short: 'Countries on the Prime Meridian',
+    h1: `The ${pm.length} countries the Prime Meridian passes through`,
+    title: `Prime Meridian countries: all ${pm.length}, north to south | Kliminate`,
+    description: `The Prime Meridian (0° longitude) crosses ${pm.length} countries: ${list(['United Kingdom', 'France', 'Spain', 'Algeria', 'Mali', 'Burkina Faso', 'Togo', 'Ghana'])}.`,
+    answer: `${pm.length} countries, from the United Kingdom to Ghana.`,
+    intro: 'The Prime Meridian runs from the North Pole through Greenwich in London, then France, Spain and five countries in West Africa, before crossing the ocean to Antarctica. In Togo it only clips a strip along the border with Ghana.',
+    items: items(pm, (id) => ({ GBR: '(through Greenwich)', TGO: '(a thin strip on the Ghana border)', GHA: '(passes Tema, near Accra)' })[id]),
+    faqs: [['Which country do both the Equator and the Prime Meridian cross?', 'None. They meet in the Gulf of Guinea, at a point in the ocean south of Ghana.']],
+    source: SOURCES.ne,
+    related: [],
+  });
+}
+
 // Sanity checks: lists stay non-empty and every country resolves.
 for (const p of pages) {
   if (!p.items.length) throw new Error(`${p.slug} is empty`);
