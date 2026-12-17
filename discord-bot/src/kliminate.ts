@@ -1,4 +1,6 @@
-/** Public Kliminate data the bot reads: today's puzzle and shared results. Same public RPCs as the site's share pages. */
+/** Public Kliminate data the bot reads: today's puzzle, shared results, quiz clues and finished answers. Same public RPCs as the site. */
+import { buildQuizzes, type QuizRow } from '../../pages-lib/quiz';
+import { pick, questionText } from '../../pages-lib/daily-quiz';
 
 export const SUPABASE_URL = 'https://rpfjxndnedltqajxoweu.supabase.co';
 // Public by design: the same key ships in the site's browser bundle.
@@ -75,3 +77,38 @@ export async function fetchShared(id: string, fetcher: typeof fetch = fetch): Pr
   const r = await rpc<SharedResult>('get_share_public', { p_id: id }, fetcher);
   return r && !r.retired ? r : null;
 }
+
+/** The quiz of the day: the same clue Kliminate's Bluesky posts that day (pages-lib/daily-quiz.ts). */
+export interface DailyQuiz {
+  question: string;
+  names: string[];
+  slug: string;
+}
+
+export async function fetchQuiz(date: string, fetcher: typeof fetch = fetch): Promise<DailyQuiz | null> {
+  const rows = await rpc<QuizRow[]>('public_quiz_pages', {}, fetcher).catch(() => null);
+  const all = Array.isArray(rows) ? buildQuizzes(rows) : [];
+  if (!all.length) return null;
+  const q = pick(all, date);
+  return { question: questionText(q), names: q.n, slug: q.slug };
+}
+
+/** A finished daily puzzle's hidden country (public_answer only answers once the day is over everywhere). */
+export interface FinishedPuzzle {
+  date: string;
+  puzzle_no: number | null;
+  hidden: { name: string };
+}
+
+/** The newest finished puzzle: yesterday's once it is over everywhere (12:00 UTC), before that the one before. */
+export async function fetchLastAnswer(today: string, fetcher: typeof fetch = fetch): Promise<FinishedPuzzle | null> {
+  const back = (n: number) => new Date(Date.parse(`${today}T00:00:00Z`) - n * 86_400_000).toISOString().slice(0, 10);
+  for (const d of [back(1), back(2)]) {
+    const a = await rpc<FinishedPuzzle>('public_answer', { p_date: d }, fetcher).catch(() => null);
+    if (a?.hidden?.name) return a;
+  }
+  return null;
+}
+
+/** The page that shows how a finished puzzle was solved, round by round. */
+export const answerUrl = (date: string) => `${SITE}/answers/${date}?utm_source=discord&utm_medium=bot`;

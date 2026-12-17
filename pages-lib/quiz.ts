@@ -106,7 +106,7 @@ export function doc(opts: { path: string; title: string; description: string; bo
 <meta property="og:title" content="${esc(opts.title)}"><meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image">${ld}
 <style>${STYLE}</style></head><body><header><a href="/">KLI<span>MINATE</span></a></header><main>${opts.body}</main>
-${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a></footer>`}</body></html>`;
+${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/list">Country lists</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/answers">Answers</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a> · <a href="/press">Press</a></footer>`}</body></html>`;
 }
 
 const cta = (q?: Quiz) =>
@@ -165,7 +165,7 @@ const stableHash = (s: string) => {
   for (const ch of s) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return h;
 };
-const crumbs = (items: [string, string][]) => ({
+export const crumbs = (items: [string, string][]) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: `${SITE}${path}` })),
 });
@@ -183,7 +183,7 @@ export function overlapping(q: Quiz, all: Quiz[], max = 6): { quiz: Quiz; shared
 }
 
 /** "4 in Africa (Algeria, Chad, Egypt and Niger) and 2 in Asia (...)" as HTML, with links to the continent games. */
-function regionSentence(names: string[]): string {
+export function regionSentence(names: string[]): string {
   const groups = byRegion(names);
   const list = (ns: string[]) => (ns.length === 1 ? esc(ns[0]) : `${ns.slice(0, -1).map(esc).join(', ')} and ${esc(ns[ns.length - 1])}`);
   if (groups.length === 1 && groups[0][0]) {
@@ -276,7 +276,7 @@ export function quizIndexPage(all: Quiz[]): string {
     path: '/quiz',
     title: `${all.length} geography quizzes with answers: which countries...? | Kliminate`,
     description: 'Which countries border Libya, use the dinar or have won the World Cup? Hundreds of geography lists with answers, fun facts and sources, from the clues in Kliminate, the free daily geography game.',
-    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact, the source and where the countries are. Prefer to start from a country? Browse <a href="/country">countries A-Z</a>.</p>${cta()}${toc}${sections}`,
+    body: `<h1>Geography quizzes with answers</h1><p>Every list below is a real clue from <strong>Kliminate</strong>, the free daily geography game where you eliminate countries on the world map round by round. Each page gives the full answer, a fun fact, the source and where the countries are. Prefer to start from a country? Browse <a href="/country">countries A-Z</a>.</p><p>Big lists: <a href="/list/landlocked-countries">landlocked countries</a> · <a href="/list/countries-on-the-equator">countries on the Equator</a> · <a href="/list">all country lists</a>. This season: <a href="/christmas-on-january-7">countries with Christmas on 7 January</a> · <a href="/new-year-first-and-last-countries">the first and last countries to reach the New Year</a>.</p>${cta()}${toc}${sections}`,
   });
 }
 

@@ -1,0 +1,1869 @@
+[
+ {
+  "slug": "landlocked-countries",
+  "batch": "2026-12-16",
+  "short": "Landlocked countries",
+  "h1": "All 44 landlocked countries",
+  "title": "Landlocked countries: all 44, by continent (list + map game) | Kliminate",
+  "description": "There are 44 landlocked countries, with no coastline on the open sea: Afghanistan, Andorra, Armenia, Austria, Azerbaijan and 39 more. Full list by continent, the two doubly landlocked countries, and a free map game.",
+  "answer": "44 countries have no coastline on the open sea.",
+  "intro": "A landlocked country has no coastline on the open ocean. Africa and Europe have the most. Azerbaijan, Kazakhstan and Turkmenistan count as landlocked even though they touch the Caspian Sea, because the Caspian is a lake with no outlet to the ocean.",
+  "items": [
+   {
+    "name": "Afghanistan",
+    "iso2": "af"
+   },
+   {
+    "name": "Andorra",
+    "iso2": "ad"
+   },
+   {
+    "name": "Armenia",
+    "iso2": "am"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Azerbaijan",
+    "iso2": "az",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Belarus",
+    "iso2": "by"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Botswana",
+    "iso2": "bw"
+   },
+   {
+    "name": "Burkina Faso",
+    "iso2": "bf"
+   },
+   {
+    "name": "Burundi",
+    "iso2": "bi"
+   },
+   {
+    "name": "Central African Republic",
+    "iso2": "cf"
+   },
+   {
+    "name": "Chad",
+    "iso2": "td"
+   },
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Eswatini",
+    "iso2": "sz"
+   },
+   {
+    "name": "Ethiopia",
+    "iso2": "et"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Kyrgyzstan",
+    "iso2": "kg"
+   },
+   {
+    "name": "Laos",
+    "iso2": "la"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Malawi",
+    "iso2": "mw"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml"
+   },
+   {
+    "name": "Moldova",
+    "iso2": "md"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "Niger",
+    "iso2": "ne"
+   },
+   {
+    "name": "North Macedonia",
+    "iso2": "mk"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Rwanda",
+    "iso2": "rw"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm"
+   },
+   {
+    "name": "Serbia",
+    "iso2": "rs"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "South Sudan",
+    "iso2": "ss"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   },
+   {
+    "name": "Tajikistan",
+    "iso2": "tj"
+   },
+   {
+    "name": "Turkmenistan",
+    "iso2": "tm",
+    "note": "(Caspian Sea coast)"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   },
+   {
+    "name": "Uzbekistan",
+    "iso2": "uz"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm"
+   },
+   {
+    "name": "Zimbabwe",
+    "iso2": "zw"
+   }
+  ],
+  "faqs": [
+   [
+    "How many landlocked countries are there?",
+    "44 countries in the world are landlocked."
+   ],
+   [
+    "What is the largest landlocked country?",
+    "Kazakhstan, at about 2.7 million square kilometres."
+   ],
+   [
+    "Which countries are doubly landlocked?",
+    "Only two: Liechtenstein and Uzbekistan. Every country around them is also landlocked, so you have to cross at least two borders to reach the sea."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-in-africa-that-are-landlocked",
+   "landlocked-countries-in-asia-or-europe",
+   "landlocked-countries-with-at-least-25-million-people"
+  ]
+ },
+ {
+  "slug": "doubly-landlocked-countries",
+  "batch": "2026-12-16",
+  "short": "Doubly landlocked countries",
+  "h1": "The 2 doubly landlocked countries",
+  "title": "Doubly landlocked countries: the only 2 in the world | Kliminate",
+  "description": "Only Liechtenstein and Uzbekistan are doubly landlocked: every neighbour is landlocked too, so you must cross two borders to reach the sea.",
+  "answer": "Liechtenstein and Uzbekistan.",
+  "intro": "A doubly landlocked country is surrounded only by other landlocked countries. Liechtenstein borders Austria and Switzerland. Uzbekistan borders Afghanistan, Kazakhstan, Kyrgyzstan, Tajikistan and Turkmenistan. All of them are landlocked, so the nearest coast is at least two borders away.",
+  "items": [
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Uzbekistan",
+    "iso2": "uz"
+   }
+  ],
+  "faqs": [
+   [
+    "How many doubly landlocked countries are there?",
+    "Two: Liechtenstein and Uzbekistan."
+   ],
+   [
+    "Is Switzerland doubly landlocked?",
+    "No. Switzerland is landlocked, but its neighbours France, Germany and Italy all have coasts."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-uzbekistan",
+   "countries-that-share-a-land-border-with-switzerland"
+  ]
+ },
+ {
+  "slug": "countries-on-the-equator",
+  "batch": "2026-12-16",
+  "short": "Countries on the Equator",
+  "h1": "The 13 countries the Equator passes through",
+  "title": "Countries on the Equator: all 13 (list + map game) | Kliminate",
+  "description": "The Equator passes through 13 countries: across the land of 10, including Brazil, Colombia, Democratic Republic of the Congo and Ecuador, and the waters or tiny islets of São Tomé and Príncipe, the Maldives and Kiribati.",
+  "answer": "13 countries: 10 on land, 3 at sea or on a tiny islet.",
+  "intro": "Going east from the Greenwich meridian, the Equator crosses Africa (São Tomé and Príncipe, Gabon, the Republic of the Congo, the DR Congo, Uganda, Kenya, Somalia), the Indian Ocean (the Maldives), Indonesia, the Pacific (Kiribati) and South America (Ecuador, Colombia, Brazil). Ecuador is even named after it.",
+  "items": [
+   {
+    "name": "Brazil",
+    "iso2": "br"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd"
+   },
+   {
+    "name": "Ecuador",
+    "iso2": "ec"
+   },
+   {
+    "name": "Gabon",
+    "iso2": "ga"
+   },
+   {
+    "name": "Indonesia",
+    "iso2": "id"
+   },
+   {
+    "name": "Kenya",
+    "iso2": "ke"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki",
+    "note": "(crosses its waters, between islands)"
+   },
+   {
+    "name": "Maldives",
+    "iso2": "mv",
+    "note": "(crosses its waters, between atolls)"
+   },
+   {
+    "name": "Republic of the Congo",
+    "iso2": "cg"
+   },
+   {
+    "name": "São Tomé and Príncipe",
+    "iso2": "st",
+    "note": "(crosses the islet of Ilhéu das Rolas)"
+   },
+   {
+    "name": "Somalia",
+    "iso2": "so"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries does the Equator pass through?",
+    "13. It crosses the land of 10 of them; in São Tomé and Príncipe it only crosses a small islet, and in the Maldives and Kiribati it passes through their waters."
+   ],
+   [
+    "Which country is named after the Equator?",
+    "Ecuador, whose name is Spanish for \"equator\"."
+   ],
+   [
+    "Which continent has the most Equator countries?",
+    "Africa, with 7."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": [
+   "countries-whose-capital-city-lies-within-5-degrees-of-the-equator",
+   "countries-whose-land-the-tropic-of-cancer-crosses",
+   "countries-whose-land-the-tropic-of-capricorn-crosses"
+  ]
+ },
+ {
+  "slug": "countries-that-border-china",
+  "batch": "2026-12-16",
+  "short": "Countries that border China",
+  "h1": "All 14 countries that border China",
+  "title": "Countries that border China: all 14 neighbours (list + map game) | Kliminate",
+  "description": "China shares a land border with 14 countries: Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam.",
+  "answer": "China has 14 land neighbours.",
+  "intro": "China and Russia share the record for the most land neighbours: 14 each.",
+  "items": [
+   {
+    "name": "Afghanistan",
+    "iso2": "af"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "India",
+    "iso2": "in"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz"
+   },
+   {
+    "name": "Kyrgyzstan",
+    "iso2": "kg"
+   },
+   {
+    "name": "Laos",
+    "iso2": "la"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "Myanmar",
+    "iso2": "mm"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "North Korea",
+    "iso2": "kp"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru"
+   },
+   {
+    "name": "Tajikistan",
+    "iso2": "tj"
+   },
+   {
+    "name": "Vietnam",
+    "iso2": "vn"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border China?",
+    "14: Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam."
+   ],
+   [
+    "Which countries border China?",
+    "Afghanistan, Bhutan, India, Kazakhstan, Kyrgyzstan, Laos, Mongolia, Myanmar, Nepal, North Korea, Pakistan, Russia, Tajikistan and Vietnam."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-russia",
+  "batch": "2026-12-16",
+  "short": "Countries that border Russia",
+  "h1": "All 14 countries that border Russia",
+  "title": "Countries that border Russia: all 14 neighbours (list + map game) | Kliminate",
+  "description": "Russia shares a land border with 14 countries: Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine.",
+  "answer": "Russia has 14 land neighbours.",
+  "intro": "Two of the borders, with Lithuania and Poland, belong to Kaliningrad, the Russian exclave on the Baltic Sea.",
+  "items": [
+   {
+    "name": "Azerbaijan",
+    "iso2": "az"
+   },
+   {
+    "name": "Belarus",
+    "iso2": "by"
+   },
+   {
+    "name": "China",
+    "iso2": "cn"
+   },
+   {
+    "name": "Estonia",
+    "iso2": "ee"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "Georgia",
+    "iso2": "ge"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz"
+   },
+   {
+    "name": "Latvia",
+    "iso2": "lv"
+   },
+   {
+    "name": "Lithuania",
+    "iso2": "lt"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn"
+   },
+   {
+    "name": "North Korea",
+    "iso2": "kp"
+   },
+   {
+    "name": "Norway",
+    "iso2": "no"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl"
+   },
+   {
+    "name": "Ukraine",
+    "iso2": "ua"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Russia?",
+    "14: Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine."
+   ],
+   [
+    "Which countries border Russia?",
+    "Azerbaijan, Belarus, China, Estonia, Finland, Georgia, Kazakhstan, Latvia, Lithuania, Mongolia, North Korea, Norway, Poland and Ukraine."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-brazil",
+  "batch": "2026-12-16",
+  "short": "Countries that border Brazil",
+  "h1": "All 10 countries that border Brazil",
+  "title": "Countries that border Brazil: all 10 neighbours (list + map game) | Kliminate",
+  "description": "Brazil shares a land border with 10 countries: Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela.",
+  "answer": "Brazil has 10 land neighbours.",
+  "intro": "Brazil borders every South American country except Chile and Ecuador. Its border with France runs along French Guiana.",
+  "items": [
+   {
+    "name": "Argentina",
+    "iso2": "ar"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "France",
+    "iso2": "fr",
+    "note": "(via French Guiana)"
+   },
+   {
+    "name": "Guyana",
+    "iso2": "gy"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Peru",
+    "iso2": "pe"
+   },
+   {
+    "name": "Suriname",
+    "iso2": "sr"
+   },
+   {
+    "name": "Uruguay",
+    "iso2": "uy"
+   },
+   {
+    "name": "Venezuela",
+    "iso2": "ve"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Brazil?",
+    "10: Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela."
+   ],
+   [
+    "Which countries border Brazil?",
+    "Argentina, Bolivia, Colombia, France, Guyana, Paraguay, Peru, Suriname, Uruguay and Venezuela."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-germany",
+  "batch": "2026-12-16",
+  "short": "Countries that border Germany",
+  "h1": "All 9 countries that border Germany",
+  "title": "Countries that border Germany: all 9 neighbours (list + map game) | Kliminate",
+  "description": "Germany shares a land border with 9 countries: Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland.",
+  "answer": "Germany has 9 land neighbours.",
+  "intro": "Germany has more neighbours than any other country in the European Union.",
+  "items": [
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be"
+   },
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Denmark",
+    "iso2": "dk"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Netherlands",
+    "iso2": "nl"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Germany?",
+    "9: Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland."
+   ],
+   [
+    "Which countries border Germany?",
+    "Austria, Belgium, Czechia, Denmark, France, Luxembourg, Netherlands, Poland and Switzerland."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-india",
+  "batch": "2026-12-16",
+  "short": "Countries that border India",
+  "h1": "All 6 countries that border India",
+  "title": "Countries that border India: all 6 neighbours (list + map game) | Kliminate",
+  "description": "India shares a land border with 6 countries: Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan.",
+  "answer": "India has 6 land neighbours.",
+  "intro": "India's longest border is with Bangladesh, at about 4,100 km.",
+  "items": [
+   {
+    "name": "Bangladesh",
+    "iso2": "bd"
+   },
+   {
+    "name": "Bhutan",
+    "iso2": "bt"
+   },
+   {
+    "name": "China",
+    "iso2": "cn"
+   },
+   {
+    "name": "Myanmar",
+    "iso2": "mm"
+   },
+   {
+    "name": "Nepal",
+    "iso2": "np"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border India?",
+    "6: Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan."
+   ],
+   [
+    "Which countries border India?",
+    "Bangladesh, Bhutan, China, Myanmar, Nepal and Pakistan."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-that-border-austria",
+  "batch": "2026-12-16",
+  "short": "Countries that border Austria",
+  "h1": "All 8 countries that border Austria",
+  "title": "Countries that border Austria: all 8 neighbours (list + map game) | Kliminate",
+  "description": "Austria shares a land border with 8 countries: Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland.",
+  "answer": "Austria has 8 land neighbours.",
+  "intro": "Austria is landlocked: five of its eight neighbours are landlocked too.",
+  "items": [
+   {
+    "name": "Czechia",
+    "iso2": "cz"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu"
+   },
+   {
+    "name": "Italy",
+    "iso2": "it"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "Slovenia",
+    "iso2": "si"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries border Austria?",
+    "8: Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland."
+   ],
+   [
+    "Which countries border Austria?",
+    "Czechia, Germany, Hungary, Italy, Liechtenstein, Slovakia, Slovenia and Switzerland."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  }
+ },
+ {
+  "slug": "countries-with-the-most-neighbours",
+  "batch": "2026-12-16",
+  "short": "Countries with the most neighbours",
+  "h1": "Countries with the most neighbours",
+  "title": "Which countries have the most neighbours? Top 19 by land borders | Kliminate",
+  "description": "China and Russia have the most neighbours, 14 each, then France with 11. Every country with 7 or more land borders, ranked.",
+  "answer": "China and Russia: 14 land neighbours each.",
+  "intro": "Ranked by the number of countries that share a land border. A border that runs through an overseas territory counts for the country that governs it: France borders Brazil and Suriname through French Guiana, and the United Kingdom borders Spain at Gibraltar. France and the Netherlands also meet on the island of Saint Martin.",
+  "items": [
+   {
+    "name": "China",
+    "iso2": "cn",
+    "value": "14"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru",
+    "value": "14"
+   },
+   {
+    "name": "France",
+    "iso2": "fr",
+    "value": "11"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br",
+    "value": "10"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd",
+    "value": "9"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de",
+    "value": "9"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at",
+    "value": "8"
+   },
+   {
+    "name": "Tanzania",
+    "iso2": "tz",
+    "value": "8"
+   },
+   {
+    "name": "Türkiye",
+    "iso2": "tr",
+    "value": "8"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm",
+    "value": "8"
+   },
+   {
+    "name": "Hungary",
+    "iso2": "hu",
+    "value": "7"
+   },
+   {
+    "name": "Iran",
+    "iso2": "ir",
+    "value": "7"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml",
+    "value": "7"
+   },
+   {
+    "name": "Niger",
+    "iso2": "ne",
+    "value": "7"
+   },
+   {
+    "name": "Poland",
+    "iso2": "pl",
+    "value": "7"
+   },
+   {
+    "name": "Saudi Arabia",
+    "iso2": "sa",
+    "value": "7"
+   },
+   {
+    "name": "Serbia",
+    "iso2": "rs",
+    "value": "7"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd",
+    "value": "7"
+   },
+   {
+    "name": "Ukraine",
+    "iso2": "ua",
+    "value": "7"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Land neighbours"
+  },
+  "faqs": [
+   [
+    "Which country has the most neighbours?",
+    "China and Russia, with 14 each."
+   ],
+   [
+    "Which country in Africa has the most neighbours?",
+    "The DR Congo, Tanzania and Zambia, with 9, 8 and 8."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-at-least-9-other-countries",
+   "countries-that-share-a-land-border-with-exactly-two-other-countries",
+   "countries-that-share-a-land-border-with-exactly-three-other-countries"
+  ]
+ },
+ {
+  "slug": "countries-with-only-one-neighbour",
+  "batch": "2026-12-16",
+  "short": "Countries with only one neighbour",
+  "h1": "All 14 countries with only one neighbour",
+  "title": "Countries with only one neighbour: all 14 | Kliminate",
+  "description": "14 countries share a land border with just one other country, from Portugal (Spain) to Lesotho (completely surrounded by South Africa).",
+  "answer": "14 countries have exactly one land neighbour.",
+  "intro": "Three of them are completely surrounded by their only neighbour: Lesotho (South Africa), and San Marino and Vatican City, the Holy See (Italy).",
+  "items": [
+   {
+    "name": "Brunei",
+    "iso2": "bn",
+    "note": "(Malaysia)"
+   },
+   {
+    "name": "Dominican Republic",
+    "iso2": "do",
+    "note": "(Haiti)"
+   },
+   {
+    "name": "Gambia",
+    "iso2": "gm",
+    "note": "(Senegal)"
+   },
+   {
+    "name": "Haiti",
+    "iso2": "ht",
+    "note": "(Dominican Republic)"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va",
+    "note": "(Italy)"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie",
+    "note": "(United Kingdom)"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls",
+    "note": "(South Africa)"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "note": "(France)"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg",
+    "note": "(Indonesia)"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt",
+    "note": "(Spain)"
+   },
+   {
+    "name": "Qatar",
+    "iso2": "qa",
+    "note": "(Saudi Arabia)"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "note": "(Italy)"
+   },
+   {
+    "name": "South Korea",
+    "iso2": "kr",
+    "note": "(North Korea)"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl",
+    "note": "(Indonesia)"
+   }
+  ],
+  "faqs": [
+   [
+    "Which countries have only one neighbour?",
+    "Brunei, Dominican Republic, Gambia, Haiti, Holy See, Ireland, Lesotho, Monaco, Papua New Guinea, Portugal, Qatar, San Marino, South Korea and Timor-Leste."
+   ],
+   [
+    "Which countries are completely surrounded by another country?",
+    "Lesotho (by South Africa), and San Marino and Vatican City (both by Italy)."
+   ],
+   [
+    "Why are Canada and Denmark not on the list?",
+    "Each has a second neighbour through Greenland. In 2022 Canada and Denmark split Hans Island, a small island between Greenland and Canada, so Canada borders the United States and Denmark, and Denmark borders Germany and Canada."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-share-a-land-border-with-exactly-two-other-countries"
+  ]
+ },
+ {
+  "slug": "spanish-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Spanish-speaking countries",
+  "h1": "All 20 countries where Spanish is an official language",
+  "title": "Countries where Spanish is an official language: all 20 | Kliminate",
+  "description": "Spanish is an official language in 20 countries: Argentina, Bolivia, Chile, Colombia and 16 more. Full list by continent, with a free map game.",
+  "answer": "20 countries list Spanish as an official language.",
+  "intro": "Spanish is official in Spain, 18 countries of Latin America and Equatorial Guinea in Africa. Puerto Rico also uses it, but it is a US territory, not a country.",
+  "items": [
+   {
+    "name": "Argentina",
+    "iso2": "ar"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Chile",
+    "iso2": "cl"
+   },
+   {
+    "name": "Colombia",
+    "iso2": "co"
+   },
+   {
+    "name": "Costa Rica",
+    "iso2": "cr"
+   },
+   {
+    "name": "Cuba",
+    "iso2": "cu"
+   },
+   {
+    "name": "Dominican Republic",
+    "iso2": "do"
+   },
+   {
+    "name": "Ecuador",
+    "iso2": "ec"
+   },
+   {
+    "name": "El Salvador",
+    "iso2": "sv"
+   },
+   {
+    "name": "Equatorial Guinea",
+    "iso2": "gq",
+    "note": "(with French and Portuguese)"
+   },
+   {
+    "name": "Guatemala",
+    "iso2": "gt"
+   },
+   {
+    "name": "Honduras",
+    "iso2": "hn"
+   },
+   {
+    "name": "Mexico",
+    "iso2": "mx"
+   },
+   {
+    "name": "Nicaragua",
+    "iso2": "ni"
+   },
+   {
+    "name": "Panama",
+    "iso2": "pa"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Peru",
+    "iso2": "pe"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   },
+   {
+    "name": "Uruguay",
+    "iso2": "uy"
+   },
+   {
+    "name": "Venezuela",
+    "iso2": "ve"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Spanish as an official language?",
+    "20 sovereign countries."
+   ],
+   [
+    "Which African country speaks Spanish?",
+    "Equatorial Guinea, a former Spanish colony, the only country in Africa with Spanish as an official language."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-that-were-at-least-partly-under-spanish-colonial-rule"
+  ]
+ },
+ {
+  "slug": "arabic-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Arabic-speaking countries",
+  "h1": "All 25 countries where Arabic is an official language",
+  "title": "Countries where Arabic is an official language: all 25 | Kliminate",
+  "description": "Arabic is an official language in 25 countries: Algeria, Bahrain, Chad, Comoros and 21 more. Full list by continent, with a free map game.",
+  "answer": "25 countries list Arabic as an official language.",
+  "intro": "Arabic is spoken across North Africa and the Middle East. Every member of the Arab League lists it as an official language, and so do Chad and Eritrea, which are not members.",
+  "items": [
+   {
+    "name": "Algeria",
+    "iso2": "dz"
+   },
+   {
+    "name": "Bahrain",
+    "iso2": "bh"
+   },
+   {
+    "name": "Chad",
+    "iso2": "td",
+    "note": "(with French)"
+   },
+   {
+    "name": "Comoros",
+    "iso2": "km",
+    "note": "(with Comorian and French)"
+   },
+   {
+    "name": "Djibouti",
+    "iso2": "dj",
+    "note": "(with French)"
+   },
+   {
+    "name": "Egypt",
+    "iso2": "eg"
+   },
+   {
+    "name": "Eritrea",
+    "iso2": "er",
+    "note": "(a working language; Eritrea has no official language in law)"
+   },
+   {
+    "name": "Iraq",
+    "iso2": "iq"
+   },
+   {
+    "name": "Israel",
+    "iso2": "il",
+    "note": "(special status since 2018)"
+   },
+   {
+    "name": "Jordan",
+    "iso2": "jo"
+   },
+   {
+    "name": "Kuwait",
+    "iso2": "kw"
+   },
+   {
+    "name": "Lebanon",
+    "iso2": "lb"
+   },
+   {
+    "name": "Libya",
+    "iso2": "ly"
+   },
+   {
+    "name": "Mauritania",
+    "iso2": "mr"
+   },
+   {
+    "name": "Morocco",
+    "iso2": "ma"
+   },
+   {
+    "name": "Oman",
+    "iso2": "om"
+   },
+   {
+    "name": "Qatar",
+    "iso2": "qa"
+   },
+   {
+    "name": "Saudi Arabia",
+    "iso2": "sa"
+   },
+   {
+    "name": "Somalia",
+    "iso2": "so",
+    "note": "(with Somali)"
+   },
+   {
+    "name": "State of Palestine",
+    "iso2": "ps"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd"
+   },
+   {
+    "name": "Syria",
+    "iso2": "sy"
+   },
+   {
+    "name": "Tunisia",
+    "iso2": "tn"
+   },
+   {
+    "name": "United Arab Emirates",
+    "iso2": "ae"
+   },
+   {
+    "name": "Yemen",
+    "iso2": "ye"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Arabic as an official language?",
+    "25 sovereign countries."
+   ],
+   [
+    "Is Arabic an official language of Israel?",
+    "Not any more. Since 2018 Hebrew is the only official language and Arabic has a special status."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-where-both-arabic-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "portuguese-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "Portuguese-speaking countries",
+  "h1": "All 9 countries where Portuguese is an official language",
+  "title": "Countries where Portuguese is an official language: all 9 | Kliminate",
+  "description": "Portuguese is an official language in 9 countries: Angola, Brazil, Cabo Verde, Equatorial Guinea and 5 more. Full list by continent, with a free map game.",
+  "answer": "9 countries list Portuguese as an official language.",
+  "intro": "Portuguese is official in Portugal, Brazil, five countries in Africa and Timor-Leste in Asia. Macau, part of China, also uses it. Brazil has more Portuguese speakers than all the others together.",
+  "items": [
+   {
+    "name": "Angola",
+    "iso2": "ao"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br"
+   },
+   {
+    "name": "Cabo Verde",
+    "iso2": "cv"
+   },
+   {
+    "name": "Equatorial Guinea",
+    "iso2": "gq"
+   },
+   {
+    "name": "Guinea-Bissau",
+    "iso2": "gw"
+   },
+   {
+    "name": "Mozambique",
+    "iso2": "mz"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt"
+   },
+   {
+    "name": "São Tomé and Príncipe",
+    "iso2": "st"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak Portuguese as an official language?",
+    "9 sovereign countries."
+   ],
+   [
+    "Which countries speak Portuguese in Africa?",
+    "Angola, Cabo Verde, Equatorial Guinea, Guinea-Bissau, Mozambique and São Tomé and Príncipe."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "member-countries-of-the-community-of-portuguese-language-countries-cplp"
+  ]
+ },
+ {
+  "slug": "english-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "English-speaking countries",
+  "h1": "All 59 countries where English is an official language",
+  "title": "Countries where English is an official language: all 59 | Kliminate",
+  "description": "English is an official language in 59 countries: Antigua and Barbuda, Australia, Bahamas, Barbados and 55 more. Full list by continent, with a free map game.",
+  "answer": "59 countries list English as an official language.",
+  "intro": "English is official in more countries than any other language, most of them former British colonies. Many list it beside a local language, like Hindi in India or Swahili in Kenya and Tanzania.",
+  "items": [
+   {
+    "name": "Antigua and Barbuda",
+    "iso2": "ag"
+   },
+   {
+    "name": "Australia",
+    "iso2": "au"
+   },
+   {
+    "name": "Bahamas",
+    "iso2": "bs"
+   },
+   {
+    "name": "Barbados",
+    "iso2": "bb"
+   },
+   {
+    "name": "Belize",
+    "iso2": "bz"
+   },
+   {
+    "name": "Botswana",
+    "iso2": "bw"
+   },
+   {
+    "name": "Cameroon",
+    "iso2": "cm"
+   },
+   {
+    "name": "Canada",
+    "iso2": "ca"
+   },
+   {
+    "name": "Dominica",
+    "iso2": "dm"
+   },
+   {
+    "name": "Eritrea",
+    "iso2": "er",
+    "note": "(a working language)"
+   },
+   {
+    "name": "Eswatini",
+    "iso2": "sz"
+   },
+   {
+    "name": "Fiji",
+    "iso2": "fj"
+   },
+   {
+    "name": "Gambia",
+    "iso2": "gm"
+   },
+   {
+    "name": "Ghana",
+    "iso2": "gh"
+   },
+   {
+    "name": "Grenada",
+    "iso2": "gd"
+   },
+   {
+    "name": "Guyana",
+    "iso2": "gy"
+   },
+   {
+    "name": "India",
+    "iso2": "in"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie"
+   },
+   {
+    "name": "Jamaica",
+    "iso2": "jm"
+   },
+   {
+    "name": "Kenya",
+    "iso2": "ke"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls"
+   },
+   {
+    "name": "Liberia",
+    "iso2": "lr"
+   },
+   {
+    "name": "Malawi",
+    "iso2": "mw"
+   },
+   {
+    "name": "Malaysia",
+    "iso2": "my"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt"
+   },
+   {
+    "name": "Marshall Islands",
+    "iso2": "mh"
+   },
+   {
+    "name": "Mauritius",
+    "iso2": "mu"
+   },
+   {
+    "name": "Micronesia",
+    "iso2": "fm"
+   },
+   {
+    "name": "Namibia",
+    "iso2": "na"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr"
+   },
+   {
+    "name": "New Zealand",
+    "iso2": "nz"
+   },
+   {
+    "name": "Nigeria",
+    "iso2": "ng"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk"
+   },
+   {
+    "name": "Palau",
+    "iso2": "pw"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg"
+   },
+   {
+    "name": "Philippines",
+    "iso2": "ph"
+   },
+   {
+    "name": "Rwanda",
+    "iso2": "rw"
+   },
+   {
+    "name": "Saint Kitts and Nevis",
+    "iso2": "kn"
+   },
+   {
+    "name": "Saint Lucia",
+    "iso2": "lc"
+   },
+   {
+    "name": "Saint Vincent and the Grenadines",
+    "iso2": "vc"
+   },
+   {
+    "name": "Samoa",
+    "iso2": "ws"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc"
+   },
+   {
+    "name": "Sierra Leone",
+    "iso2": "sl"
+   },
+   {
+    "name": "Singapore",
+    "iso2": "sg"
+   },
+   {
+    "name": "Solomon Islands",
+    "iso2": "sb"
+   },
+   {
+    "name": "South Africa",
+    "iso2": "za"
+   },
+   {
+    "name": "South Sudan",
+    "iso2": "ss"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd"
+   },
+   {
+    "name": "Tanzania",
+    "iso2": "tz"
+   },
+   {
+    "name": "Tonga",
+    "iso2": "to"
+   },
+   {
+    "name": "Trinidad and Tobago",
+    "iso2": "tt"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv"
+   },
+   {
+    "name": "Uganda",
+    "iso2": "ug"
+   },
+   {
+    "name": "United Kingdom",
+    "iso2": "gb",
+    "note": "(official in practice)"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "note": "(made official by executive order in 2025)"
+   },
+   {
+    "name": "Vanuatu",
+    "iso2": "vu"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm"
+   },
+   {
+    "name": "Zimbabwe",
+    "iso2": "zw"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak English as an official language?",
+    "59 sovereign countries."
+   ],
+   [
+    "Which language is official in the most countries?",
+    "English, then French and Arabic."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-in-europe-the-americas-or-oceania-where-english-is-an-official-language",
+   "countries-in-africa-or-asia-where-english-is-an-official-language",
+   "countries-where-both-english-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "german-speaking-countries",
+  "batch": "2026-12-17",
+  "short": "German-speaking countries",
+  "h1": "All 6 countries where German is an official language",
+  "title": "Countries where German is an official language: all 6 | Kliminate",
+  "description": "German is an official language in 6 countries: Austria, Belgium, Germany, Liechtenstein and 2 more. Full list by continent, with a free map game.",
+  "answer": "6 countries list German as an official language.",
+  "intro": "German is official in six countries, all in central Europe. It also has regional status in South Tyrol (Italy), and Namibia counts it as a national language, though it has not been official there since 1990.",
+  "items": [
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be",
+    "note": "(with Dutch and French; spoken in the east)"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu",
+    "note": "(with Luxembourgish and French)"
+   },
+   {
+    "name": "Switzerland",
+    "iso2": "ch",
+    "note": "(with French, Italian and Romansh)"
+   }
+  ],
+  "faqs": [
+   [
+    "How many countries speak German as an official language?",
+    "6 sovereign countries."
+   ],
+   [
+    "Is German spoken in Namibia?",
+    "Yes, by about 20,000 people, but it has not been an official language since independence in 1990."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "countries-where-both-german-and-french-are-official-languages"
+  ]
+ },
+ {
+  "slug": "countries-that-use-the-euro",
+  "batch": "2026-12-17",
+  "short": "Countries that use the euro",
+  "h1": "All 26 countries that use the euro",
+  "title": "Countries that use the euro: 21 in the EU + 5 outside | Kliminate",
+  "description": "21 EU countries use the euro, Bulgaria the newest since January 2026. Andorra, Monaco, San Marino, Holy See and Montenegro use it too without being EU members.",
+  "answer": "26 countries: 21 EU members of the euro area and 5 countries outside the EU.",
+  "intro": "Bulgaria joined on 1 January 2026, making 21 EU countries in the euro area. Andorra, Monaco, San Marino and Vatican City use it by agreement with the EU; Montenegro (and Kosovo) adopted it on their own.",
+  "items": [
+   {
+    "name": "Andorra",
+    "iso2": "ad",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Austria",
+    "iso2": "at"
+   },
+   {
+    "name": "Belgium",
+    "iso2": "be"
+   },
+   {
+    "name": "Bulgaria",
+    "iso2": "bg",
+    "note": "(since 2026)"
+   },
+   {
+    "name": "Croatia",
+    "iso2": "hr",
+    "note": "(since 2023)"
+   },
+   {
+    "name": "Cyprus",
+    "iso2": "cy"
+   },
+   {
+    "name": "Estonia",
+    "iso2": "ee"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de"
+   },
+   {
+    "name": "Greece",
+    "iso2": "gr"
+   },
+   {
+    "name": "Holy See",
+    "iso2": "va",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie"
+   },
+   {
+    "name": "Italy",
+    "iso2": "it"
+   },
+   {
+    "name": "Latvia",
+    "iso2": "lv"
+   },
+   {
+    "name": "Lithuania",
+    "iso2": "lt"
+   },
+   {
+    "name": "Luxembourg",
+    "iso2": "lu"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Montenegro",
+    "iso2": "me",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Netherlands",
+    "iso2": "nl"
+   },
+   {
+    "name": "Portugal",
+    "iso2": "pt"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "note": "(not in the EU)"
+   },
+   {
+    "name": "Slovakia",
+    "iso2": "sk"
+   },
+   {
+    "name": "Slovenia",
+    "iso2": "si"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   }
+  ],
+  "faqs": [
+   [
+    "How many EU countries use the euro?",
+    "21. The other 6 EU members, including Poland, Sweden and Denmark, keep their own currencies."
+   ],
+   [
+    "Which countries use the euro but are not in the EU?",
+    "Andorra, Monaco, San Marino, Holy See and Montenegro, plus Kosovo."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": [
+   "member-countries-of-the-european-union"
+  ]
+ },
+ {
+  "slug": "countries-in-the-arctic-circle",
+  "batch": "2026-12-17",
+  "short": "Countries in the Arctic Circle",
+  "h1": "The 8 countries with land in the Arctic Circle",
+  "title": "Countries in the Arctic Circle: all 8 | Kliminate",
+  "description": "8 countries have land north of the Arctic Circle: Canada, Denmark, Finland, Iceland, Norway, Russia, Sweden and United States.",
+  "answer": "8 countries, the members of the Arctic Council.",
+  "intro": "The Arctic Circle runs at about 66.5° north. Eight countries reach across it, and together they form the Arctic Council. Denmark gets there through Greenland, and Iceland only through its small island of Grímsey.",
+  "items": [
+   {
+    "name": "Canada",
+    "iso2": "ca"
+   },
+   {
+    "name": "Denmark",
+    "iso2": "dk",
+    "note": "(through Greenland)"
+   },
+   {
+    "name": "Finland",
+    "iso2": "fi"
+   },
+   {
+    "name": "Iceland",
+    "iso2": "is",
+    "note": "(the island of Grímsey)"
+   },
+   {
+    "name": "Norway",
+    "iso2": "no"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru"
+   },
+   {
+    "name": "Sweden",
+    "iso2": "se"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "note": "(Alaska)"
+   }
+  ],
+  "faqs": [
+   [
+    "Is Iceland in the Arctic Circle?",
+    "Only just. The mainland stays south of it, but the circle crosses the island of Grímsey, 40 km off the north coast."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": []
+ },
+ {
+  "slug": "countries-on-the-prime-meridian",
+  "batch": "2026-12-17",
+  "short": "Countries on the Prime Meridian",
+  "h1": "The 8 countries the Prime Meridian passes through",
+  "title": "Prime Meridian countries: all 8, north to south | Kliminate",
+  "description": "The Prime Meridian (0° longitude) crosses 8 countries: United Kingdom, France, Spain, Algeria, Mali, Burkina Faso, Togo and Ghana.",
+  "answer": "8 countries, from the United Kingdom to Ghana.",
+  "intro": "The Prime Meridian runs from the North Pole through Greenwich in London, then France, Spain and five countries in West Africa, before crossing the ocean to Antarctica. In Togo it only clips a strip along the border with Ghana.",
+  "items": [
+   {
+    "name": "Algeria",
+    "iso2": "dz"
+   },
+   {
+    "name": "Burkina Faso",
+    "iso2": "bf"
+   },
+   {
+    "name": "France",
+    "iso2": "fr"
+   },
+   {
+    "name": "Ghana",
+    "iso2": "gh",
+    "note": "(passes Tema, near Accra)"
+   },
+   {
+    "name": "Mali",
+    "iso2": "ml"
+   },
+   {
+    "name": "Spain",
+    "iso2": "es"
+   },
+   {
+    "name": "Togo",
+    "iso2": "tg",
+    "note": "(a thin strip on the Ghana border)"
+   },
+   {
+    "name": "United Kingdom",
+    "iso2": "gb",
+    "note": "(through Greenwich)"
+   }
+  ],
+  "faqs": [
+   [
+    "Which country do both the Equator and the Prime Meridian cross?",
+    "None. They meet in the Gulf of Guinea, at a point in the ocean south of Ghana."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": []
+ }
+]

@@ -1,8 +1,10 @@
 # Kliminate Discord companion bot
 
 Gives a Discord server its own Kliminate habit: a daily post with today's puzzle, a server board, and streaks.
+The daily post also carries the quiz of the day (the same clue as Kliminate's Bluesky that day) and the last
+finished puzzle's hidden country, both behind spoiler tags, with a link to its round-by-round answer page.
 It runs as a Cloudflare Worker with a D1 database, so there is no server to keep running. It reads only public
-Kliminate data (`public_today`, `get_share_public`) and stores only the results people post with `/kliminate score`.
+Kliminate data (`public_today`, `get_share_public`, `public_quiz_pages`, `public_answer`) and stores only the results people post with `/kliminate score`.
 
 | Command | Who | What it does |
 | --- | --- | --- |

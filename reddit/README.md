@@ -29,6 +29,7 @@ a mystery continent, Sunday the whole World. Everyone plays the same puzzle that
 ## For moderators
 
 - Installing the app posts today's puzzle straight away. After that a new puzzle is posted every day at 13:00 UTC.
+- At 18:00 UTC the app also posts a **quiz of the day**: one clue as a text post, with the answer behind a >!spoiler!< tag and a link to that day's puzzle post. It skips clues from the sub's last 14 days of puzzles. Upgrading an install (`npm run deploy`) adds the new schedule.
 - The subreddit menu has **Kliminate: post today's puzzle**, which posts today's puzzle if it is not up yet.
 - The app pins one comment on each puzzle post asking players to share results without spoiling the hidden country.
 - Older puzzle posts stay playable; only the newest puzzle extends a player's streak.
