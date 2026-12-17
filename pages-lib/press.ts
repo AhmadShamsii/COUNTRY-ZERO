@@ -1,20 +1,20 @@
 /**
  * /press: one page for journalists, newsletter writers and creators: what Kliminate is, key facts,
- * screenshots, a gameplay GIF, the logo and how to get in touch. Assets live in public/press/.
+ * screenshots, a gameplay GIF, the logo and how to get in touch. Assets live in public/press-kit/ (not public/press/: the _routes.json exclude "/press/*" also matched /press itself, so the page 404'd).
  */
 import { doc, esc } from './quiz';
 import { CONTINENT_STARTING_POINTS, WORLD_STARTING_POINTS } from '../src/lib/engine/scoring';
 
 /** Press contact shown on the page. Empty = point people to Bluesky and the in-game Feedback form. */
-export const PRESS_EMAIL = '';
+export const PRESS_EMAIL = 'hello@kliminate.com';
 
 const ASSETS: [string, string, string][] = [
-  ['/press/kliminate-gameplay.gif', 'Gameplay GIF (20 seconds, 720 px)', 'A round in Continents mode: tap the countries that match the clue, then see the round results.'],
-  ['/press/kliminate-screenshot-1.jpg', 'Screenshot: a round in progress', 'The clue at the top, the map in the middle and the remaining countries on the right.'],
-  ['/press/kliminate-screenshot-3.jpg', 'Screenshot: map after a round', 'Eliminated countries leave the map round by round.'],
-  ['/press/kliminate-screenshot-4.jpg', 'Screenshot: the final round', 'The last clue decides which country survives.'],
-  ['/press/kliminate-cover-1600.jpg', 'Cover image (1600 px)', 'Wide cover for articles and newsletters.'],
-  ['/press/kliminate-logo-1080.png', 'Logo (1080 × 1080 PNG)', 'Square logo for avatars and thumbnails.'],
+  ['/press-kit/kliminate-gameplay.gif', 'Gameplay GIF (20 seconds, 720 px)', 'A round in Continents mode: tap the countries that match the clue, then see the round results.'],
+  ['/press-kit/kliminate-screenshot-1.jpg', 'Screenshot: a round in progress', 'The clue at the top, the map in the middle and the remaining countries on the right.'],
+  ['/press-kit/kliminate-screenshot-3.jpg', 'Screenshot: map after a round', 'Eliminated countries leave the map round by round.'],
+  ['/press-kit/kliminate-screenshot-4.jpg', 'Screenshot: the final round', 'The last clue decides which country survives.'],
+  ['/press-kit/kliminate-cover-1600.jpg', 'Cover image (1600 px)', 'Wide cover for articles and newsletters.'],
+  ['/press-kit/kliminate-logo-1080.png', 'Logo (1080 × 1080 PNG)', 'Square logo for avatars and thumbnails.'],
 ];
 
 export function pressPage(): string {
