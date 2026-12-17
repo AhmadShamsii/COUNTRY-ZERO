@@ -171,7 +171,7 @@ function CountPill({ n, testId }: { n: number | undefined; testId: string }) {
 export default function AdminApp() {
   const loc = useLocation();
   const sec = activeSection(loc.pathname);
-  // New question reports (pending review) and new feedback, refreshed every minute.
+  // Question reports not answered yet (still pending and not messaged) and new feedback, refreshed every minute.
   const counts = useQuery({ queryKey: ['admin', 'inbox-counts'], queryFn: api.adminInboxCounts, refetchInterval: 60_000, retry: 1 }).data;
   const pageCount: Record<string, number | undefined> = { reports: counts?.reports, feedback: counts?.feedback };
   return (

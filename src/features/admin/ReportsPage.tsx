@@ -126,6 +126,7 @@ function MessagePlayer({ r }: { r: QuestionReport }) {
       setText('');
       setOpen(false);
       void qc.invalidateQueries({ queryKey: ['admin', 'reports'] });
+      void qc.invalidateQueries({ queryKey: ['admin', 'inbox-counts'] });
     } catch (e) {
       setMsg({ ok: false, text: errText(e) });
     } finally {
