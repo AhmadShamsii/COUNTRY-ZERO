@@ -24,7 +24,7 @@ const VIDEO = '/press-kit/kliminate-game-tour.mp4';
 const POSTER = '/press-kit/kliminate-game-tour-poster.jpg';
 
 const ASSETS: [string, string, string][] = [
-  ['/press-kit/kliminate-gameplay-short.gif', 'Gameplay GIF (29 seconds, 360 px)', 'Play today\'s challenge, round 1, rounds 2 to 5 fast-forwarded, the final round and the win.'],
+  ['/press-kit/kliminate-gameplay-short.gif', 'Gameplay GIF (42 seconds, 360 px)', 'Play today\'s challenge, round 1, rounds 2 to 5 fast-forwarded, the final round and the win.'],
   ['/press-kit/kliminate-cover-1600.jpg', 'Cover image (1600 px)', 'Wide cover for articles and newsletters.'],
   ['/press-kit/kliminate-logo-1080.png', 'Logo (1080 × 1080 PNG)', 'Square logo for avatars and thumbnails.'],
 ];
@@ -50,9 +50,9 @@ export function pressPage(): string {
 <a class="cta" href="/?utm_source=press&amp;utm_medium=page">Play today's puzzle →</a>
 <h2>Key facts</h2>
 <table style="width:100%;border-collapse:collapse">${facts.map(([k, v]) => `<tr style="border-top:1px solid #0c172622"><th align="left" style="padding:6px 12px 6px 0;vertical-align:top;white-space:nowrap">${esc(k)}</th><td style="padding:6px 0">${esc(v)}</td></tr>`).join('')}</table>
-<h2>Video: a full game in 45 seconds</h2>
-<p>A complete daily puzzle with the game's own music and sounds: round 1 at normal speed, rounds 2 to 5 fast-forwarded, then the final round, the result, detailed results, the atlas and the archive. Vertical, 1080 × 1920, ready for Reels, Shorts and TikTok.</p>
-<figure style="margin:18px 0"><video src="${VIDEO}" poster="${POSTER}" controls playsinline preload="metadata" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:14px;box-shadow:0 0 0 1px #0002;background:#0c1726"></video><figcaption style="text-align:center"><strong>Game tour (45 seconds, MP4 with sound)</strong>. <a href="${VIDEO}" download>Download</a></figcaption></figure>
+<h2>Video: a full game in about a minute</h2>
+<p>A complete daily puzzle with the game's own music and sounds, and a marker on every tap: round 1 at normal speed, rounds 2 to 5 fast-forwarded, then the final round, the result, detailed results, the atlas and the archive. Vertical, 1080 × 1920, ready for Reels, Shorts and TikTok.</p>
+<figure style="margin:18px 0"><video src="${VIDEO}" poster="${POSTER}" controls playsinline preload="metadata" style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto;border-radius:14px;box-shadow:0 0 0 1px #0002;background:#0c1726"></video><figcaption style="text-align:center"><strong>Game tour (61 seconds, MP4 with sound)</strong>. <a href="${VIDEO}" download>Download</a></figcaption></figure>
 <h2>The player journey</h2>
 <p>Eight phone screenshots, in the order a player sees them. Free to use in coverage of Kliminate. Click a screenshot to open the full-size file.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px">${JOURNEY.map(([src, title, caption], i) => `<figure style="margin:0"><a href="${src}" download><img src="${src}" alt="${esc(`${i + 1}. ${title}`)}" loading="lazy" width="1080" height="1920" style="width:100%;height:auto;border-radius:10px;box-shadow:0 0 0 1px #0002"></a><figcaption style="font-size:.9em"><strong>${i + 1}. ${esc(title)}</strong>. ${esc(caption)}</figcaption></figure>`).join('')}</div>
