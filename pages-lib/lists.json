@@ -1865,5 +1865,914 @@
    "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
   },
   "related": []
+ },
+ {
+  "slug": "largest-countries-by-area",
+  "batch": "2026-12-18",
+  "short": "Largest countries by area",
+  "h1": "The 20 largest countries by area",
+  "title": "Largest countries in the world by area: top 20, ranked | Kliminate",
+  "description": "Russia is the largest country at 17,098,242 km², then Canada, China, United States and Brazil. The top 20 countries by total area, ranked, with km².",
+  "answer": "Russia, at 17,098,242 km², almost twice the size of Canada.",
+  "intro": "Total area includes inland water such as lakes and rivers. The 20 largest countries cover more than half of the world's land; Russia alone is about one ninth of it.",
+  "items": [
+   {
+    "name": "Russia",
+    "iso2": "ru",
+    "value": "17,098,242 km²"
+   },
+   {
+    "name": "Canada",
+    "iso2": "ca",
+    "value": "9,984,670 km²"
+   },
+   {
+    "name": "China",
+    "iso2": "cn",
+    "value": "9,706,961 km²"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "value": "9,372,610 km²"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br",
+    "value": "8,515,767 km²"
+   },
+   {
+    "name": "Australia",
+    "iso2": "au",
+    "value": "7,692,024 km²"
+   },
+   {
+    "name": "India",
+    "iso2": "in",
+    "value": "3,287,590 km²"
+   },
+   {
+    "name": "Argentina",
+    "iso2": "ar",
+    "value": "2,780,400 km²"
+   },
+   {
+    "name": "Kazakhstan",
+    "iso2": "kz",
+    "value": "2,724,900 km²"
+   },
+   {
+    "name": "Algeria",
+    "iso2": "dz",
+    "value": "2,381,741 km²"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd",
+    "value": "2,344,858 km²"
+   },
+   {
+    "name": "Saudi Arabia",
+    "iso2": "sa",
+    "value": "2,149,690 km²"
+   },
+   {
+    "name": "Mexico",
+    "iso2": "mx",
+    "value": "1,964,375 km²"
+   },
+   {
+    "name": "Indonesia",
+    "iso2": "id",
+    "value": "1,904,569 km²"
+   },
+   {
+    "name": "Sudan",
+    "iso2": "sd",
+    "value": "1,886,068 km²"
+   },
+   {
+    "name": "Libya",
+    "iso2": "ly",
+    "value": "1,759,540 km²"
+   },
+   {
+    "name": "Iran",
+    "iso2": "ir",
+    "value": "1,648,195 km²"
+   },
+   {
+    "name": "Mongolia",
+    "iso2": "mn",
+    "value": "1,564,110 km²"
+   },
+   {
+    "name": "Peru",
+    "iso2": "pe",
+    "value": "1,285,216 km²"
+   },
+   {
+    "name": "Chad",
+    "iso2": "td",
+    "value": "1,284,000 km²"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Area"
+  },
+  "faqs": [
+   [
+    "What is the largest country in the world?",
+    "Russia, at 17,098,242 km²."
+   ],
+   [
+    "Is Canada or the United States bigger?",
+    "Canada, at 9,984,670 km² against 9,372,610 km² for the United States, counting lakes and rivers."
+   ],
+   [
+    "What is the largest country in Africa?",
+    "Algeria, at 2,381,741 km²."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": []
+ },
+ {
+  "slug": "smallest-countries-by-area",
+  "batch": "2026-12-18",
+  "short": "Smallest countries by area",
+  "h1": "The 20 smallest countries by area",
+  "title": "Smallest countries in the world: top 20 by area | Kliminate",
+  "description": "Vatican City is the smallest country at 0.44 km², then Monaco, Nauru, Tuvalu and San Marino. The 20 smallest countries, ranked, with km².",
+  "answer": "Vatican City, at 0.44 km² (about 44 hectares).",
+  "intro": "Most of the smallest countries are islands in the Pacific and the Caribbean, or tiny European states such as Monaco, San Marino and Liechtenstein.",
+  "items": [
+   {
+    "name": "Vatican City (Holy See)",
+    "iso2": "va",
+    "value": "0.44 km²"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "value": "2.02 km²"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr",
+    "value": "21 km²"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv",
+    "value": "26 km²"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "value": "61 km²"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li",
+    "value": "160 km²"
+   },
+   {
+    "name": "Marshall Islands",
+    "iso2": "mh",
+    "value": "181 km²"
+   },
+   {
+    "name": "Saint Kitts and Nevis",
+    "iso2": "kn",
+    "value": "261 km²"
+   },
+   {
+    "name": "Maldives",
+    "iso2": "mv",
+    "value": "300 km²"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt",
+    "value": "316 km²"
+   },
+   {
+    "name": "Grenada",
+    "iso2": "gd",
+    "value": "344 km²"
+   },
+   {
+    "name": "Saint Vincent and the Grenadines",
+    "iso2": "vc",
+    "value": "389 km²"
+   },
+   {
+    "name": "Barbados",
+    "iso2": "bb",
+    "value": "430 km²"
+   },
+   {
+    "name": "Antigua and Barbuda",
+    "iso2": "ag",
+    "value": "442 km²"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc",
+    "value": "452 km²"
+   },
+   {
+    "name": "Palau",
+    "iso2": "pw",
+    "value": "459 km²"
+   },
+   {
+    "name": "Andorra",
+    "iso2": "ad",
+    "value": "468 km²"
+   },
+   {
+    "name": "Saint Lucia",
+    "iso2": "lc",
+    "value": "616 km²"
+   },
+   {
+    "name": "Micronesia",
+    "iso2": "fm",
+    "value": "702 km²"
+   },
+   {
+    "name": "Singapore",
+    "iso2": "sg",
+    "value": "710 km²"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Area"
+  },
+  "faqs": [
+   [
+    "What is the smallest country in the world?",
+    "Vatican City, at 0.44 km², inside the city of Rome."
+   ],
+   [
+    "What is the smallest country in Africa?",
+    "Seychelles, at 452 km². On the mainland it is The Gambia, at 10,689 km²."
+   ],
+   [
+    "What is the smallest country in Asia?",
+    "The Maldives, at 300 km²."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": []
+ },
+ {
+  "slug": "most-populous-countries",
+  "batch": "2026-12-18",
+  "short": "Most populous countries",
+  "h1": "The 20 most populous countries",
+  "title": "Most populous countries in the world: top 20 | Kliminate",
+  "description": "India has the most people, about 1,464 million, then China, United States, Indonesia and Pakistan. The top 20 countries by population, ranked.",
+  "answer": "India, with about 1.46 billion people. It passed China in 2023.",
+  "intro": "Populations are the World Bank's latest estimates (2025). The 20 most populous countries are home to about 70% of the people in the world's 195 countries.",
+  "items": [
+   {
+    "name": "India",
+    "iso2": "in",
+    "value": "1,463,865,525"
+   },
+   {
+    "name": "China",
+    "iso2": "cn",
+    "value": "1,406,585,000"
+   },
+   {
+    "name": "United States",
+    "iso2": "us",
+    "value": "341,784,857"
+   },
+   {
+    "name": "Indonesia",
+    "iso2": "id",
+    "value": "285,721,236"
+   },
+   {
+    "name": "Pakistan",
+    "iso2": "pk",
+    "value": "255,219,554"
+   },
+   {
+    "name": "Nigeria",
+    "iso2": "ng",
+    "value": "237,527,782"
+   },
+   {
+    "name": "Brazil",
+    "iso2": "br",
+    "value": "212,812,405"
+   },
+   {
+    "name": "Bangladesh",
+    "iso2": "bd",
+    "value": "175,686,899"
+   },
+   {
+    "name": "Russia",
+    "iso2": "ru",
+    "value": "143,513,328"
+   },
+   {
+    "name": "Ethiopia",
+    "iso2": "et",
+    "value": "135,472,051"
+   },
+   {
+    "name": "Mexico",
+    "iso2": "mx",
+    "value": "131,946,900"
+   },
+   {
+    "name": "Japan",
+    "iso2": "jp",
+    "value": "123,366,734"
+   },
+   {
+    "name": "Egypt",
+    "iso2": "eg",
+    "value": "118,365,995"
+   },
+   {
+    "name": "Philippines",
+    "iso2": "ph",
+    "value": "116,786,962"
+   },
+   {
+    "name": "Democratic Republic of the Congo",
+    "iso2": "cd",
+    "value": "112,832,473"
+   },
+   {
+    "name": "Vietnam",
+    "iso2": "vn",
+    "value": "101,598,527"
+   },
+   {
+    "name": "Iran",
+    "iso2": "ir",
+    "value": "92,417,681"
+   },
+   {
+    "name": "Türkiye",
+    "iso2": "tr",
+    "value": "85,878,556"
+   },
+   {
+    "name": "Germany",
+    "iso2": "de",
+    "value": "83,491,249"
+   },
+   {
+    "name": "Thailand",
+    "iso2": "th",
+    "value": "71,619,863"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Population"
+  },
+  "faqs": [
+   [
+    "Which country has the most people?",
+    "India, about 1.46 billion, ahead of China at 1.41 billion."
+   ],
+   [
+    "When did India pass China?",
+    "In 2023, according to the UN and the World Bank."
+   ],
+   [
+    "Which country in Africa has the most people?",
+    "Nigeria, about 238 million."
+   ]
+  ],
+  "source": {
+   "name": "World Bank WDI: Population, total (SP.POP.TOTL)",
+   "url": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+  },
+  "related": []
+ },
+ {
+  "slug": "least-populous-countries",
+  "batch": "2026-12-18",
+  "short": "Least populous countries",
+  "h1": "The 20 least populous countries",
+  "title": "Least populous countries in the world: the 20 smallest by population | Kliminate",
+  "description": "Vatican City has the fewest people, about 825, then Tuvalu, Nauru and Palau. The 20 countries with the smallest populations, ranked.",
+  "answer": "Vatican City, with about 825 residents.",
+  "intro": "Most of these are small island states in the Pacific and the Caribbean, plus the European microstates. Vatican City is not in the World Bank data, so its figure comes from Natural Earth.",
+  "items": [
+   {
+    "name": "Vatican City (Holy See)",
+    "iso2": "va",
+    "value": "825"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv",
+    "value": "9,492"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr",
+    "value": "12,025"
+   },
+   {
+    "name": "Palau",
+    "iso2": "pw",
+    "value": "17,663"
+   },
+   {
+    "name": "San Marino",
+    "iso2": "sm",
+    "value": "34,109"
+   },
+   {
+    "name": "Marshall Islands",
+    "iso2": "mh",
+    "value": "36,282"
+   },
+   {
+    "name": "Monaco",
+    "iso2": "mc",
+    "value": "38,341"
+   },
+   {
+    "name": "Liechtenstein",
+    "iso2": "li",
+    "value": "41,024"
+   },
+   {
+    "name": "Saint Kitts and Nevis",
+    "iso2": "kn",
+    "value": "46,922"
+   },
+   {
+    "name": "Dominica",
+    "iso2": "dm",
+    "value": "65,871"
+   },
+   {
+    "name": "Andorra",
+    "iso2": "ad",
+    "value": "82,904"
+   },
+   {
+    "name": "Antigua and Barbuda",
+    "iso2": "ag",
+    "value": "94,209"
+   },
+   {
+    "name": "Saint Vincent and the Grenadines",
+    "iso2": "vc",
+    "value": "99,924"
+   },
+   {
+    "name": "Tonga",
+    "iso2": "to",
+    "value": "103,742"
+   },
+   {
+    "name": "Micronesia",
+    "iso2": "fm",
+    "value": "113,683"
+   },
+   {
+    "name": "Grenada",
+    "iso2": "gd",
+    "value": "117,303"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc",
+    "value": "122,730"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki",
+    "value": "136,488"
+   },
+   {
+    "name": "Saint Lucia",
+    "iso2": "lc",
+    "value": "180,149"
+   },
+   {
+    "name": "Samoa",
+    "iso2": "ws",
+    "value": "219,306"
+   }
+  ],
+  "ranked": {
+   "valueLabel": "Population"
+  },
+  "faqs": [
+   [
+    "Which country has the smallest population?",
+    "Vatican City, about 825 people. Next is Tuvalu, about 9,492."
+   ],
+   [
+    "Which UN member has the fewest people?",
+    "Tuvalu, about 9,492, then Nauru."
+   ]
+  ],
+  "source": {
+   "name": "World Bank WDI: Population, total (SP.POP.TOTL)",
+   "url": "https://data.worldbank.org/indicator/SP.POP.TOTL"
+  },
+  "related": []
+ },
+ {
+  "slug": "countries-in-the-southern-hemisphere",
+  "batch": "2026-12-18",
+  "short": "Countries in the Southern Hemisphere",
+  "h1": "All 33 countries entirely in the Southern Hemisphere",
+  "title": "Countries entirely in the Southern Hemisphere: all 33 | Kliminate",
+  "description": "33 countries lie completely south of the Equator, from Argentina and Australia to Zimbabwe. Full list, plus the countries the Equator cuts in two.",
+  "answer": "33 countries lie completely south of the Equator.",
+  "intro": "Every country on this list has all of its main territory south of the Equator. Countries the Equator crosses, such as Brazil, Indonesia, Kenya and Ecuador, sit in both hemispheres and are left out.",
+  "items": [
+   {
+    "name": "Angola",
+    "iso2": "ao"
+   },
+   {
+    "name": "Argentina",
+    "iso2": "ar"
+   },
+   {
+    "name": "Australia",
+    "iso2": "au"
+   },
+   {
+    "name": "Bolivia",
+    "iso2": "bo"
+   },
+   {
+    "name": "Botswana",
+    "iso2": "bw"
+   },
+   {
+    "name": "Burundi",
+    "iso2": "bi"
+   },
+   {
+    "name": "Chile",
+    "iso2": "cl"
+   },
+   {
+    "name": "Comoros",
+    "iso2": "km"
+   },
+   {
+    "name": "Eswatini",
+    "iso2": "sz"
+   },
+   {
+    "name": "Fiji",
+    "iso2": "fj"
+   },
+   {
+    "name": "Lesotho",
+    "iso2": "ls"
+   },
+   {
+    "name": "Madagascar",
+    "iso2": "mg"
+   },
+   {
+    "name": "Malawi",
+    "iso2": "mw"
+   },
+   {
+    "name": "Mauritius",
+    "iso2": "mu"
+   },
+   {
+    "name": "Mozambique",
+    "iso2": "mz"
+   },
+   {
+    "name": "Namibia",
+    "iso2": "na"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr"
+   },
+   {
+    "name": "New Zealand",
+    "iso2": "nz"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg"
+   },
+   {
+    "name": "Paraguay",
+    "iso2": "py"
+   },
+   {
+    "name": "Rwanda",
+    "iso2": "rw"
+   },
+   {
+    "name": "Samoa",
+    "iso2": "ws"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc"
+   },
+   {
+    "name": "Solomon Islands",
+    "iso2": "sb"
+   },
+   {
+    "name": "South Africa",
+    "iso2": "za"
+   },
+   {
+    "name": "Tanzania",
+    "iso2": "tz"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl"
+   },
+   {
+    "name": "Tonga",
+    "iso2": "to"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv"
+   },
+   {
+    "name": "Uruguay",
+    "iso2": "uy"
+   },
+   {
+    "name": "Vanuatu",
+    "iso2": "vu"
+   },
+   {
+    "name": "Zambia",
+    "iso2": "zm"
+   },
+   {
+    "name": "Zimbabwe",
+    "iso2": "zw"
+   }
+  ],
+  "faqs": [
+   [
+    "Is Brazil in the Southern Hemisphere?",
+    "Mostly, but the Equator crosses the far north of Brazil, so a small part is in the Northern Hemisphere."
+   ],
+   [
+    "Which continents are entirely in the Southern Hemisphere?",
+    "Australia and Antarctica. South America and Africa are split by the Equator."
+   ]
+  ],
+  "source": {
+   "name": "Natural Earth 1:50m countries",
+   "url": "https://www.naturalearthdata.com/downloads/50m-cultural-vectors/"
+  },
+  "related": []
+ },
+ {
+  "slug": "island-countries",
+  "batch": "2026-12-18",
+  "short": "Island countries",
+  "h1": "All 45 island countries",
+  "title": "Island countries: all 45, from Japan to Tuvalu | Kliminate",
+  "description": "45 countries are made up entirely of islands, from Indonesia and Japan to Malta and Tuvalu. Full list, including the ones that share an island with a neighbour.",
+  "answer": "45 countries have no territory on a continental mainland.",
+  "intro": "An island country has all of its territory on islands. Most have no land border at all, but a few share an island with a neighbour: Haiti and the Dominican Republic split Hispaniola, and Indonesia shares Borneo, New Guinea and Timor.",
+  "items": [
+   {
+    "name": "Antigua and Barbuda",
+    "iso2": "ag"
+   },
+   {
+    "name": "Bahamas",
+    "iso2": "bs"
+   },
+   {
+    "name": "Bahrain",
+    "iso2": "bh"
+   },
+   {
+    "name": "Barbados",
+    "iso2": "bb"
+   },
+   {
+    "name": "Cabo Verde",
+    "iso2": "cv"
+   },
+   {
+    "name": "Comoros",
+    "iso2": "km"
+   },
+   {
+    "name": "Cuba",
+    "iso2": "cu"
+   },
+   {
+    "name": "Cyprus",
+    "iso2": "cy"
+   },
+   {
+    "name": "Dominica",
+    "iso2": "dm"
+   },
+   {
+    "name": "Dominican Republic",
+    "iso2": "do",
+    "note": "(shares Hispaniola)"
+   },
+   {
+    "name": "Fiji",
+    "iso2": "fj"
+   },
+   {
+    "name": "Grenada",
+    "iso2": "gd"
+   },
+   {
+    "name": "Haiti",
+    "iso2": "ht",
+    "note": "(shares Hispaniola)"
+   },
+   {
+    "name": "Iceland",
+    "iso2": "is"
+   },
+   {
+    "name": "Indonesia",
+    "iso2": "id",
+    "note": "(shares Borneo, New Guinea and Timor)"
+   },
+   {
+    "name": "Ireland",
+    "iso2": "ie",
+    "note": "(shares the island with the UK)"
+   },
+   {
+    "name": "Jamaica",
+    "iso2": "jm"
+   },
+   {
+    "name": "Japan",
+    "iso2": "jp"
+   },
+   {
+    "name": "Kiribati",
+    "iso2": "ki"
+   },
+   {
+    "name": "Madagascar",
+    "iso2": "mg"
+   },
+   {
+    "name": "Maldives",
+    "iso2": "mv"
+   },
+   {
+    "name": "Malta",
+    "iso2": "mt"
+   },
+   {
+    "name": "Marshall Islands",
+    "iso2": "mh"
+   },
+   {
+    "name": "Mauritius",
+    "iso2": "mu"
+   },
+   {
+    "name": "Micronesia",
+    "iso2": "fm"
+   },
+   {
+    "name": "Nauru",
+    "iso2": "nr"
+   },
+   {
+    "name": "New Zealand",
+    "iso2": "nz"
+   },
+   {
+    "name": "Palau",
+    "iso2": "pw"
+   },
+   {
+    "name": "Papua New Guinea",
+    "iso2": "pg",
+    "note": "(shares New Guinea)"
+   },
+   {
+    "name": "Philippines",
+    "iso2": "ph"
+   },
+   {
+    "name": "Saint Kitts and Nevis",
+    "iso2": "kn"
+   },
+   {
+    "name": "Saint Lucia",
+    "iso2": "lc"
+   },
+   {
+    "name": "Saint Vincent and the Grenadines",
+    "iso2": "vc"
+   },
+   {
+    "name": "Samoa",
+    "iso2": "ws"
+   },
+   {
+    "name": "São Tomé and Príncipe",
+    "iso2": "st"
+   },
+   {
+    "name": "Seychelles",
+    "iso2": "sc"
+   },
+   {
+    "name": "Singapore",
+    "iso2": "sg"
+   },
+   {
+    "name": "Solomon Islands",
+    "iso2": "sb"
+   },
+   {
+    "name": "Sri Lanka",
+    "iso2": "lk"
+   },
+   {
+    "name": "Timor-Leste",
+    "iso2": "tl",
+    "note": "(shares Timor)"
+   },
+   {
+    "name": "Tonga",
+    "iso2": "to"
+   },
+   {
+    "name": "Trinidad and Tobago",
+    "iso2": "tt"
+   },
+   {
+    "name": "Tuvalu",
+    "iso2": "tv"
+   },
+   {
+    "name": "United Kingdom",
+    "iso2": "gb",
+    "note": "(shares the island of Ireland)"
+   },
+   {
+    "name": "Vanuatu",
+    "iso2": "vu"
+   }
+  ],
+  "faqs": [
+   [
+    "What is the largest island country?",
+    "Indonesia, by both area and population."
+   ],
+   [
+    "Why is Australia not on the list?",
+    "Australia is usually counted as a continent rather than an island."
+   ],
+   [
+    "Is Brunei an island country?",
+    "Brunei lies on Borneo, which it shares with Malaysia and Indonesia. Malaysia is partly on the Asian mainland, so lists differ on Brunei; this one leaves it out."
+   ]
+  ],
+  "source": {
+   "name": "mledoze/countries dataset",
+   "url": "https://github.com/mledoze/countries"
+  },
+  "related": []
  }
 ]

@@ -35,6 +35,7 @@ const EXTRA_BORDERS: [string, string, string][] = [
 const SOURCES = {
   mledoze: { name: 'mledoze/countries dataset', url: 'https://github.com/mledoze/countries' },
   ne: { name: 'Natural Earth 1:50m countries', url: 'https://www.naturalearthdata.com/downloads/50m-cultural-vectors/' },
+  wbPop: { name: 'World Bank WDI: Population, total (SP.POP.TOTL)', url: 'https://data.worldbank.org/indicator/SP.POP.TOTL' },
 };
 
 const val = <T,>(id: string, k: string) => facts[id]?.[k]?.v as T | undefined;
@@ -366,6 +367,142 @@ const pages: ListPage[] = [];
     items: items(pm, (id) => ({ GBR: '(through Greenwich)', TGO: '(a thin strip on the Ghana border)', GHA: '(passes Tema, near Accra)' })[id]),
     faqs: [['Which country do both the Equator and the Prime Meridian cross?', 'None. They meet in the Gulf of Guinea, at a point in the ocean south of Ghana.']],
     source: SOURCES.ne,
+    related: [],
+  });
+}
+
+// ---- Batch 3 (18 Dec 2026): biggest and smallest by area and population, Southern Hemisphere, island countries ----
+{
+  const fmt = (n: number) => (n < 10 ? n.toLocaleString('en-US', { maximumFractionDigits: 2 }) : Math.round(n).toLocaleString('en-US'));
+  const area = (id: string) => val<number>(id, 'area_km2')!;
+  const pop = (id: string) => val<number>(id, 'population')!;
+  const byArea = [...IDS].sort((a, b) => area(b) - area(a));
+  const byPop = [...IDS].sort((a, b) => pop(b) - pop(a));
+  const N = 20;
+  const ranked = (ids: string[], v: (id: string) => number, unit = '') => ids.map((id) => ({ name: id === 'VAT' ? 'Vatican City (Holy See)' : name(id), iso2: iso2(id), value: `${fmt(v(id))}${unit}` }));
+
+  const big = byArea.slice(0, N);
+  pages.push({
+    slug: 'largest-countries-by-area',
+    batch: '2026-12-18',
+    short: 'Largest countries by area',
+    h1: `The ${N} largest countries by area`,
+    title: `Largest countries in the world by area: top ${N}, ranked | Kliminate`,
+    description: `Russia is the largest country at ${fmt(area('RUS'))} km², then ${list(big.slice(1, 5).map(name))}. The top ${N} countries by total area, ranked, with km².`,
+    answer: `Russia, at ${fmt(area('RUS'))} km², almost twice the size of Canada.`,
+    intro: `Total area includes inland water such as lakes and rivers. The ${N} largest countries cover more than half of the world's land; Russia alone is about one ninth of it.`,
+    items: ranked(big, area, ' km²'),
+    ranked: { valueLabel: 'Area' },
+    faqs: [
+      ['What is the largest country in the world?', `Russia, at ${fmt(area('RUS'))} km².`],
+      ['Is Canada or the United States bigger?', `Canada, at ${fmt(area('CAN'))} km² against ${fmt(area('USA'))} km² for the United States, counting lakes and rivers.`],
+      ['What is the largest country in Africa?', `Algeria, at ${fmt(area('DZA'))} km².`],
+    ],
+    source: SOURCES.mledoze,
+    related: [],
+  });
+
+  const small = [...byArea].reverse().slice(0, N);
+  pages.push({
+    slug: 'smallest-countries-by-area',
+    batch: '2026-12-18',
+    short: 'Smallest countries by area',
+    h1: `The ${N} smallest countries by area`,
+    title: `Smallest countries in the world: top ${N} by area | Kliminate`,
+    description: `Vatican City is the smallest country at ${fmt(area('VAT'))} km², then ${list(small.slice(1, 5).map(name))}. The ${N} smallest countries, ranked, with km².`,
+    answer: `Vatican City, at ${fmt(area('VAT'))} km² (about 44 hectares).`,
+    intro: 'Most of the smallest countries are islands in the Pacific and the Caribbean, or tiny European states such as Monaco, San Marino and Liechtenstein.',
+    items: ranked(small, area, ' km²'),
+    ranked: { valueLabel: 'Area' },
+    faqs: [
+      ['What is the smallest country in the world?', `Vatican City, at ${fmt(area('VAT'))} km², inside the city of Rome.`],
+      ['What is the smallest country in Africa?', `Seychelles, at ${fmt(area('SYC'))} km². On the mainland it is The Gambia, at ${fmt(area('GMB'))} km².`],
+      ['What is the smallest country in Asia?', `The Maldives, at ${fmt(area('MDV'))} km².`],
+    ],
+    source: SOURCES.mledoze,
+    related: [],
+  });
+
+  const most = byPop.slice(0, N);
+  pages.push({
+    slug: 'most-populous-countries',
+    batch: '2026-12-18',
+    short: 'Most populous countries',
+    h1: `The ${N} most populous countries`,
+    title: `Most populous countries in the world: top ${N} | Kliminate`,
+    description: `India has the most people, about ${Math.round(pop('IND') / 1e6).toLocaleString('en-US')} million, then China, ${list(most.slice(2, 5).map(name))}. The top ${N} countries by population, ranked.`,
+    answer: `India, with about ${(pop('IND') / 1e9).toFixed(2)} billion people. It passed China in 2023.`,
+    intro: `Populations are the World Bank's latest estimates (${facts.IND.population.year}). The ${N} most populous countries are home to about ${Math.round((most.reduce((t, id) => t + pop(id), 0) / IDS.reduce((t, id) => t + pop(id), 0)) * 100)}% of the people in the world's ${IDS.length} countries.`,
+    items: ranked(most, pop),
+    ranked: { valueLabel: 'Population' },
+    faqs: [
+      ['Which country has the most people?', `India, about ${(pop('IND') / 1e9).toFixed(2)} billion, ahead of China at ${(pop('CHN') / 1e9).toFixed(2)} billion.`],
+      ['When did India pass China?', 'In 2023, according to the UN and the World Bank.'],
+      ['Which country in Africa has the most people?', `Nigeria, about ${Math.round(pop('NGA') / 1e6)} million.`],
+    ],
+    source: SOURCES.wbPop,
+    related: [],
+  });
+
+  const least = [...byPop].reverse().slice(0, N);
+  pages.push({
+    slug: 'least-populous-countries',
+    batch: '2026-12-18',
+    short: 'Least populous countries',
+    h1: `The ${N} least populous countries`,
+    title: `Least populous countries in the world: the ${N} smallest by population | Kliminate`,
+    description: `Vatican City has the fewest people, about ${fmt(pop('VAT'))}, then ${list(least.slice(1, 4).map(name))}. The ${N} countries with the smallest populations, ranked.`,
+    answer: `Vatican City, with about ${fmt(pop('VAT'))} residents.`,
+    intro: 'Most of these are small island states in the Pacific and the Caribbean, plus the European microstates. Vatican City is not in the World Bank data, so its figure comes from Natural Earth.',
+    items: ranked(least, pop),
+    ranked: { valueLabel: 'Population' },
+    faqs: [
+      ['Which country has the smallest population?', `Vatican City, about ${fmt(pop('VAT'))} people. Next is Tuvalu, about ${fmt(pop('TUV'))}.`],
+      ['Which UN member has the fewest people?', `Tuvalu, about ${fmt(pop('TUV'))}, then Nauru.`],
+    ],
+    source: SOURCES.wbPop,
+    related: [],
+  });
+
+  const south = IDS.filter((id) => val<boolean>(id, 'entirely_southern_hemisphere') === true);
+  pages.push({
+    slug: 'countries-in-the-southern-hemisphere',
+    batch: '2026-12-18',
+    short: 'Countries in the Southern Hemisphere',
+    h1: `All ${south.length} countries entirely in the Southern Hemisphere`,
+    title: `Countries entirely in the Southern Hemisphere: all ${south.length} | Kliminate`,
+    description: `${south.length} countries lie completely south of the Equator, from Argentina and Australia to Zimbabwe. Full list, plus the countries the Equator cuts in two.`,
+    answer: `${south.length} countries lie completely south of the Equator.`,
+    intro: 'Every country on this list has all of its main territory south of the Equator. Countries the Equator crosses, such as Brazil, Indonesia, Kenya and Ecuador, sit in both hemispheres and are left out.',
+    items: items(south),
+    faqs: [
+      ['Is Brazil in the Southern Hemisphere?', 'Mostly, but the Equator crosses the far north of Brazil, so a small part is in the Northern Hemisphere.'],
+      ['Which continents are entirely in the Southern Hemisphere?', 'Australia and Antarctica. South America and Africa are split by the Equator.'],
+    ],
+    source: SOURCES.ne,
+    related: [],
+  });
+
+  // Island countries: no part of their territory on a continental mainland. Curated: every country with no land
+  // border except Australia (a continent), plus island countries that share an island with a neighbour.
+  const sharedIsland: Record<string, string> = { GBR: '(shares the island of Ireland)', IRL: '(shares the island with the UK)', HTI: '(shares Hispaniola)', DOM: '(shares Hispaniola)', IDN: '(shares Borneo, New Guinea and Timor)', PNG: '(shares New Guinea)', TLS: '(shares Timor)', LKA: '' };
+  const islands = [...IDS.filter((id) => val<number>(id, 'land_border_count') === 0 && id !== 'AUS'), ...Object.keys(sharedIsland)];
+  pages.push({
+    slug: 'island-countries',
+    batch: '2026-12-18',
+    short: 'Island countries',
+    h1: `All ${islands.length} island countries`,
+    title: `Island countries: all ${islands.length}, from Japan to Tuvalu | Kliminate`,
+    description: `${islands.length} countries are made up entirely of islands, from Indonesia and Japan to Malta and Tuvalu. Full list, including the ones that share an island with a neighbour.`,
+    answer: `${islands.length} countries have no territory on a continental mainland.`,
+    intro: 'An island country has all of its territory on islands. Most have no land border at all, but a few share an island with a neighbour: Haiti and the Dominican Republic split Hispaniola, and Indonesia shares Borneo, New Guinea and Timor.',
+    items: items(islands, (id) => sharedIsland[id] || undefined),
+    faqs: [
+      ['What is the largest island country?', 'Indonesia, by both area and population.'],
+      ['Why is Australia not on the list?', 'Australia is usually counted as a continent rather than an island.'],
+      ['Is Brunei an island country?', 'Brunei lies on Borneo, which it shares with Malaysia and Indonesia. Malaysia is partly on the Asian mainland, so lists differ on Brunei; this one leaves it out.'],
+    ],
+    source: SOURCES.mledoze,
     related: [],
   });
 }
