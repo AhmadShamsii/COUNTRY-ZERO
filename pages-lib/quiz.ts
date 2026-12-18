@@ -106,7 +106,7 @@ export function doc(opts: { path: string; title: string; description: string; bo
 <meta property="og:title" content="${esc(opts.title)}"><meta property="og:description" content="${esc(opts.description)}">
 <meta property="og:image" content="${SITE}/og-image.jpg"><meta name="twitter:card" content="summary_large_image">${ld}
 <style>${STYLE}</style></head><body><header><a href="/">KLI<span>MINATE</span></a></header><main>${opts.body}</main>
-${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/list">Country lists</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/answers">Answers</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a> · <a href="/press">Press</a></footer>`}</body></html>`;
+${opts.footer ?? `<footer class="muted"><a href="/">Play Kliminate</a> · <a href="/quiz">All geography quizzes</a> · <a href="/country">Countries A-Z</a> · <a href="/countries-that-start-with">Countries by letter</a> · <a href="/list">Country lists</a> · <a href="/how-to-play">How to play</a> · <a href="/daily">Daily puzzle</a> · <a href="/answers">Answers</a> · <a href="/elimination-geography-game">Erase countries game</a> · <a href="/games-like-krillion">Similar games</a> · <a href="/press">Press</a></footer>`}</body></html>`;
 }
 
 const cta = (q?: Quiz) =>
@@ -124,7 +124,17 @@ export function related(q: Quiz, all: Quiz[], max = 8): Quiz[] {
 }
 
 export function quizTitle(q: Quiz): string {
-  return `${q.topic}: all ${q.n.length} (list + map game) | Kliminate`;
+  // Short, query-first and brandless: Google rewrites most long titles and usually drops the brand.
+  const base = `${q.topic}: all ${q.n.length}`;
+  return base.length <= 44 ? `${base}, with map quiz` : base;
+}
+
+/** One-sentence direct answer for snippets: "There are 9 countries with a coastline on the South China Sea: A, B and C." */
+export function answerSentence(q: Quiz): string {
+  const names = q.n.length <= 12 ? q.n : [...q.n.slice(0, 10), `${q.n.length - 10} more`];
+  const list = names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+  if (q.n.length === 1) return `${q.topic}: only ${list}.`;
+  return /^countries\s/i.test(q.topic) ? `There are ${q.n.length} ${lowerFirst(q.topic)}: ${list}.` : `${q.topic}: ${list} (${q.n.length} countries).`;
 }
 
 export function quizDescription(q: Quiz): string {
@@ -211,7 +221,7 @@ export function quizPage(q: Quiz, all: Quiz[]): string {
   const topic = lowerFirst(q.topic);
   const body = `<p class="muted"><a href="/quiz">Geography quizzes</a>${q.c ? ` › ${esc(q.c)}` : ''}</p>
 <h1>${esc(q.heading)}</h1>
-<div class="answer"><strong>Answer: ${q.n.length} countries.</strong><ul class="countries">${flags}</ul></div>
+<div class="answer"><strong>Answer: ${q.n.length} countries.</strong> ${esc(answerSentence(q))}<ul class="countries">${flags}</ul></div>\n${cta(q)}
 ${q.x ? `<h2>Did you know?</h2><p>${esc(q.x)}</p>` : ''}
 ${q.d ? `<h2>What counts</h2><p>${esc(q.d)}</p>` : ''}
 ${source}
