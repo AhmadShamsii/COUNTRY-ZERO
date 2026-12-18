@@ -87,7 +87,7 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
         run: pnpm -s tsx scripts/live-puzzles.ts --per 1 --world 1 --prefix rehearsal --no-schedule
-      # 2026-12-18 (Ahmad): rebuild the booked days (from the day after tomorrow to the last booked day) so a question,
+      # 2026-12-18 (Ahmad): rebuild and extend the booked days (from the day after tomorrow to 2027-11-15) so a question,
       # and its near-duplicates, rests 21 days between uses on any continent or World, preferring new questions.
       # Runs once per marker (live_meta.applied), so later apply runs skip it. The old live1/live2/live3 seeding steps
       # were removed: their puzzles are all scheduled already, and new puzzles must respect the cooldown.
@@ -95,9 +95,9 @@ jobs:
         if: env.MODE == 'apply'
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
-        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --prefix rb1218 --marker rebuild-2026-12-18
+        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --to 2027-11-15 --prefix rb1218 --marker rebuild-2026-12-18
       - name: Preview the schedule rebuild (dry run, nothing saved)
         if: env.MODE == 'preview'
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
-        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --prefix rb1218 --dry-run
+        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --to 2027-11-15 --prefix rb1218 --dry-run
