@@ -168,6 +168,10 @@ try {
   console.log(`::notice::Before - ${line('old schedule', before)}`);
   console.log(`::notice::After - ${line('new schedule', used)}`);
   if (MARKER && !dry && !stats.stoppedAt) await db.query('insert into live_meta.applied (name) values ($1) on conflict do nothing', [MARKER]);
+} catch (e) {
+  // Show the reason in the run summary too (the GitHub log view is the only other place it appears).
+  console.log(`::error::${String((e as Error).message ?? e).replace(/\s+/g, ' ').slice(0, 600)}`);
+  process.exitCode = 1;
 } finally {
   await db.end();
 }
