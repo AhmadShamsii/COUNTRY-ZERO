@@ -10,7 +10,12 @@
 import pg from 'pg';
 import { generateChallenge, generateChallengeVaried } from '../src/lib/engine/generator';
 import type { ContinentGroup, EngineQuestion, GameMode, RegistryCountry } from '../src/lib/engine/types';
+import { addDays, blockedQuestions, cooldownLadder, topicClusters } from './lib/cooldown';
 import { loadRegistry } from './lib/load';
+import { loadScheduledDays, toDayRounds } from './lib/schedule-usage';
+
+/** Days a question rests after a use before it may come back (Ahmad 2026-12-18); shortened only if no puzzle fits. */
+const COOLDOWN = 21;
 
 const dry = process.argv.includes('--dry-run');
 const url = process.env.DATABASE_URL;
@@ -28,13 +33,19 @@ try {
     const usage = Object.fromEntries(pool.map((q) => [q.questionId, q.usage ?? 0])); // by question id, as the generator reads it
     const qidOf = new Map(pool.map((q) => [q.versionId, q.questionId]));
     const registry = loadRegistry() as RegistryCountry[];
+    const topicOf = topicClusters(pool, new Map(registry.map((c) => [c.id, c.continent])));
+    const used = toDayRounds(await loadScheduledDays(db, addDays(needed[0].date, -COOLDOWN), addDays(needed.at(-1)!.date, COOLDOWN)));
     for (const { date, due } of needed) {
       const mode = due.mode;
       const continent = mode === 'world' ? null : due.continent;
       let saved: string | null = null;
+      for (const cd of cooldownLadder(COOLDOWN)) {
+      if (saved) break;
+      const blocked = blockedQuestions(date, used, cd, topicOf);
+      const questions = pool.filter((q) => !blocked.has(q.questionId));
       for (let k = 0; k < (mode === 'world' ? 12 : 5) && !saved; k++) { // World builds ~40% of seeds since the final-cluster rule (2026-12-05)
-        const seed = `auto-${date}-${k}`;
-        const r = (mode === 'world' ? generateChallenge : generateChallengeVaried)({ registry, questions: pool, mode, continent, seed, usage, recentHidden });
+        const seed = cd === COOLDOWN ? `auto-${date}-${k}` : `auto-${date}-c${cd}-${k}`;
+        const r = (mode === 'world' ? generateChallenge : generateChallengeVaried)({ registry, questions, mode, continent, seed, usage, recentHidden });
         if (!r.ok) {
           console.log(`${date} ${mode} ${continent ?? ''}: seed ${seed} found no valid puzzle (${r.reasons.join(', ')})`);
           continue;
@@ -57,7 +68,8 @@ try {
             saved = id;
             recentHidden.unshift(s.hiddenCountryId);
             for (const x of s.rounds) { const k = qidOf.get(x.versionId) ?? x.versionId; usage[k] = (usage[k] ?? 0) + 1; };
-            console.log(`${date}: generated ${mode} ${continent ?? ''} puzzle ${id} (hidden ${s.hiddenCountryId}, ${s.rounds.length} rounds)`);
+            used.set(date, s.rounds.map((x) => qidOf.get(x.versionId) ?? x.versionId));
+            console.log(`${date}: generated ${mode} ${continent ?? ''} puzzle ${id} (hidden ${s.hiddenCountryId}, ${s.rounds.length} rounds, questions rest ${cd} days)`);
           } else {
             console.log(`${date}: a puzzle was scheduled meanwhile; nothing saved.`);
             saved = 'taken';
@@ -66,6 +78,7 @@ try {
           await db.query('rollback');
           console.log(`${date}: the database refused seed ${seed}: ${(e as Error).message}`);
         }
+      }
       }
       if (!saved) console.log(`::warning::${date}: no ${mode} puzzle could be generated; the day's fallback pick will be used.`);
     }

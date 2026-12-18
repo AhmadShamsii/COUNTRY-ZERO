@@ -5,6 +5,8 @@
 # - apply: backs up the live public schema (artifact, kept 14 days), applies the new migrations in ONE transaction
 #   (all or nothing, tracked in live_meta.applied), then builds and schedules the first new-format puzzles
 #   (scripts/live-puzzles.ts). Merge staging into main right after, so the new app meets the new database.
+# - preview: changes nothing. Runs the schedule rebuild (scripts/rebuild-schedule.ts) as a dry run on live and reports
+#   what it would do (added 2026-12-18).
 # Only migrations from 20261203000059 on are considered: older ones are already on live.
 # Secret: PROD_DB_URL (session pooler URI with write access).
 name: Live database
@@ -14,7 +16,7 @@ on:
       mode:
         description: 'rehearsal (rolled back, nothing kept) or apply (changes live)'
         type: choice
-        options: [rehearsal, apply]
+        options: [rehearsal, apply, preview]
         default: rehearsal
 concurrency: live-db
 jobs:
@@ -53,6 +55,7 @@ jobs:
           path: live-backup.dump
           retention-days: 14
       - name: Apply the new migrations in one transaction (rehearsal rolls back)
+        if: env.MODE != 'preview'
         run: |
           psql "$PROD_DB_URL" -v ON_ERROR_STOP=1 -q -c "create schema if not exists live_meta; create table if not exists live_meta.applied (name text primary key, applied_at timestamptz not null default now()); revoke all on schema live_meta from public, anon, authenticated;"
           {
@@ -84,15 +87,17 @@ jobs:
         env:
           DATABASE_URL: ${{ secrets.STAGING_DB_URL }}
         run: pnpm -s tsx scripts/live-puzzles.ts --per 1 --world 1 --prefix rehearsal --no-schedule
-      - name: Build and schedule new puzzles on live
+      # 2026-12-18 (Ahmad): rebuild the booked days (from the day after tomorrow to the last booked day) so a question,
+      # and its near-duplicates, rests 21 days between uses on any continent or World, preferring new questions.
+      # Runs once per marker (live_meta.applied), so later apply runs skip it. The old live1/live2/live3 seeding steps
+      # were removed: their puzzles are all scheduled already, and new puzzles must respect the cooldown.
+      - name: Rebuild the booked days with the question cooldown
         if: env.MODE == 'apply'
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
-        # 2026-12-09 (Ahmad): new batch after the sub-region questions came out (migrations 085-086). Seeds are
-        # idempotent, so a later apply run only tops up live3 puzzles that are missing. Raised to 40/18 after round 2 (migration 087).
-        run: pnpm -s tsx scripts/live-puzzles.ts --per 40 --world 18 --prefix live3
-      - name: World puzzles with clustered final rounds (Ahmad 2026-12-05, migration 083)
-        if: env.MODE == 'apply'
+        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --prefix rb1218 --marker rebuild-2026-12-18
+      - name: Preview the schedule rebuild (dry run, nothing saved)
+        if: env.MODE == 'preview'
         env:
           DATABASE_URL: ${{ secrets.PROD_DB_URL }}
-        run: pnpm -s tsx scripts/live-puzzles.ts --per 0 --world 12 --prefix live2
+        run: pnpm -s tsx scripts/rebuild-schedule.ts --cooldown 21 --prefix rb1218 --dry-run
