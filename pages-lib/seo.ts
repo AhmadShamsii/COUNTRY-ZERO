@@ -58,6 +58,30 @@ export function howToPlayPage(): Page {
 }
 
 /**
+ * The home page. Without this, "/" is an empty SPA shell, so crawlers that don't run JavaScript (and
+ * Google's first pass) see no text for the brand query "kliminate". React replaces it on load.
+ */
+export function homePage(): Page {
+  const faq: [string, string][] = [
+    ['What is Kliminate?', 'Kliminate is a free daily geography game and brain teaser at kliminate.com. Each puzzle hides one country; you eliminate the countries each clue describes, round by round, until only the hidden country is left.'],
+    ['Is Kliminate free?', 'Yes. Kliminate is free to play in any browser on phone or computer, with no download and no sign-up needed.'],
+    ['How often is there a new Kliminate puzzle?', 'There is a new daily puzzle every day at midnight your time, the same for everyone. Each one stays playable for ' + ARCHIVE_DAYS + ' days in the archive.'],
+    ['Which countries are in Kliminate?', 'All 193 UN member states plus the two UN observer states, Palestine and Vatican City.'],
+  ];
+  return {
+    path: '/',
+    title: 'Kliminate: Daily Geography Game – Find the Last Country Standing',
+    description: 'Kliminate is a free daily geography game and brain teaser: eliminate countries round by round on the world map and find the last country standing. New puzzle every day.',
+    body: wrap(
+      'Kliminate: the free daily geography game',
+      `<p><strong>Can you find the last country standing?</strong> Kliminate is a free daily geography puzzle played on a world map. Every puzzle hides one country. Each round gives a clue, such as "Eliminate all 12 countries in South America", and you tap every country that matches it. Miss one or pick a wrong one and you lose a point. Keep the hidden country on the map until it is the only one left.</p><p><a href="/">Play today's Kliminate puzzle</a>, free, with no download and no sign-up.</p><h2>Ways to play</h2><ul><li><strong>Daily Challenge</strong>: a new puzzle every day at midnight your time. <a href="/daily">Today's puzzle</a> · <a href="/answers">Past answers</a></li><li><strong>Continents</strong>: practise Europe, Africa, Asia or the Americas &amp; Oceania as often as you like.</li><li><strong>Challenge a friend</strong>: send one link and compare scores.</li></ul><h2>Geography quizzes</h2><p>Every Kliminate clue is also a standalone quiz with the full answer list and a map: <a href="/quiz">browse all geography quizzes</a> or <a href="/country">look up any country A-Z</a>.</p><h2>Kliminate FAQ</h2>${faq
+        .map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`)
+        .join('')}`,
+    ),
+  };
+}
+
+/**
  * Today's date depends on the player's timezone, so this page never names a puzzle number or date
  * for "today"; it only links the recent archive days.
  */

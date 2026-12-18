@@ -7,7 +7,7 @@ const OLD_HOSTS = new Set(['country-zero.pages.dev', 'www.kliminate.com']);
 
 export const onRequest = async (ctx: { request: Request; next: () => Promise<Response> }) => {
   const url = new URL(ctx.request.url);
-  if (OLD_HOSTS.has(url.hostname)) {
+  if (OLD_HOSTS.has(url.hostname) || (url.protocol === 'http:' && url.hostname === 'kliminate.com')) {
     return new Response(null, { status: 301, headers: { location: `https://kliminate.com${url.pathname}${url.search}`, 'cache-control': 'public, max-age=86400' } });
   }
   const res = await ctx.next();
