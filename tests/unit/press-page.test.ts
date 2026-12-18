@@ -6,10 +6,17 @@ import { pressPage } from '../../pages-lib/press';
 describe('press page', () => {
   it('links only press files that exist', () => {
     const html = pressPage();
-    const files = [...html.matchAll(/src="(\/press-kit\/[^"]+)"/g)].map((m) => m[1]);
-    expect(files.length).toBeGreaterThanOrEqual(6);
+    const files = [...new Set([...html.matchAll(/(?:src|poster|href)="(\/press-kit\/[^"]+)"/g)].map((m) => m[1]))];
+    expect(files.length).toBeGreaterThanOrEqual(13);
+    expect(files).toContain('/press-kit/kliminate-game-tour.mp4');
     for (const f of files) expect(existsSync(resolve(__dirname, '../../public', `.${f}`))).toBe(true);
     expect(html).toContain('<link rel="canonical" href="https://kliminate.com/press">');
+    // The journey runs home -> archive, in order.
+    const order = ['1-home', '2-round1', '3-round1-result', '4-round2', '5-final-result', '6-detailed-results', '7-learn', '8-archive'];
+    const pos = order.map((k) => html.indexOf(`kliminate-journey-${k}.jpg`));
+    expect(pos.every((p, i) => p > 0 && (i === 0 || p > pos[i - 1]))).toBe(true);
+    expect(html).not.toContain('unlimited Continents');
+    expect(html).toContain('Learn about countries');
   });
 });
 
