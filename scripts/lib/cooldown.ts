@@ -70,4 +70,6 @@ export function blockedQuestions(date: string, used: DayRounds, days: number, to
 }
 
 /** Cooldowns tried in order when a day cannot be built: the full gap first, then shorter ones, then none. */
-export const cooldownLadder = (days: number) => [...new Set([days, Math.round((days * 2) / 3), Math.round(days / 3), 0])].filter((d) => d >= 0);
+/** Cooldowns to try in turn when a day cannot be built (21: 21, 14, 11, 7, 4, 0). */
+export const cooldownLadder = (days: number) =>
+  [...new Set([days, Math.round((days * 2) / 3), Math.round(days / 2), Math.round(days / 3), Math.round(days / 5), 0])].filter((d) => d >= 0);

@@ -25,6 +25,9 @@ export const ALLOWED_CATEGORIES: readonly string[] = [
   'geography',
   'organizations',
   'economy',
+  // Re-enabled with migration 104 (2026-12-18).
+  'wildlife',
+  'science_space',
 ];
 
 export interface ModeConfig {

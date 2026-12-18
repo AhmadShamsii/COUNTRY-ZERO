@@ -76,17 +76,17 @@ describe('TIER caps', () => {
 describe('TIER allowed categories', () => {
   it('TIER-06 questions outside the allowed list are rejected with category_not_allowed', () => {
     expect(ALLOWED_CATEGORIES).toEqual(expect.arrayContaining(['flags', 'capitals', 'borders', 'alliances', 'geography', 'organizations', 'economy']));
-    for (const banned of ['wildlife', 'landmarks', 'history', 'sports', 'technology']) expect(ALLOWED_CATEGORIES).not.toContain(banned);
-    const mixed = questions.map((q, i) => (i % 2 ? { ...q, category: 'wildlife' } : q));
+    for (const banned of ['music_film', 'landmarks', 'history', 'sports', 'technology']) expect(ALLOWED_CATEGORIES).not.toContain(banned);
+    const mixed = questions.map((q, i) => (i % 2 ? { ...q, category: 'music_film' } : q));
     const r = generateChallenge({ registry, questions: mixed, mode: 'continent', continent: 'europe', seed: 'cat', trace: true });
-    const excluded = r.trace?.excluded.filter((e) => e.category === 'wildlife') ?? [];
+    const excluded = r.trace?.excluded.filter((e) => e.category === 'music_film') ?? [];
     if (r.ok) {
-      expect(r.snapshot.rounds.every((x) => x.category !== 'wildlife')).toBe(true);
-      expect(excluded.length).toBe(mixed.filter((q) => q.category === 'wildlife').length);
+      expect(r.snapshot.rounds.every((x) => x.category !== 'music_film')).toBe(true);
+      expect(excluded.length).toBe(mixed.filter((q) => q.category === 'music_film').length);
       expect(excluded.every((e) => e.reason === 'category_not_allowed')).toBe(true);
     }
     // Only banned categories: nothing can be generated.
-    const allBanned = questions.map((q) => ({ ...q, category: 'wildlife' }));
+    const allBanned = questions.map((q) => ({ ...q, category: 'music_film' }));
     expect(generateChallenge({ registry, questions: allBanned, mode: 'continent', continent: 'europe', seed: 'cat' })).toMatchObject({ ok: false, reasons: ['no_valid_questions'] });
   });
 
@@ -94,7 +94,7 @@ describe('TIER allowed categories', () => {
     const r = generateChallenge({ registry, questions, mode: 'continent', continent: 'asia', seed: 'cat-snap' });
     if (!r.ok) throw new Error(r.reasons.join(','));
     const first = r.snapshot.rounds[0].versionId;
-    const changed = questions.map((q) => (q.versionId === first ? { ...q, category: 'wildlife' } : q));
+    const changed = questions.map((q) => (q.versionId === first ? { ...q, category: 'music_film' } : q));
     expect(validateSnapshot(r.snapshot, changed, registry)).toContain('round_1_category_not_allowed');
   });
 });

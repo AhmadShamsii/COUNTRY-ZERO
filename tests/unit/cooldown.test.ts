@@ -37,7 +37,7 @@ describe('question cooldown', () => {
   });
 
   it('shortens the cooldown step by step', () => {
-    expect(cooldownLadder(21)).toEqual([21, 14, 7, 0]);
+    expect(cooldownLadder(21)).toEqual([21, 14, 11, 7, 4, 0]);
     expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
   });
 });

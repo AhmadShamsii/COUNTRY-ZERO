@@ -13,9 +13,14 @@
  * Usage: DATABASE_URL=postgres://... tsx scripts/rebuild-schedule.ts [--from 2026-12-20] [--to 2027-06-15]
  *          [--cooldown 21] [--prefix rb1218] [--marker rebuild-2026-12-18] [--dry-run]
  * --marker: skip the whole run if live_meta.applied already has this name; record it after a successful run.
+ * --include-sql FILE (dry run only): run this migration inside a transaction just to read the question pool, then roll
+ *   it back, so a preview sees questions that only the apply run adds.
+ * --max-minutes N: stop building after N minutes (the rest keep their old puzzle, or the daily job fills them). A
+ *   later run resumes: days whose puzzle already has this --prefix are kept as they are.
  */
+import { readFileSync } from 'node:fs';
 import pg from 'pg';
-import { generateChallenge, generateChallengeVaried } from '../src/lib/engine/generator';
+import { generateChallenge } from '../src/lib/engine/generator';
 import type { ContinentGroup, EngineQuestion, GameMode, RegistryCountry } from '../src/lib/engine/types';
 import { addDays, blockedQuestions, cooldownLadder, topicClusters, type DayRounds } from './lib/cooldown';
 import { loadRegistry } from './lib/load';
@@ -27,6 +32,9 @@ const dry = argv.includes('--dry-run');
 const COOLDOWN = Number(arg('--cooldown', '21'));
 const PREFIX = arg('--prefix', 'rb1218')!;
 const MARKER = arg('--marker', null);
+const INCLUDE_SQL = arg('--include-sql', null);
+const MAX_MINUTES = Number(arg('--max-minutes', '0'));
+const started = Date.now();
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is missing');
 const db = new pg.Client({ connectionString: url, ssl: url.includes('127.0.0.1') || url.includes('localhost') ? false : { rejectUnauthorized: false } });
@@ -57,7 +65,18 @@ try {
   const lastBooked = await one<string | null>('select max(schedule_date)::text v from public.schedule_slots');
   const to = arg('--to', lastBooked ?? from)!;
 
-  const pool = await one<(EngineQuestion & { usage: number })[]>('select public.generator_pool_internal() v');
+  let pool: (EngineQuestion & { usage: number })[];
+  if (INCLUDE_SQL && dry) {
+    // Preview only: add the pending migration's questions for this read, then undo it.
+    await db.query('begin');
+    try {
+      await db.query(readFileSync(INCLUDE_SQL, 'utf8'));
+      pool = await one('select public.generator_pool_internal() v');
+    } finally {
+      await db.query('rollback');
+    }
+    console.log(`Pool read with ${INCLUDE_SQL} applied in a rolled-back transaction`);
+  } else pool = await one('select public.generator_pool_internal() v');
   const registry = loadRegistry() as RegistryCountry[];
   const continentOf = new Map(registry.map((c) => [c.id, c.continent]));
   const topicOf = topicClusters(pool, continentOf);
@@ -71,10 +90,18 @@ try {
   const used: DayRounds = new Map([...before].filter(([d]) => d < from || d > to));
   const hiddenOn = new Map(days.filter((d) => d.date < from || d.date > to).map((d) => [d.date, d.hidden]));
 
-  const stats = { rebuilt: 0, kept: 0, skipped: 0, byCooldown: {} as Record<string, number>, newQuestionsUsed: new Set<string>(), keptDays: [] as string[] };
+  const stats = { rebuilt: 0, kept: 0, skipped: 0, resumed: 0, stoppedAt: null as string | null, byCooldown: {} as Record<string, number>, newQuestionsUsed: new Set<string>(), keptDays: [] as string[] };
   for (let d = from; d <= to; d = addDays(d, 1)) {
     const old = byDate.get(d);
     if (old && old.dayStatus === 'published') { stats.skipped++; used.set(d, old.questionIds); continue; }
+    // Built by an earlier run of this rebuild (it stopped on time): keep it.
+    if (old && old.seed?.startsWith(`${PREFIX}-`)) { stats.resumed++; used.set(d, old.questionIds); hiddenOn.set(d, old.hidden); continue; }
+    if (MAX_MINUTES && Date.now() - started > MAX_MINUTES * 60_000) {
+      stats.stoppedAt = d;
+      console.log(`::warning::Stopped at ${d} after ${MAX_MINUTES} minutes; run again to continue from here (days from ${d} keep their old puzzle meanwhile).`);
+      break;
+    }
+    const dayStart = Date.now();
     const due = await one<{ mode: GameMode; continent: ContinentGroup | null }>('select public.daily_due($1::date) v', [d]);
     const mode = due.mode;
     const continent = mode === 'world' ? null : due.continent;
@@ -87,9 +114,11 @@ try {
     for (const cd of cooldownLadder(COOLDOWN)) {
       const blocked = blockedQuestions(d, used, cd, topicOf);
       const questions = pool.filter((q) => !blocked.has(q.questionId));
-      for (let k = 0; k < (mode === 'world' ? 12 : 6) && !built; k++) {
+      // Few seeds per level: a failed search is slow, and the next (shorter) cooldown usually works. Plain
+      // generateChallenge: the cooldown already varies the final round, and the usage counts favour new questions.
+      for (let k = 0; k < (mode === 'world' ? 6 : 3) && !built; k++) {
         const seed = `${PREFIX}-${d}-c${cd}-${k}`;
-        const r = (mode === 'world' ? generateChallenge : generateChallengeVaried)({ registry, questions, mode, continent, seed, usage, recentHidden });
+        const r = generateChallenge({ registry, questions, mode, continent, seed, usage, recentHidden });
         if (!r.ok) continue;
         const s = r.snapshot;
         const qids = s.rounds.map((x) => qidOf.get(x.versionId) ?? x.versionId);
@@ -129,16 +158,16 @@ try {
     for (const q of built.qids) if (newIds.has(q)) stats.newQuestionsUsed.add(q);
     used.set(d, built.qids);
     hiddenOn.set(d, built.hidden);
-    console.log(`${d} ${mode} ${continent ?? ''}: ${built.rounds} rounds, hidden ${built.hidden}, cooldown ${usedCooldown}${dry ? '' : `, puzzle ${built.id}`}`);
+    console.log(`${d} ${mode} ${continent ?? ''}: ${built.rounds} rounds, hidden ${built.hidden}, cooldown ${usedCooldown}${dry ? '' : `, puzzle ${built.id}`} (${Math.round((Date.now() - dayStart) / 1000)} s, ${Math.round((Date.now() - started) / 60000)} min so far)`);
   }
 
   const distinct = (m: DayRounds) => { const s = new Set<string>(); for (const [d, qs] of m) if (d >= from && d <= to) qs.forEach((q) => s.add(q)); return s.size; };
   const line = (label: string, m: DayRounds) =>
     `${label}: ${distinct(m)} different questions; repeats within 7 days ${repeatShare(m, topicOf, from, to, 7)}%, within 14 days ${repeatShare(m, topicOf, from, to, 14)}%, within 21 days ${repeatShare(m, topicOf, from, to, 21)}%`;
-  console.log(`::notice::${dry ? 'Dry run: would rebuild' : 'Rebuilt'} ${stats.rebuilt} days (${from} to ${to}); full cooldown on ${stats.byCooldown[COOLDOWN] ?? 0}, shorter on ${stats.rebuilt - (stats.byCooldown[COOLDOWN] ?? 0)} ${JSON.stringify(stats.byCooldown)}; kept old ${stats.kept}${stats.kept ? ` (${stats.keptDays.join(', ')})` : ''}; published days skipped ${stats.skipped}; never-used questions now used ${stats.newQuestionsUsed.size} of ${newIds.size}`);
+  console.log(`::notice::${dry ? 'Dry run: would rebuild' : 'Rebuilt'} ${stats.rebuilt} days (${from} to ${to}); full cooldown on ${stats.byCooldown[COOLDOWN] ?? 0}, shorter on ${stats.rebuilt - (stats.byCooldown[COOLDOWN] ?? 0)} ${JSON.stringify(stats.byCooldown)}; kept old ${stats.kept}${stats.kept ? ` (${stats.keptDays.join(', ')})` : ''}; published days skipped ${stats.skipped}; built by an earlier run ${stats.resumed}${stats.stoppedAt ? `; STOPPED at ${stats.stoppedAt} (time limit), run again to finish` : ''}; never-used questions now used ${stats.newQuestionsUsed.size} of ${newIds.size}`);
   console.log(`::notice::Before - ${line('old schedule', before)}`);
   console.log(`::notice::After - ${line('new schedule', used)}`);
-  if (MARKER && !dry) await db.query('insert into live_meta.applied (name) values ($1) on conflict do nothing', [MARKER]);
+  if (MARKER && !dry && !stats.stoppedAt) await db.query('insert into live_meta.applied (name) values ($1) on conflict do nothing', [MARKER]);
 } finally {
   await db.end();
 }
