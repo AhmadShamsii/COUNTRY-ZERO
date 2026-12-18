@@ -24,7 +24,7 @@ jobs:
     # Only from the staging branch (checked by GitHub, no shell interpolation of the ref).
     if: github.ref_name == 'staging'
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 240
     env:
       PROD_DB_URL: ${{ secrets.PROD_DB_URL }}
       MODE: ${{ inputs.mode }}
