@@ -43,7 +43,7 @@ select n.id, 'published', 'manual', n.s, jsonb_build_object('en', n.s), n.c, n.d
   'Researched by Claude 2026-12-18 for new categories (Ahmad). Answer list taken from the named source.',
   'cz104_' || n.k, 'low', 3,
   n.f = 'historical', false, true, 'complete', 1, 1, 'cz104_' || n.k, 'research',
-  n.f, case when n.f = 'historical' then 'ever' else 'current' end, n.g, false, n.fw and n.d = 4, now(), now(), now(),
+  case when n.f = 'current' then 'periodic' else n.f end, case when n.f = 'historical' then 'ever' else 'current' end, n.g, false, n.fw and n.d = 4, now(), now(), now(),
   now(), now()
 from cz104 n;
 
