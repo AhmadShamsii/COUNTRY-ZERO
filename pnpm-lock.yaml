@@ -78,6 +78,9 @@ importers:
       '@eslint/js':
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0(jiti@2.7.0))
+      '@playgama/bridge':
+        specifier: 2.5.3
+        version: 2.5.3
       '@playwright/test':
         specifier: ^1.63.0
         version: 1.63.0
@@ -574,6 +577,9 @@ packages:
 
   '@oxc-project/types@0.156.0':
     resolution: {integrity: sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==}
+
+  '@playgama/bridge@2.5.3':
+    resolution: {integrity: sha512-mivXEkLlYGa6mkU8yH3eazDofjDQlqn9g301AAsaRtG3wTGU6g4kIx4S8ev23ezJr3+ahtcRwcjYdSXkssWIkg==}
 
   '@playwright/test@1.63.0':
     resolution: {integrity: sha512-oxMK4vllB9RK5NQ2l1pq1IfOf2AvnEuj/vYGDj0H2nMtmtZpKtCwt/l00GEO6xjGfpBNAvjovvYdCm50dRQkpQ==}
@@ -2802,6 +2808,8 @@ snapshots:
     optional: true
 
   '@oxc-project/types@0.156.0': {}
+
+  '@playgama/bridge@2.5.3': {}
 
   '@playwright/test@1.63.0':
     dependencies:

@@ -1,4 +1,4 @@
-# Portal build (CrazyGames, itch.io)
+# Portal build (CrazyGames, itch.io, Playgama)
 
 Web-game portals have millions of daily players who browse for something new. A portal build puts Kliminate in
 front of them without anyone having to find kliminate.com first.
@@ -38,3 +38,18 @@ or locally: `pnpm build:portal` (writes `kliminate-crazygames.zip`, about 3 MB, 
 Same zip: New project > Kind of project: HTML > upload > "This file will be played in the browser", viewport
 1280x720, mobile friendly on. itch.io allows links, so put kliminate.com in the page description.
 Tag: geography, puzzle, educational, daily.
+
+## Playgama (developer.playgama.com)
+
+Playgama checks that the archive starts **Playgama Bridge**, so it needs its own build:
+`pnpm build:portal -- playgama` (or Actions > Portal build with portal `playgama`) gives `kliminate-playgama.zip`.
+
+That build adds, on top of the portal changes above:
+
+- `playgama-bridge.js` (from the `@playgama/bridge` package, loaded first in index.html) and
+  `playgama-bridge-config.json` next to index.html;
+- `bridge.initialize()` at start, `game_ready` after the first frame, and `gameplay_started` / `gameplay_stopped`
+  around each round (src/lib/portal.ts);
+- sound muted while Playgama turns audio off or pauses the game (for an ad or a hidden tab).
+
+Upload the zip in the Playgama developer console. Do not reuse the CrazyGames or itch zip there: it has no Bridge.

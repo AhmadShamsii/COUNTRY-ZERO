@@ -7,7 +7,7 @@
  * 4. Zips dist-<portal>/ into kliminate-<portal>.zip, ready to upload.
  */
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync, statSync, readdirSync } from 'node:fs';
+import { copyFileSync, existsSync, readFileSync, rmSync, writeFileSync, statSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const portal = (process.argv.slice(2).find((a) => !a.startsWith('-')) ?? 'crazygames').toLowerCase();
@@ -27,6 +27,16 @@ html = html
   .replace(/^\s*<meta (property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*$/gm, '')
   .replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/, '');
 if (/kliminate\.com/.test(html)) throw new Error('index.html still mentions kliminate.com');
+
+// Playgama: ship Playgama Bridge next to index.html, load it before the game, and add its config file.
+// The game calls bridge.initialize() and sends game_ready / gameplay_started / gameplay_stopped (src/lib/portal.ts).
+if (portal === 'playgama') {
+  const sdk = join('node_modules', '@playgama', 'bridge', 'dist', 'playgama-bridge.js');
+  copyFileSync(sdk, join(out, 'playgama-bridge.js'));
+  writeFileSync(join(out, 'playgama-bridge-config.json'), JSON.stringify({ sendAnalyticsEvents: true }, null, 2) + '\n');
+  html = html.replace(/<head>/, '<head>\n    <script src="./playgama-bridge.js"></script>');
+  if (!html.includes('playgama-bridge.js')) throw new Error('could not add playgama-bridge.js to index.html');
+}
 writeFileSync(indexPath, html);
 
 // Portal rule check: no link back to the playable web version anywhere in the shipped code.

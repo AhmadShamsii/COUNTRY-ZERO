@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       portal:
-        description: Portal to build for
+        description: Portal to build for (crazygames, itch or playgama)
         default: crazygames
         required: true
 concurrency: portal-build
